@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-086 — 86'D! Bruno at the Stage Door</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page:#e7def3; --ink:#2b1745; --muted:#5d4a7a;
+    --plum:#2b1745; --plum2:#3d2163; --gold:#e9a13b; --gold-soft:#f7c873;
+    --red:#c92f45; --red-dark:#9e1f33; --green:#1f8a5b; --green-dark:#14663f;
+    --ticket:#fff6e0; --ticket-ink:#3a2410; --card:#f4eefc; --line:#c9b8e4;
+    --carpet:#a8233a;
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --page:#1a0f2e; --ink:#f3eafd; --muted:#bda8dd;
+      --card:#2b1745; --line:#4a3178;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; background:var(--page); color:var(--ink);
+    min-height:100vh;
+    padding:14px 12px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background-image:radial-gradient(ellipse 90% 50% at 50% -8%, rgba(233,161,59,.22), transparent 62%);
+  }
+  button{font-family:inherit;cursor:pointer;min-height:2.75rem}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .wrap{max-width:960px;margin:0 auto}
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    background:var(--plum); color:#fff6e0; border-radius:22px;
+    padding:18px 18px 16px; text-align:center; position:relative;
+    border:3px solid var(--gold);
+    box-shadow:0 10px 30px rgba(26,10,48,.35);
+  }
+  .bulbs{display:flex;justify-content:space-between;padding:0 2px}
+  .bulbs i{width:11px;height:11px;border-radius:50%;background:var(--gold-soft);
+    box-shadow:0 0 8px 2px rgba(247,200,115,.8);animation:twinkle 1.6s infinite alternate}
+  .bulbs i:nth-child(even){animation-delay:.8s}
+  @keyframes twinkle{from{opacity:.45}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.bulbs i{animation:none}}
+  .app-no{font-weight:900;letter-spacing:.34em;font-size:.72rem;color:var(--gold-soft);text-transform:uppercase;margin-top:10px}
+  h1{
+    font-family:"Limelight",serif;font-weight:400;line-height:1;margin:.08em 0 0;
+    font-size:clamp(3.4rem,14vw,6.2rem);color:#fff6e0;
+    text-shadow:0 3px 0 var(--red-dark),0 6px 22px rgba(0,0,0,.5);
+  }
+  .subtitle{font-weight:900;font-size:clamp(1.05rem,3.4vw,1.35rem);margin:6px 0 0;color:var(--gold-soft)}
+  .tagline{margin:8px auto 2px;max-width:36rem;font-size:1.02rem;font-weight:700;color:#e6d9fb}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 10px}
+  .chip{
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:7px 16px;font-weight:900;font-size:1rem;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)
+  }
+  .chip b{font-size:1.15rem}
+  .chip .hearts{letter-spacing:2px;color:var(--red);font-size:1.05rem}
+  .chip .hearts .lost{opacity:.22}
+  button.chip:hover{border-color:var(--gold)}
+  .timebar{height:14px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden;margin:0 auto 14px;max-width:720px}
+  .timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px;transition:width .25s linear}
+
+  /* ---------- stage ---------- */
+  .stage{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+  @media (max-width:720px){
+    .stage{grid-template-columns:1fr}
+    .stage>div:first-child{display:contents}
+    .queue-note{order:3;margin-top:0}
+    /* keep tonight's dress code in sight while judging the bug */
+    .rule-card{position:sticky;top:8px;z-index:5;padding:12px 16px 8px}
+    .rule-card h2{font-size:1.2rem}
+    .rule-card ul{font-size:1.05rem;margin:4px 0}
+    .rule-card .rc-note{display:none}
+    .bug-scene svg{width:min(240px,68vw)}
+    .verdict{min-height:2.2em}
+  }
+
+  .rule-card{
+    background:var(--ticket);color:var(--ticket-ink);border-radius:6px;padding:18px 18px 14px;
+    transform:rotate(-1.4deg);box-shadow:0 8px 22px rgba(26,10,48,.28);
+    border-top:10px dashed rgba(58,36,16,.25);
+  }
+  .rule-card .rc-head{font-weight:900;letter-spacing:.22em;font-size:.72rem;text-transform:uppercase;color:var(--red-dark)}
+  .rule-card h2{margin:6px 0 4px;font-size:1.5rem;line-height:1.15}
+  .rule-card ul{margin:8px 0 6px;padding-left:1.25em;font-size:1.12rem;font-weight:800;line-height:1.45}
+  .rule-card .rc-note{font-size:.95rem;font-weight:700;color:#6b4d26;margin:8px 0 2px}
+  .rule-card.flash{animation:ruleflash .5s ease 2}
+  @keyframes ruleflash{50%{background:#ffe3a3}}
+
+  .queue-note{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:800}
+  .queue-note .q-label{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:900}
+  .queue-note .q-names{margin-top:4px;font-size:1.02rem;line-height:1.5}
+
+  .door{
+    background:linear-gradient(180deg,var(--plum2),var(--plum));
+    border-radius:22px;border:3px solid var(--gold);overflow:hidden;
+    box-shadow:0 12px 30px rgba(26,10,48,.35);color:#fff6e0;position:relative;
+  }
+  .door-head{padding:14px 18px 0;text-align:center}
+  .door-head .now{font-size:.78rem;font-weight:900;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-soft)}
+  .bug-name{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;line-height:1.1;margin:4px 0 0}
+  .bug-species{font-weight:800;color:#d9c8f5;margin:2px 0 0;font-size:1.02rem}
+  .bug-scene{position:relative;padding:6px 10px 0}
+  .bug-scene svg{display:block;margin:0 auto;width:min(320px,78vw);height:auto}
+  .carpet{height:34px;background:repeating-linear-gradient(90deg,var(--carpet) 0 46px,#961d31 46px 92px);
+    border-top:4px solid var(--gold);position:relative}
+  .rope{display:flex;justify-content:space-between;align-items:flex-end;padding:0 22px;margin-top:-52px;position:relative;pointer-events:none}
+  .rope .post{width:10px;height:52px;background:linear-gradient(90deg,#8a5a14,var(--gold),#8a5a14);border-radius:5px;position:relative}
+  .rope .post::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b8,var(--gold) 70%)}
+  .rope .cord{flex:1;height:26px;margin:0 4px 22px;border-bottom:7px solid var(--red);border-radius:50%}
+
+  .traits{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:14px 14px 4px}
+  .traits span{background:rgba(255,246,224,.13);border:1.5px solid rgba(247,200,115,.55);
+    color:#fff6e0;border-radius:999px;padding:5px 13px;font-weight:800;font-size:.98rem}
+
+  .stamp{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  }
+  .stamp span{
+    font-family:"Limelight",serif;font-size:clamp(2.6rem,10vw,4.4rem);padding:.05em .35em;
+    border:6px solid currentColor;border-radius:14px;transform:rotate(-12deg) scale(2.2);opacity:0;
+    background:rgba(26,10,48,.35);
+  }
+  .stamp.show span{animation:stampin .45s ease forwards}
+  .stamp.good{color:#5fe3a1}.stamp.bad{color:#ff7d90}
+  @keyframes stampin{to{transform:rotate(-12deg) scale(1);opacity:1}}
+  .door.shake{animation:shake .4s ease}
+  @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+  @media (prefers-reduced-motion: reduce){.door.shake{animation:none}.stamp span{transform:rotate(-12deg)}}
+
+  .verdict{min-height:2.6em;text-align:center;font-weight:900;font-size:1.12rem;padding:10px 16px 2px}
+  .verdict.good{color:var(--green)} .verdict.bad{color:var(--red)}
+  @media (prefers-color-scheme: dark){.verdict.good{color:#5fe3a1}.verdict.bad{color:#ff7d90}}
+
+  /* ---------- buttons ---------- */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .big-btn{
+    border:none;border-radius:18px;padding:18px 10px;color:#fff;font-weight:900;
+    font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:.04em;min-height:76px;
+    box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .big-btn small{display:block;font-size:.82rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:3px}
+  .btn-admit{background:linear-gradient(180deg,#27a86e,var(--green-dark))}
+  .btn-86{background:linear-gradient(180deg,#e0445c,var(--red-dark))}
+  .big-btn:disabled{opacity:.45;cursor:default}
+  .keys-hint{text-align:center;color:var(--muted);font-weight:800;margin:10px 0 0;font-size:.95rem}
+  @media (max-width:720px){.keys-hint{display:none}}
+
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,8,38,.72);display:flex;align-items:center;justify-content:center;
+    padding:18px;z-index:20;
+  }
+  .overlay[hidden]{display:none}
+  .panel{
+    background:var(--ticket);color:var(--ticket-ink);max-width:520px;width:100%;border-radius:20px;
+    padding:26px 26px 22px;text-align:center;border:3px solid var(--gold);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:92vh;overflow:auto;
+  }
+  .panel h2{font-family:"Limelight",serif;font-weight:400;font-size:clamp(1.9rem,7vw,2.6rem);margin:0 0 8px;line-height:1.1;color:var(--plum)}
+  .panel p{font-size:1.08rem;font-weight:700;line-height:1.5;margin:8px 0}
+  .panel .how{text-align:left;margin:14px auto;max-width:26rem;font-size:1.05rem;font-weight:700;line-height:1.55;padding-left:1.3em}
+  .panel .stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .panel .stats div{background:#fff;border:2px solid #e5cf9e;border-radius:14px;padding:8px 16px;font-weight:900}
+  .panel .stats b{display:block;font-size:1.5rem;color:var(--red-dark)}
+  .start-btn{
+    background:linear-gradient(180deg,#e0445c,var(--red-dark));color:#fff;border:none;border-radius:16px;
+    font-size:1.35rem;font-weight:900;padding:16px 34px;min-height:64px;width:100%;
+    box-shadow:0 6px 0 rgba(0,0,0,.3);
+  }
+  .start-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+  .rating{font-size:1.25rem;font-weight:900;color:var(--red-dark)}
+
+  /* ---------- why 86 ---------- */
+  .why{margin-top:26px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+  .why h2{margin:0 0 8px;font-size:1.45rem}
+  .why p{font-size:1.05rem;font-weight:600;line-height:1.6;margin:8px 0}
+  .why b{color:var(--red)}
+  @media (prefers-color-scheme: dark){.why b{color:#ff7d90}}
+  footer{text-align:center;margin-top:22px;color:var(--muted);font-weight:900}
+  footer .motto{color:var(--ink);font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="marquee">
+    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="app-no">Bugapp-086</div>
+    <h1>86&rsquo;D!</h1>
+    <p class="subtitle">Bruno the Bouncer Beetle at the Stage Door</p>
+    <p class="tagline">Eighty-six seconds on the door. Let in the bugs who meet tonight&rsquo;s
+      dress code &mdash; and stamp <strong>86</strong> on everyone else.</p>
+    <div class="bulbs" aria-hidden="true" style="margin-top:12px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </header>
+
+  <div class="hud" aria-live="off">
+    <span class="chip">⏱ <b id="hudTime">86</b>s left</span>
+    <span class="chip">Score <b id="hudScore">0</b></span>
+    <span class="chip">Streak <b id="hudStreak">0</b></span>
+    <span class="chip"><span class="hearts" id="hudHearts" aria-label="3 hearts">♥♥♥</span></span>
+    <button class="chip" id="btnPause" type="button">⏸ Pause</button>
+    <button class="chip" id="btnSound" type="button" aria-pressed="true">🔊 Sound on</button>
+  </div>
+  <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+
+  <div class="stage">
+    <div>
+      <section class="rule-card" id="ruleCard" aria-live="polite">
+        <div class="rc-head">Tonight&rsquo;s dress code</div>
+        <h2 id="ruleTitle">Admit only bugs who&hellip;</h2>
+        <ul id="ruleList"></ul>
+        <p class="rc-note" id="ruleNote">The management changes the rules without warning. Keep your eyes on this card.</p>
+      </section>
+      <div class="queue-note">
+        <div class="q-label">Next in the queue</div>
+        <div class="q-names" id="queueNames">—</div>
+      </div>
+    </div>
+
+    <div>
+      <section class="door" id="door">
+        <div class="door-head">
+          <div class="now">Now at the rope</div>
+          <div class="bug-name" id="bugName">—</div>
+          <p class="bug-species" id="bugSpecies">—</p>
+        </div>
+        <div class="bug-scene">
+          <div id="bugArt" role="img" aria-label="The bug at the door"></div>
+          <div class="stamp" id="stamp" aria-hidden="true"><span id="stampText">86&rsquo;D!</span></div>
+        </div>
+        <div class="rope" aria-hidden="true"><div class="post"></div><div class="cord"></div><div class="post"></div></div>
+        <div class="carpet" aria-hidden="true"></div>
+        <div class="traits" id="bugTraits"></div>
+      </section>
+
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+
+      <div class="actions">
+        <button class="big-btn btn-admit" id="btnAdmit" type="button">✓ ADMIT<small>Lift the rope</small></button>
+        <button class="big-btn btn-86" id="btn86" type="button">86!<small>Not tonight</small></button>
+      </div>
+      <p class="keys-hint">Keyboard: <strong>A</strong> or <strong>→</strong> to admit &nbsp;·&nbsp; <strong>X</strong> or <strong>←</strong> to 86</p>
+    </div>
+  </div>
+
+  <section class="why">
+    <h2>Why &ldquo;86&rdquo;?</h2>
+    <p>In American diners and bars, to <b>eighty-six</b> something means it&rsquo;s sold out, thrown out,
+      or refused &mdash; &ldquo;86 the meatloaf!&rdquo; means there&rsquo;s no more meatloaf, and a customer who
+      gets 86&rsquo;d isn&rsquo;t coming back in.</p>
+    <p>Nobody knows for certain where it came from. Favourite theories include a Prohibition speakeasy
+      at <b>86 Bedford Street</b> in New York, whose patrons were hustled out the back door at that
+      address when the police arrived, and a long-gone menu where item <b>number 86</b> was always
+      the one that had run out. Whatever the truth, Bruno uses it with pride.</p>
+  </section>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    <div>BUGAPP-086 · one of a thousand bug apps, every one different</div>
+  </footer>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <h2 id="startTitle">Your shift on the door</h2>
+    <p>Bruno&rsquo;s antennae are aching, so the rope is yours for <strong>86 seconds</strong>.</p>
+    <ul class="how">
+      <li>Read <strong>tonight&rsquo;s dress code</strong> on the card.</li>
+      <li>Tap <strong>✓ ADMIT</strong> if the bug at the rope matches it.</li>
+      <li>Tap <strong>86!</strong> if they don&rsquo;t &mdash; not tonight, friend.</li>
+      <li>Three wrong calls and Bruno takes the rope back.</li>
+      <li>Watch out: the management keeps changing the rules.</li>
+    </ul>
+    <button class="start-btn" id="btnStart" type="button">Start the 86 seconds</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <h2 id="endTitle">Shift over!</h2>
+    <p class="rating" id="endRating"></p>
+    <div class="stats">
+      <div><b id="endScore">0</b>points</div>
+      <div><b id="endRight">0</b>right calls</div>
+      <div><b id="endWrong">0</b>wrong calls</div>
+      <div><b id="endBest">0</b>best streak</div>
+    </div>
+    <p id="endLine"></p>
+    <button class="start-btn" id="btnAgain" type="button">Work another shift</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var pick = function(a){ return a[Math.floor(Math.random()*a.length)]; };
+  var chance = function(p){ return Math.random() < p; };
+
+  /* ---------------- bug cast ---------------- */
+  var NAMES = [
+    "Sir Reginald","Madame Colette","Professor Wobble","Duchess Fern","Captain Bramble",
+    "Miss Petunia","Baron von Buzz","Auntie Mabel","Doctor Dribble","Princess Pollen",
+    "Sergeant Sting","Lady Lavender","Monsieur Midge","Granny Nettles","Prince Puddle",
+    "Dame Dandelion","Major Mustard","Sister Sorrel","Lord Longlegs","Miss Marigold",
+    "Colonel Clover","Madame Moonbeam","Sir Sprocket","Aunt Agatha","Doctor Dewdrop",
+    "Baroness Bramble","Captain Cobweb","Miss Thistledown","Professor Pumpernickel","Duchess Dew"
+  ];
+  var SPECIES = [
+    {name:"the ladybird",      body:"#c92f45", belly:"#8e1f30"},
+    {name:"the stag beetle",   body:"#5b3a8c", belly:"#3d2566"},
+    {name:"the grasshopper",   body:"#3f9e4d", belly:"#2a7036"},
+    {name:"the honeybee",      body:"#e9a13b", belly:"#b97a24"},
+    {name:"the bluebottle",    body:"#2e7fc2", belly:"#1f5c8f"},
+    {name:"the moth",          body:"#b08968", belly:"#856448"},
+    {name:"the firefly",       body:"#7fb069", belly:"#5c8a4c"},
+    {name:"the woodlouse",     body:"#8d99ae", belly:"#66738a"},
+    {name:"the dragonfly",     body:"#17a398", belly:"#0f756d"},
+    {name:"the earwig",        body:"#a26769", belly:"#7d4b4e"}
+  ];
+
+  /* ---------------- dress-code rules ----------------
+     Each rule is a predicate over a bug's traits, with the words
+     for the card and a way to force a bug to satisfy / break it. */
+  var RULES = [
+    { key:"hat",      text:"are wearing a hat",            test:function(b){return b.hat!=="none";},
+      force:function(b){ if(b.hat==="none") b.hat=pick(["top","cap","bow"]); },
+      breakIt:function(b){ b.hat="none"; } },
+    { key:"hat",      text:"have bare antennae (no hat)",  test:function(b){return b.hat==="none";},
+      force:function(b){ b.hat="none"; },
+      breakIt:function(b){ if(b.hat==="none") b.hat=pick(["top","cap","bow"]); } },
+    { key:"shades",   text:"are wearing sunglasses",       test:function(b){return b.shades;},
+      force:function(b){ b.shades=true; },  breakIt:function(b){ b.shades=false; } },
+    { key:"shades",   text:"are NOT wearing sunglasses",   test:function(b){return !b.shades;},
+      force:function(b){ b.shades=false; }, breakIt:function(b){ b.shades=true; } },
+    { key:"bowtie",   text:"are wearing a bow tie",        test:function(b){return b.bowtie;},
+      force:function(b){ b.bowtie=true; },  breakIt:function(b){ b.bowtie=false; } },
+    { key:"bowtie",   text:"have no bow tie",              test:function(b){return !b.bowtie;},
+      force:function(b){ b.bowtie=false; }, breakIt:function(b){ b.bowtie=true; } },
+    { key:"spots",    text:"have 3 or more spots",         test:function(b){return b.spots>=3;},
+      force:function(b){ b.spots=3+Math.floor(Math.random()*3); },
+      breakIt:function(b){ b.spots=Math.floor(Math.random()*3); } },
+    { key:"spots",    text:"have fewer than 3 spots",      test:function(b){return b.spots<3;},
+      force:function(b){ b.spots=Math.floor(Math.random()*3); },
+      breakIt:function(b){ b.spots=3+Math.floor(Math.random()*3); } },
+    { key:"wings",    text:"have their wings out",         test:function(b){return b.wings;},
+      force:function(b){ b.wings=true; },   breakIt:function(b){ b.wings=false; } },
+    { key:"wings",    text:"have their wings tucked away", test:function(b){return !b.wings;},
+      force:function(b){ b.wings=false; },  breakIt:function(b){ b.wings=true; } },
+    { key:"tache",    text:"sport a fine moustache",       test:function(b){return b.tache;},
+      force:function(b){ b.tache=true; },   breakIt:function(b){ b.tache=false; } },
+    { key:"tache",    text:"are clean-shaven (no moustache)", test:function(b){return !b.tache;},
+      force:function(b){ b.tache=false; },  breakIt:function(b){ b.tache=true; } },
+    { key:"boots",    text:"are wearing boots",            test:function(b){return b.boots;},
+      force:function(b){ b.boots=true; },   breakIt:function(b){ b.boots=false; } },
+    { key:"boots",    text:"are barefoot (no boots)",      test:function(b){return !b.boots;},
+      force:function(b){ b.boots=false; },  breakIt:function(b){ b.boots=true; } }
+  ];
+
+  function randomBug(){
+    return {
+      name: pick(NAMES),
+      species: pick(SPECIES),
+      hat: pick(["none","none","top","cap","bow"]),
+      shades: chance(.45),
+      bowtie: chance(.45),
+      spots: Math.floor(Math.random()*6),
+      wings: chance(.45),
+      tache: chance(.4),
+      boots: chance(.45)
+    };
+  }
+
+  /* ---------------- state ---------------- */
+  var state = {
+    playing:false, paused:false, busy:false,
+    time:86, score:0, streak:0, bestStreak:0, hearts:3,
+    right:0, wrong:0, decisions:0, rule:null, ruleCount:1,
+    current:null, queue:[], timer:null, sound:true
+  };
+
+  function makeRule(count){
+    var chosen=[], usedKeys={};
+    var pool = RULES.slice();
+    while(chosen.length < count && pool.length){
+      var i = Math.floor(Math.random()*pool.length);
+      var r = pool.splice(i,1)[0];
+      if(usedKeys[r.key]) continue;
+      usedKeys[r.key]=true; chosen.push(r);
+    }
+    return chosen;
+  }
+  function passes(bug){
+    return state.rule.every(function(r){ return r.test(bug); });
+  }
+  function nextBug(){
+    var bug = randomBug();
+    if(chance(.5)){ state.rule.forEach(function(r){ r.force(bug); }); }
+    else { pick(state.rule).breakIt(bug); }
+    return bug;
+  }
+  function refillQueue(){
+    while(state.queue.length < 3) state.queue.push(nextBug());
+  }
+
+  /* ---------------- bug artwork (inline SVG) ---------------- */
+  function bugSVG(b){
+    var c = b.species.body, d = b.species.belly, s = "";
+    s += '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    /* wings */
+    if(b.wings){
+      s += '<ellipse cx="72" cy="150" rx="62" ry="30" fill="#cfe8ff" opacity="0.55" transform="rotate(-32 72 150)"/>';
+      s += '<ellipse cx="228" cy="150" rx="62" ry="30" fill="#cfe8ff" opacity="0.55" transform="rotate(32 228 150)"/>';
+    }
+    /* legs */
+    s += '<g stroke="#2b1745" stroke-width="7" stroke-linecap="round">';
+    s += '<line x1="105" y1="225" x2="72" y2="262"/><line x1="150" y1="238" x2="150" y2="272"/><line x1="195" y1="225" x2="228" y2="262"/>';
+    s += '</g>';
+    /* boots */
+    if(b.boots){
+      s += '<g fill="#c92f45"><rect x="50" y="256" width="38" height="18" rx="7"/><rect x="131" y="268" width="38" height="18" rx="7"/><rect x="212" y="256" width="38" height="18" rx="7"/></g>';
+    }
+    /* body */
+    s += '<ellipse cx="150" cy="185" rx="72" ry="66" fill="'+c+'"/>';
+    s += '<ellipse cx="150" cy="205" rx="44" ry="42" fill="'+d+'" opacity="0.55"/>';
+    /* spots */
+    var spotPos = [[112,160],[188,158],[128,205],[176,208],[150,140]];
+    for(var i=0;i<b.spots;i++){
+      s += '<circle cx="'+spotPos[i][0]+'" cy="'+spotPos[i][1]+'" r="11" fill="#2b1745" opacity="0.75"/>';
+    }
+    /* antennae */
+    s += '<g stroke="#2b1745" stroke-width="6" stroke-linecap="round" fill="none">';
+    s += '<path d="M128 78 Q105 40 82 34"/><path d="M172 78 Q195 40 218 34"/></g>';
+    s += '<circle cx="80" cy="33" r="10" fill="#e9a13b"/><circle cx="220" cy="33" r="10" fill="#e9a13b"/>';
+    /* head */
+    s += '<circle cx="150" cy="105" r="46" fill="'+c+'"/>';
+    /* cheeks + smile */
+    s += '<circle cx="120" cy="122" r="9" fill="#ff9db0" opacity="0.8"/><circle cx="180" cy="122" r="9" fill="#ff9db0" opacity="0.8"/>';
+    s += '<path d="M134 126 Q150 140 166 126" stroke="#2b1745" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    /* eyes or sunglasses */
+    if(b.shades){
+      s += '<g fill="#191024"><rect x="104" y="88" width="40" height="26" rx="9"/><rect x="156" y="88" width="40" height="26" rx="9"/><rect x="140" y="96" width="20" height="7"/></g>';
+      s += '<g stroke="#fff6e0" stroke-width="4" stroke-linecap="round" opacity="0.7"><line x1="112" y1="106" x2="126" y2="94"/><line x1="164" y1="106" x2="178" y2="94"/></g>';
+    } else {
+      s += '<circle cx="128" cy="100" r="11" fill="#fff"/><circle cx="172" cy="100" r="11" fill="#fff"/>';
+      s += '<circle cx="128" cy="102" r="6" fill="#191024"/><circle cx="172" cy="102" r="6" fill="#191024"/>';
+      s += '<circle cx="130" cy="99" r="2" fill="#fff"/><circle cx="174" cy="99" r="2" fill="#fff"/>';
+    }
+    /* moustache */
+    if(b.tache){
+      s += '<path d="M150 122 Q128 108 108 120 Q126 134 150 128 Q174 134 192 120 Q172 108 150 122Z" fill="#3a2410"/>';
+    }
+    /* hat */
+    if(b.hat==="top"){
+      s += '<rect x="112" y="8" width="76" height="58" rx="6" fill="#241233"/><rect x="112" y="50" width="76" height="14" fill="#c92f45"/><ellipse cx="150" cy="70" rx="58" ry="10" fill="#241233"/>';
+    } else if(b.hat==="cap"){
+      s += '<path d="M104 74 A48 40 0 0 1 196 74Z" fill="#1f8a5b"/><ellipse cx="196" cy="76" rx="30" ry="8" fill="#14663f"/><circle cx="150" cy="40" r="8" fill="#e9a13b"/>';
+    } else if(b.hat==="bow"){
+      s += '<g fill="#ff6b9d"><path d="M150 58 L112 38 L112 80Z"/><path d="M150 58 L188 38 L188 80Z"/><circle cx="150" cy="59" r="11" fill="#e0445c"/></g>';
+    }
+    /* bow tie */
+    if(b.bowtie){
+      s += '<g fill="#e9a13b"><path d="M150 152 L116 136 L116 168Z"/><path d="M150 152 L184 136 L184 168Z"/><circle cx="150" cy="152" r="9" fill="#c92f45"/></g>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function traitWords(b){
+    var t = [];
+    t.push(b.hat==="top" ? "Top hat" : b.hat==="cap" ? "Flat cap" : b.hat==="bow" ? "Big bow" : "No hat");
+    t.push(b.shades ? "Sunglasses" : "No sunglasses");
+    t.push(b.bowtie ? "Bow tie" : "No bow tie");
+    t.push(b.spots === 1 ? "1 spot" : b.spots + " spots");
+    t.push(b.wings ? "Wings out" : "Wings tucked away");
+    t.push(b.tache ? "Moustache" : "No moustache");
+    t.push(b.boots ? "Boots" : "Bare feet");
+    return t;
+  }
+
+  /* ---------------- sound ---------------- */
+  var audio = null;
+  function beep(freq, dur, type){
+    if(!state.sound) return;
+    try{
+      if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if(audio.state === "suspended") audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.14, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + dur);
+    }catch(e){ /* silence is fine */ }
+  }
+
+  /* ---------------- rendering ---------------- */
+  function renderRule(flash){
+    $("ruleList").innerHTML = state.rule.map(function(r){
+      return "<li>… " + r.text + "</li>";
+    }).join("");
+    if(flash){
+      var card = $("ruleCard");
+      card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+    }
+  }
+  function renderBug(){
+    var b = state.current;
+    $("bugName").textContent = b.name;
+    $("bugSpecies").textContent = b.species.name;
+    $("bugArt").innerHTML = bugSVG(b);
+    $("bugArt").setAttribute("aria-label",
+      b.name + " " + b.species.name + ": " + traitWords(b).join(", "));
+    $("bugTraits").innerHTML = traitWords(b).map(function(t){
+      return "<span>" + t + "</span>";
+    }).join("");
+    $("queueNames").innerHTML = state.queue.map(function(q){
+      return q.name + " " + q.species.name;
+    }).join("<br>");
+  }
+  function renderHUD(){
+    $("hudTime").textContent = Math.max(0, Math.ceil(state.time));
+    $("hudScore").textContent = state.score;
+    $("hudStreak").textContent = state.streak;
+    var h = "";
+    for(var i=0;i<3;i++) h += i < state.hearts ? "♥" : '<span class="lost">♥</span>';
+    $("hudHearts").innerHTML = h;
+    $("hudHearts").setAttribute("aria-label", state.hearts + " hearts left");
+    $("timeFill").style.width = (Math.max(0,state.time)/86*100) + "%";
+  }
+  function setVerdict(text, cls){
+    var v = $("verdict"); v.textContent = text; v.className = "verdict " + (cls||"");
+  }
+  function showStamp(text, good){
+    var st = $("stamp");
+    $("stampText").textContent = text;
+    st.className = "stamp " + (good ? "good" : "bad");
+    void st.offsetWidth;
+    st.classList.add("show");
+  }
+  function hideStamp(){ $("stamp").className = "stamp"; }
+
+  /* ---------------- game flow ---------------- */
+  var PRAISE_IN = ["In you go, lovely!","Mind the rope, superstar.","Bruno nods approvingly.","Straight to the front row!","The crowd goes mild with delight!"];
+  var PRAISE_86 = ["86! Not tonight, friend.","Stamped and sent home to bed.","The rope stays shut. 86!","Bruno approves. Out they go.","86'd, with love."];
+  var OOPS_IN = ["Oops — they didn't meet the dress code!","Bruno winces. That one should have been 86'd.","The management is writing that down…"];
+  var OOPS_86 = ["Oh no — that one should have been let in!","Bruno sighs. A perfectly dressed bug, 86'd.","The queue gasps. Wrong call!"];
+
+  function decide(admit){
+    if(!state.playing || state.paused || state.busy) return;
+    state.busy = true;
+    var shouldAdmit = passes(state.current);
+    var correct = (admit === shouldAdmit);
+    state.decisions++;
+
+    if(correct){
+      state.right++; state.streak++;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      var pts = 10 + Math.min(20, (state.streak-1)*2);
+      state.score += pts;
+      showStamp(admit ? "ADMITTED" : "86'D!", true);
+      setVerdict(pick(admit ? PRAISE_IN : PRAISE_86) + "  +" + pts + " points", "good");
+      beep(admit ? 660 : 520, .16, "triangle");
+      if(state.streak > 0 && state.streak % 5 === 0){
+        state.time = Math.min(86, state.time + 3);
+        setVerdict("Five in a row! Bruno grants you 3 extra seconds.  +" + pts + " points", "good");
+        beep(880, .22, "triangle");
+      }
+    } else {
+      state.wrong++; state.streak = 0; state.hearts--;
+      showStamp(admit ? "ADMITTED?!" : "86'D?!", false);
+      setVerdict(pick(admit ? OOPS_IN : OOPS_86), "bad");
+      beep(160, .3, "sawtooth");
+      var door = $("door");
+      door.classList.remove("shake"); void door.offsetWidth; door.classList.add("shake");
+    }
+    renderHUD();
+
+    setTimeout(function(){
+      hideStamp();
+      if(state.hearts <= 0){ endShift("hearts"); return; }
+      /* the management changes the rules every 7 decisions */
+      if(state.decisions % 7 === 0){
+        state.ruleCount = 2;
+        state.rule = makeRule(2);
+        state.queue = []; refillQueue();
+        renderRule(true);
+        setVerdict("New orders from the management — check the dress-code card!", "");
+        beep(440, .18, "square");
+      }
+      state.current = state.queue.shift();
+      refillQueue();
+      renderBug();
+      state.busy = false;
+    }, 750);
+  }
+
+  function tick(){
+    if(!state.playing || state.paused) return;
+    state.time -= 0.25;
+    if(state.time <= 10 && Math.ceil(state.time) !== Math.ceil(state.time + 0.25)) beep(980, .07, "sine");
+    if(state.time <= 0){ state.time = 0; renderHUD(); endShift("time"); return; }
+    renderHUD();
+  }
+
+  function startShift(){
+    state.playing = true; state.paused = false; state.busy = false;
+    state.time = 86; state.score = 0; state.streak = 0; state.bestStreak = 0;
+    state.hearts = 3; state.right = 0; state.wrong = 0; state.decisions = 0;
+    state.ruleCount = 1;
+    state.rule = makeRule(1);
+    state.queue = []; refillQueue();
+    state.current = state.queue.shift(); refillQueue();
+    $("startOverlay").hidden = true;
+    $("endOverlay").hidden = true;
+    $("btnPause").textContent = "⏸ Pause";
+    hideStamp(); setVerdict("First bug at the rope — your call, doorkeeper.", "");
+    renderRule(false); renderBug(); renderHUD();
+    clearInterval(state.timer);
+    state.timer = setInterval(tick, 250);
+    beep(523, .15, "triangle");
+  }
+
+  function endShift(reason){
+    state.playing = false;
+    clearInterval(state.timer);
+    var rating, line;
+    if(state.score >= 320){ rating = "Head Bouncer of the Hedgerow!"; line = "Bruno hands you his stamp, his rope, and a small round of applause."; }
+    else if(state.score >= 220){ rating = "A very fine doorkeeper"; line = "The stage door has rarely been in safer antennae."; }
+    else if(state.score >= 130){ rating = "Solid work on the rope"; line = "A few slipped past, but the show went on beautifully."; }
+    else if(state.score >= 60){ rating = "A gentle-hearted bouncer"; line = "Bruno says kindness is lovely — but check the card next time."; }
+    else { rating = "The rope wins this round"; line = "Never mind. The queue forgives you, and so does Bruno."; }
+    if(reason === "hearts") line = "Three wrong calls, so Bruno takes the rope back. " + line;
+    $("endTitle").textContent = reason === "hearts" ? "Bruno takes the rope!" : "Shift over!";
+    $("endRating").textContent = rating;
+    $("endScore").textContent = state.score;
+    $("endRight").textContent = state.right;
+    $("endWrong").textContent = state.wrong;
+    $("endBest").textContent = state.bestStreak;
+    $("endLine").textContent = line;
+    $("endOverlay").hidden = false;
+    beep(392, .25, "triangle");
+    setTimeout(function(){ beep(523, .3, "triangle"); }, 200);
+  }
+
+  /* ---------------- controls ---------------- */
+  $("btnAdmit").addEventListener("click", function(){ decide(true); });
+  $("btn86").addEventListener("click", function(){ decide(false); });
+  $("btnStart").addEventListener("click", startShift);
+  $("btnAgain").addEventListener("click", startShift);
+  $("btnPause").addEventListener("click", function(){
+    if(!state.playing) return;
+    state.paused = !state.paused;
+    this.textContent = state.paused ? "▶ Resume" : "⏸ Pause";
+    setVerdict(state.paused ? "Paused. The queue waits politely." : "Back to work — eyes on the card!", "");
+  });
+  $("btnSound").addEventListener("click", function(){
+    state.sound = !state.sound;
+    this.textContent = state.sound ? "🔊 Sound on" : "🔇 Sound off";
+    this.setAttribute("aria-pressed", state.sound ? "true" : "false");
+    if(state.sound) beep(660, .12, "triangle");
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "a" || e.key === "A" || e.key === "ArrowRight"){ decide(true); }
+    else if(e.key === "x" || e.key === "X" || e.key === "ArrowLeft"){ decide(false); }
+    else if(e.key === " " && !state.playing){
+      e.preventDefault(); startShift();
+    }
+  });
+
+  /* a bug waits at the rope behind the start panel, so the door
+     is never empty */
+  state.rule = makeRule(1);
+  state.queue = []; refillQueue();
+  state.current = state.queue.shift(); refillQueue();
+  renderRule(false); renderBug(); renderHUD();
+})();
+</script>
+</body>
+</html>

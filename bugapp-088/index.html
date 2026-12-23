@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-088 — 88 Keys in the Hedgerow</title>
+<style>
+  :root{
+    --bg:#e9f3df; --panel:#f7fbf0; --ink:#1d3319; --muted:#4c6547;
+    --leaf:#2e7d32; --leaf-dark:#1b4d20; --accent:#c62828; --gold:#e6a817;
+    --key-white:#fffdf4; --key-white-edge:#cbbf9e; --key-black:#22251f;
+    --shadow:0 6px 18px rgba(27,77,32,.18); --line:#b9d2a4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101c10; --panel:#1a2b18; --ink:#e8f3df; --muted:#a9c49b;
+      --leaf:#66bb6a; --leaf-dark:#a5d6a7; --accent:#ef5350; --gold:#ffca28;
+      --key-white:#f4efdd; --key-white-edge:#8f8465; --key-black:#14160f;
+      --shadow:0 6px 18px rgba(0,0,0,.5); --line:#33502e;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Verdana,Geneva,Tahoma,sans-serif; font-size:19px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:20px 16px 36px}
+  .chip{
+    display:inline-block;background:var(--leaf-dark);color:var(--bg);
+    font-weight:bold;letter-spacing:.08em;padding:5px 14px;border-radius:999px;font-size:16px;
+  }
+  @media (prefers-color-scheme: dark){.chip{background:var(--leaf);color:#101c10}}
+  h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,7vw,54px);margin:10px 0 4px;line-height:1.1}
+  h1 .num{color:var(--accent)}
+  .sub{font-size:clamp(19px,3.5vw,23px);color:var(--muted);margin:0 0 18px}
+  .motto{font-family:Georgia,serif;font-style:italic;font-weight:bold;color:var(--leaf-dark);font-size:22px}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin:16px 0}
+  /* scoreboard */
+  .scores{display:flex;flex-wrap:wrap;gap:12px}
+  .score{flex:1 1 140px;text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 6px}
+  .score .v{font-size:36px;font-weight:bold;line-height:1.1}
+  .score .k{font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  /* full 88 strip */
+  .strip-label{font-size:17px;color:var(--muted);margin:0 0 6px}
+  .strip{position:relative;height:54px;background:var(--key-black);border-radius:8px;overflow:hidden;border:2px solid var(--key-black)}
+  .strip .sw{position:absolute;top:0;bottom:0;background:var(--key-white);border-right:1px solid var(--key-white-edge)}
+  .strip .sb{position:absolute;top:0;height:60%;background:var(--key-black);z-index:2;border-radius:0 0 2px 2px}
+  .strip .window{position:absolute;top:0;bottom:0;border:3px solid var(--accent);border-radius:6px;z-index:3;pointer-events:none;transition:left .3s ease,width .3s ease}
+  /* message + progress */
+  #message{font-size:clamp(21px,4.5vw,27px);font-weight:bold;min-height:1.5em;margin:6px 0}
+  .dots{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px;min-height:22px}
+  .dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--leaf);background:transparent}
+  .dot.done{background:var(--gold);border-color:var(--gold)}
+  .dot.next{border-color:var(--accent)}
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+  button{
+    font:inherit;font-weight:bold;cursor:pointer;border-radius:14px;
+    min-height:56px;padding:12px 20px;border:3px solid var(--leaf-dark);
+    background:var(--leaf);color:#fff;font-size:20px;
+  }
+  @media (prefers-color-scheme: dark){button{color:#101c10}}
+  button.secondary{background:var(--panel);color:var(--ink);border-color:var(--leaf)}
+  button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2b2100}
+  button:disabled{opacity:.45;cursor:default}
+  button:focus-visible,.key:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+  .octave-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 2px}
+  .octave-row .where{font-size:19px;font-weight:bold}
+  /* piano */
+  .piano-wrap{position:relative;margin-top:64px}
+  #bug{
+    position:absolute;bottom:100%;left:6%;width:56px;height:56px;margin-bottom:2px;
+    transform:translateX(-50%);transition:left .22s ease;z-index:5;pointer-events:none;
+  }
+  #bug.hop{animation:hop .28s ease}
+  @keyframes hop{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-26px) rotate(-6deg)}100%{transform:translateX(-50%) translateY(0)}}
+  @media (prefers-reduced-motion: reduce){#bug{transition:none}#bug.hop{animation:none}}
+  .piano{position:relative;display:flex;height:clamp(210px,42vw,300px);border:3px solid var(--key-black);border-radius:0 0 14px 14px;overflow:hidden;background:var(--key-black)}
+  .key{cursor:pointer;border:none;padding:0;margin:0;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .key.white{
+    flex:1 1 0;background:linear-gradient(var(--key-white),#efe6cc);color:#5a5138;
+    border-right:1px solid var(--key-white-edge);display:flex;align-items:flex-end;justify-content:center;
+    padding-bottom:12px;font-size:19px;font-weight:bold;min-height:0;border-radius:0;
+  }
+  .key.white:last-child{border-right:none}
+  .key.black{
+    position:absolute;top:0;height:60%;width:7.5%;transform:translateX(-50%);z-index:3;
+    background:linear-gradient(#3a3e33,var(--key-black));color:#cfd4c2;border-radius:0 0 8px 8px;
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-size:15px;font-weight:bold;min-height:0;
+  }
+  .key.playing{background:var(--gold)!important;color:#2b2100!important}
+  .key.good{background:#8bc34a!important;color:#17300f!important}
+  .key.bad{background:var(--accent)!important;color:#fff!important}
+  .hint{color:var(--muted);font-size:17px}
+  kbd{background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:6px;padding:0 7px;font-family:inherit;font-weight:bold}
+  footer{margin-top:26px;color:var(--muted);font-size:16px;border-top:2px solid var(--line);padding-top:14px}
+  footer a{color:var(--leaf-dark);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+  <span class="chip">BUGAPP-088</span>
+  <h1><span class="num">88</span> Keys in the Hedgerow</h1>
+  <p class="sub">A piano has eighty-eight keys — and Dot the ladybird wants to hop on every one. Hear her tune, then hop it back note for note. <span class="motto">Bugs are free !!!</span></p>
+
+  <section class="panel" aria-label="The whole piano">
+    <p class="strip-label">The whole piano — all <strong>88 keys</strong>, from the lowest A to the highest C. The red frame is the octave Dot is standing on.</p>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="octave-row">
+      <button type="button" class="secondary" id="octDown" aria-label="Move one octave lower">◀ Lower</button>
+      <span class="where" id="where" aria-live="polite"></span>
+      <button type="button" class="secondary" id="octUp" aria-label="Move one octave higher">Higher ▶</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Game">
+    <div class="scores">
+      <div class="score"><div class="v" id="score">0</div><div class="k">Score</div></div>
+      <div class="score"><div class="v" id="tuneNo">1</div><div class="k">Tune</div></div>
+      <div class="score"><div class="v"><span id="hopped">0</span>/88</div><div class="k">Notes hopped</div></div>
+    </div>
+    <p id="message" aria-live="polite">Press “Hear the tune” and listen to Dot hop.</p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="controls">
+      <button type="button" id="hear">▶ Hear the tune</button>
+      <button type="button" class="secondary" id="newTune">New tune</button>
+      <button type="button" class="secondary" id="freePlay" aria-pressed="false">Free play</button>
+    </div>
+
+    <div class="piano-wrap">
+      <svg id="bug" viewBox="0 0 100 100" aria-hidden="true">
+        <line x1="38" y1="22" x2="26" y2="6" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+        <line x1="62" y1="22" x2="74" y2="6" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="24" cy="6" r="6" fill="#222"/><circle cx="76" cy="6" r="6" fill="#222"/>
+        <ellipse cx="50" cy="58" rx="40" ry="36" fill="#c62828"/>
+        <line x1="50" y1="24" x2="50" y2="94" stroke="#222" stroke-width="5"/>
+        <circle cx="50" cy="30" r="15" fill="#222"/>
+        <circle cx="44" cy="27" r="3.5" fill="#fff"/><circle cx="56" cy="27" r="3.5" fill="#fff"/>
+        <circle cx="30" cy="52" r="7" fill="#222"/><circle cx="70" cy="52" r="7" fill="#222"/>
+        <circle cx="32" cy="76" r="6" fill="#222"/><circle cx="68" cy="76" r="6" fill="#222"/>
+      </svg>
+      <div class="piano" id="piano" role="group" aria-label="Piano keys, one octave"></div>
+    </div>
+    <p class="hint">Tap the keys, or play with your computer keyboard: <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd> — white and black keys together, just like a real piano. <kbd>Z</kbd> and <kbd>X</kbd> hop Dot down and up an octave.</p>
+  </section>
+
+  <footer>
+    <p><strong>BUGAPP-088</strong> · Bugs are free !!! · Source code available under the Apache-2.0 licence in
+    <a href="https://github.com/bugworldorg/bugapps" target="_blank" rel="noopener">bugworldorg/bugapps</a> on GitHub — download the app, download the source that makes it run.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  // One playable octave: semitone offsets from C, with names + computer keys.
+  var NOTES = [
+    {semi:0,  name:"C",  kb:"a", black:false},
+    {semi:1,  name:"C♯", kb:"w", black:true,  after:0},
+    {semi:2,  name:"D",  kb:"s", black:false},
+    {semi:3,  name:"D♯", kb:"e", black:true,  after:1},
+    {semi:4,  name:"E",  kb:"d", black:false},
+    {semi:5,  name:"F",  kb:"f", black:false},
+    {semi:6,  name:"F♯", kb:"t", black:true,  after:3},
+    {semi:7,  name:"G",  kb:"g", black:false},
+    {semi:8,  name:"G♯", kb:"y", black:true,  after:4},
+    {semi:9,  name:"A",  kb:"h", black:false},
+    {semi:10, name:"A♯", kb:"u", black:true,  after:5},
+    {semi:11, name:"B",  kb:"j", black:false},
+    {semi:12, name:"C",  kb:"k", black:false}
+  ];
+  // Hedgerow tunes as semitone offsets; each round takes more of the tune.
+  var TUNES = [
+    {title:"The Ladybird Waltz", notes:[0,4,7,12,7,4,5,4,2,0]},
+    {title:"Dew on the Bramble", notes:[7,9,12,9,7,5,4,2,4,0]},
+    {title:"Frank the Beetle's Bookshop Bell", notes:[12,7,9,7,5,7,4,5,2,0]},
+    {title:"Hedgerow Rain", notes:[4,4,5,7,7,5,4,2,0,0]},
+    {title:"Dot Hops Home", notes:[0,2,4,5,7,9,11,12,11,9]}
+  ];
+  var octave = 4;              // C4 = middle C, key 40 of 88
+  var MIN_OCT = 1, MAX_OCT = 7; // C1..C7 starts; top window ends on C8, key 88
+  var score = 0, hopped = 0, tuneIndex = 0, tuneLength = 4;
+  var sequence = [], progress = 0, listening = false, free = false, started = false;
+
+  var piano = document.getElementById("piano");
+  var bug = document.getElementById("bug");
+  var msg = document.getElementById("message");
+  var dotsEl = document.getElementById("dots");
+  var keyEls = {}; // semi -> button
+
+  // ---- build playable keys ----
+  var whiteCount = 8;
+  NOTES.forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "key " + (n.black ? "black" : "white");
+    b.textContent = n.name;
+    b.setAttribute("aria-label", "Play " + n.name);
+    if (n.black) b.style.left = ((n.after + 1) / whiteCount * 100) + "%";
+    b.addEventListener("pointerdown", function(ev){ ev.preventDefault(); press(n.semi, true); });
+    piano.appendChild(b);
+    keyEls[n.semi] = b;
+  });
+
+  // ---- build the full 88-key strip (MIDI 21..108) ----
+  var strip = document.getElementById("strip");
+  var whiteTotal = 52, whiteSeen = 0, whiteIndexOfMidi = {};
+  var m, pc;
+  for (m = 21; m <= 108; m++){
+    pc = m % 12;
+    if ([0,2,4,5,7,9,11].indexOf(pc) !== -1){ whiteIndexOfMidi[m] = whiteSeen; whiteSeen++; }
+  }
+  for (m = 21; m <= 108; m++){
+    pc = m % 12;
+    var d = document.createElement("div");
+    if (whiteIndexOfMidi[m] !== undefined){
+      d.className = "sw";
+      d.style.left = (whiteIndexOfMidi[m] / whiteTotal * 100) + "%";
+      d.style.width = (100 / whiteTotal) + "%";
+    } else {
+      d.className = "sb";
+      // black key sits on the boundary after the previous white key
+      d.style.left = ((whiteIndexOfMidi[m - 1] + 1) / whiteTotal * 100 - 0.55) + "%";
+      d.style.width = "1.1%";
+    }
+    strip.appendChild(d);
+  }
+  var win = document.createElement("div");
+  win.className = "window";
+  strip.appendChild(win);
+
+  function midiOf(semi){ return (octave + 1) * 12 + semi; } // C4 = 60
+  function keyNumber(midi){ return midi - 20; }              // A0(21) = key 1, C8(108) = key 88
+
+  function updateOctave(){
+    var lo = midiOf(0), hi = midiOf(12);
+    document.getElementById("where").textContent =
+      "Keys " + keyNumber(lo) + "–" + keyNumber(hi) + " of 88 · C" + octave + " to C" + (octave + 1) +
+      (octave === 4 ? " (middle C)" : "");
+    var leftW = whiteIndexOfMidi[lo], rightW = whiteIndexOfMidi[hi];
+    win.style.left = (leftW / whiteTotal * 100) + "%";
+    win.style.width = ((rightW - leftW + 1) / whiteTotal * 100) + "%";
+    document.getElementById("octDown").disabled = octave <= MIN_OCT;
+    document.getElementById("octUp").disabled = octave >= MAX_OCT;
+  }
+
+  // ---- sound: a small piano-ish synth ----
+  var ctx = null;
+  function audio(){
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function playTone(semi, when){
+    var ac = audio();
+    var freq = 440 * Math.pow(2, (midiOf(semi) - 69) / 12);
+    var t = when || ac.currentTime;
+    var gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    gain.connect(ac.destination);
+    [[1, 1], [2, 0.45], [3, 0.18], [4, 0.07]].forEach(function(h){
+      var o = ac.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = freq * h[0];
+      var g = ac.createGain(); g.gain.value = h[1];
+      o.connect(g); g.connect(gain);
+      o.start(t); o.stop(t + 1.7);
+    });
+  }
+
+  function hopBug(semi){
+    var el = keyEls[semi];
+    var wrap = piano.parentElement;
+    var x = el.offsetLeft + el.offsetWidth / 2;
+    bug.style.left = (x / wrap.offsetWidth * 100) + "%";
+    bug.classList.remove("hop");
+    void bug.offsetWidth;
+    bug.classList.add("hop");
+  }
+  function flash(semi, cls, ms){
+    var el = keyEls[semi];
+    el.classList.add(cls);
+    setTimeout(function(){ el.classList.remove(cls); }, ms || 420);
+  }
+  function setScore(){
+    document.getElementById("score").textContent = score;
+    document.getElementById("hopped").textContent = Math.min(hopped, 88);
+    document.getElementById("tuneNo").textContent = tuneIndex + 1;
+  }
+  function drawDots(){
+    dotsEl.innerHTML = "";
+    if (free) return;
+    sequence.forEach(function(_, i){
+      var d = document.createElement("span");
+      d.className = "dot" + (i < progress ? " done" : (i === progress && started ? " next" : ""));
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function loadTune(){
+    var tune = TUNES[tuneIndex % TUNES.length];
+    sequence = tune.notes.slice(0, tuneLength);
+    progress = 0; started = false;
+    msg.textContent = "Tune " + (tuneIndex + 1) + ": “" + tune.title + "” — " + sequence.length + " notes. Press “Hear the tune”.";
+    drawDots(); setScore();
+  }
+
+  function hearTune(){
+    if (listening) return;
+    listening = true; started = true; progress = 0; drawDots();
+    msg.textContent = "Listen… Dot is hopping the tune.";
+    var ac = audio(), start = ac.currentTime + 0.15, step = 0.55;
+    sequence.forEach(function(semi, i){
+      playTone(semi, start + i * step);
+      setTimeout(function(){ flash(semi, "playing", 460); hopBug(semi); }, (start - ac.currentTime + i * step) * 1000);
+    });
+    setTimeout(function(){
+      listening = false;
+      msg.textContent = "Your turn — hop the same " + sequence.length + " notes back.";
+      drawDots();
+    }, (start - ac.currentTime + sequence.length * step) * 1000 + 150);
+  }
+
+  function press(semi, byPlayer){
+    playTone(semi);
+    hopBug(semi);
+    flash(semi, "playing", 320);
+    if (!byPlayer || listening) return;
+    hopped++;
+    if (hopped === 88) msg.textContent = "Eighty-eight notes hopped — one for every key on the piano. Dot is delighted!";
+    if (free){ setScore(); return; }
+    if (!started){
+      msg.textContent = "Lovely note — but press “Hear the tune” first, then copy Dot.";
+      setScore(); return;
+    }
+    if (semi === sequence[progress]){
+      progress++; score += 10;
+      flash(semi, "good", 420);
+      if (progress >= sequence.length){
+        var bonus = sequence.length * 5;
+        score += bonus;
+        msg.textContent = "Tune complete! +" + bonus + " bonus. Dot takes a bow. 🎉";
+        started = false;
+        tuneIndex++;
+        tuneLength = Math.min(4 + Math.floor(tuneIndex / 1), 10);
+        setScore(); drawDots();
+        setTimeout(function(){ if (!free) loadTune(); }, 1600);
+      } else {
+        msg.textContent = "Yes! " + progress + " of " + sequence.length + " — keep hopping.";
+        drawDots();
+      }
+    } else {
+      flash(semi, "bad", 500);
+      score = Math.max(0, score - 5);
+      progress = 0;
+      msg.textContent = "Ooh, a wobbly hop — that note isn't in the tune there. Back to the start: press “Hear the tune” to listen again.";
+      drawDots();
+    }
+    setScore();
+  }
+
+  document.getElementById("hear").addEventListener("click", function(){
+    if (free){ setFree(false); }
+    hearTune();
+  });
+  document.getElementById("newTune").addEventListener("click", function(){
+    if (listening) return;
+    tuneIndex++; tuneLength = 4;
+    if (free) setFree(false);
+    loadTune();
+  });
+  var freeBtn = document.getElementById("freePlay");
+  function setFree(on){
+    free = on;
+    freeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on){
+      msg.textContent = "Free play — hop anywhere on the eighty-eight keys. Dot follows you.";
+      dotsEl.innerHTML = "";
+    } else {
+      loadTune();
+    }
+  }
+  freeBtn.addEventListener("click", function(){ setFree(!free); });
+
+  document.getElementById("octDown").addEventListener("click", function(){
+    if (octave > MIN_OCT){ octave--; updateOctave(); press(0, false); }
+  });
+  document.getElementById("octUp").addEventListener("click", function(){
+    if (octave < MAX_OCT){ octave++; updateOctave(); press(0, false); }
+  });
+
+  var kbMap = {};
+  NOTES.forEach(function(n){ kbMap[n.kb] = n.semi; });
+  document.addEventListener("keydown", function(ev){
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
+    var k = ev.key.toLowerCase();
+    if (k === "z"){ document.getElementById("octDown").click(); return; }
+    if (k === "x"){ document.getElementById("octUp").click(); return; }
+    if (k in kbMap) press(kbMap[k], true);
+  });
+
+  updateOctave();
+  loadTune();
+  hopBug(0);
+})();
+</script>
+</body>
+</html>

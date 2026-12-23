@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-024 — The 24-Hour Bug Diner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Nunito:wght@400;700;800;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page:#10181f; --ink:#f4ead8; --muted:#b9c4c9;
+    --teal:#0e3a3f; --teal2:#12545c; --cream:#f7ecd2; --red:#d64541; --pink:#ff6b9d;
+    --amber:#ffb347; --counter:#8c3b2e; --ticket:#fff8e6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --page:#dfe9e6; --ink:#17323a; --muted:#4c626b; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; background:var(--page); color:var(--ink);
+    min-height:100vh; padding:14px 12px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background-image:radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255,107,157,.14), transparent 60%);
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.25rem}
+  button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:980px;margin:0 auto}
+
+  /* ---------- neon sign ---------- */
+  .sign{text-align:center;padding:6px 0 2px}
+  .sign .app-no{font-weight:900;letter-spacing:.35em;font-size:.72rem;color:var(--muted);text-transform:uppercase}
+  .neon{
+    font-family:"Monoton",cursive;font-weight:400;line-height:1.05;margin:.12em 0 0;
+    font-size:clamp(2rem,7.5vw,3.6rem);color:#ffd7e8;
+    text-shadow:0 0 6px #ff6b9d,0 0 18px #ff6b9d,0 0 42px #e84393,0 0 70px rgba(232,67,147,.55);
+  }
+  .neon .flicker{animation:flick 4.2s infinite}
+  @keyframes flick{0%,6%,8%,100%{opacity:1}7%{opacity:.25}54%,56%{opacity:1}55%{opacity:.4}}
+  .open-line{
+    display:inline-block;margin-top:8px;padding:4px 18px;border:2px solid #7ef0d4;border-radius:999px;
+    color:#c9fff2;font-weight:900;letter-spacing:.28em;font-size:.78rem;text-transform:uppercase;
+    text-shadow:0 0 8px #2ee6b8,0 0 22px rgba(46,230,184,.7);box-shadow:0 0 14px rgba(46,230,184,.35),inset 0 0 10px rgba(46,230,184,.25);
+    background:rgba(10,40,38,.55);
+  }
+  .tagline{color:var(--muted);font-weight:700;margin:10px auto 0;max-width:34rem;font-size:.98rem}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 12px}
+  .hud .chip{
+    background:var(--teal);color:var(--cream);border:2px solid rgba(247,236,210,.25);border-radius:14px;
+    padding:6px 14px;font-weight:800;font-size:.92rem;display:flex;align-items:center;gap:7px;min-height:40px;
+  }
+  .hud .chip b{font-size:1.05rem;color:var(--amber)}
+  .hud button.chip{color:var(--cream)}
+  .hud button.chip:hover{background:var(--teal2)}
+
+  /* ---------- diner scene ---------- */
+  .scene{
+    position:relative;border-radius:22px;overflow:hidden;border:3px solid rgba(0,0,0,.35);
+    box-shadow:0 18px 44px rgba(0,0,0,.45);background:var(--teal);
+  }
+  .window{
+    position:relative;height:190px;overflow:hidden;
+    background:linear-gradient(#0b1026,#1b2a4a);
+    transition:background 1.2s ease;
+    border-bottom:10px solid #5d2a20;
+  }
+  .window::before,.window::after{content:"";position:absolute;top:0;bottom:0;width:8px;background:#5d2a20;z-index:3}
+  .window::before{left:33.3%}.window::after{left:66.6%}
+  .sky-body{position:absolute;width:52px;height:52px;border-radius:50%;z-index:1;transition:left 1.2s ease,top 1.2s ease,background .6s,box-shadow .6s}
+  .hill{position:absolute;left:-10%;right:-10%;bottom:-46px;height:110px;border-radius:50% 50% 0 0;background:rgba(16,52,40,.85);z-index:2}
+  .hill.h2{left:38%;right:-30%;bottom:-58px;background:rgba(10,38,30,.9)}
+  .stars{position:absolute;inset:0;z-index:0;transition:opacity 1.2s}
+  .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.85}
+  .clock{
+    position:absolute;top:14px;right:16px;z-index:4;width:92px;height:92px;border-radius:50%;
+    background:var(--cream);border:6px solid var(--red);box-shadow:0 6px 16px rgba(0,0,0,.4);
+  }
+  .clock .hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:4px;transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+  .clock .hour-hand{width:6px;height:26px;margin-left:-3px;background:#17323a}
+  .clock .min-hand{width:4px;height:36px;margin-left:-2px;background:#17323a}
+  .clock .pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--red)}
+  .clock .tick{position:absolute;left:50%;top:50%;width:3px;height:8px;margin-left:-1.5px;background:#17323a;border-radius:2px;transform-origin:50% 0}
+  .hour-label{
+    position:absolute;top:16px;left:16px;z-index:4;background:rgba(8,26,30,.72);color:var(--cream);
+    border-radius:12px;padding:7px 13px;font-weight:900;letter-spacing:.06em;font-size:1rem;
+  }
+  .hour-label small{display:block;font-weight:700;color:#9fd8cf;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+
+  .counter-zone{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;
+    background:linear-gradient(#14555f,#0e3a3f);
+  }
+  .customer-side{position:relative;padding:18px 10px 0;text-align:center;min-height:252px}
+  .bug-stage{height:168px;display:flex;align-items:flex-end;justify-content:center}
+  .bug-stage svg{width:190px;height:168px;overflow:visible}
+  .bug-bob{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bug-happy{animation:happy .55s ease-in-out 2}
+  @keyframes happy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-16px) rotate(-4deg)}60%{transform:translateY(-4px) rotate(4deg)}}
+  .bug-leave{animation:leave .8s ease-in forwards}
+  @keyframes leave{to{transform:translateX(-130%) rotate(-8deg);opacity:0}}
+  .cust-name{font-weight:900;font-size:1.12rem;color:var(--cream);margin-top:2px}
+  .cust-quip{color:#bfe3da;font-weight:700;font-size:.9rem;min-height:2.4em;max-width:19rem;margin:2px auto 0}
+  .stools{display:flex;justify-content:center;gap:56px;padding:2px 0 0}
+  .stool{width:54px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 4px 0 #9c2b28,0 14px 0 -6px #cfd8dc}
+  .counter-bar{height:26px;background:repeating-linear-gradient(90deg,#a34a38 0 46px,#8c3b2e 46px 92px);border-top:5px solid #e8dcc0;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+
+  .ticket-side{padding:18px 18px 14px;display:flex;flex-direction:column;align-items:center}
+  .ticket{
+    background:var(--ticket);color:#3a2e1c;width:min(320px,100%);border-radius:6px;padding:14px 16px 12px;
+    font-family:"Special Elite",monospace;transform:rotate(1.2deg);position:relative;
+    box-shadow:0 10px 22px rgba(0,0,0,.35);
+  }
+  .ticket::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff9db8,#d64541 65%);box-shadow:0 3px 5px rgba(0,0,0,.4)}
+  .ticket .t-head{display:flex;justify-content:space-between;font-size:.78rem;border-bottom:2px dashed #c9b98f;padding-bottom:6px}
+  .ticket .dish{font-size:1.22rem;margin:9px 0 3px;line-height:1.15}
+  .ticket .build-label{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#8a7648}
+  .seq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;padding:0;list-style:none}
+  .seq li{
+    display:flex;align-items:center;gap:5px;border:2px solid #d8c79c;border-radius:999px;padding:3px 10px 3px 5px;
+    font-size:.82rem;background:#fffdf4;transition:all .25s;
+  }
+  .seq li svg{width:20px;height:20px}
+  .seq li.next{border-color:var(--red);box-shadow:0 0 0 3px rgba(214,69,65,.25);transform:scale(1.06)}
+  .seq li.done{background:#dff3d8;border-color:#7cb668;color:#4a7a3a;text-decoration:line-through}
+  .patience{width:min(320px,100%);margin-top:14px}
+  .patience .p-label{display:flex;justify-content:space-between;color:#bfe3da;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+  .p-track{height:14px;border-radius:999px;background:rgba(0,0,0,.4);overflow:hidden;border:2px solid rgba(247,236,210,.35)}
+  .p-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2ee6b8,#a8e063);transition:width .12s linear}
+  .p-fill.low{background:linear-gradient(90deg,#d64541,#ffb347)}
+
+  /* ---------- kitchen ---------- */
+  .kitchen{
+    display:grid;grid-template-columns:230px 1fr;gap:16px;margin-top:16px;align-items:stretch;
+  }
+  .plate-card{
+    background:var(--teal);border:2px solid rgba(247,236,210,.22);border-radius:20px;padding:14px;text-align:center;color:var(--cream);
+  }
+  .plate-card h2{margin:0 0 4px;font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:#9fd8cf}
+  .plate{position:relative;width:168px;height:168px;margin:8px auto 4px}
+  .plate .dish-base{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fffdf4 0 52%,#e9dfc6 53% 72%,#f7ecd2 73% 100%);box-shadow:0 12px 24px rgba(0,0,0,.4),inset 0 -6px 14px rgba(0,0,0,.12)}
+  .plate.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-2deg)}75%{transform:translateX(7px) rotate(2deg)}}
+  .plate .on-plate{position:absolute;width:52px;height:52px;margin:-26px;animation:drop .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes drop{from{transform:translateY(-46px) scale(1.35);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+  .plate-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a08c5f;font-weight:800;font-size:.85rem;padding:0 34px}
+  .plate-note{font-size:.85rem;color:#bfe3da;font-weight:700;min-height:1.3em;margin:4px 0 0}
+
+  .pantry{background:var(--teal);border:2px solid rgba(247,236,210,.22);border-radius:20px;padding:14px;color:var(--cream)}
+  .pantry h2{margin:0 0 10px;font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:#9fd8cf;text-align:center}
+  .ing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ing{
+    border:3px solid rgba(247,236,210,.25);background:linear-gradient(#fdf6e0,#f1e3bd);color:#3a2e1c;
+    border-radius:16px;padding:10px 6px 8px;font-weight:900;font-size:.95rem;display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:transform .12s,border-color .12s;min-height:96px;
+  }
+  .ing svg{width:46px;height:46px;pointer-events:none}
+  .ing .key{font-size:.68rem;font-weight:800;color:#8a7648;letter-spacing:.1em}
+  .ing:hover{transform:translateY(-3px);border-color:var(--amber)}
+  .ing:active{transform:translateY(0) scale(.96)}
+  .ing:disabled{opacity:.45;cursor:default;transform:none}
+  .ing.flash-good{border-color:#57b24a;background:linear-gradient(#e8f7dd,#cdeedd)}
+  .ing.flash-bad{border-color:var(--red);background:linear-gradient(#fbe3e1,#f6cfc9)}
+
+  .floor{height:34px;margin-top:16px;border-radius:10px;
+    background:repeating-conic-gradient(#17323a 0% 25%,#f7ecd2 0% 50%) 0 0/44px 44px;opacity:.9;border:2px solid rgba(0,0,0,.3)}
+  .foot{text-align:center;color:var(--muted);font-weight:700;font-size:.88rem;margin:14px 0 0}
+  .foot .motto{color:var(--pink);font-weight:900}
+
+  /* floater + overlay */
+  .floater{position:absolute;z-index:6;font-weight:900;font-size:1.3rem;color:var(--amber);
+    text-shadow:0 2px 8px rgba(0,0,0,.6);animation:floatUp 1.15s ease-out forwards;pointer-events:none}
+  @keyframes floatUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-74px);opacity:0}}
+  .overlay{
+    position:fixed;inset:0;z-index:20;background:rgba(6,18,22,.78);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay[hidden]{display:none}
+  .card{
+    background:var(--teal);color:var(--cream);border:3px solid rgba(247,236,210,.3);border-radius:24px;
+    max-width:520px;width:100%;padding:26px 26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);
+    max-height:calc(100vh - 40px);overflow:auto;
+  }
+  .card h2{font-family:"Monoton",cursive;font-weight:400;color:#ffd7e8;margin:0 0 6px;font-size:1.9rem;line-height:1.15;
+    text-shadow:0 0 8px #ff6b9d,0 0 26px rgba(232,67,147,.7)}
+  .card p{font-weight:700;color:#d8ece6;line-height:1.5;margin:8px 0}
+  .card .rules{text-align:left;margin:14px auto;max-width:24rem;padding:0;list-style:none}
+  .card .rules li{margin:9px 0;padding-left:30px;position:relative;font-weight:700;color:#d8ece6;line-height:1.45}
+  .card .rules li::before{content:"";position:absolute;left:2px;top:5px;width:15px;height:15px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffe1a8,var(--amber) 70%)}
+  .big-btn{
+    background:var(--red);color:#fff;border:none;border-radius:999px;padding:14px 34px;font-size:1.12rem;font-weight:900;
+    letter-spacing:.04em;box-shadow:0 8px 0 #9c2b28,0 14px 26px rgba(0,0,0,.4);transition:transform .1s;margin-top:10px;min-height:54px;
+  }
+  .big-btn:hover{transform:translateY(-2px)} .big-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #9c2b28}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+  .stats div{background:rgba(0,0,0,.28);border-radius:14px;padding:12px 6px}
+  .stats b{display:block;font-size:1.55rem;color:var(--amber)}
+  .stats span{font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9fd8cf}
+  .rating{font-size:1.25rem;font-weight:900;color:#ffd7e8;margin-top:12px}
+
+  @media (max-width:680px){
+    .counter-zone{grid-template-columns:1fr}
+    .customer-side{min-height:0;padding-bottom:4px}
+    .bug-stage{height:140px}.bug-stage svg{width:160px;height:140px}
+    .cust-quip{min-height:0}
+    .kitchen{grid-template-columns:1fr}
+    .plate{width:140px;height:140px}
+    .window{height:150px}
+    .clock{width:74px;height:74px}
+    .ing{min-height:88px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bug-bob,.neon .flicker{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="sign">
+    <div class="app-no">Bugapp-024</div>
+    <h1 class="neon">The 24-Hour<br>Bug Din<span class="flicker">e</span>r</h1>
+    <div><span class="open-line">Open 24 Hours</span></div>
+    <p class="tagline">You are the cook at the Dewdrop Diner. Twenty-four customers, one for every hour from midnight to midnight. Build each order before their patience runs out.</p>
+  </header>
+
+  <div class="hud" aria-label="Shift progress">
+    <span class="chip">Hour <b id="hudHour">– / 24</b></span>
+    <span class="chip">Served <b id="hudServed">0</b></span>
+    <span class="chip">Tips <b id="hudTips">0</b> dew-drops</span>
+    <span class="chip">Streak <b id="hudStreak">0</b></span>
+    <button class="chip" id="pauseBtn" type="button" aria-pressed="false">Pause</button>
+    <button class="chip" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+  </div>
+
+  <section class="scene" id="scene" aria-label="The diner counter">
+    <div class="window" id="window">
+      <div class="stars" id="stars"></div>
+      <div class="sky-body" id="skyBody"></div>
+      <div class="hill"></div><div class="hill h2"></div>
+      <div class="hour-label"><small id="daypart">Midnight</small><span id="clockText">12:00 AM</span></div>
+      <div class="clock" aria-hidden="true">
+        <div class="hand hour-hand" id="hourHand"></div>
+        <div class="hand min-hand" id="minHand"></div>
+        <div class="pin"></div>
+      </div>
+    </div>
+
+    <div class="counter-zone">
+      <div class="customer-side">
+        <div class="bug-stage" id="bugStage"></div>
+        <div class="cust-name" id="custName">The counter is empty…</div>
+        <p class="cust-quip" id="custQuip">Flip the sign and start your shift.</p>
+        <div class="stools" aria-hidden="true"><div class="stool"></div><div class="stool"></div><div class="stool"></div></div>
+      </div>
+      <div class="ticket-side">
+        <div class="ticket" aria-label="Order ticket">
+          <div class="t-head"><span>DEWDROP DINER</span><span id="ticketNo">No. —</span></div>
+          <div class="dish" id="dishName">Awaiting first customer</div>
+          <div class="build-label">Build it in this order:</div>
+          <ul class="seq" id="seqList"></ul>
+        </div>
+        <div class="patience">
+          <div class="p-label"><span>Patience</span><span id="patienceSecs"></span></div>
+          <div class="p-track"><div class="p-fill" id="patienceFill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="counter-bar" aria-hidden="true"></div>
+  </section>
+
+  <section class="kitchen">
+    <div class="plate-card">
+      <h2>Your plate</h2>
+      <div class="plate" id="plate">
+        <div class="dish-base"></div>
+        <div class="plate-empty" id="plateEmpty">Tap ingredients to build the order</div>
+      </div>
+      <p class="plate-note" id="plateNote" aria-live="polite"></p>
+    </div>
+    <div class="pantry">
+      <h2>The pantry — tap in ticket order</h2>
+      <div class="ing-grid" id="ingGrid"></div>
+    </div>
+  </section>
+
+  <div class="floor" aria-hidden="true"></div>
+  <p class="foot">Keys 1–6 work too. Wrong ingredient? It costs a little patience, nothing more. <span class="motto">Bugs are free !!!</span></p>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="card" role="dialog" aria-labelledby="startTitle">
+    <h2 id="startTitle">Your shift starts<br>at midnight</h2>
+    <p>The Dewdrop Diner never closes, and neither do bug appetites. One customer every hour, right round the clock.</p>
+    <ul class="rules">
+      <li>Read the order ticket, then tap the pantry ingredients <b>in the same order</b> to build the plate.</li>
+      <li>Finish before the patience bar empties. Faster service earns bigger tips in dew-drops.</li>
+      <li>Orders grow longer and patience shorter as the day rolls on. Serve all 24 to become a legend of the late shift.</li>
+    </ul>
+    <button class="big-btn" id="startBtn" type="button">Start the shift</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="card" role="dialog" aria-labelledby="endTitle">
+    <h2 id="endTitle">Midnight again</h2>
+    <p id="endBlurb"></p>
+    <div class="stats">
+      <div><b id="endServed">0/24</b><span>Served</span></div>
+      <div><b id="endTips">0</b><span>Dew-drops</span></div>
+      <div><b id="endStreak">0</b><span>Best streak</span></div>
+    </div>
+    <p class="rating" id="endRating"></p>
+    <button class="big-btn" id="againBtn" type="button">Work another 24 hours</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- ingredients ---------------- */
+  var ING = [
+    { id:"leaf",  name:"Leaf",     svg:'<svg viewBox="0 0 48 48"><path d="M40 6C22 8 10 18 8 38c20-2 30-14 32-32Z" fill="#57b24a"/><path d="M12 36C20 26 28 18 37 11" stroke="#2e6b25" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
+    { id:"dew",   name:"Dewdrop",  svg:'<svg viewBox="0 0 48 48"><path d="M24 4C24 4 10 22 10 31a14 14 0 0 0 28 0C38 22 24 4 24 4Z" fill="#4db8e8"/><ellipse cx="18" cy="30" rx="4" ry="6" fill="#cdeffb" transform="rotate(-18 18 30)"/></svg>' },
+    { id:"honey", name:"Honey",    svg:'<svg viewBox="0 0 48 48"><path d="M10 16h28v6c0 3-3 4-3 8v6a8 8 0 0 1-16 0v-6c0-4-3-5-3-8Z" fill="#ffb347" transform="translate(0,2)"/><rect x="8" y="10" width="32" height="7" rx="3.5" fill="#e08a1e"/><path d="M24 30c0 5-3 6-3 9a3 3 0 0 0 6 0c0-3-3-4-3-9Z" fill="#ffd98a"/></svg>' },
+    { id:"berry", name:"Berry",    svg:'<svg viewBox="0 0 48 48"><circle cx="18" cy="30" r="11" fill="#7b4ba8"/><circle cx="31" cy="33" r="10" fill="#935fc4"/><circle cx="25" cy="20" r="10" fill="#a974d6"/><path d="M25 12c1-4 5-6 9-6-1 4-4 7-9 6Z" fill="#57b24a"/><circle cx="21" cy="17" r="2.6" fill="#e6d4ff"/></svg>' },
+    { id:"crumb", name:"Crumb",    svg:'<svg viewBox="0 0 48 48"><path d="M8 34 14 16l14-6 12 12-4 16-18 4Z" fill="#e0aa5e"/><path d="M14 16l10 8 16-2M24 24l-2 14" stroke="#b97f36" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="20" cy="18" r="2.2" fill="#8a5a1e"/><circle cx="31" cy="30" r="2.2" fill="#8a5a1e"/></svg>' },
+    { id:"petal", name:"Petal",    svg:'<svg viewBox="0 0 48 48"><path d="M24 4c8 8 12 16 9 26-2 8-9 13-9 13s-7-5-9-13C12 20 16 12 24 4Z" fill="#ff9db8"/><path d="M24 12v26" stroke="#e86a92" stroke-width="3" stroke-linecap="round"/></svg>' }
+  ];
+  var ingById = {};
+  ING.forEach(function(i){ ingById[i.id]=i; });
+
+  /* ---------------- customers: one per hour ---------------- */
+  // name, species, body colour, accent, pattern, quip
+  var CUSTOMERS = [
+    ["Mabel the Moth","moth","#c9a86a","#8a6a35","spots","Just flew in from the porch light. Starving."],
+    ["Inspector Earwig","earwig","#7a4a2b","#4c2c15","stripes","Working a case. Make it snappy, cook."],
+    ["Bram the Beetle","beetle","#3d5a80","#22354e","plain","Bouncer at the Toadstool Club. Off duty, hungry."],
+    ["Insomnia Ivy","cricket","#5da85d","#356b35","stripes","Third night awake. Feed me something soothing."],
+    ["Professor Pillbug","pillbug","#8d99ae","#5a6577","stripes","A pre-dawn snack aids the scholarly mind."],
+    ["Dawn Dana the Bee","bee","#f2c14e","#3a2e1c","stripes","First shift at the hive. Fuel me up!"],
+    ["Sergeant Ant","ant","#b5522f","#7a3319","plain","Breakfast patrol reporting for duty."],
+    ["Lola Ladybird","ladybird","#d64541","#2b2b2b","spots","Seven spots, zero breakfasts. Fix that, darling."],
+    ["Wally the Woodlouse","pillbug","#9a8c7a","#6b5f4d","stripes","Rolled all the way here. Literally."],
+    ["Gertie Grasshopper","grasshopper","#7cb668","#4a7a3a","plain","Hopped the hedge for your cooking."],
+    ["Sir Reginald Roach","beetle","#6b4a8a","#432c5c","spots","The usual, and do hurry — the drains await."],
+    ["Pippa the Butterfly","butterfly","#ff9db8","#e86a92","spots","Lunch with the daisies can wait. Yours is better."],
+    ["Big Bruno Beetle","beetle","#4a4a6b","#2b2b42","plain","Midday. Maximum appetite. Minimum patience."],
+    ["Sister Cicada","cicada","#a8b86b","#6b7a3d","stripes","I waited seventeen years. I can wait a little."],
+    ["Flash the Firefly","firefly","#e8d44d","#a8942a","plain","Saving my glow for tonight. Charge me up."],
+    ["Madame Mantid","mantis","#4a9a6b","#2b6b45","plain","I shall eat… elegantly. And quickly, please."],
+    ["Dusty the Damselfly","damselfly","#4db8e8","#2a7aa8","stripes","Tea-time over the pond, but I chose you."],
+    ["Old Cedric Centipede","centipede","#c47a3d","#8a5222","stripes","A hundred feet, all of them tapping."],
+    ["Vera the Velvet Ant","ant","#d6456b","#8a2b45","spots","Dinner rush. Impress me, sweetheart."],
+    ["Twilight Tom Moth","moth","#8a7ab8","#5a4a8a","spots","The lamps are coming on. So is my appetite."],
+    ["Nurse Nettle Aphid","aphid","#a8d86b","#6ba83d","plain","Long shift on the rose bush. Comfort food, please."],
+    ["Captain Cricket","cricket","#3d8a7a","#226355","stripes","Evening chorus in an hour. I sing better fed."],
+    ["Widow Wasp","wasp","#e8a83d","#3a2e1c","stripes","Nearly midnight. Make it worth the sting."],
+    ["The Night Watchman","beetle","#2b3a5c","#16223a","spots","Last round of the hedgerow. Then home to bed."]
+  ];
+  var DISHES = ["Moonlight Melt","Dewdrop Stack","Honeycomb Hash","Hedgerow Special","Midnight Munch","Petal Pancakes",
+    "Berry Bonanza","Crumb Crunch Platter","The Night Owl","Dawn Patrol Plate","Garden Gate Gumbo","Firefly Fry-Up",
+    "Toadstool Tower","Clover Club Sandwich","The Long Shift","Starlight Supper","Pondside Pie","Bramble Bake",
+    "The Full Hedgerow","Amber Ale Pie (no ale)","Dew & Crumb Duo","The Twenty-Four","Last Orders Lasagne","Diner Classic No. 24"];
+  var DAYPARTS = ["Midnight","The small hours","The small hours","The small hours","Before dawn","Dawn","Early morning",
+    "Breakfast time","Morning","Morning","Late morning","Nearly noon","Midday","Afternoon","Afternoon","Afternoon",
+    "Tea-time","Early evening","Dinner rush","Twilight","Evening","Evening","Late evening","Nearly midnight"];
+
+  /* ---------------- bug drawing ---------------- */
+  function bugSVG(c, mood){
+    var body=c[2], accent=c[3], pattern=c[4];
+    var deco="";
+    if(pattern==="spots"){
+      deco='<circle cx="72" cy="96" r="9" fill="'+accent+'" opacity=".8"/><circle cx="118" cy="88" r="7" fill="'+accent+'" opacity=".8"/>'+
+           '<circle cx="96" cy="118" r="8" fill="'+accent+'" opacity=".8"/><circle cx="128" cy="116" r="6" fill="'+accent+'" opacity=".8"/>';
+    } else if(pattern==="stripes"){
+      deco='<path d="M58 84q37 14 74 0v13q-37 14-74 0Z" fill="'+accent+'" opacity=".85"/>'+
+           '<path d="M54 110q41 15 82 0v13q-41 15-82 0Z" fill="'+accent+'" opacity=".85"/>';
+    }
+    var mouth = mood==="sad"
+      ? '<path d="M86 62q9-7 18 0" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      : '<path d="M85 58q10 8 20 0" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    var eyes = mood==="happy"
+      ? '<path d="M74 46q6-7 12 0M104 46q6-7 12 0" stroke="#2b2118" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="80" cy="46" r="6" fill="#2b2118"/><circle cx="110" cy="46" r="6" fill="#2b2118"/>'+
+        '<circle cx="82" cy="44" r="2" fill="#fff"/><circle cx="112" cy="44" r="2" fill="#fff"/>';
+    return '<svg viewBox="0 0 190 168" role="img" aria-label="'+c[0]+', a '+c[1]+'">'+
+      '<ellipse cx="38" cy="92" rx="30" ry="48" fill="#ffffff" opacity=".28" transform="rotate(24 38 92)"/>'+
+      '<ellipse cx="152" cy="92" rx="30" ry="48" fill="#ffffff" opacity=".28" transform="rotate(-24 152 92)"/>'+
+      '<path d="M62 128l-20 26M128 128l20 26M95 136v24" stroke="'+accent+'" stroke-width="7" stroke-linecap="round"/>'+
+      '<ellipse cx="95" cy="104" rx="46" ry="42" fill="'+body+'"/>'+deco+
+      '<path d="M95 66v76" stroke="'+accent+'" stroke-width="3" opacity=".45"/>'+
+      '<path d="M82 26q-14-20-30-22M108 26q14-20 30-22" stroke="'+accent+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="50" cy="4" r="6" fill="'+accent+'"/><circle cx="140" cy="4" r="6" fill="'+accent+'"/>'+
+      '<circle cx="95" cy="48" r="30" fill="'+body+'"/>'+
+      '<circle cx="66" cy="58" r="7" fill="#ff9db8" opacity=".65"/><circle cx="124" cy="58" r="7" fill="#ff9db8" opacity=".65"/>'+
+      eyes+mouth+'</svg>';
+  }
+
+  /* ---------------- sky ---------------- */
+  // keyframes: hour -> [top, bottom, starOpacity]
+  var SKY = [[0,"#0b1026","#1b2a4a",1],[5,"#141c3d","#3a3a63",.8],[6.5,"#e88a5c","#f7c98b",0],
+             [9,"#5cb8e8","#cdeffb",0],[16,"#4da8dd","#bfe8f7",0],[18.5,"#e86a5c","#f7b98b",.15],
+             [20,"#2a2a55","#5c3a63",.7],[22,"#0b1026","#1b2a4a",1],[24,"#0b1026","#1b2a4a",1]];
+  function hexRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+  function mix(a,b,t){ var A=hexRgb(a),B=hexRgb(b);
+    return "rgb("+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(",")+")"; }
+  function paintSky(hour){
+    var i=0; while(i<SKY.length-2 && SKY[i+1][0]<=hour) i++;
+    var a=SKY[i], b=SKY[i+1], t=(hour-a[0])/Math.max(.001,(b[0]-a[0]));
+    $("window").style.background="linear-gradient("+mix(a[1],b[1],t)+","+mix(a[2],b[2],t)+")";
+    $("stars").style.opacity=(a[3]+(b[3]-a[3])*t).toFixed(2);
+    var body=$("skyBody"), isDay = hour>=6 && hour<19;
+    var p = isDay ? (hour-6)/13 : ((hour+24-19)%24)/11; // progress across the window
+    body.style.left=(6+p*82)+"%";
+    body.style.top=(118-Math.sin(p*Math.PI)*86)+"px";
+    if(isDay){ body.style.background="radial-gradient(circle at 40% 38%,#fff3b0,#ffb347 70%)";
+               body.style.boxShadow="0 0 34px 12px rgba(255,200,80,.65)"; }
+    else { body.style.background="radial-gradient(circle at 38% 36%,#ffffff,#cfd8e8 75%)";
+           body.style.boxShadow="0 0 26px 6px rgba(220,232,255,.5)"; }
+  }
+  (function makeStars(){
+    var html="";
+    for(var i=0;i<46;i++){
+      html+='<i style="left:'+(Math.random()*98)+'%;top:'+(Math.random()*62)+'%;opacity:'+(.35+Math.random()*.65).toFixed(2)+'"></i>';
+    }
+    $("stars").innerHTML=html;
+  })();
+  (function makeTicks(){
+    var clock=document.querySelector(".clock");
+    for(var i=0;i<12;i++){
+      var t=document.createElement("div"); t.className="tick";
+      t.style.transform="rotate("+(i*30)+"deg) translateY(-36px)";
+      clock.appendChild(t);
+    }
+  })();
+
+  /* ---------------- sound ---------------- */
+  var audioCtx=null, soundOn=true;
+  function tone(freq,dur,type,vol,when){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime+(when||0);
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||"sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||.14,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+.02);
+    }catch(e){}
+  }
+  function sfx(name){
+    if(name==="pop") tone(520+Math.random()*160,.12,"triangle",.16);
+    else if(name==="bad"){ tone(160,.22,"sawtooth",.07); tone(120,.26,"sawtooth",.06,.05); }
+    else if(name==="bell"){ tone(1568,.5,"sine",.16); tone(2093,.65,"sine",.1,.02); tone(784,.3,"triangle",.08,.12); }
+    else if(name==="leave"){ tone(392,.25,"triangle",.12); tone(311,.35,"triangle",.12,.16); }
+    else if(name==="fanfare"){ [523,659,784,1047].forEach(function(f,i){ tone(f,.45,"triangle",.15,i*.13); }); }
+  }
+
+  /* ---------------- game state ---------------- */
+  var state="idle"; // idle | playing | serving | over
+  var hour=0, served=0, tips=0, streak=0, bestStreak=0;
+  var order=[], progress=0, patience=0, patienceMax=0, timer=null, paused=false;
+  var plateSpots=[[50,38],[34,52],[66,52],[50,64],[36,36],[64,36]];
+
+  var ingGrid=$("ingGrid");
+  ING.forEach(function(ing,idx){
+    var b=document.createElement("button");
+    b.type="button"; b.className="ing"; b.dataset.id=ing.id; b.disabled=true;
+    b.setAttribute("aria-label","Add "+ing.name+" (key "+(idx+1)+")");
+    b.innerHTML=ing.svg+"<span>"+ing.name+'</span><span class="key">KEY '+(idx+1)+"</span>";
+    b.addEventListener("click",function(){ tapIngredient(ing.id,b); });
+    ingGrid.appendChild(b);
+  });
+  function setPantryEnabled(on){
+    Array.prototype.forEach.call(ingGrid.children,function(b){ b.disabled=!on; });
+  }
+
+  function fmtHour(h){
+    var hr=h%12; if(hr===0) hr=12;
+    return hr+":00 "+(h<12?"AM":"PM");
+  }
+  function updateHUD(){
+    $("hudHour").textContent=(state==="idle"?"–":Math.min(hour+1,24))+" / 24";
+    $("hudServed").textContent=served;
+    $("hudTips").textContent=tips;
+    $("hudStreak").textContent=streak;
+  }
+  function updateClock(){
+    $("clockText").textContent=fmtHour(hour);
+    $("daypart").textContent=DAYPARTS[hour];
+    $("hourHand").style.transform="rotate("+((hour%12)*30)+"deg)";
+    $("minHand").style.transform="rotate(0deg)";
+    paintSky(hour);
+  }
+
+  function newCustomer(){
+    if(hour>=24){ endShift(); return; }
+    var c=CUSTOMERS[hour];
+    var len=3+Math.floor(hour/6);            // 3,4,5,6 ingredients
+    patienceMax=18-Math.floor(hour/6)*2;     // 18s down to 12s
+    patience=patienceMax; progress=0; order=[];
+    var last=null;
+    for(var i=0;i<len;i++){
+      var pick;
+      do{ pick=ING[Math.floor(Math.random()*ING.length)].id; }while(pick===last);
+      order.push(pick); last=pick;
+    }
+    $("bugStage").innerHTML='<div class="bug-bob" id="bugFigure">'+bugSVG(c,"ok")+"</div>";
+    $("custName").textContent=c[0];
+    $("custQuip").textContent="\u201C"+c[5]+"\u201D";
+    $("ticketNo").textContent="No. "+(hour+1)+" · "+fmtHour(hour);
+    $("dishName").textContent=DISHES[hour];
+    renderSeq(); clearPlate();
+    $("plateNote").textContent="Order up! Build the "+DISHES[hour]+".";
+    state="playing";
+    updateClock(); updateHUD(); updatePatience();
+    setPantryEnabled(true);
+    startTimer();
+  }
+  function renderSeq(){
+    $("seqList").innerHTML=order.map(function(id,i){
+      var cls=i<progress?"done":(i===progress?"next":"");
+      return '<li class="'+cls+'">'+ingById[id].svg+ingById[id].name+"</li>";
+    }).join("");
+  }
+  function clearPlate(){
+    Array.prototype.forEach.call($("plate").querySelectorAll(".on-plate"),function(n){ n.remove(); });
+    $("plateEmpty").style.display="flex";
+  }
+  function addToPlate(id,idx){
+    $("plateEmpty").style.display="none";
+    var d=document.createElement("div");
+    d.className="on-plate"; d.innerHTML=ingById[id].svg;
+    var spot=plateSpots[idx%plateSpots.length];
+    d.style.left=spot[0]+"%"; d.style.top=spot[1]+"%";
+    d.firstChild.setAttribute("width","52"); d.firstChild.setAttribute("height","52");
+    $("plate").appendChild(d);
+  }
+  function updatePatience(){
+    var pct=Math.max(0,patience/patienceMax*100);
+    var fill=$("patienceFill");
+    fill.style.width=pct+"%";
+    fill.classList.toggle("low",pct<30);
+    $("patienceSecs").textContent=state==="playing"?Math.ceil(Math.max(0,patience))+"s":"";
+  }
+  function startTimer(){
+    stopTimer();
+    timer=setInterval(function(){
+      if(state!=="playing"||paused) return;
+      patience-=0.1; updatePatience();
+      if(patience<=0) customerLeaves();
+    },100);
+  }
+  function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+
+  function flashBtn(btn,cls){
+    btn.classList.add(cls);
+    setTimeout(function(){ btn.classList.remove(cls); },420);
+  }
+  function tapIngredient(id,btn){
+    if(state!=="playing"||paused) return;
+    if(id===order[progress]){
+      addToPlate(id,progress); progress++; sfx("pop"); flashBtn(btn,"flash-good");
+      renderSeq();
+      if(progress>=order.length){ serveCustomer(); }
+      else $("plateNote").textContent="Good — next: "+ingById[order[progress]].name+".";
+    } else {
+      sfx("bad"); flashBtn(btn,"flash-bad");
+      patience=Math.max(0.1,patience-1.5); updatePatience();
+      var plate=$("plate"); plate.classList.remove("shake"); void plate.offsetWidth; plate.classList.add("shake");
+      $("plateNote").textContent="Ooh, not that one — the ticket says "+ingById[order[progress]].name+" next.";
+    }
+  }
+  function floater(text){
+    var f=document.createElement("div");
+    f.className="floater"; f.textContent=text;
+    f.style.left="16%"; f.style.top="46%";
+    $("scene").appendChild(f);
+    setTimeout(function(){ f.remove(); },1200);
+  }
+  function serveCustomer(){
+    state="serving"; setPantryEnabled(false); stopTimer();
+    var bonus=Math.round(patience/patienceMax*10);
+    streak++; bestStreak=Math.max(bestStreak,streak);
+    var earned=10+bonus+Math.min(streak-1,5)*2;
+    tips+=earned; served++;
+    sfx("bell");
+    var fig=$("bugFigure");
+    if(fig){ fig.classList.remove("bug-bob"); fig.classList.add("bug-happy");
+             fig.innerHTML=bugSVG(CUSTOMERS[hour],"happy"); }
+    $("custQuip").textContent="\u201C"+["Perfect!","Worth every dew-drop.","Best diner in the hedgerow!","I'll be back tomorrow. Same time."][hour%4]+"\u201D";
+    $("plateNote").textContent="Served! +"+earned+" dew-drops (speed bonus +"+bonus+").";
+    floater("+"+earned+" dew-drops");
+    updateHUD(); updatePatience();
+    hour++;
+    setTimeout(newCustomer,1400);
+  }
+  function customerLeaves(){
+    state="serving"; setPantryEnabled(false); stopTimer();
+    streak=0; sfx("leave");
+    var fig=$("bugFigure");
+    if(fig){ fig.classList.remove("bug-bob"); fig.classList.add("bug-leave");
+             fig.innerHTML=bugSVG(CUSTOMERS[hour],"sad"); }
+    $("custQuip").textContent="\u201CHmph. I'll try the toadstool café instead.\u201D";
+    $("plateNote").textContent=CUSTOMERS[hour][0]+" left hungry. On to the next hour.";
+    updateHUD(); updatePatience();
+    hour++;
+    setTimeout(newCustomer,1300);
+  }
+  function endShift(){
+    state="over"; stopTimer(); setPantryEnabled(false);
+    hour=0; updateClock();
+    $("hudHour").textContent="24 / 24";
+    $("custName").textContent="The counter is quiet…";
+    $("custQuip").textContent="Midnight again. Same time tomorrow?";
+    $("bugStage").innerHTML="";
+    $("dishName").textContent="Shift complete";
+    $("seqList").innerHTML=""; clearPlate();
+    $("plateNote").textContent="";
+    var rating, blurb;
+    if(served===24){ rating="Legend of the Late Shift"; blurb="Every single customer fed, right round the clock. The hedgerow will sing of this shift."; }
+    else if(served>=20){ rating="Diner Royalty"; blurb="A near-perfect day at the counter. Only a whisker away from legend."; }
+    else if(served>=15){ rating="Trusted Night Cook"; blurb="Most of the hedgerow went home happy. The regulars approve."; }
+    else if(served>=9){ rating="Promising Apprentice"; blurb="A respectable shift — the lunch rush is nobody's friend."; }
+    else { rating="Butterfingers of the Bramble"; blurb="The toadstool café sends its thanks. Tomorrow is another 24 hours."; }
+    $("endBlurb").textContent=blurb;
+    $("endServed").textContent=served+"/24";
+    $("endTips").textContent=tips;
+    $("endStreak").textContent=bestStreak;
+    $("endRating").textContent=rating;
+    sfx("fanfare");
+    $("endOverlay").hidden=false;
+    $("againBtn").focus();
+  }
+  function startShift(){
+    hour=0; served=0; tips=0; streak=0; bestStreak=0; paused=false;
+    $("pauseBtn").textContent="Pause"; $("pauseBtn").setAttribute("aria-pressed","false");
+    $("startOverlay").hidden=true; $("endOverlay").hidden=true;
+    updateHUD(); newCustomer();
+  }
+
+  $("startBtn").addEventListener("click",startShift);
+  $("againBtn").addEventListener("click",startShift);
+  $("pauseBtn").addEventListener("click",function(){
+    if(state!=="playing") return;
+    paused=!paused;
+    this.textContent=paused?"Resume":"Pause";
+    this.setAttribute("aria-pressed",String(paused));
+    $("plateNote").textContent=paused?"Paused. The coffee's on.":"Back to it!";
+  });
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent=soundOn?"Sound on":"Sound off";
+    this.setAttribute("aria-pressed",String(soundOn));
+    if(soundOn) sfx("bell");
+  });
+  document.addEventListener("keydown",function(e){
+    var n=parseInt(e.key,10);
+    if(n>=1&&n<=6&&state==="playing"){
+      var ing=ING[n-1];
+      tapIngredient(ing.id, ingGrid.children[n-1]);
+    }
+  });
+
+  paintSky(0); updateHUD();
+})();
+</script>
+</body>
+</html>

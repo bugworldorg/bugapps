@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-092 — The 92 Hedgerow Grounds</title>
+<style>
+  :root{
+    --bg:#eef6e4; --panel:#fffdf4; --panel2:#e3f0cf; --ink:#1d3312; --muted:#4c663c;
+    --line:#b9d19b; --accent:#2e7d32; --accent-ink:#ffffff; --gold:#b8860b; --gold-bg:#fff3c4;
+    --stamp:#8e2f2f; --pitch:#57a047; --pitch2:#4a8f3e; --shadow:0 4px 18px rgba(29,51,18,.16);
+    --focus:#0b5cad;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101c0b; --panel:#1a2b12; --panel2:#243a18; --ink:#eef6df; --muted:#bcd3a4;
+      --line:#3d5c2a; --accent:#7cc46a; --accent-ink:#10200a; --gold:#ffd95e; --gold-bg:#3d3410;
+      --stamp:#ff9d8a; --pitch:#2f6b2c; --pitch2:#275c24; --shadow:0 4px 18px rgba(0,0,0,.5);
+      --focus:#8fc7ff;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#eef6e4; --panel:#fffdf4; --panel2:#e3f0cf; --ink:#1d3312; --muted:#4c663c;
+    --line:#b9d19b; --accent:#2e7d32; --accent-ink:#ffffff; --gold:#b8860b; --gold-bg:#fff3c4;
+    --stamp:#8e2f2f; --pitch:#57a047; --pitch2:#4a8f3e; --shadow:0 4px 18px rgba(29,51,18,.16); --focus:#0b5cad;
+  }
+  :root[data-theme="dark"]{
+    --bg:#101c0b; --panel:#1a2b12; --panel2:#243a18; --ink:#eef6df; --muted:#bcd3a4;
+    --line:#3d5c2a; --accent:#7cc46a; --accent-ink:#10200a; --gold:#ffd95e; --gold-bg:#3d3410;
+    --stamp:#ff9d8a; --pitch:#2f6b2c; --pitch2:#275c24; --shadow:0 4px 18px rgba(0,0,0,.5); --focus:#8fc7ff;
+  }
+  *{box-sizing:border-box}
+  html{font-size:19px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:56px; border-radius:14px}
+  button:focus-visible,a:focus-visible{outline:4px solid var(--focus); outline-offset:2px}
+  .wrap{max-width:1060px; margin:0 auto; padding:18px 16px 40px}
+  header{text-align:center; padding:10px 0 4px}
+  .kicker{font-family:Verdana,Geneva,sans-serif; font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0}
+  h1{font-size:clamp(2rem,6vw,3.2rem); line-height:1.05; margin:.15em 0 .1em}
+  .motto{font-size:clamp(1.25rem,4vw,1.7rem); font-weight:bold; color:var(--accent); margin:.1em 0}
+  .lede{max-width:42em; margin:.4em auto 0; font-size:1.08rem}
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:16px 0}
+  .toolbar button,.tabbtn{
+    background:var(--panel); color:var(--ink); border:2px solid var(--line);
+    padding:10px 20px; font-family:Verdana,Geneva,sans-serif; font-weight:bold; font-size:1rem;
+  }
+  .toolbar button:hover,.tabbtn:hover{border-color:var(--accent)}
+  .tabbtn[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:6px 0 16px;
+  }
+  .stat{background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:10px 8px; text-align:center; box-shadow:var(--shadow)}
+  .stat .num{display:block; font-size:1.7rem; font-weight:bold; line-height:1.1}
+  .stat .lab{font-family:Verdana,Geneva,sans-serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  .energybar{height:14px; background:var(--panel2); border-radius:8px; overflow:hidden; margin-top:6px; border:1px solid var(--line)}
+  .energybar i{display:block; height:100%; background:var(--accent); width:100%; transition:width .4s}
+  .progress{height:18px; background:var(--panel2); border:2px solid var(--line); border-radius:10px; overflow:hidden; margin:0 0 18px}
+  .progress i{display:block; height:100%; width:0; background:repeating-linear-gradient(45deg,var(--accent) 0 14px,var(--pitch) 14px 28px); transition:width .4s}
+  .card{background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:18px; box-shadow:var(--shadow); margin-bottom:18px}
+  .ground-head{display:grid; grid-template-columns:1.2fr .8fr; gap:18px; align-items:center}
+  @media (max-width:680px){ .ground-head{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,1fr)} }
+  h2{font-size:clamp(1.5rem,4.5vw,2.1rem); margin:.1em 0 .15em; line-height:1.15}
+  h3{font-size:1.35rem; margin:.2em 0 .5em}
+  .division{font-family:Verdana,Geneva,sans-serif; font-weight:bold; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-size:.85rem; margin:0}
+  .facts{margin:.5em 0; padding:0; list-style:none; font-size:1.05rem}
+  .facts li{padding:3px 0}
+  .pitchbox{position:relative}
+  .pitchbox svg{width:100%; height:auto; display:block; border-radius:16px; border:2px solid var(--line)}
+  .bigstamp{
+    position:absolute; right:8px; bottom:8px; width:118px; height:118px; border-radius:50%;
+    border:4px double var(--stamp); color:var(--stamp); background:color-mix(in srgb, var(--panel) 82%, transparent);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    font-family:Verdana,Geneva,sans-serif; font-weight:bold; transform:rotate(-9deg); padding:8px;
+  }
+  .bigstamp .no{font-size:1.5rem; line-height:1}
+  .bigstamp .word{font-size:.62rem; letter-spacing:.12em; text-transform:uppercase}
+  .bigstamp.golden{border-color:var(--gold); color:var(--gold); background:var(--gold-bg)}
+  @keyframes stampin{0%{transform:rotate(-9deg) scale(2.4); opacity:0}60%{transform:rotate(-9deg) scale(.92); opacity:1}100%{transform:rotate(-9deg) scale(1)}}
+  .stamp-anim{animation:stampin .45s ease-out}
+  @media (prefers-reduced-motion: reduce){ .stamp-anim{animation:none} *{transition:none !important} }
+  .event{font-size:1.12rem; background:var(--panel2); border-radius:14px; padding:12px 16px; margin:14px 0 0}
+  .routes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:820px){ .routes{grid-template-columns:1fr} }
+  .route{
+    text-align:left; background:var(--panel); color:var(--ink); border:3px solid var(--line);
+    border-radius:18px; padding:16px; min-height:150px; box-shadow:var(--shadow); width:100%;
+  }
+  .route:hover{border-color:var(--accent)}
+  .route .key{
+    display:inline-block; font-family:Verdana,Geneva,sans-serif; font-weight:bold; font-size:.85rem;
+    background:var(--accent); color:var(--accent-ink); border-radius:8px; padding:2px 10px; margin-bottom:8px;
+  }
+  .route .gname{display:block; font-size:1.3rem; font-weight:bold; line-height:1.2; margin-bottom:4px}
+  .route .meta{display:block; font-size:1rem; color:var(--muted); margin:2px 0}
+  .route .go{display:block; margin-top:10px; font-family:Verdana,Geneva,sans-serif; font-weight:bold; color:var(--accent)}
+  .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:16px}
+  .primary{background:var(--accent); color:var(--accent-ink); border:3px solid var(--accent); padding:12px 24px; font-family:Verdana,Geneva,sans-serif; font-weight:bold; font-size:1.05rem}
+  .secondary{background:var(--panel); color:var(--ink); border:3px solid var(--line); padding:12px 24px; font-family:Verdana,Geneva,sans-serif; font-weight:bold; font-size:1.05rem}
+  .passport-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px}
+  .slot{
+    border:2px dashed var(--line); border-radius:14px; padding:10px 6px; text-align:center; min-height:104px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--muted);
+    font-size:.82rem; line-height:1.25;
+  }
+  .slot .n{font-family:Verdana,Geneva,sans-serif; font-weight:bold; font-size:1.05rem}
+  .slot.filled{border:3px double var(--stamp); color:var(--stamp); background:var(--panel); font-weight:bold}
+  .slot.filled.golden{border-color:var(--gold); color:var(--gold); background:var(--gold-bg)}
+  .slot .initials{font-size:1.25rem; letter-spacing:.05em}
+  .journal{list-style:none; margin:0; padding:0}
+  .journal li{padding:12px 4px; border-bottom:2px solid var(--line); font-size:1.05rem}
+  .journal li:last-child{border-bottom:none}
+  .journal .when{font-family:Verdana,Geneva,sans-serif; font-size:.8rem; font-weight:bold; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; display:block}
+  .milestone{background:var(--gold-bg); border:3px solid var(--gold); border-radius:16px; padding:14px 18px; font-size:1.15rem; font-weight:bold; margin-bottom:16px; text-align:center}
+  .keys{font-size:.98rem; color:var(--muted); text-align:center; margin:8px 0 0}
+  kbd{background:var(--panel2); border:1px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:1px 8px; font-family:Verdana,Geneva,sans-serif; font-size:.9em}
+  footer{text-align:center; color:var(--muted); font-size:.98rem; margin-top:28px; border-top:2px solid var(--line); padding-top:16px}
+  footer .motto{font-size:1.2rem}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">BUGAPP-092 · A ground-hopping tour</p>
+    <h1>The 92 Hedgerow Grounds</h1>
+    <p class="motto">Bugs are free !!!</p>
+    <p class="lede">Ninety-two football grounds hide in the hedgerows, from the mighty Premier
+      Hedgerow down to League Two Dockleaf. Hop from ground to ground, collect every
+      passport stamp, mind your energy, and never refuse a half-time nettle pie.</p>
+  </header>
+
+  <nav class="toolbar" aria-label="Views">
+    <button class="tabbtn" id="tab-tour" aria-selected="true">⚽ The Tour</button>
+    <button class="tabbtn" id="tab-passport" aria-selected="false">🛂 Passport</button>
+    <button class="tabbtn" id="tab-journal" aria-selected="false">📓 Journal</button>
+    <button id="themeBtn" aria-label="Toggle light or dark theme">🌗 Light / Dark</button>
+  </nav>
+
+  <section class="stats" aria-label="Tour progress">
+    <div class="stat"><span class="num" id="stStamps">0 / 92</span><span class="lab">Stamps collected</span></div>
+    <div class="stat"><span class="num" id="stScore">0</span><span class="lab">Score</span></div>
+    <div class="stat"><span class="num" id="stMiles">0</span><span class="lab">Leaf-miles hopped</span></div>
+    <div class="stat"><span class="num" id="stEnergy">100</span><span class="lab">Energy</span>
+      <div class="energybar" aria-hidden="true"><i id="energyFill"></i></div></div>
+  </section>
+  <div class="progress" role="progressbar" aria-label="Grounds visited" aria-valuemin="0" aria-valuemax="92" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+
+  <div id="milestone" class="milestone" hidden></div>
+
+  <main id="view-tour">
+    <section class="card" aria-live="polite">
+      <div class="ground-head">
+        <div>
+          <p class="division" id="curDivision">Ready to hop</p>
+          <h2 id="curName">The Starting Burrow</h2>
+          <ul class="facts" id="curFacts"></ul>
+        </div>
+        <div class="pitchbox">
+          <svg viewBox="0 0 320 220" role="img" aria-label="A little football pitch tucked inside a hedgerow">
+            <rect width="320" height="220" fill="var(--pitch)"/>
+            <rect x="0" width="40" height="220" fill="var(--pitch2)"/>
+            <rect x="80" width="40" height="220" fill="var(--pitch2)"/>
+            <rect x="160" width="40" height="220" fill="var(--pitch2)"/>
+            <rect x="240" width="40" height="220" fill="var(--pitch2)"/>
+            <g fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9">
+              <rect x="18" y="18" width="284" height="184"/>
+              <line x1="160" y1="18" x2="160" y2="202"/>
+              <circle cx="160" cy="110" r="34"/>
+              <rect x="18" y="62" width="46" height="96"/>
+              <rect x="256" y="62" width="46" height="96"/>
+            </g>
+            <circle cx="160" cy="110" r="5" fill="#ffffff"/>
+            <g id="hedge" fill="#2e5c26">
+              <circle cx="14" cy="10" r="16"/><circle cx="52" cy="6" r="13"/><circle cx="96" cy="10" r="15"/>
+              <circle cx="140" cy="5" r="12"/><circle cx="184" cy="9" r="15"/><circle cx="228" cy="5" r="12"/>
+              <circle cx="272" cy="10" r="15"/><circle cx="308" cy="8" r="14"/>
+              <circle cx="20" cy="212" r="15"/><circle cx="66" cy="216" r="12"/><circle cx="112" cy="211" r="15"/>
+              <circle cx="158" cy="216" r="12"/><circle cx="204" cy="212" r="15"/><circle cx="250" cy="216" r="12"/>
+              <circle cx="296" cy="212" r="15"/>
+            </g>
+            <g fill="#e8f3d8"><circle cx="52" cy="8" r="3"/><circle cx="184" cy="10" r="3"/><circle cx="272" cy="12" r="3"/><circle cx="112" cy="210" r="3"/><circle cx="250" cy="214" r="3"/></g>
+            <g id="ball">
+              <circle cx="196" cy="138" r="11" fill="#ffffff" stroke="#333" stroke-width="2"/>
+              <path d="M196 131 l5 4 -2 6 h-6 l-2-6 z" fill="#333"/>
+            </g>
+          </svg>
+          <div class="bigstamp" id="bigStamp" hidden>
+            <span class="word">Ground</span>
+            <span class="no" id="bigStampNo">1</span>
+            <span class="word" id="bigStampWord">Stamped</span>
+          </div>
+        </div>
+      </div>
+      <p class="event" id="eventText">Your passport is blank, your scarf is knitted, and the hedgerow
+        fixture list is pinned to a dock leaf. Pick a route below to hop to your first ground!</p>
+    </section>
+
+    <section aria-label="Choose your next ground">
+      <h3 id="routeHeading">Choose your next hop</h3>
+      <div class="routes" id="routes"></div>
+      <div class="actions">
+        <button class="secondary" id="restBtn">🛏️ Rest at the Hedgerow Inn (+40 energy, −30 score)</button>
+        <button class="secondary" id="newBtn">↺ Start a brand-new tour</button>
+      </div>
+      <p class="keys">Keyboard: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> hop &nbsp;·&nbsp;
+        <kbd>R</kbd> rest &nbsp;·&nbsp; <kbd>P</kbd> passport &nbsp;·&nbsp; <kbd>J</kbd> journal &nbsp;·&nbsp; <kbd>T</kbd> tour</p>
+    </section>
+  </main>
+
+  <main id="view-passport" hidden>
+    <section class="card">
+      <h3>🛂 Your ground-hopping passport</h3>
+      <p id="passportSummary">No stamps yet — the pages are crisp and hopeful.</p>
+      <div class="passport-grid" id="passportGrid"></div>
+    </section>
+  </main>
+
+  <main id="view-journal" hidden>
+    <section class="card">
+      <h3>📓 Tour journal</h3>
+      <ul class="journal" id="journalList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-092 · Source available under the Apache-2.0 licence in
+      <strong>bugworldorg/bugapps</strong> on GitHub — download the app, download the source, make it your own.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- The 92 grounds ---------- */
+  var DIVISIONS = [
+    {name:"Premier Hedgerow", count:20},
+    {name:"Championship Bramble", count:24},
+    {name:"League One Nettle", count:24},
+    {name:"League Two Dockleaf", count:24}
+  ];
+  var ROOTS = ["Bramble","Nettle","Hawthorn","Clover","Dockleaf","Elder","Foxglove","Gorse",
+    "Honeysuckle","Ivy","Juniper","Knapweed","Lords-and-Ladies","Meadowsweet","Nightshade",
+    "Oxeye","Primrose","Quaking","Rowan","Sorrel","Thistle","Vetch","Willow"];
+  var TAILS = ["wick","thorpe","bury","field"];
+  var GROUND_NAMES = ["The Thicket","Leaf Lane","The Burrow End","Sting Park","The Compost Heap",
+    "Petal Park","The Warren","Moss Moor","The Hive End","Dewdrop Lane","The Bramble Bowl",
+    "Fern Park","The Snail Shell","Pollen Park","The Mole Hill","Acorn Arena"];
+  var MASCOTS = ["Beetles","Ladybirds","Grasshoppers","Bees","Ants","Butterflies","Moths",
+    "Crickets","Snails","Spiders","Woodlice","Dragonflies","Earwigs","Mayflies","Slugs","Wasps"];
+  var SNACKS = ["nettle pie","blackberry bap","dandelion tea","clover crisps","elderflower fizz",
+    "hawthorn jam tart","sorrel soup","acorn coffee","honeycomb chunks","wild garlic bread"];
+  var WEATHERS = ["sunshine and pollen","a gentle dew","blustery leaf-fall","warm drizzle",
+    "a sky full of swallows","frost on the goalposts","golden evening light","a passing shower of petals"];
+
+  var grounds = [];
+  (function buildGrounds(){
+    var n = 0;
+    for (var d = 0; d < DIVISIONS.length; d++){
+      for (var i = 0; i < DIVISIONS[d].count; i++){
+        n++;
+        var place = ROOTS[(n - 1) % 23] + TAILS[Math.floor((n - 1) / 23) % 4];
+        grounds.push({
+          no: n,
+          place: place,
+          ground: place + " " + GROUND_NAMES[(n * 7) % GROUND_NAMES.length],
+          team: place + " " + MASCOTS[(n * 5) % MASCOTS.length],
+          division: DIVISIONS[d].name,
+          capacity: 800 + ((n * 137) % 42000),
+          snack: SNACKS[(n * 3) % SNACKS.length],
+          initials: place.slice(0,2).toUpperCase()
+        });
+      }
+    }
+  })();
+
+  var EVENTS = [
+    "The home fans sang the hedgerow anthem in four-part harmony with the crickets.",
+    "A ladybird referee awarded a penalty for excessive nibbling. Nobody argued.",
+    "The match ball rolled into the brambles and came back wearing a blackberry hat.",
+    "Half-time: the groundskeeper mole surfaced, waved, and vanished to rapturous applause.",
+    "A grasshopper striker cleared the hedge entirely. The crowd is still looking up.",
+    "The away end unfurled a banner made of one enormous dock leaf. Magnificent.",
+    "Bees provided the half-time entertainment, spelling the score in the sky.",
+    "The floodlights are glow-worms. They dimmed politely for the minute's silence.",
+    "A snail streaker delayed play for forty minutes. Worth every second.",
+    "The winning goal was scored by a woodlouse who had rolled in as a substitute.",
+    "Rain stopped play; the pitch was dried by a thousand fanning butterfly wings.",
+    "The tannoy announced a lost aphid. It was found, safe, in the pie queue."
+  ];
+  var MILESTONES = {
+    1:"🎉 First stamp! Every great ground-hopper starts with one soggy programme.",
+    10:"🎉 Ten grounds! The hedgerow is starting to recognise your scarf.",
+    23:"🎉 A quarter of the 92! You are officially a hedgerow ground-hopper.",
+    46:"🎉 Halfway there — 46 stamps! The other 46 are trembling in their hedges.",
+    69:"🎉 Three-quarters done! Only 23 grounds stand between you and glory.",
+    92:"🏆 ALL 92 GROUNDS! You have hopped the entire hedgerow. The golden scarf is yours — Bugs are free !!!"
+  };
+
+  /* ---------- State ---------- */
+  var state;
+  function shuffled(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function newTour(){
+    state = {
+      deck: shuffled(grounds),       // grounds still to visit, in tour order
+      visited: {},                   // no -> {golden:boolean}
+      stamps: 0, score: 0, miles: 0, energy: 100,
+      current: null, routes: [], day: 1, journal: []
+    };
+    addJournal("Day 1 — The tour begins",
+      "Passport blank, scarf knitted, fixture list pinned to a dock leaf. Ninety-two grounds await!");
+    dealRoutes();
+    renderAll(null);
+    showMilestone(null);
+    document.getElementById("eventText").textContent =
+      "Your passport is blank, your scarf is knitted, and the hedgerow fixture list is pinned to a dock leaf. Pick a route below to hop to your first ground!";
+  }
+
+  function dealRoutes(){
+    state.routes = [];
+    var offer = state.deck.slice(0, 3);
+    for (var i = 0; i < offer.length; i++){
+      var g = offer[i];
+      var miles = 4 + Math.floor(Math.random() * 38);            // 4–41 leaf-miles
+      var golden = Math.random() < 0.14;                          // golden stamp chance
+      var snackEnergy = 6 + Math.floor(Math.random() * 14);       // 6–19 energy from the snack
+      state.routes.push({
+        ground: g, miles: miles, golden: golden, snackEnergy: snackEnergy,
+        weather: WEATHERS[Math.floor(Math.random() * WEATHERS.length)],
+        cost: Math.max(4, Math.round(miles / 2))
+      });
+    }
+  }
+
+  function addJournal(when, text){
+    state.journal.unshift({when: when, text: text});
+  }
+
+  function hop(index){
+    var route = state.routes[index];
+    if (!route) return;
+    var g = route.ground;
+    if (state.energy < route.cost){
+      document.getElementById("eventText").textContent =
+        "Too tired for that hop — it needs " + route.cost + " energy and you have " + state.energy +
+        ". Rest at the Hedgerow Inn (R) or pick a shorter route.";
+      return;
+    }
+    // remove chosen ground from deck; unchosen offers stay in the deck for later
+    state.deck = state.deck.filter(function(x){ return x.no !== g.no; });
+    state.energy = Math.min(100, state.energy - route.cost + route.snackEnergy);
+    state.miles += route.miles;
+    state.stamps++;
+    state.day++;
+    var gained = 100 + (route.golden ? 150 : 0) + route.snackEnergy;
+    state.score += gained;
+    state.visited[g.no] = {golden: route.golden};
+    state.current = g;
+
+    var ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    var stampWord = route.golden ? "A GOLDEN stamp! " : "Stamp collected! ";
+    document.getElementById("eventText").textContent =
+      stampWord + "You hopped " + route.miles + " leaf-miles through " + route.weather +
+      " to " + g.ground + ", home of " + g.team + ". The " + g.snack + " restored " +
+      route.snackEnergy + " energy. " + ev + " (+" + gained + " score)";
+    addJournal("Day " + state.day + " — Ground " + g.no + " of 92: " + g.ground,
+      (route.golden ? "Golden stamp! " : "") + g.team + " (" + g.division + "), capacity " +
+      g.capacity.toLocaleString("en-GB") + ". Hopped " + route.miles + " leaf-miles in " +
+      route.weather + "; " + g.snack + " at half-time. " + ev);
+
+    showMilestone(MILESTONES[state.stamps] || null);
+    dealRoutes();
+    renderAll(g);
+    if (state.stamps === 92){
+      document.getElementById("routeHeading").textContent = "Tour complete — every ground stamped!";
+    }
+  }
+
+  function rest(){
+    if (state.energy >= 100){
+      document.getElementById("eventText").textContent =
+        "You are already bursting with energy — the innkeeper shoos you back to the hedgerow.";
+      return;
+    }
+    state.energy = Math.min(100, state.energy + 40);
+    state.score = Math.max(0, state.score - 30);
+    state.day++;
+    document.getElementById("eventText").textContent =
+      "A night at the Hedgerow Inn: acorn coffee, a moss mattress, and the landlady beetle's " +
+      "stories of grounds gone by. +40 energy, −30 score.";
+    addJournal("Day " + state.day + " — Rested at the Hedgerow Inn",
+      "Moss mattress, acorn coffee, tall tales from the landlady beetle. Energy restored.");
+    renderAll(state.current);
+  }
+
+  /* ---------- Rendering ---------- */
+  function el(id){ return document.getElementById(id); }
+
+  function showMilestone(text){
+    var m = el("milestone");
+    if (text){ m.textContent = text; m.hidden = false; }
+    else { m.hidden = true; }
+  }
+
+  function renderAll(justStamped){
+    el("stStamps").textContent = state.stamps + " / 92";
+    el("stScore").textContent = state.score.toLocaleString("en-GB");
+    el("stMiles").textContent = state.miles.toLocaleString("en-GB");
+    el("stEnergy").textContent = state.energy;
+    el("energyFill").style.width = state.energy + "%";
+    el("progressFill").style.width = (state.stamps / 92 * 100) + "%";
+    el("progressBar").setAttribute("aria-valuenow", state.stamps);
+
+    var g = state.current;
+    if (g){
+      el("curDivision").textContent = g.division + " · Ground " + g.no + " of 92";
+      el("curName").textContent = g.ground;
+      el("curFacts").innerHTML =
+        "<li>🏠 Home team: <strong>" + g.team + "</strong></li>" +
+        "<li>👥 Capacity: <strong>" + g.capacity.toLocaleString("en-GB") + "</strong> bugs (standing room on the hedge)</li>" +
+        "<li>🥧 Half-time speciality: <strong>" + g.snack + "</strong></li>";
+      var stamp = el("bigStamp");
+      stamp.hidden = false;
+      stamp.className = "bigstamp" + (state.visited[g.no].golden ? " golden" : "") +
+        (justStamped ? " stamp-anim" : "");
+      el("bigStampNo").textContent = g.no;
+      el("bigStampWord").textContent = state.visited[g.no].golden ? "Golden stamp" : "Stamped";
+    } else {
+      el("curDivision").textContent = "Ready to hop";
+      el("curName").textContent = "The Starting Burrow";
+      el("curFacts").innerHTML =
+        "<li>🛂 Passport: <strong>blank and hopeful</strong></li>" +
+        "<li>🧣 Scarf: <strong>knitted from dock-leaf wool</strong></li>" +
+        "<li>🎯 Mission: <strong>stamp all 92 hedgerow grounds</strong></li>";
+      el("bigStamp").hidden = true;
+    }
+
+    // routes
+    var box = el("routes");
+    box.innerHTML = "";
+    if (state.routes.length === 0){
+      el("routeHeading").textContent = "Tour complete — every ground stamped!";
+      var done = document.createElement("p");
+      done.className = "event";
+      done.textContent = "🏆 The full 92! Final score " + state.score.toLocaleString("en-GB") +
+        ", " + state.miles.toLocaleString("en-GB") + " leaf-miles hopped over " + state.day +
+        " days. Start a brand-new tour whenever the hedgerow calls again.";
+      box.appendChild(done);
+    } else {
+      el("routeHeading").textContent = "Choose your next hop (" + state.deck.length + " grounds still unstamped)";
+      state.routes.forEach(function(route, i){
+        var rg = route.ground;
+        var b = document.createElement("button");
+        b.className = "route";
+        b.setAttribute("aria-label", "Hop to " + rg.ground + ", " + route.miles + " leaf-miles");
+        b.innerHTML =
+          '<span class="key">Press ' + (i + 1) + '</span>' +
+          '<span class="gname">' + rg.ground + '</span>' +
+          '<span class="meta">' + rg.division + ' · Ground ' + rg.no + ' of 92</span>' +
+          '<span class="meta">🏃 ' + route.miles + ' leaf-miles · costs ' + route.cost + ' energy</span>' +
+          '<span class="meta">🌦️ ' + route.weather + '</span>' +
+          '<span class="meta">🥧 ' + rg.snack + ' (+' + route.snackEnergy + ' energy)</span>' +
+          (route.golden ? '<span class="meta">✨ Rumour of a GOLDEN stamp (+150)!</span>' : '') +
+          '<span class="go">Hop there →</span>';
+        b.addEventListener("click", function(){ hop(i); });
+        box.appendChild(b);
+      });
+    }
+
+    // passport
+    var grid = el("passportGrid");
+    grid.innerHTML = "";
+    grounds.forEach(function(pg){
+      var v = state.visited[pg.no];
+      var d = document.createElement("div");
+      d.className = "slot" + (v ? " filled" + (v.golden ? " golden" : "") : "");
+      d.title = pg.ground + " — " + pg.division + (v ? " (stamped)" : " (not yet visited)");
+      d.innerHTML = v
+        ? '<span class="initials">' + pg.initials + '</span><span class="n">' + pg.no + '</span><span>' + pg.place + '</span>'
+        : '<span class="n">' + pg.no + '</span><span>' + pg.place + '</span><span>unstamped</span>';
+      grid.appendChild(d);
+    });
+    var goldenCount = Object.keys(state.visited).filter(function(k){ return state.visited[k].golden; }).length;
+    el("passportSummary").textContent = state.stamps === 0
+      ? "No stamps yet — the pages are crisp and hopeful."
+      : state.stamps + " of 92 grounds stamped" +
+        (goldenCount ? ", including " + goldenCount + " golden stamp" + (goldenCount === 1 ? "" : "s") : "") +
+        ". " + (92 - state.stamps) + " to go.";
+
+    // journal
+    var jl = el("journalList");
+    jl.innerHTML = "";
+    state.journal.forEach(function(entry){
+      var li = document.createElement("li");
+      var when = document.createElement("span");
+      when.className = "when"; when.textContent = entry.when;
+      li.appendChild(when);
+      li.appendChild(document.createTextNode(entry.text));
+      jl.appendChild(li);
+    });
+  }
+
+  /* ---------- Views, theme, keyboard ---------- */
+  var views = {tour: el("view-tour"), passport: el("view-passport"), journal: el("view-journal")};
+  var tabs = {tour: el("tab-tour"), passport: el("tab-passport"), journal: el("tab-journal")};
+  function showView(name){
+    Object.keys(views).forEach(function(k){
+      views[k].hidden = (k !== name);
+      tabs[k].setAttribute("aria-selected", k === name ? "true" : "false");
+    });
+  }
+  tabs.tour.addEventListener("click", function(){ showView("tour"); });
+  tabs.passport.addEventListener("click", function(){ showView("passport"); });
+  tabs.journal.addEventListener("click", function(){ showView("journal"); });
+
+  el("themeBtn").addEventListener("click", function(){
+    var root = document.documentElement;
+    var darkNow = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", darkNow ? "light" : "dark");
+  });
+
+  el("restBtn").addEventListener("click", rest);
+  el("newBtn").addEventListener("click", function(){ newTour(); showView("tour"); });
+
+  document.addEventListener("keydown", function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === "1" || k === "2" || k === "3"){ showView("tour"); hop(parseInt(k, 10) - 1); }
+    else if (k === "r"){ showView("tour"); rest(); }
+    else if (k === "p"){ showView("passport"); }
+    else if (k === "j"){ showView("journal"); }
+    else if (k === "t"){ showView("tour"); }
+  });
+
+  newTour();
+})();
+</script>
+</body>
+</html>

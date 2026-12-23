@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-080 — Around the Hedgerow in Eighty Hops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#14453a; --pine2:#0d332b; --paper:#f6ecd4; --paper2:#efe0bd;
+    --ink:#26312b; --rust:#b5502a; --mustard:#d9a441; --teal:#2e7d6b;
+    --sky:#bfe0d8; --card:#fffaf0; --line:#cbbd97;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --pine:#0b2a23; --pine2:#071e19; --paper:#1d2b26; --paper2:#24362f;
+      --ink:#f0e7d2; --rust:#e07a4e; --mustard:#e3b45c; --teal:#57b39c;
+      --sky:#173c34; --card:#24362f; --line:#40554b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--pine);color:var(--ink);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:18px;line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+  .poster{background:var(--paper);border:3px double var(--mustard);border-radius:6px;
+    padding:26px 22px 30px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .kicker{text-align:center;letter-spacing:.28em;font-size:.78rem;font-weight:700;
+    color:var(--rust);text-transform:uppercase;margin:0}
+  h1{font-family:"IM Fell English",serif;font-weight:400;text-align:center;
+    font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.08;margin:.25em 0 .15em}
+  h1 em{color:var(--rust)}
+  .sub{text-align:center;font-family:"IM Fell English",serif;font-style:italic;
+    font-size:1.15rem;margin:0 auto 18px;max-width:42em}
+  .rule{border:0;border-top:2px solid var(--mustard);width:180px;margin:14px auto}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:8px;
+    text-align:center;padding:10px 6px}
+  .stat b{display:block;font-family:"Special Elite",monospace;font-size:1.7rem;line-height:1.1}
+  .stat span{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .stat.warn b{color:var(--rust)}
+  /* map */
+  .mapbox{background:var(--sky);border:2px solid var(--teal);border-radius:10px;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .stop-label{font-family:"IM Fell English",serif;font-size:15px;fill:var(--ink)}
+  @media (max-width:640px){ .stop-label{font-size:19px} }
+  /* layout below map */
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;margin-top:22px}
+  @media (max-width:760px){ .cols{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,1fr)} }
+  h2{font-family:"IM Fell English",serif;font-weight:400;font-size:1.7rem;margin:0 0 6px}
+  .here{margin:0 0 14px}
+  .choices{display:grid;gap:12px}
+  .choice{display:flex;gap:14px;align-items:center;text-align:left;width:100%;
+    background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;
+    padding:14px 16px;cursor:pointer;font:inherit;min-height:64px;
+    transition:border-color .15s, transform .15s}
+  .choice:hover:not(:disabled),.choice:focus-visible{border-color:var(--rust);transform:translateY(-1px)}
+  .choice:disabled{opacity:.45;cursor:not-allowed}
+  .choice .glyph{font-size:2rem;line-height:1;flex:none;width:52px;height:52px;
+    display:grid;place-items:center;background:var(--paper2);border-radius:50%}
+  .choice .body{flex:1 1 200px;min-width:0}
+  .choice .name{font-family:"IM Fell English",serif;font-size:1.3rem;display:block}
+  @media (max-width:560px){
+    .choice{flex-wrap:wrap}
+    .choice .cost{margin-left:66px;text-align:left}
+    .choice .cost b{display:inline;margin-right:.5em}
+  }
+  .choice .meta{font-size:.95rem;opacity:.85}
+  .choice .cost{margin-left:auto;text-align:right;flex:none;font-family:"Special Elite",monospace}
+  .choice .cost b{font-size:1.25rem;display:block}
+  .forage{margin-top:14px;width:100%;padding:13px;font:inherit;font-weight:700;cursor:pointer;
+    background:transparent;color:var(--teal);border:2px dashed var(--teal);border-radius:10px;min-height:52px}
+  .forage:hover:not(:disabled){background:var(--paper2)}
+  .forage:disabled{opacity:.45;cursor:not-allowed}
+  /* passport + journal */
+  .passport{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;min-height:56px}
+  .stamp{width:56px;height:56px;border-radius:50%;border:2.5px solid var(--rust);color:var(--rust);
+    display:grid;place-items:center;text-align:center;font-family:"Special Elite",monospace;
+    font-size:.62rem;line-height:1.15;padding:4px;transform:rotate(-8deg);
+    animation:stampin .35s ease-out}
+  .stamp:nth-child(even){border-color:var(--teal);color:var(--teal);transform:rotate(7deg)}
+  @keyframes stampin{from{transform:scale(2.2) rotate(0);opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .stamp{animation:none} .choice{transition:none} }
+  .journal{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .journal li{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px}
+  .journal .day{font-family:"Special Elite",monospace;color:var(--rust);font-size:.85rem;display:block}
+  .empty{opacity:.75;font-style:italic}
+  /* finish */
+  .finish{text-align:center;padding:10px 0 4px}
+  .finish .verdict{font-family:"IM Fell English",serif;font-size:2rem;margin:.2em 0}
+  .again{background:var(--rust);color:#fff;border:0;border-radius:10px;padding:15px 30px;
+    font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;min-height:56px;margin-top:12px}
+  .again:hover{filter:brightness(1.1)}
+  .howto{margin-top:26px;border-top:1.5px solid var(--line);padding-top:14px;font-size:1rem}
+  .howto summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
+  footer{text-align:center;color:#cfe3da;margin-top:18px;font-size:.95rem}
+  footer b{letter-spacing:.14em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="poster">
+    <p class="kicker">BUGAPP-080 · The Hedgerow Touring Society</p>
+    <h1>Around the Hedgerow<br>in <em>Eighty Hops</em></h1>
+    <p class="sub">Phileas Fogg-Beetle has wagered a whole jar of honey that he can circle the
+      entire hedgerow and be home for tea within eighty days. You hold the timetable. Choose wisely.</p>
+    <hr class="rule">
+
+    <section class="stats" aria-label="Journey status">
+      <div class="stat" id="stat-day"><b id="day">0</b><span>Days gone</span></div>
+      <div class="stat"><b id="left">80</b><span>Days to spare</span></div>
+      <div class="stat" id="stat-prov"><b id="prov">14</b><span>Provisions</span></div>
+      <div class="stat"><b id="leg">0 / 8</b><span>Legs done</span></div>
+    </section>
+
+    <div class="mapbox">
+      <svg id="map" viewBox="0 0 960 420" role="img"
+           aria-label="A route map of the hedgerow, from Bramblewick Gate around eight stops and home again">
+        <circle cx="855" cy="66" r="38" fill="#e9b44c"/>
+        <path d="M0 340 Q 200 270 420 330 T 960 320 V420 H0 Z" fill="#7fb069" opacity=".55"/>
+        <path d="M0 380 Q 260 320 520 375 T 960 365 V420 H0 Z" fill="#4c956c" opacity=".6"/>
+        <path id="route" d="M110 320 C 90 180, 210 90, 360 110 C 520 132, 560 60, 700 90
+                             C 850 122, 880 250, 760 310 C 620 380, 300 390, 110 320 Z"
+              fill="none" stroke="#b5502a" stroke-width="4" stroke-dasharray="2 12"
+              stroke-linecap="round"/>
+        <g id="stops"></g>
+        <g id="bug">
+          <ellipse cx="0" cy="0" rx="17" ry="13" fill="#26312b"/>
+          <path d="M-17 0 H17" stroke="#d9a441" stroke-width="2.5"/>
+          <circle cx="15" cy="-3" r="7" fill="#26312b"/>
+          <path d="M19 -9 q7 -9 13 -8 M14 -10 q3 -10 9 -13" stroke="#26312b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M-9 11 l-5 7 M1 13 l-1 8 M10 11 l4 7" stroke="#26312b" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="-8" y="-24" width="17" height="13" rx="2" fill="#b5502a"/>
+          <rect x="-12" y="-13" width="25" height="4" rx="2" fill="#b5502a"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="cols">
+      <section aria-live="polite">
+        <div id="play">
+          <h2 id="stopname">Bramblewick Gate</h2>
+          <p class="here" id="stopdesc"></p>
+          <p class="here"><strong>Next stop:</strong> <span id="nextstop"></span>.
+            How shall Phileas travel?</p>
+          <div class="choices" id="choices"></div>
+          <button class="forage" id="forage" type="button">
+            🌿 Forage here first — gather 3 provisions, lose 2 days
+          </button>
+        </div>
+        <div id="done" class="finish" hidden>
+          <p class="kicker">The wager is settled</p>
+          <p class="verdict" id="verdict"></p>
+          <p id="verdict-detail"></p>
+          <button class="again" id="again" type="button">Set off again ↻</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Passport stamps</h2>
+        <div class="passport" id="passport">
+          <span class="empty" id="nostamps">No stamps yet — the pages are blank and hopeful.</span>
+        </div>
+        <h2>Travel journal</h2>
+        <ul class="journal" id="journal"></ul>
+      </section>
+    </div>
+
+    <details class="howto">
+      <summary>How the wager works</summary>
+      <p>There are eight legs around the hedgerow. Fast transport saves days but eats
+        provisions; slow transport dawdles but forages along the way. You start with
+        14 provisions, and no leg can depart without enough food aboard. Foraging at a
+        stop trades two days for three provisions. Weather, picnics and puddles may
+        help or hinder en route. Reach home in 80 days or fewer to win the honey.</p>
+    </details>
+  </main>
+  <footer><b>BUGAPP-080</b> · Bugs are free !!!</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STOPS = [
+    {name:"Bramblewick Gate", desc:"Home. The honey jar sits on the mantelpiece, and the whole hedgerow is watching the clock.", x:110, y:320, label:"start", dy:38},
+    {name:"Dewdrop Docks", desc:"Dragonfly ferries bob on the morning dew. The harbourmaster stamps passports with a wet leaf.", x:150, y:150, label:"end", dy:-16},
+    {name:"The Sunflower Steps", desc:"A staircase of giant sunflowers, each head turned to follow Phileas with great interest.", x:360, y:110, label:"middle", dy:-18},
+    {name:"Mole Hill Junction", desc:"All tunnels meet here, and none of them agree about which way is north.", x:560, y:96, label:"middle", dy:-18},
+    {name:"Puddlewick Ferry", desc:"A leaf-boat crossing, weather permitting. The ferryman is a water boatman of few words.", x:745, y:105, label:"middle", dy:-18},
+    {name:"The Old Oak Observatory", desc:"From the topmost twig you can see the whole hedgerow — and, on a clear day, home.", x:855, y:225, label:"end", dy:-16},
+    {name:"Nettleford Market", desc:"Stalls selling everything a traveller needs, and several things no traveller has ever needed.", x:700, y:335, label:"middle", dy:36},
+    {name:"Moonmoth Meadows", desc:"The last stretch, lit by moonmoths. Home is close enough to smell the tea.", x:420, y:372, label:"middle", dy:36}
+  ];
+  var FAST = [
+    {name:"Grasshopper Express", glyph:"🦗", blurb:"One enormous hop. Landing not guaranteed."},
+    {name:"Dragonfly Dart", glyph:"🪰", blurb:"Wings like stained glass, timetable like lightning."},
+    {name:"Butterfly Balloon", glyph:"🦋", blurb:"A silk balloon, a following breeze, no steering."},
+    {name:"Wasp Rocket", glyph:"🐝", blurb:"Technically a bee. Nobody dares correct the sign."}
+  ];
+  var MID = [
+    {name:"Ladybird Omnibus", glyph:"🐞", blurb:"Seven stops, seven spots, always on time-ish."},
+    {name:"Beetle Coach", glyph:"🪲", blurb:"Polished shell, padded seats, a driver named Bert."},
+    {name:"Cricket Cabriolet", glyph:"🎻", blurb:"The driver sings the whole way. The whole way."},
+    {name:"Ant Caravan", glyph:"🐜", blurb:"A thousand porters, each carrying one crumb."}
+  ];
+  var SLOW = [
+    {name:"Snail Caravan", glyph:"🐌", blurb:"Slow, stately, and the buffet is the hedgerow itself."},
+    {name:"Woodlouse Wagon", glyph:"🪵", blurb:"Rolls into a ball at every hill. Restarts take a while."},
+    {name:"Caterpillar Crawler", glyph:"🐛", blurb:"Many legs, none of them hurrying."},
+    {name:"Tortoise Beetle Trundle", glyph:"🐢", blurb:"A beetle who has taken the tortoise's advice to heart."}
+  ];
+  var EVENTS = [
+    {text:"A glorious tailwind! The hedgerow itself seems to push Phileas along.", days:-2, prov:0},
+    {text:"A forgotten picnic under a dock leaf — sandwiches, still good!", days:0, prov:3},
+    {text:"A great puddle blocks the way. The detour is long and the socks are wet.", days:3, prov:0},
+    {text:"Friendly ants share their lunch and insist on a long goodbye.", days:1, prov:2},
+    {text:"Rain. Shelter under a mushroom, where the soup is excellent.", days:2, prov:1},
+    {text:"Phileas loses his hat, goes back for it, and finds a shortcut instead.", days:-1, prov:0},
+    {text:"A spider offers a silk shortcut across the ditch, free of charge.", days:-2, prov:0},
+    {text:"The route passes a blackberry thicket. Resistance is futile.", days:1, prov:3}
+  ];
+
+  var state, options = [];
+  var $ = function(id){ return document.getElementById(id); };
+  var route = $("route"), bug = $("bug");
+  var totalLen = route.getTotalLength();
+  /* Fraction of the route nearest each stop, so Phileas halts on the dots. */
+  var stopFrac = STOPS.map(function(s){
+    var best = 0, bestD = Infinity;
+    for (var i = 0; i <= 400; i++){
+      var p = route.getPointAtLength(totalLen * i / 400);
+      var d = (p.x - s.x) * (p.x - s.x) + (p.y - s.y) * (p.y - s.y);
+      if (d < bestD){ bestD = d; best = i / 400; }
+    }
+    return best;
+  });
+  stopFrac[0] = 0;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function rand(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function drawStops(){
+    var g = $("stops"), ns = "http://www.w3.org/2000/svg";
+    STOPS.forEach(function(s, i){
+      var c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", s.x); c.setAttribute("cy", s.y); c.setAttribute("r", i === 0 ? 10 : 8);
+      c.setAttribute("fill", i === 0 ? "#b5502a" : "#f6ecd4");
+      c.setAttribute("stroke", "#14453a"); c.setAttribute("stroke-width", "3");
+      c.id = "stopdot-" + i;
+      g.appendChild(c);
+      var t = document.createElementNS(ns, "text");
+      t.setAttribute("x", s.x); t.setAttribute("y", s.y + s.dy);
+      t.setAttribute("text-anchor", s.label);
+      t.setAttribute("class", "stop-label");
+      t.textContent = (i === 0 ? "⌂ " : "") + s.name;
+      g.appendChild(t);
+    });
+  }
+
+  function placeBug(fraction){
+    var p = route.getPointAtLength(fraction * totalLen);
+    var p2 = route.getPointAtLength(Math.min(totalLen, fraction * totalLen + 2));
+    var angle = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    if (angle > 90 || angle < -90) angle = 0; /* keep Phileas upright-ish */
+    bug.setAttribute("transform", "translate(" + p.x + " " + p.y + ") rotate(" + (angle * 0.35) + ")");
+  }
+
+  function animateBug(from, to, done){
+    if (reduceMotion){ placeBug(to); done(); return; }
+    var start = null, dur = 1100;
+    function frame(ts){
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / dur);
+      var ease = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+      placeBug(from + (to - from) * ease);
+      if (t < 1) requestAnimationFrame(frame); else done();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function log(text){
+    var li = document.createElement("li");
+    var d = document.createElement("span");
+    d.className = "day"; d.textContent = "Day " + state.day;
+    li.appendChild(d);
+    li.appendChild(document.createTextNode(text));
+    var j = $("journal");
+    j.insertBefore(li, j.firstChild);
+  }
+
+  function stamp(name){
+    var none = $("nostamps");
+    if (none) none.remove();
+    var s = document.createElement("span");
+    s.className = "stamp";
+    s.textContent = name.replace(/^The /, "").split(" ").slice(0, 2).join(" ") + " · d" + state.day;
+    $("passport").appendChild(s);
+  }
+
+  function renderStats(){
+    $("day").textContent = state.day;
+    $("left").textContent = 80 - state.day;
+    $("prov").textContent = state.prov;
+    $("leg").textContent = state.leg + " / 8";
+    $("stat-day").classList.toggle("warn", state.day > 80);
+    $("stat-prov").classList.toggle("warn", state.prov <= 3);
+  }
+
+  function makeOptions(){
+    var fast = pick(FAST), mid = pick(MID), slow = pick(SLOW);
+    options = [
+      {name:fast.name, glyph:fast.glyph, blurb:fast.blurb, days:rand(6,8), prov:3, tag:"Fast"},
+      {name:mid.name, glyph:mid.glyph, blurb:mid.blurb, days:rand(9,11), prov:2, tag:"Steady"},
+      {name:slow.name, glyph:slow.glyph, blurb:slow.blurb, days:rand(13,15), prov:1, tag:"Slow & foraging"}
+    ];
+  }
+
+  function renderChoices(){
+    var here = STOPS[state.leg % 8];
+    var next = STOPS[(state.leg + 1) % 8];
+    $("stopname").textContent = state.leg === 0 ? here.name : here.name;
+    $("stopdesc").textContent = here.desc;
+    $("nextstop").textContent = state.leg === 7 ? "Home — " + next.name : next.name;
+    var box = $("choices");
+    box.innerHTML = "";
+    options.forEach(function(o, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "choice";
+      b.disabled = state.prov < o.prov;
+      b.innerHTML =
+        '<span class="glyph" aria-hidden="true">' + o.glyph + "</span>" +
+        '<span class="body"><span class="name">' + o.name + "</span>" +
+        '<span class="meta">' + o.tag + " · " + o.blurb +
+        (state.prov < o.prov ? " <strong>Not enough provisions!</strong>" : "") + "</span></span>" +
+        '<span class="cost"><b>' + o.days + " days</b>" + o.prov + " provisions</span>";
+      b.addEventListener("click", function(){ travel(i); });
+      box.appendChild(b);
+    });
+    $("forage").disabled = false;
+  }
+
+  function setBusy(busy){
+    Array.prototype.forEach.call(document.querySelectorAll(".choice"), function(b){ b.disabled = busy; });
+    $("forage").disabled = busy;
+  }
+
+  function travel(i){
+    var o = options[i];
+    setBusy(true);
+    state.day += o.days;
+    state.prov -= o.prov;
+    var from = stopFrac[state.leg % 8];
+    state.leg += 1;
+    var to = state.leg >= 8 ? 1 : stopFrac[state.leg % 8];
+    var dest = STOPS[state.leg % 8];
+    log("Departed by " + o.name + " (" + o.days + " days, " + o.prov + " provisions).");
+    renderStats();
+    animateBug(from, to, function(){
+      if (Math.random() < 0.45){
+        var e = pick(EVENTS);
+        state.day = Math.max(0, state.day + e.days);
+        state.prov += e.prov;
+        log(e.text + (e.days ? " (" + (e.days > 0 ? "+" : "") + e.days + " days)" : "") +
+            (e.prov ? " (+" + e.prov + " provisions)" : ""));
+      }
+      renderStats();
+      if (state.leg >= 8){ finish(); return; }
+      stamp(dest.name);
+      log("Arrived at " + dest.name + ". Passport stamped.");
+      var dot = $("stopdot-" + (state.leg % 8));
+      if (dot) dot.setAttribute("fill", "#d9a441");
+      makeOptions();
+      renderChoices();
+    });
+  }
+
+  function finish(){
+    stamp("Home");
+    log("Home to Bramblewick Gate on day " + state.day + ".");
+    renderStats();
+    $("play").hidden = true;
+    $("done").hidden = false;
+    var v, detail;
+    if (state.day <= 70){
+      v = "Home with days to spare! 🏆";
+      detail = "Around the hedgerow in " + state.day + " days. The honey is Phileas's, " +
+        "the tea is still warm, and the Touring Society is demanding his secret.";
+    } else if (state.day <= 80){
+      v = "Home in time for tea! 🫖";
+      detail = "Around the hedgerow in " + state.day + " days — inside the eighty. " +
+        "The wager is won and the honey jar is opened with ceremony.";
+    } else if (state.day <= 90){
+      v = "Fashionably late…";
+      detail = state.day + " days. The honey goes to the hedgerow, but Phileas arrives " +
+        "to applause, " + state.prov + " provisions still in his pack, and a very good story.";
+    } else {
+      v = "The hedgerow kept him.";
+      detail = state.day + " days around the hedgerow. No honey this time — but nobody " +
+        "who travels that slowly comes home without friends in every ditch.";
+    }
+    $("verdict").textContent = v;
+    $("verdict-detail").textContent = detail;
+    $("again").focus();
+  }
+
+  function reset(){
+    state = {day:0, prov:14, leg:0};
+    $("journal").innerHTML = "";
+    $("passport").innerHTML =
+      '<span class="empty" id="nostamps">No stamps yet — the pages are blank and hopeful.</span>';
+    STOPS.forEach(function(s, i){
+      var dot = $("stopdot-" + i);
+      if (dot) dot.setAttribute("fill", i === 0 ? "#b5502a" : "#f6ecd4");
+    });
+    $("play").hidden = false;
+    $("done").hidden = true;
+    placeBug(0);
+    log("Phileas Fogg-Beetle sets off from Bramblewick Gate, eighty days on the clock.");
+    renderStats();
+    makeOptions();
+    renderChoices();
+  }
+
+  $("forage").addEventListener("click", function(){
+    state.day += 2;
+    state.prov += 3;
+    log("Foraged around " + STOPS[state.leg % 8].name + ": +3 provisions, 2 days gone.");
+    renderStats();
+    renderChoices();
+  });
+  $("again").addEventListener("click", reset);
+
+  drawStops();
+  reset();
+})();
+</script>
+</body>
+</html>

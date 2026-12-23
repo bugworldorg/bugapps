@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-060 — Sixty Shoes for Cedric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e3a3a; --bg2:#082b2c; --panel:#fff8ec; --panel2:#fdeed3;
+    --ink:#2b2118; --muted:#7a6a58; --teal:#0f766e; --mustard:#e9a820;
+    --coral:#e4572e; --wood:#6b4226; --wood2:#54331d; --line:#e3d3b8;
+    --card-back:#14655e; --card-back2:#0d4a45; --shadow:rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#06201f; --bg2:#041615; --panel:#17302e; --panel2:#1d3a37;
+      --ink:#f5ead2; --muted:#b8a888; --line:#2c4a46; --shadow:rgba(0,0,0,.6); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 50% -120px, rgba(233,168,32,.28), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 90px),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 14px 42px}
+
+  /* ---------- shop sign ---------- */
+  .sign{text-align:center;color:#fdf3da;padding:6px 4px 0}
+  .sign .no{font-family:"Baloo 2",cursive;font-weight:700;letter-spacing:.35em;
+    font-size:.72rem;color:var(--mustard);text-transform:uppercase}
+  .sign h1{font-family:"Baloo 2",cursive;font-weight:800;margin:.05em 0 0;
+    font-size:clamp(2rem,6.5vw,3.4rem);line-height:1.02;
+    text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .sign h1 .sixty{color:var(--mustard)}
+  .sign p{margin:.45em auto 0;max-width:620px;font-size:1rem;font-weight:600;color:#e8ddc2}
+  .sign p b{color:#fff}
+
+  /* ---------- cedric stage ---------- */
+  .stage{margin:16px auto 0;background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:3px solid var(--wood);border-radius:20px;box-shadow:0 10px 26px var(--shadow);
+    padding:12px 16px 14px;position:relative;overflow:hidden}
+  .stage::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;
+    background:repeating-linear-gradient(90deg,var(--coral) 0 34px,#fdf3da 34px 68px)}
+  .stage-top{display:flex;gap:14px;align-items:center;margin-top:8px}
+  #cedric{flex:1 1 auto;min-width:0}
+  #cedric svg{width:100%;height:auto;display:block}
+  .bubble{flex:0 1 300px;background:var(--panel);border:2px solid var(--line);
+    border-radius:16px;padding:10px 13px;position:relative;font-weight:700;font-size:.95rem;line-height:1.35}
+  .bubble::before{content:"";position:absolute;left:-11px;top:34px;width:18px;height:18px;
+    background:var(--panel);border-left:2px solid var(--line);border-bottom:2px solid var(--line);
+    transform:rotate(45deg)}
+  .bubble .who{display:block;font-family:"Baloo 2",cursive;color:var(--coral);
+    font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+  @media (max-width:640px){
+    .stage-top{flex-direction:column;align-items:stretch;gap:8px}
+    .bubble{flex:none}
+    .bubble::before{left:44px;top:-11px;transform:rotate(135deg)}
+  }
+
+  /* feet progress */
+  .feet-head{display:flex;justify-content:space-between;align-items:baseline;
+    margin:10px 2px 6px;font-weight:800;font-size:.86rem;color:var(--muted)}
+  .feet-head b{color:var(--ink);font-family:"Baloo 2",cursive;font-size:1.05rem}
+  #feet{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+  #feet i{display:block;aspect-ratio:1;border-radius:50% 50% 46% 46%;
+    background:transparent;border:2px dashed var(--line);transition:all .35s}
+  #feet i.on{border-style:solid;border-color:rgba(0,0,0,.25);transform:scale(1.12)}
+  @media (max-width:640px){#feet{grid-template-columns:repeat(20,1fr)}}
+
+  /* ---------- stats + controls ---------- */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+  .stat{background:rgba(0,0,0,.28);border:1.5px solid rgba(253,243,218,.25);
+    color:#fdf3da;border-radius:12px;padding:6px 12px;font-weight:800;font-size:.9rem;
+    display:flex;gap:7px;align-items:baseline}
+  .stat span{font-family:"Baloo 2",cursive;font-size:1.15rem;color:var(--mustard)}
+  .stat small{opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.66rem}
+  .spacer{flex:1}
+  button{font-family:inherit;cursor:pointer}
+  .btn{min-height:40px;border-radius:12px;border:2px solid rgba(0,0,0,.3);
+    background:var(--mustard);color:#3a2703;font-weight:800;font-size:.92rem;
+    padding:8px 16px;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:#fdf3da;border-color:rgba(253,243,218,.45);box-shadow:none}
+  .btn:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+  /* ---------- shoebox board ---------- */
+  .shelf{background:linear-gradient(180deg,var(--wood),var(--wood2));
+    border-radius:18px;padding:14px;box-shadow:0 12px 28px var(--shadow),inset 0 2px 0 rgba(255,255,255,.18)}
+  #board{display:grid;grid-template-columns:repeat(10,1fr);gap:9px}
+  @media (max-width:760px){#board{grid-template-columns:repeat(6,1fr);gap:7px}.shelf{padding:10px}}
+  .card{position:relative;aspect-ratio:5/6;border:0;padding:0;background:transparent;
+    perspective:520px;-webkit-tap-highlight-color:transparent}
+  .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+  .card.up .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:11px;backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;overflow:hidden}
+  .back{background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),
+      linear-gradient(160deg,var(--card-back),var(--card-back2));
+    border:2px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 3px rgba(253,243,218,.22),0 3px 6px rgba(0,0,0,.3)}
+  .back .lid{width:74%;border:1.5px dashed rgba(253,243,218,.65);border-radius:7px;
+    padding:3px 0 2px;text-align:center;color:#fdf3da}
+  .back .lid b{font-family:"Baloo 2",cursive;font-size:clamp(.95rem,2.6vw,1.35rem);line-height:1;color:var(--mustard)}
+  .back .lid small{display:block;font-size:.5rem;font-weight:800;letter-spacing:.18em;opacity:.85;white-space:nowrap}
+  @media (max-width:760px){.back .lid{width:86%}.back .lid small{font-size:.42rem;letter-spacing:.06em}}
+  .front{background:linear-gradient(180deg,#fffdf6,#fdf0d5);border:2px solid #d9c49a;
+    transform:rotateY(180deg);padding:5px 4px 3px}
+  @media (prefers-color-scheme: dark){.front{background:linear-gradient(180deg,#f7ecd2,#ecd9ae)}}
+  .front svg{width:96%;height:auto}
+  .front .nm{font-size:.56rem;font-weight:800;color:#6b5636;text-align:center;
+    line-height:1.15;margin-top:1px}
+  @media (max-width:760px){.front .nm{display:none}}
+  .card.matched{cursor:default}
+  .card.matched .front{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal),0 0 0 2px rgba(15,118,110,.35)}
+  .card.matched .inner{animation:pop .5s ease}
+  .card.shake .inner{animation:shake .4s ease}
+  @keyframes pop{40%{transform:rotateY(180deg) scale(1.13)}}
+  @keyframes shake{20%{transform:rotateY(180deg) translateX(-3px)}45%{transform:rotateY(180deg) translateX(3px)}
+    70%{transform:rotateY(180deg) translateX(-2px)}}
+  .card:not(.up):hover .inner{transform:translateY(-3px) rotate(-1deg)}
+  .card.peek .inner{transform:rotateY(180deg)}
+
+  .howto{color:#d9cdb0;font-weight:600;font-size:.92rem;text-align:center;
+    max-width:640px;margin:16px auto 0;line-height:1.5}
+  .howto b{color:var(--mustard)}
+
+  /* ---------- win overlay ---------- */
+  #win{position:fixed;inset:0;background:rgba(4,22,21,.72);display:none;
+    align-items:center;justify-content:center;padding:18px;z-index:20}
+  #win.show{display:flex}
+  .win-card{background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);
+    border:3px solid var(--wood);border-radius:22px;max-width:460px;width:100%;
+    text-align:center;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);
+    animation:rise .45s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes rise{from{transform:translateY(26px) scale(.96);opacity:0}}
+  .win-card h2{font-family:"Baloo 2",cursive;font-size:2rem;margin:.1em 0 .15em;line-height:1.05}
+  .win-card .title{font-family:"Baloo 2",cursive;color:var(--coral);font-size:1.2rem;font-weight:800}
+  .win-card p{font-weight:600;color:var(--muted);line-height:1.5;margin:.6em 0}
+  .win-stats{display:flex;gap:8px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap}
+  .win-stats div{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+  .win-stats b{font-family:"Baloo 2",cursive;font-size:1.3rem;display:block;line-height:1}
+  .win-stats small{font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:21;overflow:hidden}
+  #confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+
+  @media (prefers-reduced-motion: reduce){
+    .inner,.card.matched .inner,.card.shake .inner,.win-card{transition:none;animation:none}
+    #confetti{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sign">
+    <div class="no">Bugapp-060 &middot; Mabel's Shoe Salon</div>
+    <h1><span class="sixty">Sixty</span> Shoes for Cedric</h1>
+    <p>Cedric the Centipede marries Celia at noon and has <b>sixty feet</b> and not one shoe.
+       Sixty shoeboxes, thirty matching pairs — pair them all before the wedding bells.</p>
+  </header>
+
+  <section class="stage" aria-label="Cedric the centipede">
+    <div class="stage-top">
+      <div id="cedric" aria-hidden="true"></div>
+      <div class="bubble"><span class="who">Cedric says</span><span id="say">Oh, do hurry! Celia's veil is on and my feet are bare — all sixty of them!</span></div>
+    </div>
+    <div class="feet-head"><span>Feet shod</span><span><b id="shod">0</b> / 60</span></div>
+    <div id="feet" aria-hidden="true"></div>
+  </section>
+
+  <div class="bar">
+    <div class="stat"><span id="pairs">0</span><small>pairs / 30</small></div>
+    <div class="stat"><span id="moves">0</span><small>moves</small></div>
+    <div class="stat"><span id="time">0:00</span><small>time</small></div>
+    <div class="stat"><span id="streak">0</span><small>streak</small></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+    <button class="btn" id="peekBtn">Peek in 6 boxes (<span id="peeks">3</span>)</button>
+    <button class="btn" id="newBtn">New fitting</button>
+  </div>
+
+  <div class="shelf"><div id="board" role="grid" aria-label="Sixty shoeboxes"></div></div>
+
+  <p class="howto">Tap two shoeboxes to open them. Matching shoes stay out and go straight onto
+     Cedric's feet; odd ones get lidded again. A <b>peek</b> lifts six lids for a moment —
+     you have three. Fewer moves earns a grander cobbler's title.</p>
+</div>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="win-card">
+    <div class="title" id="winTitle">Master Cobbler of the Hedgerow</div>
+    <h2>All sixty feet, shod!</h2>
+    <p id="winText">Cedric tap-dances down the aisle, sixty shoes clicking in perfect time.
+       Celia is beaming. Mabel wipes a tear and reaches for the polish.</p>
+    <div class="win-stats">
+      <div><b id="wMoves">0</b><small>moves</small></div>
+      <div><b id="wTime">0:00</b><small>time</small></div>
+      <div><b id="wStreak">0</b><small>best streak</small></div>
+    </div>
+    <button class="btn" id="againBtn" style="font-size:1.05rem;padding:12px 26px">Fit him again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- thirty shoe designs ---------- */
+  var COLOURS = [
+    ["Ruby","#c62828","#ffd54f"],["Teal","#0f766e","#fde68a"],["Plum","#6d28d9","#fbcfe8"],
+    ["Mustard","#e9a820","#7c2d12"],["Cobalt","#1d4ed8","#bfdbfe"],["Coral","#e4572e","#fff7ed"],
+    ["Moss","#4d7c0f","#fef08a"],["Rose","#db2777","#ffe4e6"],["Slate","#475569","#e2e8f0"],
+    ["Amber","#b45309","#fde68a"],["Mint","#059669","#ecfdf5"],["Indigo","#3730a3","#c7d2fe"],
+    ["Scarlet","#dc2626","#111827"],["Olive","#65a30d","#365314"],["Violet","#7c3aed","#f5d0fe"]
+  ];
+  var PATTERNS = ["Spots","Stripes","Stars","Checks","Zigzag","Hearts"];
+  var STYLES = ["Brogues","Boots","Loafers","Slippers","Trainers","Clogs"];
+  var designs = [];
+  for (var i=0;i<30;i++){
+    var c = COLOURS[i % 15];
+    designs.push({
+      id:i, base:c[1], accent:c[2],
+      pattern:PATTERNS[Math.floor(i/5) % 6],
+      name:c[0]+" "+PATTERNS[Math.floor(i/5)%6]+" "+STYLES[i%6]
+    });
+  }
+  /* 15 colours x 2 rounds; pattern index advances every five, so all 30
+     colour+pattern combinations are distinct */
+
+  var uid = 0;
+  function shoeSVG(d){
+    uid++;
+    var clip = "clip"+uid, pat = "";
+    var a = d.accent, k;
+    if (d.pattern==="Spots"){
+      for (k=0;k<9;k++) pat += '<circle cx="'+(16+ (k%3)*26 + (k>5?7:0))+'" cy="'+(20+Math.floor(k/3)*11)+'" r="4.2" fill="'+a+'"/>';
+    } else if (d.pattern==="Stripes"){
+      for (k=0;k<6;k++) pat += '<rect x="'+(6+k*16)+'" y="4" width="7" height="46" fill="'+a+'" transform="rotate(18 50 28)"/>';
+    } else if (d.pattern==="Stars"){
+      var star = function(x,y,s){ return '<path d="M'+x+','+(y-s)+' L'+(x+s*.3)+','+(y-s*.3)+' L'+(x+s)+','+(y-s*.25)+' L'+(x+s*.45)+','+(y+s*.25)+' L'+(x+s*.6)+','+(y+s)+' L'+x+','+(y+s*.5)+' L'+(x-s*.6)+','+(y+s)+' L'+(x-s*.45)+','+(y+s*.25)+' L'+(x-s)+','+(y-s*.25)+' L'+(x-s*.3)+','+(y-s*.3)+' Z" fill="'+a+'"/>'; };
+      pat = star(26,30,7)+star(52,22,6)+star(76,34,7)+star(40,40,5)+star(66,42,5);
+    } else if (d.pattern==="Checks"){
+      for (k=0;k<5;k++) pat += '<rect x="'+(4+k*20)+'" y="4" width="10" height="46" fill="'+a+'" opacity=".55"/>';
+      for (k=0;k<3;k++) pat += '<rect x="0" y="'+(12+k*14)+'" width="100" height="7" fill="'+a+'" opacity=".55"/>';
+    } else if (d.pattern==="Zigzag"){
+      pat = '<polyline points="2,34 14,24 26,34 38,24 50,34 62,24 74,34 86,24 98,34" fill="none" stroke="'+a+'" stroke-width="5"/>'
+          + '<polyline points="2,46 14,36 26,46 38,36 50,46 62,36 74,46 86,36 98,46" fill="none" stroke="'+a+'" stroke-width="5" opacity=".7"/>';
+    } else {
+      var heart = function(x,y,s){ return '<path d="M'+x+','+(y+s*.9)+' C'+(x-s*1.2)+','+(y)+ ' '+(x-s*.5)+','+(y-s)+' '+x+','+(y-s*.35)+' C'+(x+s*.5)+','+(y-s)+' '+(x+s*1.2)+','+y+' '+x+','+(y+s*.9)+' Z" fill="'+a+'"/>'; };
+      pat = heart(26,30,6)+heart(54,22,5.4)+heart(78,33,6)+heart(42,41,4.6);
+    }
+    var body = "M8,42 C8,34 14,31 23,29 L39,17 C45,12 53,13 59,20 L67,28 C75,32 88,34 92,38 C95,41 94,46 90,46 L13,46 C9.5,46 8,44.5 8,42 Z";
+    return '<svg viewBox="0 0 100 58" aria-hidden="true">'
+      + '<defs><clipPath id="'+clip+'"><path d="'+body+'"/></clipPath></defs>'
+      + '<path d="'+body+'" fill="'+d.base+'"/>'
+      + '<g clip-path="url(#'+clip+')">'+pat+'</g>'
+      + '<path d="'+body+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'
+      + '<path d="M40,24 L52,20 M44,29 L56,25" stroke="rgba(255,255,255,.85)" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<rect x="6" y="46" width="88" height="6" rx="3" fill="#5b3a1e"/>'
+      + '<rect x="10" y="50" width="12" height="6" rx="2" fill="#422a14"/></svg>';
+  }
+
+  /* ---------- Cedric illustration ---------- */
+  function drawCedric(){
+    var s = '<svg viewBox="0 0 640 150">';
+    var n = 15, x, y, k;
+    for (k=n-1;k>=0;k--){
+      x = 70 + k*36; y = 78 + Math.sin(k*0.85)*20;
+      s += '<path d="M'+(x-8)+','+(y+16)+' q-6,20 -16,26 M'+(x+8)+','+(y+16)+' q4,20 -2,28" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>';
+      s += '<circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(k%2? "#d97706":"#b45309")+'" stroke="rgba(0,0,0,.25)" stroke-width="2"/>';
+      s += '<circle cx="'+(x-7)+'" cy="'+(y-9)+'" r="7" fill="rgba(255,255,255,.28)"/>';
+    }
+    /* head with top hat, bow tie, worried grin */
+    s += '<circle cx="48" cy="66" r="30" fill="#d97706" stroke="rgba(0,0,0,.25)" stroke-width="2"/>';
+    s += '<rect x="24" y="2" width="48" height="34" rx="4" fill="#1f2937"/>';
+    s += '<rect x="24" y="26" width="48" height="8" fill="#e4572e"/>';
+    s += '<ellipse cx="48" cy="38" rx="36" ry="7" fill="#1f2937"/>';
+    s += '<circle cx="38" cy="62" r="5" fill="#1f2937"/><circle cx="58" cy="62" r="5" fill="#1f2937"/>';
+    s += '<circle cx="39.5" cy="60.5" r="1.7" fill="#fff"/><circle cx="59.5" cy="60.5" r="1.7" fill="#fff"/>';
+    s += '<path d="M36,78 q12,9 24,0" stroke="#5b3a1e" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="28" cy="73" r="5" fill="#fda4af" opacity=".8"/><circle cx="68" cy="73" r="5" fill="#fda4af" opacity=".8"/>';
+    s += '<path d="M48,94 L34,86 L34,102 Z M48,94 L62,86 L62,102 Z" fill="#c62828"/><circle cx="48" cy="94" r="4.5" fill="#7f1d1d"/>';
+    s += '<path d="M30,40 q-14,-16 -24,-18 M64,40 q12,-18 24,-22" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="5" cy="21" r="5" fill="#e9a820"/><circle cx="90" cy="17" r="5" fill="#e9a820"/>';
+    s += '</svg>';
+    $("cedric").innerHTML = s;
+  }
+  drawCedric();
+
+  /* ---------- feet progress ---------- */
+  var feetEl = $("feet"), footDots = [];
+  for (i=0;i<60;i++){ var f=document.createElement("i"); feetEl.appendChild(f); footDots.push(f); }
+
+  /* ---------- sound ---------- */
+  var audio = null, soundOn = true;
+  function tone(freq, t, dur, type, vol){
+    if (!soundOn) return;
+    try{
+      if (!audio) audio = new (window.AudioContext||window.webkitAudioContext)();
+      if (audio.state==="suspended") audio.resume();
+      var o=audio.createOscillator(), g=audio.createGain(), now=audio.currentTime+t;
+      o.type=type||"sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||0.12,now);
+      g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+      o.connect(g); g.connect(audio.destination); o.start(now); o.stop(now+dur+0.02);
+    }catch(e){}
+  }
+  var sfx = {
+    flip:function(){ tone(520,0,.09,"triangle",.07); },
+    match:function(){ tone(660,0,.14,"triangle",.12); tone(880,.09,.18,"triangle",.12); },
+    miss:function(){ tone(220,0,.16,"sine",.08); tone(185,.1,.2,"sine",.08); },
+    peek:function(){ tone(990,0,.1,"sine",.08); tone(1320,.08,.14,"sine",.08); },
+    win:function(){ [523,659,784,1047,784,1047].forEach(function(n,k){ tone(n,k*.14,.26,"triangle",.13); }); }
+  };
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent = soundOn ? "Sound on" : "Sound off";
+    this.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) sfx.flip();
+  });
+
+  /* ---------- game ---------- */
+  var board=$("board"), deck=[], open=[], lock=false, started=false;
+  var moves=0, pairs=0, streak=0, bestStreak=0, peeksLeft=3, seconds=0, timer=null;
+
+  var MATCH_LINES = [
+    "A pair! On they go — clickety-click!",
+    "Oh, those suit me splendidly!",
+    "Two more feet dressed for the wedding!",
+    "Celia will swoon. Swoon, I tell you!",
+    "Left and right, snug as you like!",
+    "Mabel, you're a marvel with a shoehorn!",
+    "I can feel a tap-dance coming on…",
+    "Sixty feet and every pair a picture!"
+  ];
+  var MISS_LINES = [
+    "One brogue, one clog? Even I can't dance in those.",
+    "Hmm. The left foot says no.",
+    "Not a pair — lid them up, quickly now!",
+    "My third-from-last foot is getting impatient.",
+    "Odd shoes! The vicar would faint.",
+    "Close, but the other one is hiding somewhere."
+  ];
+  function say(t){ $("say").textContent = t; }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function fmt(s){ return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+
+  function shuffle(a){
+    for (var k=a.length-1;k>0;k--){
+      var j=Math.floor(Math.random()*(k+1)), t=a[k]; a[k]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function newGame(){
+    deck = shuffle(designs.concat(designs).slice());
+    open=[]; lock=false; started=false;
+    moves=0; pairs=0; streak=0; bestStreak=0; peeksLeft=3; seconds=0;
+    clearInterval(timer); timer=null;
+    footDots.forEach(function(d){ d.className=""; d.style.background=""; });
+    $("win").classList.remove("show");
+    say("Sixty boxes, thirty pairs, one very nervous groom. Off you go!");
+    board.innerHTML="";
+    deck.forEach(function(d, idx){
+      var b=document.createElement("button");
+      b.className="card"; b.type="button";
+      b.setAttribute("role","gridcell");
+      b.setAttribute("aria-label","Shoebox "+(idx+1)+", closed");
+      b.innerHTML = '<span class="inner" aria-hidden="true">'
+        + '<span class="face back"><span class="lid"><b>60</b><small>MABEL\'S</small></span></span>'
+        + '<span class="face front">'+shoeSVG(d)+'<span class="nm">'+d.name+'</span></span>'
+        + '</span>';
+      b.addEventListener("click",function(){ flip(b,d); });
+      board.appendChild(b);
+    });
+    updateStats();
+  }
+
+  function updateStats(){
+    $("pairs").textContent=pairs;
+    $("moves").textContent=moves;
+    $("time").textContent=fmt(seconds);
+    $("streak").textContent=streak;
+    $("shod").textContent=pairs*2;
+    $("peeks").textContent=peeksLeft;
+    $("peekBtn").disabled = peeksLeft<=0 || lock || pairs>=30;
+  }
+
+  function startTimer(){
+    if (started) return; started=true;
+    timer=setInterval(function(){ seconds++; $("time").textContent=fmt(seconds); },1000);
+  }
+
+  function flip(card,d){
+    if (lock || card.classList.contains("up")) return;
+    startTimer();
+    card.classList.add("up");
+    card.setAttribute("aria-label","Shoebox open: "+d.name);
+    sfx.flip();
+    open.push({card:card,d:d});
+    if (open.length<2) return;
+
+    moves++;
+    var a=open[0], b=open[1]; open=[];
+    if (a.d.id===b.d.id){
+      pairs++; streak++; bestStreak=Math.max(bestStreak,streak);
+      [a,b].forEach(function(o){
+        o.card.classList.add("matched");
+        o.card.setAttribute("aria-label",o.d.name+", matched and on Cedric's feet");
+      });
+      for (var k=0;k<2;k++){
+        var dot=footDots[(pairs-1)*2+k];
+        dot.className="on"; dot.style.background=d.base;
+      }
+      sfx.match();
+      if (pairs===15) say("Halfway! Thirty feet shod, thirty to go. The bells are warming up!");
+      else if (pairs===29) say("One pair left! My last two feet are trembling!");
+      else if (pairs<30) say(pick(MATCH_LINES));
+      updateStats();
+      if (pairs===30) setTimeout(winGame,650);
+    } else {
+      streak=0; lock=true; updateStats();
+      sfx.miss();
+      say(pick(MISS_LINES));
+      setTimeout(function(){
+        [a,b].forEach(function(o){
+          o.card.classList.add("shake");
+          o.card.classList.remove("up");
+          o.card.setAttribute("aria-label","Shoebox, closed");
+          setTimeout(function(){ o.card.classList.remove("shake"); },420);
+        });
+        lock=false; updateStats();
+      },950);
+    }
+    updateStats();
+  }
+
+  $("peekBtn").addEventListener("click",function(){
+    if (peeksLeft<=0 || lock) return;
+    var closed = Array.prototype.slice.call(board.children).filter(function(c){
+      return !c.classList.contains("up");
+    });
+    if (!closed.length) return;
+    peeksLeft--; lock=true; sfx.peek(); startTimer();
+    say("Just a quick peek, mind — Mabel doesn't usually allow it!");
+    var chosen = shuffle(closed.slice()).slice(0,6);
+    chosen.forEach(function(c){ c.classList.add("peek"); });
+    updateStats();
+    setTimeout(function(){
+      chosen.forEach(function(c){ c.classList.remove("peek"); });
+      lock=false; updateStats();
+    },1400);
+  });
+
+  function winGame(){
+    clearInterval(timer);
+    sfx.win();
+    say("Sixty shoes! Sixty! Celia, my darling, here I come — clickety-clickety-click!");
+    var title, text;
+    if (moves<=45){ title="Master Cobbler of the Hedgerow";
+      text="An astonishing fitting — barely a lid lifted twice. Cedric tap-dances down the aisle and Mabel frames your shoehorn."; }
+    else if (moves<=62){ title="First-Class Fitter";
+      text="A fine, brisk fitting. Cedric clickety-clicks down the aisle, sixty shoes in perfect time, and Celia is beaming."; }
+    else if (moves<=85){ title="Trusty Shoe-Sorter";
+      text="Every foot shod before the bells. Cedric waltzes down the aisle and only trips over his own enthusiasm."; }
+    else { title="Patient Friend of Centipedes";
+      text="It took a while, but sixty matching shoes is sixty matching shoes. Cedric makes it to the altar — just — and Celia doesn't mind a bit."; }
+    $("winTitle").textContent=title;
+    $("winText").textContent=text;
+    $("wMoves").textContent=moves;
+    $("wTime").textContent=fmt(seconds);
+    $("wStreak").textContent=bestStreak;
+    $("win").classList.add("show");
+    $("againBtn").focus();
+    confetti();
+  }
+
+  function confetti(){
+    var box=$("confetti"); box.innerHTML="";
+    var cols=["#e9a820","#e4572e","#0f766e","#db2777","#1d4ed8","#fdf3da"];
+    for (var k=0;k<90;k++){
+      var p=document.createElement("i");
+      p.style.left=(Math.random()*100)+"%";
+      p.style.background=cols[k%cols.length];
+      p.style.animationDuration=(2.2+Math.random()*2.2)+"s";
+      p.style.animationDelay=(Math.random()*0.7)+"s";
+      p.style.transform="rotate("+(Math.random()*360)+"deg)";
+      box.appendChild(p);
+    }
+    setTimeout(function(){ box.innerHTML=""; },5200);
+  }
+
+  $("newBtn").addEventListener("click",newGame);
+  $("againBtn").addEventListener("click",newGame);
+  newGame();
+})();
+</script>
+</body>
+</html>

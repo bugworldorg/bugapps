@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-079 — The 79p Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d3b34; --bg2:#082a25; --panel:#fdf6e3; --panel2:#f7ead0;
+    --ink:#22302a; --ink-soft:#5a6a60; --teal:#14665a; --teal-deep:#0d4a40;
+    --coral:#e4572e; --coral-soft:#f6c9b8; --brass:#c9971c; --gold:#f2c14e;
+    --good:#1e7d4f; --bad:#b3372a; --line:#e2d3ac; --shadow:rgba(0,0,0,.35);
+    --bubble:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07231f; --bg2:#041714; --panel:#173b34; --panel2:#12302a;
+      --ink:#f3ead2; --ink-soft:#b9c4b4; --teal:#2a9d84; --teal-deep:#0d4a40;
+      --coral:#f0734a; --coral-soft:#5a3122; --brass:#e0aa2e; --gold:#f2c14e;
+      --good:#4cc38a; --bad:#ff8a7a; --line:#2b554b; --shadow:rgba(0,0,0,.55);
+      --bubble:#fdf6e3;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 500px at 50% -120px, rgba(242,193,78,.20), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:2.75rem}
+  button:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ---------- shop sign ---------- */
+  .sign{
+    text-align:center; color:#fdf6e3; padding:26px 16px 20px;
+    border:3px solid rgba(242,193,78,.55); border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.14));
+    box-shadow:0 14px 34px var(--shadow), inset 0 0 0 6px rgba(0,0,0,.12);
+  }
+  .sign .appno{letter-spacing:.34em;font-size:.8rem;font-weight:700;color:var(--gold);text-transform:uppercase}
+  .sign h1{
+    font-family:"Alfa Slab One",serif; font-weight:400; margin:.12em 0 .05em;
+    font-size:clamp(2.4rem,7.5vw,4.4rem); line-height:1.02; letter-spacing:.01em;
+    text-shadow:0 3px 0 rgba(0,0,0,.35);
+  }
+  .sign h1 .p{color:var(--gold)}
+  .sign .tag{font-size:clamp(1rem,2.6vw,1.2rem);margin:0;color:#e9dfc4}
+  .sign .tag strong{color:#fff}
+  .awning{
+    height:26px;margin:14px -16px -20px;border-radius:0 0 14px 14px;
+    background:repeating-linear-gradient(90deg,var(--coral) 0 44px,#fdf6e3 44px 88px);
+    -webkit-mask:radial-gradient(circle at 22px 0, transparent 21px, #000 22px);
+            mask:radial-gradient(circle at 22px 0, transparent 21px, #000 22px);
+    -webkit-mask-size:44px 26px; mask-size:44px 26px;
+    opacity:.95;
+  }
+
+  /* ---------- layout ---------- */
+  .stage{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:18px;align-items:start}
+  @media (max-width:820px){.stage{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel); border-radius:18px; padding:20px;
+    box-shadow:0 14px 34px var(--shadow); border:1px solid var(--line);
+  }
+
+  /* ---------- customer side ---------- */
+  .queue{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .queue .who{font-weight:700;font-size:1.05rem}
+  .stamps{display:flex;gap:6px}
+  .stamp{
+    width:26px;height:26px;border-radius:50%;border:2px dashed var(--brass);
+    display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--ink-soft);
+    background:transparent; transition:background .3s, transform .3s, color .3s;
+  }
+  .stamp.done{background:var(--gold);color:#5a4300;border-style:solid;transform:rotate(-8deg) scale(1.08)}
+  .scene{
+    margin-top:14px;border-radius:14px;padding:18px 14px 8px;text-align:center;position:relative;overflow:hidden;
+    background:
+      linear-gradient(180deg, rgba(242,193,78,.16), transparent 55%),
+      var(--panel2);
+    border:1px solid var(--line);
+  }
+  .shelf{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+  .jar{
+    width:44px;height:52px;border-radius:8px 8px 12px 12px;position:relative;
+    border:2px solid rgba(90,106,96,.45);
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.08));
+  }
+  .jar::before{content:"";position:absolute;top:-7px;left:8px;right:8px;height:7px;border-radius:3px;background:var(--brass)}
+  .jar::after{content:"";position:absolute;left:5px;right:5px;bottom:5px;border-radius:6px}
+  .jar.j1::after{height:26px;background:#e4572e;opacity:.75}
+  .jar.j2::after{height:34px;background:#2a9d84;opacity:.75}
+  .jar.j3::after{height:20px;background:#7b5ea7;opacity:.75}
+  .jar.j4::after{height:30px;background:#f2c14e;opacity:.85}
+  @media (max-width:420px){.jar.j4{display:none}}
+  .bubble{
+    position:relative;max-width:420px;margin:14px auto 4px;background:var(--bubble);color:#22302a;
+    border-radius:16px;padding:14px 18px;font-size:1.12rem;line-height:1.45;
+    box-shadow:0 6px 18px rgba(0,0,0,.14); text-align:left;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);
+    border:11px solid transparent;border-top-color:var(--bubble);border-bottom:0;
+  }
+  .bubble .item{font-weight:700;color:var(--teal-deep)}
+  .bugbox{height:190px;display:grid;place-items:end center}
+  .bugbox svg{height:190px;width:auto;max-width:100%}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-26px) rotate(-3deg)}70%{transform:translateY(0)}85%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+  .hop{animation:hop .8s ease}
+  .counter-top{
+    height:16px;margin:2px -14px -8px;
+    background:linear-gradient(180deg,#a9743c,#7d5227);
+    border-top:3px solid #c08d4e;
+  }
+  .howto{margin-top:16px;font-size:1.02rem;line-height:1.55;color:var(--ink)}
+  .howto p{margin:.4em 0}
+  .howto .free{font-weight:700;color:var(--coral)}
+
+  /* ---------- till side ---------- */
+  .till-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .till-head h2{font-family:"Alfa Slab One",serif;font-weight:400;margin:0;font-size:1.5rem;letter-spacing:.02em}
+  .sound-btn{
+    border:2px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:6px 16px;font-weight:700;min-height:2.5rem;
+  }
+  .target-row{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+  .big-total{
+    font-family:"Alfa Slab One",serif;font-size:3rem;line-height:1;min-width:3.4ch;text-align:right;
+  }
+  .big-total small{font-size:1.4rem;color:var(--ink-soft)}
+  .of{font-size:1.1rem;color:var(--ink-soft)}
+  .of strong{color:var(--ink);font-size:1.3rem}
+  .status{margin-left:auto;font-weight:700;font-size:1.08rem;text-align:right}
+  .status.good{color:var(--good)} .status.bad{color:var(--bad)}
+  .meter{height:18px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .meter-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(45deg,var(--gold) 0 14px,#e0aa2e 14px 28px);
+    transition:width .35s ease;
+  }
+  .meter-fill.exact{background:repeating-linear-gradient(45deg,#35b06f 0 14px,#1e7d4f 14px 28px)}
+  .meter-fill.over{background:repeating-linear-gradient(45deg,#e4572e 0 14px,#b3372a 14px 28px)}
+
+  .tray-label{margin:20px 0 8px;font-weight:700;font-size:1.02rem}
+  .tray-label span{color:var(--ink-soft);font-weight:400}
+  .tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:460px){.tray{grid-template-columns:repeat(2,1fr)}}
+  .slot{
+    border:2px solid var(--line);background:var(--panel2);border-radius:14px;
+    padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    color:var(--ink);transition:transform .12s, border-color .12s;
+  }
+  .slot:hover:not(:disabled){transform:translateY(-2px);border-color:var(--brass)}
+  .slot:disabled{opacity:.38;cursor:not-allowed}
+  .slot .left{font-size:.92rem;color:var(--ink-soft);font-weight:700}
+  .slot.hinted{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-soft)}
+
+  .coin{
+    border-radius:50%;display:grid;place-items:center;flex:none;
+    font-family:"Alfa Slab One",serif;color:#4a3a08;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.45), inset 0 -4px 8px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.3);
+    user-select:none;
+  }
+  .coin.silver{background:radial-gradient(circle at 35% 30%,#f4f6f7,#c9d1d4 55%,#98a4a8);color:#3c4a4e}
+  .coin.copper{background:radial-gradient(circle at 35% 30%,#f0b285,#c97b4a 55%,#96552c);color:#4c2a10}
+  .coin.goldc{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2c14e 55%,#c9971c)}
+  .coin.c50{width:64px;height:64px;font-size:1.25rem;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border-radius:0}
+  .coin.c20{width:56px;height:56px;font-size:1.1rem;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border-radius:0}
+  .coin.c10{width:58px;height:58px;font-size:1.15rem}
+  .coin.c5{width:50px;height:50px;font-size:1.05rem}
+  .coin.c2{width:56px;height:56px;font-size:1.1rem}
+  .coin.c1{width:48px;height:48px;font-size:1rem}
+
+  .counter{
+    margin-top:16px;border:2px dashed var(--brass);border-radius:14px;min-height:96px;
+    padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center;
+    background:linear-gradient(180deg,transparent,rgba(242,193,78,.10));
+  }
+  .counter .empty{color:var(--ink-soft);font-size:1.02rem;margin:0 auto;text-align:center}
+  .counter button.coin{border:0;padding:0;min-height:0}
+  .counter button.coin:hover{transform:translateY(-3px)}
+  .counter .coin{transition:transform .12s}
+  @keyframes dropin{0%{transform:translateY(-22px) scale(.7);opacity:0}60%{transform:translateY(2px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+  .dropin{animation:dropin .32s ease}
+
+  .message{min-height:1.6em;margin:14px 2px 0;font-size:1.05rem;line-height:1.45}
+  .message strong{color:var(--coral)}
+  .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .btn{
+    border-radius:12px;border:2px solid var(--teal);padding:10px 20px;
+    font-weight:700;font-size:1.05rem;background:transparent;color:var(--ink);
+    min-height:3.1rem;
+  }
+  .btn:hover:not(:disabled){background:var(--panel2)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.serve{
+    flex:1;background:var(--teal);border-color:var(--teal);color:#fdf6e3;font-size:1.18rem;
+  }
+  .btn.serve:hover:not(:disabled){background:var(--teal-deep)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(30,125,79,.55)}50%{box-shadow:0 0 0 12px rgba(30,125,79,0)}}
+  .btn.serve.ready{animation:pulse 1.4s ease-in-out infinite;background:var(--good);border-color:var(--good)}
+
+  /* ---------- closing ---------- */
+  .closing{display:none;margin-top:18px;text-align:center}
+  .closing.show{display:block}
+  .closing h2{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(1.7rem,5vw,2.5rem);margin:.1em 0}
+  .closing p{font-size:1.12rem;line-height:1.55;max-width:560px;margin:.5em auto}
+  .receipt{
+    max-width:340px;margin:18px auto;background:var(--bubble);color:#22302a;border-radius:6px;
+    padding:18px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.98rem;
+    text-align:left;box-shadow:0 10px 26px var(--shadow);transform:rotate(-1.2deg);
+  }
+  .receipt .rrow{display:flex;justify-content:space-between;padding:3px 0}
+  .receipt hr{border:0;border-top:2px dashed #b9a97e;margin:10px 0}
+  .receipt .centre{text-align:center}
+  footer{text-align:center;color:#cfe0d4;margin-top:26px;font-size:1rem}
+  footer .motto{font-family:"Alfa Slab One",serif;color:var(--gold);letter-spacing:.04em;font-size:1.15rem}
+  .burst{position:fixed;pointer-events:none;z-index:50;font-family:"Alfa Slab One",serif}
+  @media (prefers-reduced-motion: reduce){
+    .bob,.hop,.btn.serve.ready,.dropin{animation:none}
+    .meter-fill,.slot,.counter .coin{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sign">
+    <div class="appno">BUGAPP-079</div>
+    <h1>The 79<span class="p">p</span> Shop</h1>
+    <p class="tag">Everything in this shop is <strong>free</strong>. The till just likes exact change.</p>
+    <div class="awning" aria-hidden="true"></div>
+  </header>
+
+  <div class="stage">
+    <!-- customer -->
+    <section class="card" aria-label="Customer">
+      <div class="queue">
+        <div class="who" id="whoLabel">Customer 1 of 8</div>
+        <div class="stamps" id="stamps" aria-label="Customers served"></div>
+      </div>
+      <div class="scene">
+        <div class="shelf" aria-hidden="true">
+          <div class="jar j1"></div><div class="jar j2"></div><div class="jar j3"></div><div class="jar j4"></div>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <div class="bugbox"><div id="bug" class="bob" aria-hidden="true"></div></div>
+        <div class="counter-top" aria-hidden="true"></div>
+      </div>
+      <div class="howto">
+        <p>Each customer asks for something wonderful. It costs nothing — but the old brass till will only <em>ding</em> open for exactly <strong>79p</strong> in pretend coins.</p>
+        <p>Tap coins from the tray to put them on the counter. Tap a coin on the counter to put it back. When the total is exactly 79p, ring the till.</p>
+        <p class="free">No real money, ever. Bugs are free !!!</p>
+      </div>
+    </section>
+
+    <!-- till -->
+    <section class="card" aria-label="The till">
+      <div class="till-head">
+        <h2>The Till</h2>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      </div>
+
+      <div class="target-row">
+        <div class="big-total" aria-live="polite"><span id="totalNum">0</span><small>p</small></div>
+        <div class="of">of <strong>79p</strong><br>exact, please</div>
+        <div class="status" id="status">79p to go</div>
+      </div>
+      <div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div></div>
+
+      <p class="tray-label">Coin tray <span>— tap a coin to add it</span></p>
+      <div class="tray" id="tray"></div>
+
+      <p class="tray-label">On the counter <span>— tap a coin to return it</span></p>
+      <div class="counter" id="counter"></div>
+
+      <p class="message" id="message" aria-live="polite"></p>
+
+      <div class="actions">
+        <button class="btn" id="clearBtn" type="button">Clear counter</button>
+        <button class="btn" id="hintBtn" type="button">Hint</button>
+        <button class="btn serve" id="serveBtn" type="button" disabled>Ring the till — ding!</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- closing time -->
+  <section class="card closing" id="closing" aria-label="Closing time">
+    <h2>Closing time at the 79p Shop</h2>
+    <p id="closingText"></p>
+    <div class="receipt" id="receipt"></div>
+    <button class="btn serve" id="againBtn" type="button" style="flex:none;padding:12px 30px">Open the shop again</button>
+  </section>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    <div>BUGAPP-079 · one of a thousand bug apps, every one different</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TARGET = 79;
+  var DENOMS = [50,20,10,5,2,1];
+
+  var CUSTOMERS = [
+    {name:"Prudence the Pillbug", item:"a thimble of moonlight", colour:"#7b5ea7", belly:"#c9b8e8", acc:"bow",
+     ask:"Good morning! One thimble of moonlight, please — for reading under the log.",
+     thanks:"Oh, it glows beautifully. Thank you, dear!"},
+    {name:"Bartholomew the Beetle", item:"a polished acorn helmet", colour:"#14665a", belly:"#9fd3c7", acc:"hat",
+     ask:"A polished acorn helmet, if you please. The jousting final is on Sunday.",
+     thanks:"A perfect fit! Sir Bartholomew rides again."},
+    {name:"Mabel the Moth", item:"a jar of lamplight", colour:"#c9a86a", belly:"#f0e2c4", acc:"glasses",
+     ask:"A jar of lamplight, please. I do so love a lamp, but I mustn't get too close.",
+     thanks:"All the glow, none of the fluttering. Lovely."},
+    {name:"Reginald the Woodlouse", item:"seven tiny umbrellas", colour:"#5a6a7a", belly:"#c3cedb", acc:"cap",
+     ask:"Seven tiny umbrellas, please. One for each of the children. Rain is forecast.",
+     thanks:"Splendid. The whole family stays dry."},
+    {name:"Ophelia the Ladybird", item:"a spot-polishing kit", colour:"#c0392b", belly:"#f6c9b8", acc:"flower",
+     ask:"A spot-polishing kit, please. My spots must shine for the hedgerow ball.",
+     thanks:"Look at that shine! I shall be the belle of the ball."},
+    {name:"Cornelius the Cricket", item:"a spare string for his fiddle-leg", colour:"#4a7c2f", belly:"#cfe3b8", acc:"scarf",
+     ask:"A spare string for my fiddle-leg, please. It snapped during the encore.",
+     thanks:"Twang! Music to my ears. Literally."},
+    {name:"Gertrude the Earwig", item:"a pair of earmuffs", colour:"#8a5a33", belly:"#e6cba8", acc:"muffs",
+     ask:"A pair of earmuffs, please. The dawn chorus starts at half past four.",
+     thanks:"Blissful quiet. I may finally sleep in."},
+    {name:"His Majesty King Stagbeetle", item:"a crown, slightly smaller", colour:"#6b3a2a", belly:"#d9b48f", acc:"crown",
+     ask:"One crown, slightly smaller, please. The current one gives Us a headache.",
+     thanks:"Ahh. A crown that fits. The kingdom rejoices!"}
+  ];
+
+  /* Tray contents per customer — each is solvable, each a little different. */
+  var TRAYS = [
+    {50:1,20:2,10:2,5:2,2:3,1:3},
+    {50:0,20:3,10:2,5:1,2:2,1:2},
+    {50:1,20:0,10:2,5:1,2:2,1:4},
+    {50:0,20:0,10:6,5:3,2:3,1:3},
+    {50:1,20:1,10:0,5:1,2:1,1:2},
+    {50:0,20:2,10:3,5:1,2:2,1:1},
+    {50:0,20:1,10:5,5:1,2:2,1:0},
+    {50:1,20:0,10:1,5:3,2:2,1:3}
+  ];
+
+  var round = 0, tray = {}, counter = [], served = false;
+  var hintsUsed = 0, coinsPlaced = 0, soundOn = true;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var trayEl=$("tray"), counterEl=$("counter"), totalEl=$("totalNum"),
+      statusEl=$("status"), meterEl=$("meterFill"), msgEl=$("message"),
+      serveBtn=$("serveBtn"), clearBtn=$("clearBtn"), hintBtn=$("hintBtn"),
+      bubbleEl=$("bubble"), bugEl=$("bug"), whoEl=$("whoLabel"), stampsEl=$("stamps");
+
+  /* ---------- sound (tiny coin clinks + till ding) ---------- */
+  var actx = null;
+  function audio(){
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(actx && actx.state === "suspended"){ actx.resume(); }
+    return actx;
+  }
+  function clink(big){
+    if(!soundOn) return; var ctx = audio(); if(!ctx) return;
+    var t = ctx.currentTime;
+    [big?1568:2093, big?2349:3136].forEach(function(f,i){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12/(i+1), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }
+  function ding(){
+    if(!soundOn) return; var ctx = audio(); if(!ctx) return;
+    var t = ctx.currentTime;
+    [1318.5, 1760, 2637].forEach(function(f,i){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.16/(i+1), t + i*0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.07 + 0.9);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t + i*0.07); o.stop(t + i*0.07 + 0.95);
+    });
+  }
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = "Sound: " + (soundOn ? "on" : "off");
+    this.setAttribute("aria-pressed", String(soundOn));
+    if(soundOn) clink(false);
+  });
+
+  /* ---------- the customer bug (drawn, recoloured each round) ---------- */
+  function bugSVG(c){
+    var acc = "";
+    if(c.acc === "bow") acc = '<g transform="translate(128,34)"><path d="M0 0 L-26 -14 L-26 14 Z M0 0 L26 -14 L26 14 Z" fill="#e4572e"/><circle r="7" fill="#b3372a"/></g>';
+    if(c.acc === "hat") acc = '<g transform="translate(100,26)"><rect x="-34" y="6" width="68" height="9" rx="4" fill="#22302a"/><rect x="-22" y="-26" width="44" height="34" rx="5" fill="#2e4238"/><rect x="-22" y="-2" width="44" height="9" fill="#f2c14e"/></g>';
+    if(c.acc === "glasses") acc = '<g stroke="#22302a" stroke-width="4" fill="rgba(255,255,255,.25)"><circle cx="78" cy="66" r="17"/><circle cx="122" cy="66" r="17"/><path d="M95 66 H105" fill="none"/></g>';
+    if(c.acc === "cap") acc = '<g transform="translate(100,30)"><path d="M-36 8 A36 30 0 0 1 36 8 Z" fill="#e4572e"/><rect x="18" y="4" width="34" height="8" rx="4" fill="#b3372a"/></g>';
+    if(c.acc === "flower") acc = '<g transform="translate(136,40)"><g fill="#f2c14e"><circle cx="0" cy="-13" r="9"/><circle cx="12" cy="-4" r="9"/><circle cx="8" cy="10" r="9"/><circle cx="-8" cy="10" r="9"/><circle cx="-12" cy="-4" r="9"/></g><circle r="7" fill="#e4572e"/></g>';
+    if(c.acc === "scarf") acc = '<path d="M58 96 Q100 116 142 96 L142 112 Q100 132 58 112 Z" fill="#e4572e"/><rect x="122" y="104" width="18" height="40" rx="6" fill="#c94a26"/>';
+    if(c.acc === "muffs") acc = '<path d="M52 58 A52 52 0 0 1 148 58" fill="none" stroke="#7b5ea7" stroke-width="9"/><circle cx="50" cy="66" r="17" fill="#7b5ea7"/><circle cx="150" cy="66" r="17" fill="#7b5ea7"/>';
+    if(c.acc === "crown") acc = '<g transform="translate(100,16)"><path d="M-34 22 L-38 -14 L-14 4 L0 -22 L14 4 L38 -14 L34 22 Z" fill="#f2c14e" stroke="#c9971c" stroke-width="3"/><circle cx="0" cy="10" r="5" fill="#c0392b"/><circle cx="-20" cy="12" r="4" fill="#14665a"/><circle cx="20" cy="12" r="4" fill="#14665a"/></g>';
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="' + c.name + '">' +
+      '<g stroke="#22302a" stroke-width="6" stroke-linecap="round">' +
+        '<path d="M52 128 L24 150"/><path d="M50 150 L22 166"/><path d="M148 128 L176 150"/><path d="M150 150 L178 166"/>' +
+      '</g>' +
+      '<ellipse cx="100" cy="128" rx="56" ry="52" fill="' + c.colour + '"/>' +
+      '<ellipse cx="100" cy="140" rx="36" ry="36" fill="' + c.belly + '"/>' +
+      '<path d="M100 84 V176" stroke="rgba(0,0,0,.22)" stroke-width="4"/>' +
+      '<circle cx="100" cy="62" r="40" fill="' + c.colour + '"/>' +
+      '<path d="M78 30 Q64 6 46 4 M122 30 Q136 6 154 4" fill="none" stroke="#22302a" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="45" cy="4" r="7" fill="#f2c14e"/><circle cx="155" cy="4" r="7" fill="#f2c14e"/>' +
+      '<circle cx="84" cy="60" r="7" fill="#22302a"/><circle cx="116" cy="60" r="7" fill="#22302a"/>' +
+      '<circle cx="86.5" cy="57.5" r="2.4" fill="#fff"/><circle cx="118.5" cy="57.5" r="2.4" fill="#fff"/>' +
+      '<path d="M86 78 Q100 90 114 78" fill="none" stroke="#22302a" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="66" cy="74" r="7" fill="rgba(228,87,46,.45)"/><circle cx="134" cy="74" r="7" fill="rgba(228,87,46,.45)"/>' +
+      acc + '</svg>';
+  }
+
+  /* ---------- coins ---------- */
+  function coinClass(d){
+    var metal = (d === 2 || d === 1) ? "copper" : (d === 50 ? "goldc" : "silver");
+    return "coin " + metal + " c" + d;
+  }
+  function total(){ return counter.reduce(function(s,d){ return s + d; }, 0); }
+
+  function renderStamps(){
+    stampsEl.innerHTML = "";
+    CUSTOMERS.forEach(function(_, i){
+      var s = document.createElement("span");
+      s.className = "stamp" + (i < round || (i === round && served) ? " done" : "");
+      s.textContent = i + 1;
+      stampsEl.appendChild(s);
+    });
+  }
+
+  function render(){
+    var t = total();
+    totalEl.textContent = t;
+    meterEl.style.width = Math.min(100, t / TARGET * 100) + "%";
+    meterEl.className = "meter-fill" + (t === TARGET ? " exact" : t > TARGET ? " over" : "");
+    if(t === TARGET){ statusEl.textContent = "Exactly 79p!"; statusEl.className = "status good"; }
+    else if(t > TARGET){ statusEl.textContent = (t - TARGET) + "p over"; statusEl.className = "status bad"; }
+    else { statusEl.textContent = (TARGET - t) + "p to go"; statusEl.className = "status"; }
+
+    trayEl.innerHTML = "";
+    DENOMS.forEach(function(d){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "slot"; b.dataset.denom = d;
+      b.disabled = served || tray[d] <= 0;
+      b.setAttribute("aria-label", "Add a " + d + "p coin, " + tray[d] + " left in the tray");
+      b.innerHTML = '<span class="' + coinClass(d) + '">' + d + 'p</span>' +
+                    '<span class="left">' + (tray[d] > 0 ? tray[d] + " in tray" : "none left") + "</span>";
+      b.addEventListener("click", function(){ addCoin(d); });
+      trayEl.appendChild(b);
+    });
+
+    counterEl.innerHTML = "";
+    if(counter.length === 0){
+      counterEl.innerHTML = '<p class="empty">The counter is empty. Tap a coin above to begin.</p>';
+    } else {
+      counter.forEach(function(d, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = coinClass(d) + (i === counter.length - 1 ? " dropin" : "");
+        b.textContent = d + "p";
+        b.disabled = served;
+        b.setAttribute("aria-label", "Return the " + d + "p coin to the tray");
+        b.addEventListener("click", function(){ removeCoin(i); });
+        counterEl.appendChild(b);
+      });
+    }
+
+    serveBtn.disabled = served ? false : (t !== TARGET);
+    serveBtn.classList.toggle("ready", !served && t === TARGET);
+    serveBtn.textContent = served
+      ? (round === CUSTOMERS.length - 1 ? "Close the shop for the day" : "Next customer, please")
+      : "Ring the till — ding!";
+    clearBtn.disabled = served || counter.length === 0;
+    hintBtn.disabled = served;
+    renderStamps();
+  }
+
+  function say(html){ msgEl.innerHTML = html; }
+
+  function addCoin(d){
+    if(served || tray[d] <= 0) return;
+    tray[d]--; counter.push(d); coinsPlaced++;
+    clink(d >= 20);
+    var t = total();
+    if(t === TARGET) say("<strong>Exactly 79p!</strong> Ring the till and watch it ding.");
+    else if(t > TARGET) say("That's " + (t - TARGET) + "p too much — the till is fussy. Tap a coin on the counter to put it back.");
+    else say("");
+    render();
+  }
+  function removeCoin(i){
+    if(served) return;
+    var d = counter.splice(i, 1)[0];
+    tray[d]++; clink(false); say("");
+    render();
+  }
+  clearBtn.addEventListener("click", function(){
+    counter.forEach(function(d){ tray[d]++; });
+    counter = []; say("Counter cleared. Start again, nice and tidy.");
+    render();
+  });
+
+  /* Hint: find a subset of the tray that makes up the difference. */
+  function solve(need){
+    var coins = [];
+    DENOMS.forEach(function(d){ for(var i = 0; i < tray[d]; i++) coins.push(d); });
+    var found = null;
+    (function search(idx, sum, picked){
+      if(found) return;
+      if(sum === need){ found = picked.slice(); return; }
+      if(sum > need || idx >= coins.length) return;
+      picked.push(coins[idx]); search(idx + 1, sum + coins[idx], picked); picked.pop();
+      search(idx + 1, sum, picked);
+    })(0, 0, []);
+    return found;
+  }
+  hintBtn.addEventListener("click", function(){
+    var t = total(), need = TARGET - t;
+    hintsUsed++;
+    if(need === 0){ say("<strong>You've done it</strong> — ring the till!"); return; }
+    if(need < 0){ say("You're " + (-need) + "p over. Put a coin back — perhaps the <strong>" + Math.max.apply(null, counter) + "p</strong> one."); return; }
+    var sol = solve(need);
+    if(!sol){
+      say("Hmm, the coins left in the tray can't make " + need + "p. Put one coin back and try a different combination.");
+      return;
+    }
+    var next = sol[0];
+    say("Try adding the <strong>" + next + "p</strong> coin next. (The full way from here: " +
+        sol.map(function(d){ return d + "p"; }).join(" + ") + " = " + need + "p.)");
+    render();
+    var slot = trayEl.querySelector('[data-denom="' + next + '"]');
+    if(slot) slot.classList.add("hinted");
+  });
+
+  /* ---------- serving ---------- */
+  function coinBurst(){
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r = serveBtn.getBoundingClientRect();
+    for(var i = 0; i < 16; i++){
+      var s = document.createElement("span");
+      s.className = "burst"; s.textContent = "79p";
+      s.style.left = (r.left + r.width / 2) + "px";
+      s.style.top = (r.top) + "px";
+      s.style.color = i % 3 ? "#f2c14e" : "#e4572e";
+      s.style.fontSize = (14 + Math.random() * 16) + "px";
+      document.body.appendChild(s);
+      (function(el){
+        var dx = (Math.random() - .5) * 340, dy = -(90 + Math.random() * 190);
+        el.animate([
+          {transform:"translate(0,0) rotate(0deg)", opacity:1},
+          {transform:"translate(" + dx + "px," + dy + "px) rotate(" + (Math.random()*260-130) + "deg)", opacity:0}
+        ], {duration: 950 + Math.random()*450, easing:"cubic-bezier(.2,.8,.3,1)"})
+        .onfinish = function(){ el.remove(); };
+      })(s);
+    }
+  }
+
+  serveBtn.addEventListener("click", function(){
+    if(!served){
+      if(total() !== TARGET) return;
+      served = true; ding(); coinBurst();
+      var c = CUSTOMERS[round];
+      bubbleEl.innerHTML = "“" + c.thanks + "”";
+      bugEl.classList.remove("bob"); void bugEl.offsetWidth; bugEl.classList.add("hop");
+      say("<strong>Ding!</strong> The till springs open. " + c.name.split(" the ")[0] +
+          " takes " + c.item + " — free, of course.");
+      render();
+    } else if(round < CUSTOMERS.length - 1){
+      round++; startRound();
+    } else {
+      closeShop();
+    }
+  });
+
+  function startRound(){
+    served = false; counter = [];
+    tray = {}; DENOMS.forEach(function(d){ tray[d] = TRAYS[round][d]; });
+    var c = CUSTOMERS[round];
+    whoEl.textContent = "Customer " + (round + 1) + " of " + CUSTOMERS.length + " — " + c.name;
+    bubbleEl.innerHTML = "“" + c.ask + "”<br><span class=\"item\">Wanted: " + c.item + "</span>";
+    bugEl.innerHTML = bugSVG(c);
+    bugEl.className = "bob";
+    say(round === 3 ? "No big coins in the tray this time — small change only!" :
+        round === 4 ? "A very exact tray. Every coin may be needed…" :
+        round === 7 ? "His Majesty himself! No pressure." : "");
+    render();
+  }
+
+  function closeShop(){
+    round = CUSTOMERS.length; /* all stamps lit */
+    renderStamps();
+    var verdict = hintsUsed === 0
+      ? "Not a single hint needed — the till is deeply impressed."
+      : hintsUsed <= 3
+        ? "Only " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") + " all day. Fine till work."
+        : hintsUsed + " hints, and every customer served. The till approves of asking.";
+    $("closingText").textContent =
+      "Eight customers, eight exact 79ps, and not a penny of real money changed hands. " + verdict;
+    $("receipt").innerHTML =
+      '<div class="centre"><strong>THE 79p SHOP</strong><br>BUGAPP-079</div><hr>' +
+      CUSTOMERS.map(function(c){
+        return '<div class="rrow"><span>' + c.item.replace(/^a |^an |^seven |^one /, "") + '</span><span>FREE</span></div>';
+      }).join("") +
+      "<hr>" +
+      '<div class="rrow"><span>Customers served</span><span>8 / 8</span></div>' +
+      '<div class="rrow"><span>Coins placed</span><span>' + coinsPlaced + "</span></div>" +
+      '<div class="rrow"><span>Hints asked</span><span>' + hintsUsed + "</span></div>" +
+      '<div class="rrow"><span><strong>TOTAL DUE</strong></span><span><strong>0p</strong></span></div>' +
+      '<hr><div class="centre">Bugs are free !!!<br>Thank you for shopping</div>';
+    var closing = $("closing");
+    closing.classList.add("show");
+    closing.scrollIntoView({behavior:"smooth", block:"start"});
+    ding();
+  }
+
+  $("againBtn").addEventListener("click", function(){
+    round = 0; hintsUsed = 0; coinsPlaced = 0;
+    $("closing").classList.remove("show");
+    startRound();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  startRound();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-051 — Area 51: The Hedgerow Saucer Port</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a120e; --panel:#101c15; --panel2:#16241b; --ink:#d8e8cf; --dim:#8fae8b;
+    --line:#2c4634; --phosphor:#7dff9a; --amber:#ffb347; --red:#ff6b5e; --teal:#4fe3d0;
+    --stamp:#ff5347; --paper:#e9e2c8;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#dfe5d2; --panel:#f2efdd; --panel2:#e8e4cb; --ink:#1d2b1e; --dim:#4c604c;
+      --line:#a9b494; --phosphor:#14713a; --amber:#9a5b00; --red:#b3261a; --teal:#087a6d; --stamp:#b3261a; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font-family:inherit;cursor:pointer;min-height:2.75rem}
+  button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:14px}
+  h1{font-family:"Stardos Stencil",serif;font-size:clamp(2.6rem,8vw,4.6rem);line-height:.95;margin:0;letter-spacing:.02em}
+  h1 .n{color:var(--phosphor)}
+  .sub{font-size:clamp(.95rem,2.6vw,1.15rem);color:var(--dim);margin:0 0 6px;max-width:34ch}
+  .stamp{margin-left:auto;transform:rotate(4deg);border:3px double var(--stamp);color:var(--stamp);
+    font-family:"Stardos Stencil",serif;font-weight:700;letter-spacing:.14em;padding:6px 14px;border-radius:4px;
+    font-size:1rem;text-transform:uppercase;opacity:.92}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}.stamp{margin-left:0}}
+  .scope{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#06130c;
+    box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:manipulation}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;text-align:center;padding:22px;background:rgba(4,14,8,.78);color:#d8e8cf;overflow-y:auto}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"Stardos Stencil",serif;font-size:clamp(1.5rem,5vw,2.3rem);margin:0;color:#7dff9a;letter-spacing:.04em}
+  .overlay p{margin:0;max-width:46ch;line-height:1.55;font-size:.95rem}
+  .big-btn{background:#7dff9a;color:#06130c;border:0;border-radius:10px;font-weight:700;font-size:1.05rem;
+    padding:14px 28px;letter-spacing:.06em;text-transform:uppercase}
+  .big-btn:hover{background:#a5ffb8}
+  @media (max-width:600px){
+    .overlay{gap:8px;padding:14px 16px;justify-content:flex-start}
+    .overlay h2{font-size:1.25rem}
+    .overlay p{font-size:.8rem;line-height:1.42}
+    .big-btn{padding:10px 22px;font-size:.95rem}
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+  .chip{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+  .chip .sym{font-size:1.05rem}
+  .chip[aria-pressed="true"]{border-color:var(--amber);background:var(--panel2);box-shadow:0 0 0 2px var(--amber) inset}
+  .chip .pat{color:var(--dim);font-size:.78rem}
+  .chip.urgent .pat{color:var(--red);font-weight:700}
+  .pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .pad-btn{border-radius:12px;border:2px solid;background:var(--panel);color:var(--ink);
+    font-weight:700;font-size:1rem;padding:12px 6px;line-height:1.35}
+  .pad-btn small{display:block;font-weight:400;color:var(--dim);font-size:.78rem}
+  .pad-btn:active{transform:translateY(1px)}
+  .pad-red{border-color:var(--red)} .pad-red .sym{color:var(--red)}
+  .pad-amber{border-color:var(--amber)} .pad-amber .sym{color:var(--amber)}
+  .pad-teal{border-color:var(--teal)} .pad-teal .sym{color:var(--teal)}
+  .hint{color:var(--dim);font-size:.85rem;line-height:1.5;margin:10px 2px 0}
+  aside{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 10px;font-family:"Stardos Stencil",serif;letter-spacing:.08em;font-size:1.05rem;text-transform:uppercase}
+  .hud{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hud .lab{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud .val{font-size:1.7rem;font-weight:700;line-height:1.15}
+  .bar{height:12px;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:4px;background:var(--panel2)}
+  .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--phosphor) 0 10px,#3fae62 10px 20px);transition:width .4s}
+  .eyes{font-size:1.35rem;letter-spacing:.35em}
+  .eyes .lost{opacity:.22}
+  .file{font-size:.92rem;line-height:1.6}
+  .file .no{color:var(--stamp);font-weight:700;letter-spacing:.1em;font-size:.78rem;text-transform:uppercase}
+  .log{list-style:none;margin:0;padding:0;font-size:.86rem;line-height:1.5;display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:hidden}
+  .log li{border-bottom:1px dashed var(--line);padding-bottom:6px;color:var(--dim)}
+  .log li b{color:var(--ink)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap}
+  .ctl{flex:1;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;
+    padding:10px 14px;font-weight:700;font-size:.92rem}
+  .ctl:hover{border-color:var(--phosphor)}
+  footer{margin-top:22px;color:var(--dim);font-size:.85rem;line-height:1.6;border-top:1px dashed var(--line);padding-top:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AREA <span class="n">51</span></h1>
+      <p class="sub">The Hedgerow Saucer Port. They are not weather balloons. They are bugs, and they need parking.</p>
+    </div>
+    <div class="stamp" aria-hidden="true">Top Secret · Bugs Only</div>
+  </header>
+
+  <div class="grid">
+    <section aria-label="Saucer traffic control">
+      <div class="scope">
+        <canvas id="sky" width="880" height="660" aria-label="Night sky over the secret hedgerow base, with flying saucers waiting to land"></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="ovTitle">Night shift, controller</h2>
+          <p id="ovText">51 saucers inbound, each piloted by a polite alien bug. Tap a saucer to hail it,
+            then send it to the pad matching its dome symbol —
+            <b style="color:#ff8a7d">● crimson</b>, <b style="color:#ffb347">▲ amber</b>,
+            <b style="color:#4fe3d0">■ teal</b>. Land all 51 before three crews lose patience and fly home.</p>
+          <button class="big-btn" id="startBtn">Open the port</button>
+        </div>
+      </div>
+
+      <div class="chips" id="chips" aria-label="Saucers waiting"></div>
+
+      <div class="pads">
+        <button class="pad-btn pad-red" data-pad="0"><span class="sym">●</span> Pad Crimson<small>key 1</small></button>
+        <button class="pad-btn pad-amber" data-pad="1"><span class="sym">▲</span> Pad Amber<small>key 2</small></button>
+        <button class="pad-btn pad-teal" data-pad="2"><span class="sym">■</span> Pad Teal<small>key 3</small></button>
+      </div>
+      <p class="hint">Tap a saucer in the sky (or its name tag), then tap its matching pad.
+        Space cycles through waiting saucers. Wrong pad? The crew will bounce off, tut loudly in
+        several dimensions, and lose patience.</p>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h3>Port ledger</h3>
+        <div class="hud">
+          <div><div class="lab">Landed</div><div class="val"><span id="landed">0</span><span style="color:var(--dim);font-size:1rem"> / 51</span></div></div>
+          <div><div class="lab">Score</div><div class="val" id="score">0</div></div>
+          <div><div class="lab">Combo</div><div class="val" id="combo">×1</div></div>
+          <div><div class="lab">Cover blown</div><div class="eyes" id="eyes" aria-label="0 of 3 crews lost"></div></div>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Saucers landed" aria-valuemin="0" aria-valuemax="51" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+        <p class="hint" id="rank">Rank: Unpaid Intern of the Unknown</p>
+      </div>
+
+      <div class="card file">
+        <h3>Declassified file</h3>
+        <div class="no" id="fileNo">File 000 · eyes only</div>
+        <p id="fileText" style="margin:6px 0 0">The base beneath the hedgerow has existed since 1947.
+          The official story is “a very organised picnic”. Land saucers to declassify more.</p>
+      </div>
+
+      <div class="card">
+        <h3>Radio log</h3>
+        <ul class="log" id="log"></ul>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" id="pauseBtn">Pause</button>
+        <button class="ctl" id="soundBtn" aria-pressed="true">Sound: on</button>
+        <button class="ctl" id="restartBtn">Restart shift</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    BUGAPP-051 · Colonel Cricket, base commander, reminds all staff: no photographs, no autographs,
+    and if a farmer asks, it was swamp gas. Bugs are free !!!
+  </footer>
+</div>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+var W=880,H=660;
+var PADS=[
+ {x:170,y:572,color:'#ff6b5e',sym:'●',name:'Crimson'},
+ {x:440,y:592,color:'#ffb347',sym:'▲',name:'Amber'},
+ {x:710,y:572,color:'#4fe3d0',sym:'■',name:'Teal'}
+];
+var PILOTS=['Zorp','Blip','Nixie','Quux','Vela','Mothra-9','Greeb','Splat','Oona','Krell',
+ 'Pippa','Xen','Wobble','Tizzy','Neb','Glimmer','Ufool','Ziggy','Mira','Bloop',
+ 'Captain Antenna','Duchess Void','Professor Blink','Major Moonmoth','Sister Comet'];
+var SHIPS=['Saucer','Disc','Teacup','Frigate','Dinner Plate','Hover-Bun','Moon Taxi','Star Kettle'];
+var FILES=[
+ [0,'File 000 · eyes only','The base beneath the hedgerow has existed since 1947. The official story is “a very organised picnic”. Land saucers to declassify more.'],
+ [10,'File 010 · declassified','The first visitor asked for “the large green one in charge”. Colonel Cricket has worn a larger hat ever since.'],
+ [20,'File 020 · declassified','Crop circles are not messages. They are parking practice, and frankly some of these pilots need it.'],
+ [30,'File 030 · declassified','The hangar canteen serves moon-cheese sandwiches. The moon has written twice asking for its cheese back.'],
+ [40,'File 040 · declassified','Every saucer carries a tiny union card. The Ant Pawns of the chess club negotiated their landing rights in 1962.'],
+ [50,'File 050 · declassified','One saucer remains. Its pilot is bringing cake. Nobody knows why. Everybody is pretending not to care.'],
+ [51,'File 051 · fully declassified','All 51 landed. The cake was excellent. The hedgerow is, officially, the friendliest port in the galaxy. Bugs are free !!!']
+];
+var RANKS=[[0,'Unpaid Intern of the Unknown'],[10,'Junior Saucer Valet'],[20,'Licensed Beam Operator'],
+ [30,'Senior Traffic Whisperer'],[40,'Deputy Keeper of the Big Secret'],[51,'Grand Marshal of Area 51']];
+
+var state='idle', saucers=[], landed=0, score=0, combo=0, lost=0, spawned=0,
+    selected=null, spawnTimer=0, last=0, tGlobal=0, soundOn=true, audio=null, idSeq=0;
+var stars=[]; for(var i=0;i<150;i++)stars.push({x:Math.random()*W,y:Math.random()*H*0.72,r:Math.random()*1.6+0.4,p:Math.random()*6.28});
+
+var $=function(id){return document.getElementById(id)};
+function rand(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+function beep(freq,dur,type,vol){
+  if(!soundOn)return;
+  try{
+    if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    var o=audio.createOscillator(),g=audio.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+(dur||0.15));
+    o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(dur||0.15));
+  }catch(e){}
+}
+function jingle(notes){notes.forEach(function(n,i){setTimeout(function(){beep(n,0.22,'triangle',0.07)},i*110)})}
+
+function logMsg(html){
+  var ul=$('log'),li=document.createElement('li');li.innerHTML=html;
+  ul.insertBefore(li,ul.firstChild);
+  while(ul.children.length>6)ul.removeChild(ul.lastChild);
+}
+function announce(s){$('live').textContent=s}
+
+function maxConcurrent(){return landed<10?3:landed<25?4:5}
+function patienceMax(){return Math.max(11,19-landed*0.14)}
+
+function spawn(){
+  if(spawned>=51)return;
+  spawned++;
+  var fromLeft=Math.random()<0.5;
+  var s={
+    id:++idSeq, pad:Math.floor(Math.random()*3),
+    pilot:pick(PILOTS), ship:pick(SHIPS),
+    x:fromLeft?-70:W+70, y:rand(80,300),
+    tx:rand(120,W-120), ty:rand(80,330),
+    vx:0,vy:0, phase:rand(0,6.28), patience:patienceMax(), pMax:patienceMax(),
+    mode:'wait', landT:0, wob:rand(0,6.28)
+  };
+  s.call=s.pilot+' · '+s.ship+' '+spawned;
+  saucers.push(s);
+  if(!selected)selected=s;
+  refreshChips();
+}
+function activeWaiting(){return saucers.filter(function(s){return s.mode==='wait'})}
+
+function refreshChips(){
+  var box=$('chips');box.innerHTML='';
+  if(state!=='playing'&&state!=='paused')return;
+  activeWaiting().forEach(function(s){
+    var b=document.createElement('button');
+    b.className='chip'+(s.patience<5?' urgent':'');
+    b.setAttribute('aria-pressed',selected===s?'true':'false');
+    b.innerHTML='<span class="sym" style="color:'+PADS[s.pad].color+'">'+PADS[s.pad].sym+'</span>'+s.call+
+      ' <span class="pat">'+Math.ceil(s.patience)+'s</span>';
+    b.addEventListener('click',function(){select(s)});
+    box.appendChild(b);
+  });
+  if(!activeWaiting().length&&state==='playing')
+    box.innerHTML='<span class="hint" style="margin:8px 2px">Sky clear… next saucer inbound.</span>';
+}
+function select(s){
+  if(s.mode!=='wait')return;
+  selected=s;beep(880,0.08,'sine',0.04);refreshChips();
+  announce('Hailing '+s.call+', needs Pad '+PADS[s.pad].name);
+}
+
+function assign(padIdx){
+  if(state!=='playing')return;
+  if(!selected||selected.mode!=='wait'){
+    var w=activeWaiting(); if(w.length)selected=w[0]; else return;
+  }
+  var s=selected;
+  if(padIdx===s.pad){
+    s.mode='land';s.landT=0;
+    logMsg('<b>'+s.call+'</b> cleared for Pad '+PADS[padIdx].name+'.');
+    beep(660,0.12,'triangle',0.06);setTimeout(function(){beep(990,0.14,'triangle',0.06)},90);
+    selected=activeWaiting().filter(function(o){return o!==s})[0]||null;
+  }else{
+    combo=0;s.patience=Math.max(1.5,s.patience-4);
+    s.tx=rand(120,W-120);s.ty=rand(80,300);
+    logMsg('<b>'+s.call+'</b> bounced off Pad '+PADS[padIdx].name+' — it needs '+PADS[s.pad].sym+' '+PADS[s.pad].name+'!');
+    beep(180,0.25,'sawtooth',0.05);
+    announce('Wrong pad. '+s.call+' needs Pad '+PADS[s.pad].name);
+    updateHUD();
+  }
+  refreshChips();
+}
+
+function updateHUD(){
+  $('landed').textContent=landed;
+  $('score').textContent=score;
+  $('combo').textContent='×'+(1+Math.floor(combo/5));
+  $('barFill').style.width=(landed/51*100)+'%';
+  $('bar').setAttribute('aria-valuenow',landed);
+  var eyes='';
+  for(var i=0;i<3;i++)eyes+='<span class="'+(i<lost?'lost':'')+'">◉</span>';
+  $('eyes').innerHTML=eyes;
+  $('eyes').setAttribute('aria-label',lost+' of 3 crews lost');
+  var rank=RANKS[0][1];
+  RANKS.forEach(function(r){if(landed>=r[0])rank=r[1]});
+  $('rank').textContent='Rank: '+rank;
+  var f=FILES[0];
+  FILES.forEach(function(x){if(landed>=x[0])f=x});
+  if($('fileNo').textContent!==f[1]){$('fileNo').textContent=f[1];$('fileText').textContent=f[2]}
+}
+
+function endGame(won){
+  state=won?'won':'lost';
+  var ov=$('overlay');ov.hidden=false;
+  if(won){
+    $('ovTitle').textContent='All 51 landed. Cake secured.';
+    $('ovText').textContent='Every saucer is parked, every alien bug is beaming, and the secret is safe for another night. Final score: '+score+'. Colonel Cricket salutes you with all six legs.';
+    jingle([523,659,784,1046,1318]);
+  }else{
+    $('ovTitle').textContent='Cover blown, controller';
+    $('ovText').textContent='Three crews flew home in a huff and told the galaxy everything. You landed '+landed+' of 51 for a score of '+score+'. The hedgerow will deny all knowledge of you.';
+    jingle([392,330,262,196]);
+  }
+  $('startBtn').textContent='Work another shift';
+  announce($('ovTitle').textContent);
+}
+
+function start(){
+  saucers=[];landed=0;score=0;combo=0;lost=0;spawned=0;selected=null;spawnTimer=0;
+  state='playing';$('overlay').hidden=true;$('log').innerHTML='';
+  $('pauseBtn').textContent='Pause';
+  logMsg('Port open. <b>51 saucers</b> on the manifest. No pressure.');
+  spawn();spawn();
+  updateHUD();refreshChips();
+  beep(523,0.15,'triangle',0.06);
+}
+
+function step(dt){
+  tGlobal+=dt;
+  if(state==='playing'){
+    spawnTimer-=dt;
+    if(spawnTimer<=0&&activeWaiting().length<maxConcurrent()&&spawned<51){
+      spawn();spawnTimer=rand(1.2,2.6)-Math.min(0.8,landed*0.015);
+    }
+    var chipTick=false;
+    for(var i=saucers.length-1;i>=0;i--){
+      var s=saucers[i];
+      if(s.mode==='wait'){
+        s.patience-=dt;
+        var dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);
+        if(d<26){s.tx=rand(110,W-110);s.ty=rand(75,340)}
+        var sp=46+landed*0.7;
+        s.vx+=((dx/(d||1))*sp-s.vx)*dt*1.4;
+        s.vy+=((dy/(d||1))*sp-s.vy)*dt*1.4;
+        s.x+=s.vx*dt;s.y+=s.vy*dt+Math.sin(tGlobal*2.2+s.wob)*14*dt;
+        if(Math.floor(s.patience)!==Math.floor(s.patience+dt))chipTick=true;
+        if(s.patience<=0){
+          s.mode='leave';lost++;combo=0;
+          logMsg('<b>'+s.call+'</b> lost patience and flew home. Cover: '+(3-lost)+' crew'+(3-lost===1?'':'s')+' from blown.');
+          beep(220,0.4,'sawtooth',0.06);
+          if(selected===s)selected=activeWaiting()[0]||null;
+          updateHUD();refreshChips();
+          if(lost>=3){endGame(false)}
+        }
+      }else if(s.mode==='land'){
+        var p=PADS[s.pad];
+        var lx=p.x-s.x,ly=(p.y-34)-s.y,ld=Math.hypot(lx,ly);
+        var lsp=240;
+        s.vx+=((lx/(ld||1))*lsp-s.vx)*dt*3.2;
+        s.vy+=((ly/(ld||1))*lsp-s.vy)*dt*3.2;
+        s.x+=s.vx*dt;s.y+=s.vy*dt;
+        if(ld<16){
+          s.mode='beam';s.landT=0;s.x=p.x;s.y=p.y-34;
+        }
+      }else if(s.mode==='beam'){
+        s.landT+=dt;s.y+=dt*22;
+        if(s.landT>0.85){
+          saucers.splice(i,1);
+          landed++;combo++;
+          var pts=100+Math.round(s.patience)*5+(Math.floor(combo/5))*25;
+          score+=pts;
+          logMsg('<b>'+s.call+'</b> down safely. +'+pts+' pts. '+(51-landed)+' to go.');
+          beep(1180,0.16,'triangle',0.06);
+          if(!selected)selected=activeWaiting()[0]||null;
+          updateHUD();refreshChips();
+          if(landed>=51)endGame(true);
+          continue;
+        }
+      }else if(s.mode==='leave'){
+        s.y-=150*dt;s.x+=((s.x<W/2?-1:1)*90)*dt;
+        if(s.y<-80)saucers.splice(i,1);
+      }
+    }
+    if(chipTick)refreshChips();
+  }
+  draw();
+}
+
+function draw(){
+  // sky
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#04140d');g.addColorStop(0.65,'#0a2417');g.addColorStop(1,'#12301c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars.forEach(function(st){
+    ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(tGlobal*1.4+st.p));
+    ctx.fillStyle='#dff5d8';ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,6.29);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  // moon
+  ctx.fillStyle='#f2ecc9';ctx.beginPath();ctx.arc(782,86,34,0,6.29);ctx.fill();
+  ctx.fillStyle='#0a2417';ctx.beginPath();ctx.arc(766,76,30,0,6.29);ctx.fill();
+  // radar rings + sweep from control tower
+  var cx=440,cy=520;
+  ctx.strokeStyle='rgba(125,255,154,0.13)';ctx.lineWidth=1.5;
+  [120,230,340,450].forEach(function(r){ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,2*Math.PI);ctx.stroke()});
+  var sweep=Math.PI+(Math.sin(tGlobal*0.55)*0.5+0.5)*Math.PI;
+  var sg=ctx.createLinearGradient(cx,cy,cx+Math.cos(sweep)*470,cy+Math.sin(sweep)*470);
+  sg.addColorStop(0,'rgba(125,255,154,0.28)');sg.addColorStop(1,'rgba(125,255,154,0)');
+  ctx.strokeStyle=sg;ctx.lineWidth=26;ctx.beginPath();
+  ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(sweep)*470,cy+Math.sin(sweep)*470);ctx.stroke();
+  // distant hedgerow hills
+  ctx.fillStyle='#0d2b18';
+  ctx.beginPath();ctx.moveTo(0,520);
+  for(var x=0;x<=W;x+=40)ctx.lineTo(x,505+Math.sin(x*0.018)*16+Math.sin(x*0.05)*6);
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  // ground
+  ctx.fillStyle='#081d10';ctx.fillRect(0,536,W,H-536);
+  ctx.strokeStyle='rgba(125,255,154,0.25)';ctx.beginPath();ctx.moveTo(0,536);ctx.lineTo(W,536);ctx.stroke();
+  // hangar + tower silhouettes
+  ctx.fillStyle='#0f3520';
+  ctx.beginPath();ctx.arc(440,540,86,Math.PI,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#123f26';ctx.fillRect(408,500,64,40);
+  ctx.fillStyle='#ffd97a';ctx.fillRect(428,512,24,28);
+  ctx.strokeStyle='#1d5c36';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(66,536);ctx.lineTo(84,452);ctx.moveTo(102,536);ctx.lineTo(84,452);ctx.stroke();
+  ctx.beginPath();ctx.arc(84,446,17,Math.PI*0.15,Math.PI*0.95);ctx.stroke();
+  if(Math.sin(tGlobal*4)>0){ctx.fillStyle='#ff5347';ctx.beginPath();ctx.arc(84,430,4,0,6.29);ctx.fill()}
+  // hedgerow blobs
+  ctx.fillStyle='#0a2a16';
+  for(var hx=8;hx<W;hx+=34){ctx.beginPath();ctx.arc(hx,540,20+((hx*7)%13),0,6.29);ctx.fill()}
+  // pads
+  PADS.forEach(function(p,idx){
+    var pulse=1+Math.sin(tGlobal*3+idx)*0.04;
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(pulse,pulse*0.42);
+    ctx.strokeStyle=p.color;ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(0,0,64,0,6.29);ctx.stroke();
+    ctx.globalAlpha=0.16;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(0,0,64,0,6.29);ctx.fill();
+    ctx.globalAlpha=1;ctx.restore();
+    ctx.fillStyle=p.color;ctx.font='bold 30px "IBM Plex Mono",monospace';
+    ctx.textAlign='center';ctx.fillText(p.sym,p.x,p.y+10);
+    ctx.font='bold 13px "IBM Plex Mono",monospace';ctx.fillStyle='rgba(216,232,207,0.85)';
+    ctx.fillText('PAD '+p.name.toUpperCase(),p.x,p.y+52);
+  });
+  // saucers
+  saucers.forEach(function(s){drawSaucer(s)});
+  // vignette scanlines
+  ctx.fillStyle='rgba(0,0,0,0.10)';
+  for(var y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);
+}
+
+function drawSaucer(s){
+  var p=PADS[s.pad];
+  ctx.save();ctx.translate(s.x,s.y);
+  var tilt=Math.max(-0.22,Math.min(0.22,s.vx*0.0012));
+  ctx.rotate(tilt);
+  if(s.mode==='beam'){
+    var bg=ctx.createLinearGradient(0,10,0,64);
+    bg.addColorStop(0,'rgba(180,255,200,0.75)');bg.addColorStop(1,'rgba(180,255,200,0)');
+    ctx.fillStyle=bg;ctx.beginPath();
+    ctx.moveTo(-16,8);ctx.lineTo(16,8);ctx.lineTo(46,66);ctx.lineTo(-46,66);ctx.closePath();ctx.fill();
+  }
+  // dome + pilot bug
+  ctx.fillStyle='rgba(170,230,255,0.85)';
+  ctx.beginPath();ctx.arc(0,-6,21,Math.PI,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2e7d4f';ctx.beginPath();ctx.arc(0,-12,10,0,6.29);ctx.fill();
+  ctx.strokeStyle='#2e7d4f';ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(-5,-20);ctx.quadraticCurveTo(-11,-30,-15,-31);
+  ctx.moveTo(5,-20);ctx.quadraticCurveTo(11,-30,15,-31);ctx.stroke();
+  ctx.fillStyle='#ffd97a';
+  ctx.beginPath();ctx.arc(-15,-31,3,0,6.29);ctx.arc(15,-31,3,0,6.29);ctx.fill();
+  ctx.fillStyle='#10281a';
+  ctx.beginPath();ctx.arc(-4,-13,2.4,0,6.29);ctx.arc(4,-13,2.4,0,6.29);ctx.fill();
+  // hull
+  var hg=ctx.createLinearGradient(0,-8,0,18);
+  hg.addColorStop(0,'#c9d6ce');hg.addColorStop(0.55,'#7e948a');hg.addColorStop(1,'#42564c');
+  ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,4,52,16,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#33463c';ctx.beginPath();ctx.ellipse(0,12,34,9,0,0,6.29);ctx.fill();
+  // blinking rim lights in pad colour
+  for(var i=0;i<7;i++){
+    var lx=-42+i*14, on=Math.sin(tGlobal*7+s.phase+i*1.1)>0;
+    ctx.fillStyle=on?p.color:'rgba(255,255,255,0.25)';
+    ctx.beginPath();ctx.arc(lx,8+Math.abs(i-3)*-1.1,3.4,0,6.29);ctx.fill();
+  }
+  // symbol beacon above dome
+  ctx.fillStyle=p.color;ctx.font='bold 22px "IBM Plex Mono",monospace';ctx.textAlign='center';
+  ctx.fillText(p.sym,0,-40);
+  ctx.restore();
+  // patience ring + selection (unrotated)
+  if(s.mode==='wait'&&(state==='playing'||state==='paused')){
+    var frac=Math.max(0,s.patience/s.pMax);
+    ctx.strokeStyle=frac<0.28?'#ff5347':'rgba(125,255,154,0.8)';
+    ctx.lineWidth=3.4;ctx.beginPath();
+    ctx.arc(s.x,s.y-4,60,-Math.PI/2,-Math.PI/2+frac*6.283);ctx.stroke();
+    if(selected===s){
+      ctx.strokeStyle='#ffb347';ctx.lineWidth=2.4;ctx.setLineDash([8,7]);
+      ctx.lineDashOffset=-tGlobal*26;
+      ctx.beginPath();ctx.arc(s.x,s.y-4,70,0,6.29);ctx.stroke();ctx.setLineDash([]);
+    }
+    ctx.font='600 13px "IBM Plex Mono",monospace';ctx.textAlign='center';
+    ctx.fillStyle='rgba(4,18,10,0.72)';
+    var label=s.pilot+' '+Math.ceil(s.patience)+'s';
+    var wdt=ctx.measureText(label).width+14;
+    ctx.beginPath();ctx.roundRect(s.x-wdt/2,s.y+24,wdt,20,6);ctx.fill();
+    ctx.fillStyle='#d8e8cf';ctx.fillText(label,s.x,s.y+38);
+  }
+}
+
+function frame(ts){
+  var dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;
+  if(state!=='paused')step(dt); else draw();
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener('pointerdown',function(e){
+  if(state!=='playing')return;
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  var best=null,bd=1e9;
+  activeWaiting().forEach(function(s){
+    var d=Math.hypot(s.x-x,s.y-y); if(d<bd){bd=d;best=s}
+  });
+  if(best&&bd<86){select(best);return}
+  // tapping a pad assigns selected
+  for(var i=0;i<3;i++){
+    if(Math.hypot(PADS[i].x-x,(PADS[i].y-y)*1.6)<78){assign(i);return}
+  }
+});
+document.querySelectorAll('.pad-btn').forEach(function(b){
+  b.addEventListener('click',function(){assign(parseInt(b.getAttribute('data-pad'),10))});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='1'||e.key==='2'||e.key==='3')assign(parseInt(e.key,10)-1);
+  else if(e.key===' '&&state==='playing'){
+    e.preventDefault();
+    var w=activeWaiting();if(!w.length)return;
+    var idx=w.indexOf(selected);
+    select(w[(idx+1)%w.length]);
+  }
+});
+$('startBtn').addEventListener('click',start);
+$('restartBtn').addEventListener('click',start);
+$('pauseBtn').addEventListener('click',function(){
+  if(state==='playing'){state='paused';this.textContent='Resume';logMsg('Port paused. Saucers holding, tutting quietly.')}
+  else if(state==='paused'){state='playing';this.textContent='Pause'}
+});
+$('soundBtn').addEventListener('click',function(){
+  soundOn=!soundOn;this.textContent='Sound: '+(soundOn?'on':'off');
+  this.setAttribute('aria-pressed',soundOn?'true':'false');
+  if(soundOn)beep(880,0.1,'sine',0.05);
+});
+
+// attract-mode saucers behind the briefing
+for(var k=0;k<3;k++){spawned++;var s0={
+  id:++idSeq,pad:k,pilot:PILOTS[k*3],ship:'Saucer',x:200+k*240,y:150+((k*67)%130),
+  tx:200+k*240,ty:180,vx:0,vy:0,phase:k*2,patience:99,pMax:99,mode:'wait',landT:0,wob:k};
+  s0.call=s0.pilot;saucers.push(s0);}
+selected=saucers[0];
+updateHUD();refreshChips();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

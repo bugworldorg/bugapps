@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-035 — Route 35: The Night Bus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9edf6; --panel:#ffffff; --panel2:#f4f6fc; --ink:#1b2140; --muted:#5a6285;
+    --line:#ccd3e8; --red:#b3392e; --red-dark:#8e2a21; --amber:#e8a13a; --teal:#1f7a72;
+    --ticket:#fff7e0; --ticket-line:#e3cf9a; --shadow:0 10px 30px rgba(27,33,64,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1229; --panel:#171d3d; --panel2:#1e2549; --ink:#eef0ff; --muted:#a6add6;
+      --line:#323a68; --red:#d65347; --red-dark:#b3392e; --amber:#f0b254; --teal:#3ec6b8;
+      --ticket:#2a2f52; --ticket-line:#4a5182; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{min-height:2.75rem; font:inherit; cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .roundel{
+    flex:0 0 auto;width:74px;height:74px;border-radius:50%;margin-left:14px;
+    background:var(--red);color:#fff;display:grid;place-items:center;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:30px;
+    border:5px solid var(--panel);box-shadow:var(--shadow);position:relative;
+  }
+  .roundel::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:10px;margin-top:-5px;background:var(--ink);z-index:-1;border-radius:5px;opacity:.85}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(30px,5.4vw,46px);margin:0;line-height:1.02;letter-spacing:-.01em}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;color:var(--muted);margin:0 0 2px}
+  .sub{margin:4px 0 0;color:var(--muted);max-width:56ch}
+  .sound-btn{margin-left:auto;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600}
+  .sound-btn:hover{border-color:var(--amber)}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin-top:18px;align-items:start}
+  @media (max-width:880px){.layout{grid-template-columns:1fr}}
+
+  .scene-card{background:#141a3d;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);position:relative;border:1px solid rgba(255,255,255,.08)}
+  .scene-card svg{display:block;width:100%;height:auto}
+  .bubble{
+    position:absolute;left:16px;top:14px;max-width:min(78%,420px);
+    background:#fff7e0;color:#2a2118;border-radius:14px;padding:10px 14px;
+    font-weight:600;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.35);
+    opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s;pointer-events:none;
+  }
+  @media (max-width:560px){
+    .bubble{left:10px;top:10px;max-width:82%;font-size:13px;padding:8px 11px;border-radius:11px}
+    .bubble small{font-size:9.5px}
+  }
+  .bubble.show{opacity:1;transform:none}
+  .bubble::after{content:"";position:absolute;left:34px;bottom:-8px;border:9px solid transparent;border-top-color:#fff7e0;border-bottom:0}
+  .bubble small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:10.5px;letter-spacing:.14em;color:#8e2a21;margin-bottom:2px}
+  .brake-btn{
+    position:absolute;right:16px;bottom:16px;display:none;
+    background:#d63a2e;color:#fff;border:4px solid #fff;border-radius:50%;
+    width:104px;height:104px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);animation:pulse .45s infinite alternate;
+  }
+  .brake-btn.show{display:block}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+
+  .controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:stretch}
+  .primary{
+    flex:1 1 280px;background:var(--red);color:#fff;border:0;border-radius:16px;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(18px,3vw,22px);
+    padding:14px 20px;box-shadow:0 6px 0 var(--red-dark),var(--shadow);transition:transform .08s,box-shadow .08s,opacity .2s;
+  }
+  .primary:hover:not(:disabled){transform:translateY(-1px)}
+  .primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--red-dark)}
+  .primary:disabled{opacity:.55;cursor:default}
+  .stat-chip{
+    background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:8px 16px;
+    display:flex;flex-direction:column;justify-content:center;min-width:118px;
+  }
+  .stat-chip b{font-family:"IBM Plex Mono",monospace;font-size:20px;line-height:1.1}
+  .stat-chip span{font-size:11px;letter-spacing:.12em;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+
+  .panel{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .route{list-style:none;margin:0 0 18px;padding:0;position:relative}
+  .route::before{content:"";position:absolute;left:9px;top:12px;bottom:12px;width:3px;background:var(--line);border-radius:2px}
+  .route li{position:relative;padding:5px 0 5px 32px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .route .dot{position:absolute;left:2px;top:9px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:3px solid var(--muted);z-index:1}
+  .route li.done{color:var(--muted)}
+  .route li.done .dot{background:var(--teal);border-color:var(--teal)}
+  .route li.here{font-weight:700}
+  .route li.here .dot{background:var(--amber);border-color:var(--red);box-shadow:0 0 0 4px rgba(232,161,58,.3)}
+  .route .wait{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .aboard{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+  .aboard li{background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;padding:4px 11px 4px 8px;font-size:13px;display:flex;align-items:center;gap:7px}
+  .aboard .sw{width:13px;height:13px;border-radius:50%;flex:0 0 auto;border:1.5px solid rgba(0,0,0,.25)}
+  .aboard .to{color:var(--muted);font-size:12px}
+  .empty-note{color:var(--muted);font-style:italic;margin:0}
+
+  .stubs-card{margin-top:18px;background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .stubs-card h2{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin:0 0 2px}
+  .stubs-card p{color:var(--muted);margin:0 0 12px;font-size:13.5px}
+  .stubs{display:flex;flex-wrap:wrap;gap:8px}
+  .stub{
+    background:var(--ticket);border:1.5px dashed var(--ticket-line);border-radius:8px;
+    padding:6px 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.35;
+    animation:pop .3s ease both;
+  }
+  .stub b{display:block;font-size:12px}
+  @keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+
+  .verdict{display:none;margin-top:18px;background:var(--panel);border:2px solid var(--amber);border-radius:20px;padding:22px;box-shadow:var(--shadow);text-align:center}
+  .verdict.show{display:block;animation:pop .4s ease both}
+  .verdict h2{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(24px,4.5vw,34px);margin:0 0 6px}
+  .verdict .stars{font-size:34px;letter-spacing:.2em;color:var(--amber);margin:4px 0}
+  .verdict p{color:var(--muted);max-width:52ch;margin:6px auto 16px}
+  .again{background:var(--teal);color:#fff;border:0;border-radius:14px;padding:13px 26px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px}
+  @media (prefers-color-scheme: dark){.again{color:#0b2b28}}
+
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:13px}
+  footer b{color:var(--red)}
+
+  /* ---- SVG scene animation ---- */
+  .wheel-spin{transform-box:fill-box;transform-origin:center}
+  .driving .wheel-spin{animation:spin .55s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .driving .dashes{animation:scroll 0.5s linear infinite}
+  .driving .hedge-mid{animation:scroll 2.6s linear infinite}
+  .driving .hedge-far{animation:scroll 7s linear infinite}
+  @keyframes scroll{to{transform:translateX(-120px)}}
+  .driving .bus-bob{animation:bob .38s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  .braking .dashes,.braking .hedge-mid,.braking .hedge-far,.braking .wheel-spin,.braking .bus-bob{animation-play-state:paused}
+  .bus-tilt{transform-box:fill-box;transform-origin:50% 92%;transition:transform .3s}
+  .braking .bus-tilt{transform:rotate(1.6deg)}
+  .swerving .bus-tilt{animation:swerve .8s ease}
+  @keyframes swerve{0%{transform:rotate(0)}25%{transform:rotate(-2.4deg) translateX(6px)}55%{transform:rotate(1.8deg)}100%{transform:rotate(0)}}
+  .door-panel{transition:transform .55s cubic-bezier(.6,0,.3,1)}
+  .doors-open .door-l{transform:translateX(-30px)}
+  .doors-open .door-r{transform:translateX(30px)}
+  #stopSign{transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .9s}
+  #stopSign.away{transform:translateX(300px);opacity:0}
+  #stopSign.arriving{transition:none;transform:translateX(300px);opacity:0}
+  .head-pop{transform-box:fill-box;transform-origin:50% 100%;animation:headpop .45s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes headpop{from{transform:translateY(26px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+  .twinkle{animation:tw 2.4s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.25}to{opacity:1}}
+  .lamp-glow{animation:tw 1.8s ease-in-out infinite alternate}
+  @media (prefers-reduced-motion: reduce){
+    .driving .dashes,.driving .hedge-mid,.driving .hedge-far,.driving .wheel-spin,.driving .bus-bob,.brake-btn{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="roundel" aria-hidden="true">35</div>
+    <div>
+      <p class="kicker">BUGAPP-035 · HEDGEROW TRANSPORT AUTHORITY</p>
+      <h1>Route 35: The Night Bus</h1>
+      <p class="sub">Thirty-five bugs need a lift home before dawn, and you're driving the last bus on the hedgerow. Open the doors, mind the hedgehogs, and get every last one of them home.</p>
+    </div>
+    <button class="sound-btn" id="soundBtn" type="button">Sound: on</button>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="scene-card" id="sceneCard">
+        <div class="bubble" id="bubble" aria-live="polite"><small>CONDUCTOR CRICKET</small><span id="bubbleText"></span></div>
+        <svg id="scene" viewBox="0 0 920 430" role="img" aria-label="A red night bus waiting at a hedgerow bus stop under the moon">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#10163a"/><stop offset=".65" stop-color="#1d2758"/><stop offset="1" stop-color="#2c3568"/>
+            </linearGradient>
+            <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#f7c65c"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="920" height="430" fill="url(#sky)"/>
+          <g id="stars"></g>
+          <circle cx="828" cy="62" r="30" fill="#f6efce"/>
+          <circle cx="816" cy="54" r="26" fill="#1d2758" opacity=".28"/>
+          <circle cx="838" cy="72" r="5" fill="#e3d9ae"/><circle cx="820" cy="76" r="3.5" fill="#e3d9ae"/>
+
+          <!-- far hedge (parallax) -->
+          <g class="hedge-far" fill="#232c5c">
+            <path id="hedgeFarPath" d=""/>
+          </g>
+          <!-- mid hedge + trees (parallax) -->
+          <g class="hedge-mid">
+            <path id="hedgeMidPath" d="" fill="#18204a"/>
+            <g id="trees" fill="#121a3e"></g>
+          </g>
+
+          <!-- pavement + road -->
+          <rect x="0" y="318" width="920" height="26" fill="#3a4066"/>
+          <rect x="0" y="318" width="920" height="4" fill="#565f8f"/>
+          <rect x="0" y="344" width="920" height="86" fill="#232744"/>
+          <g class="dashes" fill="#e8e2c8" opacity=".75">
+            <g id="dashRow"></g>
+          </g>
+
+          <!-- headlamp beam -->
+          <polygon points="716,282 920,318 920,368 716,306" fill="url(#beam)"/>
+
+          <!-- hedgehog (hidden until hazard) -->
+          <g id="hedgehog" opacity="0">
+            <ellipse cx="0" cy="-12" rx="26" ry="16" fill="#6b4a2f"/>
+            <path d="M-24,-16 l6,-12 l5,10 l6,-13 l5,11 l7,-12 l4,11 l8,-10 l3,12 l9,-7 l0,14 z" fill="#4c331f"/>
+            <circle cx="24" cy="-10" r="9" fill="#c9a173"/>
+            <circle cx="27" cy="-13" r="2.2" fill="#1c1c1c"/>
+            <circle cx="33" cy="-8" r="2.6" fill="#1c1c1c"/>
+            <rect x="-14" y="-4" width="7" height="6" rx="3" fill="#c9a173"/>
+            <rect x="8" y="-4" width="7" height="6" rx="3" fill="#c9a173"/>
+          </g>
+
+          <!-- bus -->
+          <g class="bus-bob"><g class="bus-tilt" id="bus">
+            <rect x="140" y="112" width="584" height="222" rx="34" fill="#b3392e"/>
+            <path d="M140,146 a34,34 0 0 1 34,-34 h516 a34,34 0 0 1 34,34 v22 H140 z" fill="#f3e5c3"/>
+            <rect x="140" y="300" width="584" height="34" rx="16" fill="#8e2a21"/>
+            <!-- destination blind -->
+            <rect x="470" y="124" width="238" height="34" rx="6" fill="#1b2140"/>
+            <text x="589" y="148" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="19" fill="#ffd970">35 · DAWN TERMINUS</text>
+            <circle cx="196" cy="141" r="21" fill="#b3392e"/>
+            <text x="196" y="149" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="21" fill="#fff">35</text>
+            <text x="232" y="149" font-family="IBM Plex Mono,monospace" font-size="14" fill="#8e2a21">HEDGEROW TRANSPORT</text>
+
+            <!-- windows + passenger heads -->
+            <g id="windows"></g>
+
+            <!-- door -->
+            <rect x="626" y="178" width="80" height="156" rx="8" fill="#5d1d16"/>
+            <g class="door-panel door-l">
+              <rect x="628" y="180" width="38" height="152" rx="6" fill="#c94a3c"/>
+              <rect x="634" y="188" width="26" height="64" rx="5" fill="url(#glass)"/>
+            </g>
+            <g class="door-panel door-r">
+              <rect x="666" y="180" width="38" height="152" rx="6" fill="#c94a3c"/>
+              <rect x="672" y="188" width="26" height="64" rx="5" fill="url(#glass)"/>
+            </g>
+            <!-- Driver Dot peeking over the door glass -->
+            <g>
+              <path d="M652,196 q-4,-14 -12,-18 M676,196 q4,-14 12,-18" stroke="#3a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <circle cx="664" cy="208" r="15" fill="#d64541"/>
+              <path d="M649,202 a15,15 0 0 1 30,0 z" fill="#1b2140"/>
+              <rect x="646" y="200" width="36" height="5" rx="2.5" fill="#1b2140"/>
+              <circle cx="658" cy="211" r="2.6" fill="#1c1c1c"/><circle cx="670" cy="211" r="2.6" fill="#1c1c1c"/>
+              <path d="M658,219 q6,4 12,0" stroke="#1c1c1c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- details -->
+            <circle cx="712" cy="292" r="11" fill="#ffe9a8" class="lamp-glow"/>
+            <circle cx="712" cy="292" r="11" fill="none" stroke="#8e2a21" stroke-width="3"/>
+            <rect x="146" y="284" width="10" height="18" rx="4" fill="#ff7a5c"/>
+            <text x="168" y="292" font-family="IBM Plex Mono,monospace" font-size="12.5" fill="#f3e5c3" opacity=".9">NO FARES · BUGS RIDE FREE</text>
+
+            <!-- wheels -->
+            <g>
+              <circle cx="238" cy="334" r="37" fill="#14172e"/>
+              <g class="wheel-spin">
+                <circle cx="238" cy="334" r="24" fill="#2c3358"/>
+                <path d="M238,312 v44 M216,334 h44 M223,319 l30,30 M253,319 l-30,30" stroke="#8d99c9" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="238" cy="334" r="8" fill="#e8a13a"/>
+              </g>
+              <circle cx="618" cy="334" r="37" fill="#14172e"/>
+              <g class="wheel-spin">
+                <circle cx="618" cy="334" r="24" fill="#2c3358"/>
+                <path d="M618,312 v44 M596,334 h44 M603,319 l30,30 M633,319 l-30,30" stroke="#8d99c9" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="618" cy="334" r="8" fill="#e8a13a"/>
+              </g>
+            </g>
+          </g></g>
+
+          <!-- queue + walking bugs -->
+          <g id="queueLayer"></g>
+          <g id="walkLayer"></g>
+
+          <!-- bus stop sign -->
+          <g id="stopSign">
+            <rect x="796" y="196" width="7" height="148" rx="3" fill="#8d99c9"/>
+            <circle cx="799" cy="118" r="34" fill="#b3392e" stroke="#fff" stroke-width="4"/>
+            <text x="799" y="131" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="30" fill="#fff">35</text>
+            <rect x="716" y="156" width="168" height="42" rx="9" fill="#f3e5c3"/>
+            <text id="stopName" x="800" y="183" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="14.5" fill="#1b2140">ACORN AVENUE</text>
+          </g>
+        </svg>
+        <button class="brake-btn" id="brakeBtn" type="button">BRAKE!</button>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="mainBtn" type="button">Open the doors</button>
+        <div class="stat-chip"><b id="clock">23:35</b><span>HEDGEROW TIME</span></div>
+        <div class="stat-chip"><b id="deliveredCount">0 / 35</b><span>BUGS HOME</span></div>
+        <div class="stat-chip"><b id="aboardCount">0</b><span>ON BOARD</span></div>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <h2 id="verdictTitle">End of the line</h2>
+        <div class="stars" id="verdictStars" aria-hidden="true">★★★</div>
+        <p id="verdictText"></p>
+        <button class="again" id="againBtn" type="button">Run Route 35 again</button>
+      </div>
+
+      <section class="stubs-card" aria-label="Ticket stubs">
+        <h2>Ticket stubs</h2>
+        <p>One stub for every bug delivered home. Collect all thirty-five.</p>
+        <div class="stubs" id="stubs"><span class="empty-note">No stubs yet — the night is young.</span></div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <h2>The route</h2>
+      <p class="hint">Nine stops, thirty-five passengers, twelve seats. Driver Dot drives; Conductor Cricket keeps order; you work the doors and the brake.</p>
+      <ol class="route" id="routeList"></ol>
+      <h2>On board</h2>
+      <p class="hint" id="aboardHint">Nobody yet. Blissfully quiet.</p>
+      <ul class="aboard" id="aboardList"></ul>
+    </aside>
+  </div>
+
+  <footer>BUGAPP-035 · Route 35 · <b>Bugs are free !!!</b> · No fares, no fuss, home by dawn</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function(id){ return document.getElementById(id); };
+  var scene = $("scene"), sceneCard = $("sceneCard"), mainBtn = $("mainBtn"), brakeBtn = $("brakeBtn");
+  var bubble = $("bubble"), bubbleText = $("bubbleText");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var STOPS = ["Acorn Avenue","Toadstool Terrace","Bramble Corner","Pondside","Old Oak","Mothlight Lane","Compost Crescent","Dewdrop Gardens","Dawn Terminus"];
+  var SPECIES = [
+    {name:"ladybird", color:"#d64541", deco:"dots"},
+    {name:"stag beetle", color:"#5b4a8a", deco:"horns"},
+    {name:"moth", color:"#e6d7b8", deco:"wings"},
+    {name:"cricket", color:"#58a05c", deco:"legs"},
+    {name:"ant", color:"#b06a2c", deco:"none"},
+    {name:"snail", color:"#e58bb1", deco:"shell"},
+    {name:"bee", color:"#e9b93b", deco:"stripes"},
+    {name:"butterfly", color:"#8a6fd6", deco:"wings"},
+    {name:"woodlouse", color:"#8d99ae", deco:"bands"},
+    {name:"firefly", color:"#a8c94e", deco:"glow"},
+    {name:"dragonfly", color:"#3fa7a0", deco:"wings"},
+    {name:"earwig", color:"#7a4a2b", deco:"none"}
+  ];
+  var NAMES = ["Agnes","Bertie","Clover","Desmond","Elsie","Frank","Gladys","Herbert","Ivy","Jasper","Kitty","Lionel","Maud","Norman","Olive","Percy","Queenie","Rupert","Sybil","Tobias","Una","Victor","Winifred","Xavier","Yolanda","Zebedee","Prudence","Algernon","Bernice","Doris","Edmund","Flora","Gilbert","Harriet","Ignatius","Josephine","Kenneth","Lavinia","Mortimer","Nellie","Oswald","Penelope","Quentin","Rosalind","Stanley","Tabitha","Wilbur"];
+
+  var passengers = [], stopIndex = 0, phase = "atStop", busy = false;
+  var clockMins = 23*60 + 35, delivered = 0, grumbles = 0, smoothBrakes = 0, hazardLegs = {};
+  var soundOn = true, audioCtx = null;
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, reduced ? Math.min(ms, 120) : ms); }); }
+  function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  /* ---------- sound ---------- */
+  function tone(freq, dur, type, vol, when){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (when || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }catch(e){}
+  }
+  function ding(){ tone(1568, .5, "sine", .1); tone(2093, .35, "sine", .05); }
+  function dingDing(){ ding(); setTimeout(ding, 260); }
+  function squeak(){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(1900, t);
+      o.frequency.exponentialRampToValueAtTime(700, t + .45);
+      g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + .5);
+    }catch(e){}
+  }
+  function fanfare(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.55,"triangle",.12,i*.16); }); }
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = "Sound: " + (soundOn ? "on" : "off");
+    if(soundOn) ding();
+  });
+
+  /* ---------- scenery ---------- */
+  function el(name, attrs, parent){
+    var n = document.createElementNS(NS, name);
+    for(var k in attrs) n.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(n);
+    return n;
+  }
+  (function buildScenery(){
+    var stars = $("stars");
+    for(var i=0;i<90;i++){
+      var c = el("circle",{cx:Math.random()*920, cy:Math.random()*210, r:(Math.random()*1.6+.7).toFixed(1), fill:"#ffffff"}, stars);
+      if(i%4===0){ c.setAttribute("class","twinkle"); c.style.animationDelay = (Math.random()*2.4)+"s"; }
+      else c.setAttribute("opacity", (0.35+Math.random()*0.6).toFixed(2));
+    }
+    function hedgePath(baseY, amp, seed){
+      var d = "M-140,"+(baseY+60)+" L-140,"+baseY, x, y;
+      for(x=-140; x<=1060; x+=60){
+        y = baseY - Math.abs(Math.sin((x+seed)*0.011))*amp - ((x*7+seed)%23);
+        d += " Q"+(x+30)+","+(y-amp*0.7)+" "+(x+60)+","+y;
+      }
+      return d + " L1060,"+(baseY+60)+" Z";
+    }
+    $("hedgeFarPath").setAttribute("d", hedgePath(268, 42, 40));
+    $("hedgeMidPath").setAttribute("d", hedgePath(306, 30, 130));
+    var trees = $("trees");
+    for(var t=0;t<9;t++){
+      var tx = -60 + t*132 + (t%3)*18;
+      el("rect",{x:tx-4,y:238,width:8,height:72,rx:3},trees);
+      el("circle",{cx:tx,cy:218,r:34},trees);
+      el("circle",{cx:tx-26,cy:240,r:23},trees);
+      el("circle",{cx:tx+26,cy:240,r:23},trees);
+    }
+    var dash = $("dashRow");
+    for(var dx=-120; dx<1040; dx+=120) el("rect",{x:dx,y:382,width:58,height:7,rx:3.5},dash);
+
+    var win = $("windows");
+    for(var w=0; w<6; w++){
+      var wx = 168 + w*76;
+      el("rect",{x:wx,y:182,width:64,height:78,rx:10,fill:"url(#glass)",stroke:"#8e2a21","stroke-width":3},win);
+      el("line",{x1:wx+32,y1:184,x2:wx+32,y2:258,stroke:"#8e2a21","stroke-width":2.5,opacity:.55},win);
+    }
+    el("g",{id:"heads"},win);
+  })();
+
+  /* ---------- bug figures ---------- */
+  function bugGroup(p, scale){
+    var g = el("g",{});
+    var c = p.species.color, deco = p.species.deco;
+    if(deco === "wings"){
+      el("ellipse",{cx:-15,cy:-26,rx:13,ry:20,fill:"#ffffff",opacity:.55,transform:"rotate(-24 -15 -26)"},g);
+      el("ellipse",{cx:15,cy:-26,rx:13,ry:20,fill:"#ffffff",opacity:.55,transform:"rotate(24 15 -26)"},g);
+    }
+    if(deco === "shell"){
+      el("circle",{cx:-13,cy:-24,r:14,fill:"#c96b92"},g);
+      el("circle",{cx:-13,cy:-24,r:8,fill:"none",stroke:"#a34d72","stroke-width":2.5},g);
+      el("circle",{cx:-13,cy:-24,r:3,fill:"#a34d72"},g);
+    }
+    if(deco === "glow") el("circle",{cx:0,cy:-14,r:19,fill:"#eaff9a",opacity:.45},g);
+    el("path",{d:"M-8,-2 l-5,4 M0,-1 l0,5 M8,-2 l5,4",stroke:"#2a2118","stroke-width":2.4,"stroke-linecap":"round",fill:"none"},g);
+    el("ellipse",{cx:0,cy:-15,rx:15,ry:14,fill:c},g);
+    el("ellipse",{cx:0,cy:-10,rx:9,ry:8,fill:"#fff6e0",opacity:.85},g);
+    if(deco === "dots"){
+      el("circle",{cx:-8,cy:-20,r:2.6,fill:"#2a2118"},g);
+      el("circle",{cx:8,cy:-20,r:2.6,fill:"#2a2118"},g);
+      el("circle",{cx:0,cy:-25,r:2.4,fill:"#2a2118"},g);
+    }
+    if(deco === "stripes" || deco === "bands"){
+      el("path",{d:"M-13,-20 q13,6 26,0 M-14,-12 q14,6 28,0",stroke:"#2a2118","stroke-width":3,fill:"none",opacity:.65},g);
+    }
+    if(deco === "horns"){
+      el("path",{d:"M-7,-40 q-10,-10 -6,-20 M7,-40 q10,-10 6,-20",stroke:"#2a2118","stroke-width":3.4,fill:"none","stroke-linecap":"round"},g);
+    } else {
+      el("path",{d:"M-5,-42 q-6,-11 -13,-13 M5,-42 q6,-11 13,-13",stroke:"#2a2118","stroke-width":2.2,fill:"none","stroke-linecap":"round"},g);
+      el("circle",{cx:-18,cy:-55,r:2.6,fill:c},g);
+      el("circle",{cx:18,cy:-55,r:2.6,fill:c},g);
+    }
+    el("circle",{cx:0,cy:-34,r:11.5,fill:c},g);
+    el("circle",{cx:-4.2,cy:-36,r:3.1,fill:"#fff"},g);
+    el("circle",{cx:4.2,cy:-36,r:3.1,fill:"#fff"},g);
+    el("circle",{cx:-4.2,cy:-35.6,r:1.7,fill:"#1c1c1c"},g);
+    el("circle",{cx:4.2,cy:-35.6,r:1.7,fill:"#1c1c1c"},g);
+    el("path",{d:"M-3.4,-29.5 q3.4,3 6.8,0",stroke:"#1c1c1c","stroke-width":1.8,fill:"none","stroke-linecap":"round"},g);
+    g.setAttribute("transform","scale("+(scale||1)+")");
+    return g;
+  }
+  function headGroup(p){
+    var g = el("g",{class:"head-pop"});
+    var c = p.species.color;
+    el("path",{d:"M-5,-10 q-6,-11 -13,-13 M5,-10 q6,-11 13,-13",stroke:"#5d4326","stroke-width":2.2,fill:"none","stroke-linecap":"round"},g);
+    el("circle",{cx:-18,cy:-23,r:2.6,fill:c},g);
+    el("circle",{cx:18,cy:-23,r:2.6,fill:c},g);
+    el("circle",{cx:0,cy:0,r:13,fill:c},g);
+    el("circle",{cx:-4.6,cy:-2,r:3.4,fill:"#fff"},g);
+    el("circle",{cx:4.6,cy:-2,r:3.4,fill:"#fff"},g);
+    el("circle",{cx:-4.6,cy:-1.6,r:1.9,fill:"#1c1c1c"},g);
+    el("circle",{cx:4.6,cy:-1.6,r:1.9,fill:"#1c1c1c"},g);
+    el("path",{d:"M-3.6,5 q3.6,3.2 7.2,0",stroke:"#1c1c1c","stroke-width":1.9,fill:"none","stroke-linecap":"round"},g);
+    if(p.species.deco === "glow") el("circle",{cx:0,cy:0,r:17,fill:"#eaff9a",opacity:.4},g);
+    return g;
+  }
+
+  /* ---------- game setup ---------- */
+  function generate(){
+    var names = shuffle(NAMES.slice());
+    for(var attempt=0; attempt<400; attempt++){
+      var loads = [0,0,0,0,0,0,0,0], list = [], ok = true;
+      for(var i=0;i<35;i++){
+        var placed = false;
+        for(var t=0;t<60 && !placed;t++){
+          var from = rand(0,7);
+          var to = Math.min(8, from + rand(1,4));
+          var fits = true;
+          for(var s=from;s<to;s++) if(loads[s] >= 12) fits = false;
+          if(!fits) continue;
+          for(var s2=from;s2<to;s2++) loads[s2]++;
+          list.push({id:i, name:names[i], species:SPECIES[rand(0,SPECIES.length-1)], from:from, to:to, seat:null, state:"waiting"});
+          placed = true;
+        }
+        if(!placed){ ok = false; break; }
+      }
+      if(!ok) continue;
+      var boardAt = {}, alightAt = {};
+      list.forEach(function(p){ boardAt[p.from]=(boardAt[p.from]||0)+1; alightAt[p.to]=(alightAt[p.to]||0)+1; });
+      var lively = true;
+      for(var k=0;k<8;k++) if(!boardAt[k]) lively = false;
+      for(var m=1;m<9;m++) if(!alightAt[m]) lively = false;
+      if(lively) return list;
+    }
+    return list;
+  }
+
+  function reset(){
+    passengers = generate();
+    stopIndex = 0; phase = "atStop"; busy = false;
+    clockMins = 23*60 + 35; delivered = 0; grumbles = 0; smoothBrakes = 0;
+    hazardLegs = {};
+    shuffle([0,1,2,3,4,5,6,7]).slice(0,3).forEach(function(l){ hazardLegs[l] = true; });
+    $("stubs").innerHTML = '<span class="empty-note">No stubs yet — the night is young.</span>';
+    $("verdict").classList.remove("show");
+    scene.classList.remove("driving","braking","swerving","doors-open");
+    $("heads").innerHTML = "";
+    $("walkLayer").innerHTML = "";
+    $("hedgehog").setAttribute("opacity","0");
+    var sign = $("stopSign"); sign.classList.remove("away","arriving");
+    $("stopName").textContent = STOPS[0].toUpperCase();
+    renderAll();
+    say("Evening! Route 35, all stops to Dawn Terminus. Thirty-five passengers tonight — open the doors when you're ready.");
+    setMain("Open the doors at " + STOPS[0], true);
+  }
+
+  /* ---------- rendering ---------- */
+  function fmtClock(){
+    var h = Math.floor(clockMins/60) % 24, m = clockMins % 60;
+    return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+  }
+  function waitingAt(i){ return passengers.filter(function(p){ return p.state==="waiting" && p.from===i; }); }
+  function aboard(){ return passengers.filter(function(p){ return p.state==="aboard"; }); }
+
+  function renderAll(){
+    $("clock").textContent = fmtClock();
+    $("deliveredCount").textContent = delivered + " / 35";
+    $("aboardCount").textContent = aboard().length;
+
+    var rl = $("routeList"); rl.innerHTML = "";
+    STOPS.forEach(function(name, i){
+      var li = document.createElement("li");
+      li.className = i < stopIndex ? "done" : (i === stopIndex ? "here" : "");
+      var wait = waitingAt(i).length;
+      var note = i === stopIndex ? "you are here" : (wait ? wait + " waiting" : (i < stopIndex ? "served" : ""));
+      li.innerHTML = '<span class="dot"></span><span></span><span class="wait"></span>';
+      li.children[1].textContent = name;
+      li.children[2].textContent = note;
+      rl.appendChild(li);
+    });
+
+    var al = $("aboardList"); al.innerHTML = "";
+    var on = aboard();
+    $("aboardHint").textContent = on.length ? on.length + " aboard, all holding on tight." : "Nobody yet. Blissfully quiet.";
+    on.slice().sort(function(a,b){ return a.to-b.to; }).forEach(function(p){
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="sw"></span><span></span><span class="to"></span>';
+      li.children[0].style.background = p.species.color;
+      li.children[1].textContent = p.name + " the " + p.species.name;
+      li.children[2].textContent = "→ " + STOPS[p.to];
+      al.appendChild(li);
+    });
+    renderQueue();
+  }
+
+  function queueSpots(n){
+    var spots = [];
+    for(var i=0;i<n;i++){
+      var row = Math.floor(i/5), col = i%5;
+      spots.push({x: 748 + col*36 + (row?14:0), y: 342 - row*4, s: row?0.82:0.95});
+    }
+    return spots;
+  }
+  function renderQueue(){
+    var layer = $("queueLayer"); layer.innerHTML = "";
+    if(phase === "driving") return;
+    var q = waitingAt(stopIndex), spots = queueSpots(q.length);
+    q.forEach(function(p, i){
+      var g = bugGroup(p, spots[i].s);
+      g.setAttribute("transform","translate("+spots[i].x+","+spots[i].y+") scale("+spots[i].s+")");
+      g.dataset.pid = p.id;
+      layer.appendChild(g);
+    });
+  }
+  function renderHeads(){
+    var layer = $("heads"); layer.innerHTML = "";
+    aboard().forEach(function(p){
+      if(p.seat === null) return;
+      var win = Math.floor(p.seat/2), side = p.seat%2;
+      var x = 168 + win*76 + (side ? 47 : 17), y = 238;
+      var wrap = el("g",{transform:"translate("+x+","+y+")"},layer);
+      wrap.appendChild(headGroup(p));
+    });
+  }
+
+  var bubbleTimer = null;
+  function say(text){
+    bubbleText.textContent = text;
+    bubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function(){ bubble.classList.remove("show"); }, 5200);
+  }
+  function setMain(label, enabled){
+    mainBtn.textContent = label;
+    mainBtn.disabled = !enabled;
+  }
+
+  /* ---------- movement ---------- */
+  function walkBug(p, fromX, fromY, toX, toY, dur, fadeOut){
+    return new Promise(function(resolve){
+      var layer = $("walkLayer");
+      var g = bugGroup(p, 0.95);
+      layer.appendChild(g);
+      var start = performance.now();
+      var total = reduced ? 60 : dur;
+      function frame(now){
+        var t = Math.min(1, (now-start)/total);
+        var e = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+        var x = fromX + (toX-fromX)*e;
+        var hop = Math.abs(Math.sin(t*Math.PI*4)) * 5;
+        var y = fromY + (toY-fromY)*e - hop;
+        var s = 0.95 * (fadeOut && t>0.8 ? 1-(t-0.8)*3.2 : 1);
+        g.setAttribute("transform","translate("+x+","+y+") scale("+Math.max(s,0.05)+")");
+        g.setAttribute("opacity", fadeOut && t>0.8 ? String(1-(t-0.8)*5) : "1");
+        if(t<1) requestAnimationFrame(frame);
+        else { g.remove(); resolve(); }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  /* ---------- doors exchange ---------- */
+  var BOARD_LINES = [
+    "Mind the step, mind the antennae!",
+    "Evening, evening. Seats at the back, gossip at the front.",
+    "No fares tonight. Bugs are free !!!",
+    "Hold tight, please. Driver Dot waits for no snail. Well — some snails.",
+    "Tickets? Never heard of them. In you hop."
+  ];
+  var ALIGHT_LINES = [
+    "This is you! Mind how you go.",
+    "Home safe. Kettle on, feet up — all six of them.",
+    "Ding ding, this stop's yours. Night night!",
+    "Off you pop. Mind the dew on the pavement."
+  ];
+
+  async function openDoors(){
+    if(busy) return;
+    busy = true;
+    setMain("Mind the doors…", false);
+    scene.classList.add("doors-open");
+    tone(880,.3,"triangle",.07);
+    await sleep(600);
+
+    var gettingOff = aboard().filter(function(p){ return p.to === stopIndex; });
+    if(gettingOff.length){
+      say(ALIGHT_LINES[rand(0,ALIGHT_LINES.length-1)] + " (" + gettingOff.length + " getting off at " + STOPS[stopIndex] + ".)");
+      for(var i=0;i<gettingOff.length;i++){
+        var p = gettingOff[i];
+        p.state = "delivered"; p.seat = null; delivered++;
+        renderHeads(); renderAll(); addStub(p);
+        walkBug(p, 666, 344, 884, 344, 950, true);
+        await sleep(300);
+      }
+      await sleep(650);
+    }
+
+    var gettingOn = waitingAt(stopIndex);
+    if(gettingOn.length){
+      say(BOARD_LINES[rand(0,BOARD_LINES.length-1)] + " (" + gettingOn.length + " boarding.)");
+      var spots = queueSpots(gettingOn.length);
+      for(var j=0;j<gettingOn.length;j++){
+        var q = gettingOn[j];
+        var used = aboard().map(function(x){ return x.seat; });
+        var seat = 0; while(used.indexOf(seat) !== -1) seat++;
+        q.seat = seat; q.state = "aboard";
+        renderQueue();
+        await walkBug(q, spots[j].x, spots[j].y, 666, 344, 620, true);
+        renderHeads(); renderAll();
+        tone(660 + j*60, .18, "triangle", .05);
+        await sleep(120);
+      }
+    }
+
+    busy = false;
+    if(stopIndex === STOPS.length-1){ finish(); return; }
+    phase = "doorsOpen";
+    var next = STOPS[stopIndex+1];
+    var alightingNext = aboard().filter(function(p){ return p.to === stopIndex+1; }).length;
+    if(!gettingOff.length && !gettingOn.length) say("Nobody on, nobody off. A quiet stop. Onwards!");
+    else if(alightingNext) say("All aboard! Next stop " + next + " — " + alightingNext + " getting off there.");
+    else say("All aboard! Next stop " + next + ".");
+    setMain("Ding ding — drive to " + next, true);
+    renderAll();
+  }
+
+  function addStub(p){
+    var box = $("stubs");
+    var empty = box.querySelector(".empty-note");
+    if(empty) empty.remove();
+    var d = document.createElement("div");
+    d.className = "stub";
+    d.innerHTML = "<b></b><span></span>";
+    d.children[0].textContent = p.name + " the " + p.species.name;
+    d.children[1].textContent = STOPS[p.from] + " → " + STOPS[p.to];
+    box.appendChild(d);
+  }
+
+  /* ---------- driving ---------- */
+  async function drive(){
+    if(busy) return;
+    busy = true;
+    phase = "driving";
+    setMain("Driving…", false);
+    scene.classList.remove("doors-open");
+    await sleep(550);
+    dingDing();
+    say("Ding ding! Hold tight — next stop " + STOPS[stopIndex+1] + ".");
+    scene.classList.add("driving");
+    $("stopSign").classList.add("away");
+    renderQueue();
+    clockMins += rand(6,11);
+
+    var leg = stopIndex;
+    await sleep(950);
+
+    if(hazardLegs[leg]){
+      var braked = await hazard();
+      if(braked){
+        smoothBrakes++;
+        say("Beautiful braking! Gerald the hedgehog sends his regards.");
+      } else {
+        grumbles++;
+        say("Ooh! Sorry everyone — Gerald the hedgehog has right of way, apparently.");
+      }
+      await sleep(500);
+    }
+
+    var bellFor = aboard().filter(function(p){ return p.to === stopIndex+1; });
+    if(bellFor.length){
+      ding();
+      say("Bell rung for " + STOPS[stopIndex+1] + " — " + bellFor.map(function(p){return p.name;}).join(", ") + " getting off.");
+      await sleep(900);
+    } else {
+      await sleep(700);
+    }
+
+    stopIndex++;
+    var sign = $("stopSign");
+    $("stopName").textContent = STOPS[stopIndex].toUpperCase();
+    sign.classList.remove("away");
+    sign.classList.add("arriving");
+    void sign.getBBox();
+    requestAnimationFrame(function(){ sign.classList.remove("arriving"); });
+    await sleep(reduced ? 80 : 850);
+    scene.classList.remove("driving");
+    ding();
+    phase = "atStop";
+    busy = false;
+    renderAll();
+    var waiting = waitingAt(stopIndex).length;
+    var off = aboard().filter(function(p){ return p.to === stopIndex; }).length;
+    say(STOPS[stopIndex] + "! " + (off ? off + " to get off" : "Nobody to get off") + (waiting ? ", " + waiting + " waiting to board." : "."));
+    setMain("Open the doors at " + STOPS[stopIndex], true);
+  }
+
+  function hazard(){
+    return new Promise(function(resolve){
+      var hog = $("hedgehog");
+      hog.setAttribute("opacity","1");
+      say("Hedgehog on the road! BRAKE!");
+      tone(1175,.25,"square",.05); setTimeout(function(){ tone(1175,.25,"square",.05); }, 200);
+      brakeBtn.classList.add("show");
+      var done = false, start = performance.now();
+      var crossDur = reduced ? 400 : 2600;
+      function frame(now){
+        var t = Math.min(1, (now-start)/crossDur);
+        var x = 830 - t*210, y = 398 - t*52;
+        hog.setAttribute("transform","translate("+x+","+y+")");
+        if(t<1 && !done) requestAnimationFrame(frame);
+        else if(done && t<1) requestAnimationFrame(frame);
+        else hog.setAttribute("opacity","0");
+      }
+      requestAnimationFrame(frame);
+      var timer = setTimeout(function(){
+        if(done) return;
+        done = true;
+        brakeBtn.classList.remove("show");
+        scene.classList.add("swerving");
+        squeak();
+        setTimeout(function(){ scene.classList.remove("swerving"); }, 850);
+        resolve(false);
+      }, reduced ? 2500 : 1750);
+      brakeBtn.onclick = function(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        brakeBtn.classList.remove("show");
+        scene.classList.add("braking");
+        squeak();
+        setTimeout(function(){
+          scene.classList.remove("braking");
+          resolve(true);
+        }, reduced ? 200 : 1300);
+      };
+    });
+  }
+
+  /* ---------- finish ---------- */
+  function finish(){
+    phase = "finished";
+    scene.classList.remove("doors-open");
+    fanfare();
+    setMain("End of the line — everyone home", false);
+    var stars, title, text;
+    if(grumbles === 0){
+      stars = "★★★"; title = "Inspector's verdict: flawless";
+      text = "All thirty-five bugs home by " + fmtClock() + ", not a single grumble, and Gerald the hedgehog crossed in peace. Driver Dot is putting the kettle on. Route 35 has never run smoother.";
+    } else if(grumbles === 1){
+      stars = "★★☆"; title = "Inspector's verdict: splendid";
+      text = "All thirty-five bugs home by " + fmtClock() + " with just one hedgehog-related wobble. Conductor Cricket has forgiven you. Gerald has too, probably.";
+    } else {
+      stars = "★☆☆"; title = "Inspector's verdict: character-building";
+      text = "All thirty-five bugs home by " + fmtClock() + " — eventually, and with " + grumbles + " collective 'ooh!'s along the way. Everyone arrived, nobody's antennae were bent. That counts.";
+    }
+    $("verdictTitle").textContent = title;
+    $("verdictStars").textContent = stars;
+    $("verdictText").textContent = text;
+    $("verdict").classList.add("show");
+    say("Dawn Terminus! Everybody home. Bugs are free !!!");
+    renderAll();
+    $("verdict").scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"nearest"});
+  }
+
+  mainBtn.addEventListener("click", function(){
+    if(phase === "atStop") openDoors();
+    else if(phase === "doorsOpen") drive();
+  });
+  $("againBtn").addEventListener("click", reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

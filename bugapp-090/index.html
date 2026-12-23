@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-090 — The Ninety-Degree Hedge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dcebd0; --bg2:#c4dcb2; --panel:#f4f9ec; --panel2:#e7f1d8;
+    --ink:#1d3319; --muted:#4c6445; --line:#a9c48f;
+    --hedge:#2e6b34; --hedge2:#1f4d26; --leaf:#57a24b; --leaf2:#7fbf62;
+    --path:#f0e3ba; --path2:#e6d49c; --trail:#c9a94e;
+    --accent:#e2701d; --accent-ink:#ffffff; --gold:#f2b705; --pink:#e75480;
+    --btn:#ffffff; --btn-ink:#1d3319; --shadow:0 10px 28px rgba(29,51,25,.20);
+    --focus:#0b5cad;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1f13; --bg2:#13291a; --panel:#1a2f20; --panel2:#223b29;
+      --ink:#eef7e4; --muted:#b7cfa9; --line:#3d5c40;
+      --hedge:#2a5c31; --hedge2:#173d20; --leaf:#3f8a44; --leaf2:#5da854;
+      --path:#4a4630; --path2:#403c29; --trail:#d9b95c;
+      --btn:#27422e; --btn-ink:#eef7e4; --shadow:0 10px 28px rgba(0,0,0,.45);
+      --focus:#8ecbff;
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --bg:#dcebd0; --bg2:#c4dcb2; --panel:#f4f9ec; --panel2:#e7f1d8;
+    --ink:#1d3319; --muted:#4c6445; --line:#a9c48f;
+    --hedge:#2e6b34; --hedge2:#1f4d26; --leaf:#57a24b; --leaf2:#7fbf62;
+    --path:#f0e3ba; --path2:#e6d49c; --trail:#c9a94e;
+    --btn:#ffffff; --btn-ink:#1d3319; --shadow:0 10px 28px rgba(29,51,25,.20); --focus:#0b5cad;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0e1f13; --bg2:#13291a; --panel:#1a2f20; --panel2:#223b29;
+    --ink:#eef7e4; --muted:#b7cfa9; --line:#3d5c40;
+    --hedge:#2a5c31; --hedge2:#173d20; --leaf:#3f8a44; --leaf2:#5da854;
+    --path:#4a4630; --path2:#403c29; --trail:#d9b95c;
+    --btn:#27422e; --btn-ink:#eef7e4; --shadow:0 10px 28px rgba(0,0,0,.45); --focus:#8ecbff;
+  }
+  *{box-sizing:border-box}
+  html{font-size:19px}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, var(--bg2) 0, transparent 42%),
+      radial-gradient(circle at 92% 18%, var(--bg2) 0, transparent 38%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    line-height:1.45;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 34px}
+  header{text-align:center;margin:6px 0 18px}
+  .eyebrow{font-weight:700;letter-spacing:.14em;font-size:.82rem;color:var(--muted);margin:0}
+  h1{
+    font-family:"Baloo 2", "Atkinson Hyperlegible", sans-serif;
+    font-size:clamp(2.1rem,6vw,3.4rem); line-height:1.05; margin:.12em 0 .15em; font-weight:800;
+  }
+  h1 .deg{color:var(--accent);white-space:nowrap}
+  .lede{font-size:1.12rem;max-width:44em;margin:0 auto;color:var(--ink)}
+  .motto{
+    display:inline-block;margin-top:12px;padding:7px 18px;border-radius:999px;
+    background:var(--hedge);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;
+    font-size:1.15rem;letter-spacing:.02em;box-shadow:var(--shadow);
+  }
+  .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:18px;align-items:start}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+  .board-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+  .board-head h2{font-family:"Baloo 2",sans-serif;font-size:1.45rem;margin:0;line-height:1.15}
+  .par{font-weight:700;color:var(--muted)}
+  .flavour{margin:0 0 12px;color:var(--muted)}
+  .board-shell{position:relative}
+  .board{
+    display:grid;gap:0;width:100%;border-radius:14px;overflow:hidden;
+    border:4px solid var(--hedge2);background:var(--path);
+  }
+  .cell{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .cell.path{background:linear-gradient(135deg,var(--path),var(--path2))}
+  .cell.path.visited::after{
+    content:"";width:22%;height:22%;border-radius:50%;background:var(--trail);opacity:.75;
+  }
+  .cell.hedge{
+    background:
+      radial-gradient(circle at 28% 30%, var(--leaf2) 0 18%, transparent 19%),
+      radial-gradient(circle at 72% 22%, var(--leaf) 0 22%, transparent 23%),
+      radial-gradient(circle at 55% 68%, var(--leaf2) 0 20%, transparent 21%),
+      radial-gradient(circle at 18% 78%, var(--leaf) 0 20%, transparent 21%),
+      linear-gradient(150deg,var(--hedge),var(--hedge2));
+  }
+  .cell svg{width:82%;height:82%;display:block}
+  .beetle{
+    position:absolute;z-index:5;pointer-events:none;
+    transition:left .18s ease, top .18s ease;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
+  }
+  .beetle svg{width:100%;height:100%;display:block;transition:transform .28s ease}
+  .beetle.bump{animation:bump .3s ease}
+  @keyframes bump{0%,100%{margin-left:0}30%{margin-left:-4px}65%{margin-left:4px}}
+  .message{
+    margin-top:12px;background:var(--panel2);border:2px dashed var(--line);border-radius:14px;
+    padding:10px 14px;font-size:1.08rem;min-height:3.2em;display:flex;align-items:center;
+  }
+  .win{
+    position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;
+    background:rgba(20,40,20,.55);border-radius:14px;padding:16px;
+  }
+  .win.show{display:flex}
+  .win-box{background:var(--panel);color:var(--ink);border-radius:18px;padding:22px;text-align:center;max-width:420px;box-shadow:var(--shadow)}
+  .win-box h3{font-family:"Baloo 2",sans-serif;font-size:1.8rem;margin:0 0 4px}
+  .stars{font-size:2.2rem;color:var(--gold);letter-spacing:.15em;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .stars .off{color:var(--line)}
+  .win-box p{margin:.4em 0}
+  .win-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  aside{display:flex;flex-direction:column;gap:18px}
+  .compass-row{display:flex;gap:16px;align-items:center}
+  .compass{flex:0 0 auto;width:118px;height:118px}
+  .compass .dial{fill:var(--panel2);stroke:var(--line);stroke-width:3}
+  .compass text{font-family:"Baloo 2",sans-serif;font-weight:800;fill:var(--ink)}
+  .needle{transition:transform .35s ease;transform-origin:60px 60px}
+  .heading-big{font-family:"Baloo 2",sans-serif;font-size:1.55rem;line-height:1.15;margin:0}
+  .heading-sub{color:var(--muted);margin:.2em 0 0}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:8px 12px;text-align:center}
+  .stat .num{font-family:"Baloo 2",sans-serif;font-size:1.7rem;font-weight:800;line-height:1.1;display:block}
+  .stat .lab{font-size:.86rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  button{
+    font-family:inherit;cursor:pointer;border-radius:14px;border:2px solid var(--line);
+    background:var(--btn);color:var(--btn-ink);font-size:1rem;font-weight:700;
+    min-height:48px;padding:10px 14px;
+  }
+  button:hover{border-color:var(--leaf)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible, summary:focus-visible, a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .controls{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px}
+  .controls button{min-height:84px;font-size:1.06rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+  .controls .big-arrow{font-family:"Baloo 2",sans-serif;font-size:1.9rem;line-height:1}
+  .controls .sub{font-size:.82rem;color:var(--muted);font-weight:700}
+  #btnStep{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  #btnStep .sub{color:#ffe3cf}
+  .controls2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  .controls2 button{min-height:56px}
+  .keys{color:var(--muted);font-size:.94rem;margin:12px 0 0;text-align:center}
+  kbd{
+    background:var(--panel2);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;
+    padding:0 7px;font-family:inherit;font-weight:700;font-size:.9em;
+  }
+  .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .levels button{min-height:58px;font-family:"Baloo 2",sans-serif;font-size:1.25rem;padding:6px 2px}
+  .levels button[aria-current="true"]{background:var(--hedge);color:#fff;border-color:var(--hedge)}
+  .levels button .done{display:block;font-size:.78rem;font-family:"Atkinson Hyperlegible",sans-serif}
+  h2.panel-title{font-family:"Baloo 2",sans-serif;font-size:1.3rem;margin:0 0 10px}
+  details.card summary{cursor:pointer;font-family:"Baloo 2",sans-serif;font-size:1.25rem;font-weight:700;min-height:36px}
+  details.card p, details.card li{font-size:1.02rem}
+  details.card ul{padding-left:1.2em;margin:.5em 0}
+  .toggles{display:flex;gap:10px;flex-wrap:wrap}
+  .toggles button{flex:1}
+  footer{text-align:center;margin-top:26px;color:var(--muted);font-size:.98rem}
+  footer .motto{margin:0 0 10px}
+  footer a{color:inherit;font-weight:700}
+  .leaf-bit{position:absolute;z-index:9;pointer-events:none;font-size:20px;color:var(--leaf2)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:820px){
+    html{font-size:18px}
+    .wrap{padding-top:12px}
+    header{margin-bottom:12px}
+    h1{font-size:2.05rem}
+    .lede{font-size:1rem}
+    .lede-extra{display:none}
+    .motto{font-size:1rem;padding:5px 14px;margin-top:8px}
+    .flavour{display:none}
+    .board-head{margin-bottom:8px}
+    .message{min-height:0;font-size:1rem}
+    .layout{display:flex;flex-direction:column}
+    aside{display:contents}
+    .board-card{order:1;width:100%}
+    .order-controls{order:2;width:100%;position:sticky;bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:20}
+    .order-compass{order:3;width:100%}
+    .order-levels{order:4;width:100%}
+    .order-how{order:5;width:100%}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .stat .num{font-size:1.35rem}
+    .compass{width:96px;height:96px}
+    .order-controls{padding:10px}
+    .controls{gap:8px}
+    .controls button{min-height:66px;font-size:.98rem;padding:6px 4px}
+    .controls .big-arrow{font-size:1.45rem}
+    .controls2{gap:8px;margin-top:8px}
+    .controls2 button{min-height:48px;font-size:.9rem;padding:6px 4px}
+    .keys{display:none}
+  }
+  @media (max-width:430px){
+    .stat{padding:6px 4px}
+    .stat .num{font-size:1.15rem}
+    .stat .lab{font-size:.7rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .beetle,.beetle svg,.needle{transition:none}
+    .beetle.bump{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">BUGAPP-090</p>
+    <h1>The <span class="deg">90&deg;</span> Hedge</h1>
+    <p class="lede">Steer <strong>Turnip the beetle</strong> through the hedgerow maze to the Golden Flower.<span class="lede-extra">
+    The catch? Turnip only turns in <strong>right angles</strong> &mdash; ninety degrees at a time, never a wiggle more.</span></p>
+    <span class="motto">Bugs are free !!!</span>
+  </header>
+
+  <div class="layout">
+    <section class="card board-card" aria-label="Hedgerow maze">
+      <div class="board-head">
+        <h2 id="levelTitle">Level 1</h2>
+        <span class="par" id="parLabel"></span>
+      </div>
+      <p class="flavour" id="levelFlavour"></p>
+      <div class="board-shell" id="boardShell">
+        <div class="board" id="board" role="img" aria-label="Maze board"></div>
+        <div class="beetle" id="beetle" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <g stroke="#2b1a12" stroke-width="5" stroke-linecap="round" fill="none">
+              <path d="M38 22 Q26 6 14 8"/><path d="M62 22 Q74 6 86 8"/>
+              <path d="M24 46 L8 40"/><path d="M24 64 L8 70"/><path d="M76 46 L92 40"/><path d="M76 64 L92 70"/>
+            </g>
+            <circle cx="14" cy="8" r="6" fill="#2b1a12"/><circle cx="86" cy="8" r="6" fill="#2b1a12"/>
+            <ellipse cx="50" cy="58" rx="30" ry="34" fill="#7b2d8b"/>
+            <ellipse cx="50" cy="58" rx="30" ry="34" fill="none" stroke="#2b1a12" stroke-width="4"/>
+            <path d="M50 26 L50 92" stroke="#2b1a12" stroke-width="4"/>
+            <circle cx="36" cy="48" r="6" fill="#f2b705"/><circle cx="64" cy="48" r="6" fill="#f2b705"/>
+            <circle cx="38" cy="72" r="5" fill="#f2b705"/><circle cx="62" cy="72" r="5" fill="#f2b705"/>
+            <circle cx="50" cy="24" r="15" fill="#2b1a12"/>
+            <circle cx="44" cy="20" r="4" fill="#fff"/><circle cx="56" cy="20" r="4" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="win" id="winPanel" role="dialog" aria-labelledby="winTitle">
+          <div class="win-box">
+            <h3 id="winTitle">Flower found!</h3>
+            <div class="stars" id="winStars" aria-hidden="true"></div>
+            <p id="winText"></p>
+            <div class="win-btns">
+              <button id="btnNext" type="button">Next hedge &rarr;</button>
+              <button id="btnReplay" type="button">Play again</button>
+              <button id="btnKeep" type="button">Keep scuttling</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="message" id="message" aria-live="polite"></p>
+    </section>
+
+    <aside>
+      <section class="card order-compass" aria-label="Compass and score">
+        <div class="compass-row">
+          <svg class="compass" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="dial" cx="60" cy="60" r="55"/>
+            <text x="60" y="24" text-anchor="middle" font-size="17">N</text>
+            <text x="100" y="66" text-anchor="middle" font-size="17">E</text>
+            <text x="60" y="110" text-anchor="middle" font-size="17">S</text>
+            <text x="20" y="66" text-anchor="middle" font-size="17">W</text>
+            <g class="needle" id="needle">
+              <polygon points="60,26 68,60 52,60" fill="#e2701d"/>
+              <polygon points="60,94 68,60 52,60" fill="#8aa87e"/>
+            </g>
+            <circle cx="60" cy="60" r="7" fill="#2b1a12"/>
+          </svg>
+          <div>
+            <p class="heading-big" id="headingBig">Facing East</p>
+            <p class="heading-sub" id="headingSub">90&deg; on the compass</p>
+            <p class="heading-sub" id="actionsLabel"></p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="num" id="statMoves">0</span><span class="lab">STEPS</span></div>
+          <div class="stat"><span class="num" id="statTurns">0</span><span class="lab">TURNS</span></div>
+          <div class="stat"><span class="num" id="statDegrees">0&deg;</span><span class="lab">DEGREES TURNED</span></div>
+          <div class="stat"><span class="num" id="statPollen">0/0</span><span class="lab">POLLEN PUFFS</span></div>
+        </div>
+      </section>
+
+      <section class="card order-controls" aria-label="Beetle controls">
+        <div class="controls">
+          <button id="btnLeft" type="button" aria-label="Turn left ninety degrees">
+            <span class="big-arrow" aria-hidden="true">&#8634;</span>Turn left<span class="sub">&minus;90&deg;</span>
+          </button>
+          <button id="btnStep" type="button" aria-label="Step forward one square">
+            <span class="big-arrow" aria-hidden="true">&#8593;</span>Step<span class="sub">straight on</span>
+          </button>
+          <button id="btnRight" type="button" aria-label="Turn right ninety degrees">
+            <span class="big-arrow" aria-hidden="true">&#8635;</span>Turn right<span class="sub">+90&deg;</span>
+          </button>
+        </div>
+        <div class="controls2">
+          <button id="btnScuttle" type="button">Scuttle to junction</button>
+          <button id="btnHint" type="button">Hint</button>
+          <button id="btnRestart" type="button">Restart level</button>
+        </div>
+        <p class="keys">Keyboard: <kbd>&larr;</kbd> / <kbd>A</kbd> turn left &middot;
+          <kbd>&uarr;</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> step &middot;
+          <kbd>&rarr;</kbd> / <kbd>D</kbd> turn right &middot; <kbd>S</kbd> scuttle</p>
+      </section>
+
+      <section class="card order-levels" aria-label="Choose a level">
+        <h2 class="panel-title">Pick a hedge</h2>
+        <div class="levels" id="levelButtons"></div>
+        <div class="toggles" style="margin-top:14px">
+          <button id="btnSound" type="button" aria-pressed="false">Sound: off</button>
+          <button id="btnTheme" type="button">Theme: auto</button>
+        </div>
+      </section>
+
+      <details class="card order-how">
+        <summary>How to play</summary>
+        <ul>
+          <li>Turnip faces one compass point at a time: North, East, South or West.</li>
+          <li><strong>Turn left</strong> and <strong>Turn right</strong> swing Turnip exactly 90&deg;. To face backwards, turn twice &mdash; that is 180&deg;, and Turnip is very proud of it.</li>
+          <li><strong>Step</strong> moves one square the way Turnip faces. Hedges are solid. Bumping them is allowed but undignified.</li>
+          <li><strong>Scuttle to junction</strong> dashes straight ahead until a turning, a pollen puff, the flower, or a hedge stops the fun.</li>
+          <li>Collect the golden <strong>pollen puffs</strong> for bonus glory, then reach the <strong>Golden Flower</strong>.</li>
+          <li>Par is the fewest actions (steps + turns) a perfect beetle needs. Beat it gently.</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+
+  <footer>
+    <span class="motto">Bugs are free !!!</span>
+    <p>BUGAPP-090 &middot; The Ninety-Degree Hedge &middot; Source available under the Apache-2.0 licence in
+      <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps</a> on GitHub.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LEVELS = [
+    { name:"First Quarter", flavour:"A gentle hedge. Turnip has polished all six legs for this.",
+      map:["#########","#S..#...#","#.##.#.*#","#....#..#","#.####.##","#*.....G#","#########"] },
+    { name:"The Hedgehog Roundabout", flavour:"Round and round the hedgehog goes. Turnip insists corners are better.",
+      map:["###########","#S......*.#","#.##.*#.#.#","#.#.###.#.#","#.#.......#","#.#.#.###.#","#...#...#.#","#*###.#..G#","###########"] },
+    { name:"Ninety Degrees of Separation", flavour:"Every path is six turns away from every other path. Probably.",
+      map:["#############","#S....#....*#","#.##..#..##.#","#.#...##....#","#.#.#####.#.#","#...#..*..#.#","#.###.#####.#","#*....#....G#","#############"] },
+    { name:"The Right-Angle Ramble", flavour:"A proper ramble. Pack a crumb. Turnip forgot the map again.",
+      map:["#############","#S..#.*.#..*#","#.##.#.#.##.#","#....#.#....#","#.####.#.##.#","#.#....#....#","#.#.##.####.#","#...##......#","#.#####.###.#","#*......#..G#","#############"] },
+    { name:"The Grand Hedge of Ninety", flavour:"The mightiest hedge in the garden. Ninety degrees. No shortcuts. No diagonals. No mercy.",
+      map:["###############","#S....#...#..*#","#.##..#.#.#.#.#","#.#...#.#...#.#","#.#.#####.###.#","#...#..*..#...#","#.###.#.###.#.#","#.#...#...#.#.#","#.#.###.#.#.#.#","#*....#.*.#..G#","###############"] }
+  ];
+  var DIRS = [
+    {name:"North", deg:0,   dx:0,  dy:-1},
+    {name:"East",  deg:90,  dx:1,  dy:0},
+    {name:"South", deg:180, dx:0,  dy:1},
+    {name:"West",  deg:270, dx:-1, dy:0}
+  ];
+  var BUMP_LINES = [
+    "Bonk! That hedge is extremely hedge-shaped.",
+    "Oof. The hedge wins this round, 90 degrees to nil.",
+    "Turnip headbutts the hedge. The hedge remains undefeated.",
+    "Solid hedge. Turnip pretends that was the plan all along."
+  ];
+  var POLLEN_LINES = [
+    "Pollen puff collected! Turnip sneezes with joy. Achoo-90!",
+    "Golden pollen! Turnip's knees are now officially fancy.",
+    "A pollen puff! Somewhere, a bee is taking notes.",
+    "Pollen secured. Turnip does a tiny quarter-turn of triumph."
+  ];
+  var TURN_LINES = [
+    "A perfect quarter turn. The crowd goes mildly wild.",
+    "Ninety degrees, exactly. Turnip measures twice, turns once.",
+    "Crisp corner! Somewhere a protractor applauds."
+  ];
+
+  var board = document.getElementById("board");
+  var shell = document.getElementById("boardShell");
+  var beetleEl = document.getElementById("beetle");
+  var messageEl = document.getElementById("message");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var levelIdx = 0, grid = [], cols = 0, rows = 0;
+  var px = 0, py = 0, dir = 1, visualAngle = 90;
+  var moves = 0, turns = 0, degrees = 0, pollenGot = 0, pollenTotal = 0, hints = 0;
+  var par = 0, busy = false, won = false, onGoal = false;
+  var pollenLeft = {}, visited = {}, completed = {};
+  var bumpCount = 0, pollenCount = 0, turnCount = 0;
+  var soundOn = false, audioCtx = null;
+
+  function key(x,y){ return x + "," + y; }
+  function isWall(x,y){
+    if (y < 0 || y >= rows || x < 0 || x >= cols) return true;
+    return grid[y][x] === "#";
+  }
+  function say(text){ messageEl.textContent = text; }
+
+  function beep(freq, dur, type){
+    if (!soundOn) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }catch(e){ /* sound is a bonus, never a blocker */ }
+  }
+
+  /* Breadth-first search over (x, y, facing): actions are turn-left, turn-right, step. */
+  function solve(sx, sy, sdir){
+    var startK = sx + "," + sy + "," + sdir;
+    var dist = {}; dist[startK] = 0;
+    var first = {}; first[startK] = null;
+    var queue = [[sx, sy, sdir]];
+    while (queue.length){
+      var cur = queue.shift(), x = cur[0], y = cur[1], d = cur[2];
+      var ck = x + "," + y + "," + d;
+      if (grid[y][x] === "G" && dist[ck] > 0){
+        return { distance: dist[ck], firstAction: first[ck] };
+      }
+      var options = [
+        {a:"L", x:x, y:y, d:(d + 3) % 4},
+        {a:"R", x:x, y:y, d:(d + 1) % 4}
+      ];
+      var nx = x + DIRS[d].dx, ny = y + DIRS[d].dy;
+      if (!isWall(nx, ny)) options.push({a:"F", x:nx, y:ny, d:d});
+      for (var i = 0; i < options.length; i++){
+        var o = options[i], ok = o.x + "," + o.y + "," + o.d;
+        if (!(ok in dist)){
+          dist[ok] = dist[ck] + 1;
+          first[ok] = first[ck] === null ? o.a : first[ck];
+          queue.push([o.x, o.y, o.d]);
+        }
+      }
+    }
+    return { distance: Infinity, firstAction: null };
+  }
+
+  function flowerSVG(){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<g fill="#f2b705" stroke="#b8860b" stroke-width="3"><circle cx="50" cy="24" r="16"/><circle cx="74" cy="42" r="16"/>' +
+      '<circle cx="65" cy="70" r="16"/><circle cx="35" cy="70" r="16"/><circle cx="26" cy="42" r="16"/></g>' +
+      '<circle cx="50" cy="48" r="15" fill="#e2701d"/><circle cx="50" cy="48" r="15" fill="none" stroke="#a34d10" stroke-width="3"/></svg>';
+  }
+  function pollenSVG(){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<g fill="#f2b705" stroke="#b8860b" stroke-width="3">' +
+      '<circle cx="50" cy="38" r="15"/><circle cx="34" cy="58" r="12"/><circle cx="66" cy="58" r="12"/><circle cx="50" cy="66" r="13"/></g></svg>';
+  }
+
+  function loadLevel(idx){
+    levelIdx = idx;
+    var lvl = LEVELS[idx];
+    grid = lvl.map; rows = grid.length; cols = grid[0].length;
+    moves = 0; turns = 0; degrees = 0; pollenGot = 0; hints = 0;
+    won = false; onGoal = false; busy = false;
+    pollenLeft = {}; visited = {}; pollenTotal = 0;
+    dir = 1; visualAngle = 90;
+    var sx = 1, sy = 1;
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++){
+      if (grid[y][x] === "S"){ sx = x; sy = y; }
+      if (grid[y][x] === "*"){ pollenLeft[key(x,y)] = true; pollenTotal++; }
+    }
+    px = sx; py = sy; visited[key(px,py)] = true;
+    par = solve(px, py, dir).distance;
+
+    document.getElementById("levelTitle").textContent =
+      "Level " + (idx + 1) + " of " + LEVELS.length + ": " + lvl.name;
+    document.getElementById("levelFlavour").textContent = lvl.flavour;
+    document.getElementById("parLabel").textContent = "Par: " + par + " actions";
+    document.getElementById("winPanel").classList.remove("show");
+
+    board.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+    board.innerHTML = "";
+    for (var yy = 0; yy < rows; yy++) for (var xx = 0; xx < cols; xx++){
+      var cell = document.createElement("div");
+      var ch = grid[yy][xx];
+      cell.className = "cell " + (ch === "#" ? "hedge" : "path");
+      cell.id = "cell-" + xx + "-" + yy;
+      if (ch === "G") cell.innerHTML = flowerSVG();
+      if (ch === "*") cell.innerHTML = pollenSVG();
+      board.appendChild(cell);
+    }
+    board.setAttribute("aria-label",
+      "Maze for level " + (idx + 1) + ", " + lvl.name + ". Turnip starts facing East. Reach the Golden Flower.");
+    paintTrail();
+    placeBeetle();
+    updateStats();
+    markLevelButtons();
+    say("Turnip is facing East, antennae at a jaunty 90 degrees. Off to the Golden Flower!");
+  }
+
+  function paintTrail(){
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++){
+      var cell = document.getElementById("cell-" + x + "-" + y);
+      if (cell) cell.classList.toggle("visited", !!visited[key(x,y)]);
+    }
+  }
+
+  function placeBeetle(){
+    var w = 100 / cols, h = 100 / rows;
+    beetleEl.style.width = w + "%";
+    beetleEl.style.height = h + "%";
+    beetleEl.style.left = (px * w) + "%";
+    beetleEl.style.top = (py * h) + "%";
+    beetleEl.querySelector("svg").style.transform = "rotate(" + visualAngle + "deg)";
+  }
+
+  function updateStats(){
+    document.getElementById("statMoves").textContent = moves;
+    document.getElementById("statTurns").textContent = turns;
+    document.getElementById("statDegrees").innerHTML = degrees + "&deg;";
+    document.getElementById("statPollen").textContent = pollenGot + "/" + pollenTotal;
+    document.getElementById("headingBig").textContent = "Facing " + DIRS[dir].name;
+    document.getElementById("headingSub").innerHTML = DIRS[dir].deg + "&deg; on the compass";
+    document.getElementById("actionsLabel").textContent =
+      "Actions: " + (moves + turns) + " of par " + par + (hints ? " · hints used: " + hints : "");
+    document.getElementById("needle").style.transform = "rotate(" + visualAngle + "deg)";
+  }
+
+  function turn(delta){
+    if (busy) return;
+    dir = (dir + delta + 4) % 4;
+    visualAngle += delta * 90;
+    turns++; degrees += 90;
+    beep(delta < 0 ? 392 : 494, 0.12, "triangle");
+    placeBeetle(); updateStats();
+    if (turns % 4 === 0) say(TURN_LINES[turnCount++ % TURN_LINES.length] + " Now facing " + DIRS[dir].name + ".");
+    else say("Turned " + (delta < 0 ? "left" : "right") + " 90 degrees. Now facing " + DIRS[dir].name + ".");
+  }
+
+  function afterStep(){
+    visited[key(px,py)] = true;
+    paintTrail(); placeBeetle(); updateStats();
+    if (pollenLeft[key(px,py)]){
+      delete pollenLeft[key(px,py)];
+      pollenGot++;
+      var cell = document.getElementById("cell-" + px + "-" + py);
+      if (cell) cell.innerHTML = "";
+      beep(880, 0.18, "sine"); setTimeout(function(){ beep(1175, 0.2, "sine"); }, 90);
+      say(POLLEN_LINES[pollenCount++ % POLLEN_LINES.length] +
+          " (" + pollenGot + " of " + pollenTotal + ")");
+      updateStats();
+    }
+    if (grid[py][px] === "G"){
+      if (!onGoal){ onGoal = true; win(); }
+    } else {
+      onGoal = false;
+    }
+  }
+
+  function stepOnce(quiet){
+    var nx = px + DIRS[dir].dx, ny = py + DIRS[dir].dy;
+    if (isWall(nx, ny)){
+      if (!quiet){
+        beep(140, 0.16, "square");
+        say(BUMP_LINES[bumpCount++ % BUMP_LINES.length] + " Turnip is facing " + DIRS[dir].name + ".");
+        beetleEl.classList.remove("bump");
+        void beetleEl.offsetWidth;
+        beetleEl.classList.add("bump");
+      }
+      return false;
+    }
+    px = nx; py = ny; moves++;
+    beep(523, 0.07, "sine");
+    afterStep();
+    return true;
+  }
+
+  function step(){
+    if (busy) return;
+    var aheadHadPollen = !!pollenLeft[key(px + DIRS[dir].dx, py + DIRS[dir].dy)];
+    if (stepOnce(false) && grid[py][px] !== "G" && !aheadHadPollen){
+      /* keep the last interesting message; only narrate plain steps sometimes */
+      if (moves % 5 === 0) say("Scuttle scuttle. Facing " + DIRS[dir].name + ", " + moves + " steps in.");
+    }
+  }
+
+  function isJunction(x, y, d){
+    var left = (d + 3) % 4, right = (d + 1) % 4;
+    return !isWall(x + DIRS[left].dx, y + DIRS[left].dy) ||
+           !isWall(x + DIRS[right].dx, y + DIRS[right].dy);
+  }
+
+  function scuttle(){
+    if (busy) return;
+    var aheadX = px + DIRS[dir].dx, aheadY = py + DIRS[dir].dy;
+    if (isWall(aheadX, aheadY)){ stepOnce(false); return; }
+    busy = true; setControlsEnabled(false);
+    var count = 0;
+    function tick(){
+      if (!stepOnce(true)){ finish(); return; }
+      count++;
+      var stop = grid[py][px] === "G" ||
+                 isWall(px + DIRS[dir].dx, py + DIRS[dir].dy) ||
+                 isJunction(px, py, dir);
+      if (stop){ finish(); return; }
+      if (reduced) tick(); else setTimeout(tick, 150);
+    }
+    function finish(){
+      busy = false; setControlsEnabled(true);
+      if (grid[py][px] !== "G"){
+        say("Scuttled " + count + (count === 1 ? " square" : " squares") + " " + DIRS[dir].name +
+            "wards and stopped at a decision. Left, right, or straight on?");
+      }
+      updateStats();
+    }
+    tick();
+  }
+
+  function hint(){
+    if (busy) return;
+    var res = solve(px, py, dir);
+    hints++;
+    if (res.firstAction === "L") say("Hint: turn LEFT 90 degrees. The flower is " + res.distance + " actions away if Turnip behaves.");
+    else if (res.firstAction === "R") say("Hint: turn RIGHT 90 degrees. The flower is " + res.distance + " actions away if Turnip behaves.");
+    else if (res.firstAction === "F") say("Hint: step straight on, facing " + DIRS[dir].name + ". The flower is " + res.distance + " actions away.");
+    else say("Hint: you are already smelling the flower.");
+    beep(659, 0.14, "triangle");
+    updateStats();
+  }
+
+  function setControlsEnabled(on){
+    ["btnLeft","btnStep","btnRight","btnScuttle","btnHint","btnRestart"].forEach(function(id){
+      document.getElementById(id).disabled = !on;
+    });
+  }
+
+  function leafBurst(){
+    if (reduced) return;
+    for (var i = 0; i < 22; i++){
+      var s = document.createElement("span");
+      s.className = "leaf-bit";
+      s.textContent = "\u2766";
+      s.style.left = (10 + Math.random() * 80) + "%";
+      s.style.top = "-10px";
+      s.style.color = ["#57a24b","#f2b705","#e75480","#7fbf62"][i % 4];
+      shell.appendChild(s);
+      (function(el){
+        var drift = (Math.random() * 90 - 45), fall = shell.clientHeight * (0.55 + Math.random() * 0.4);
+        el.animate([
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+          { transform: "translate(" + drift + "px," + fall + "px) rotate(" + (Math.random()*360) + "deg)", opacity: 0 }
+        ], { duration: 1400 + Math.random() * 900, easing: "ease-out" })
+        .onfinish = function(){ el.remove(); };
+      })(s);
+    }
+  }
+
+  function win(){
+    won = true;
+    completed[levelIdx] = true;
+    markLevelButtons();
+    var actions = moves + turns;
+    var stars = 1;
+    if (actions <= Math.ceil(par * 1.6)) stars = 2;
+    if (actions <= Math.ceil(par * 1.2) && pollenGot === pollenTotal) stars = 3;
+    var starHtml = "";
+    for (var i = 0; i < 3; i++) starHtml += i < stars ? "\u2605" : '<span class="off">\u2605</span>';
+    document.getElementById("winStars").innerHTML = starHtml;
+    document.getElementById("winTitle").textContent =
+      levelIdx === LEVELS.length - 1 ? "Grand Hedge conquered!" : "Flower found!";
+    document.getElementById("winText").textContent =
+      "Turnip reached the Golden Flower in " + actions + " actions (par " + par + "), " +
+      moves + " steps, " + turns + " turns, " + degrees + " degrees of turning, and " +
+      pollenGot + " of " + pollenTotal + " pollen puffs." +
+      (pollenGot < pollenTotal ? " Some pollen still twinkles in the hedge..." : " Every pollen puff collected. Magnificent.");
+    document.getElementById("btnNext").textContent =
+      levelIdx === LEVELS.length - 1 ? "Back to level 1" : "Next hedge \u2192";
+    document.getElementById("winPanel").classList.add("show");
+    say("The Golden Flower! Turnip bows at exactly ninety degrees.");
+    beep(659, 0.16, "triangle");
+    setTimeout(function(){ beep(784, 0.16, "triangle"); }, 140);
+    setTimeout(function(){ beep(1047, 0.3, "triangle"); }, 280);
+    leafBurst();
+    document.getElementById("btnNext").focus();
+  }
+
+  function markLevelButtons(){
+    var wrap = document.getElementById("levelButtons");
+    var btns = wrap.querySelectorAll("button");
+    btns.forEach(function(b, i){
+      b.setAttribute("aria-current", i === levelIdx ? "true" : "false");
+      b.innerHTML = (i + 1) + (completed[i] ? '<span class="done">done \u2713</span>' : '<span class="done">&nbsp;</span>');
+      b.setAttribute("aria-label", "Level " + (i + 1) + ": " + LEVELS[i].name + (completed[i] ? " (completed)" : ""));
+    });
+  }
+
+  var levelWrap = document.getElementById("levelButtons");
+  LEVELS.forEach(function(lvl, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.addEventListener("click", function(){ loadLevel(i); });
+    levelWrap.appendChild(b);
+  });
+
+  document.getElementById("btnLeft").addEventListener("click", function(){ turn(-1); });
+  document.getElementById("btnRight").addEventListener("click", function(){ turn(1); });
+  document.getElementById("btnStep").addEventListener("click", step);
+  document.getElementById("btnScuttle").addEventListener("click", scuttle);
+  document.getElementById("btnHint").addEventListener("click", hint);
+  document.getElementById("btnRestart").addEventListener("click", function(){ loadLevel(levelIdx); });
+  document.getElementById("btnNext").addEventListener("click", function(){
+    loadLevel((levelIdx + 1) % LEVELS.length);
+  });
+  document.getElementById("btnReplay").addEventListener("click", function(){ loadLevel(levelIdx); });
+  document.getElementById("btnKeep").addEventListener("click", function(){
+    document.getElementById("winPanel").classList.remove("show");
+    say("Turnip stays to hoover up the remaining pollen. Very thorough, very ninety.");
+  });
+
+  var soundBtn = document.getElementById("btnSound");
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if (soundOn) beep(784, 0.15, "triangle");
+  });
+
+  var themeBtn = document.getElementById("btnTheme");
+  var themes = ["auto", "light", "dark"], themeIdx = 0;
+  themeBtn.addEventListener("click", function(){
+    themeIdx = (themeIdx + 1) % themes.length;
+    var t = themes[themeIdx];
+    if (t === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = "Theme: " + t;
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a"){ e.preventDefault(); turn(-1); }
+    else if (k === "arrowright" || k === "d"){ e.preventDefault(); turn(1); }
+    else if (k === "arrowup" || k === "w" || k === " "){ e.preventDefault(); step(); }
+    else if (k === "s" || k === "arrowdown"){ e.preventDefault(); scuttle(); }
+    else if (k === "h"){ hint(); }
+    else if (k === "r"){ loadLevel(levelIdx); }
+  });
+
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>

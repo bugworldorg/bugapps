@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-081 — The Eighty-One Squares</title>
+<style>
+  :root{
+    --bg:#dcead9; --panel:#f4f8ef; --ink:#17301f; --muted:#4c6653;
+    --line:#9db8a2; --thick:#2c5236; --cell:#fbfdf7; --cell-alt:#eef5e6;
+    --given:#17301f; --user:#b3312a; --sel:#ffd968; --peer:#e3efcf; --same:#f7c9c4;
+    --bad:#f3b3ad; --accent:#b3312a; --accent-ink:#fff7f2; --chip:#e7f0dd;
+    --shadow:0 18px 40px rgba(23,48,31,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1d13; --panel:#16281b; --ink:#e8f3e4; --muted:#a9c2ab;
+      --line:#3c5a44; --thick:#8fbc97; --cell:#1b3121; --cell-alt:#203a27;
+      --given:#e8f3e4; --user:#ff9d94; --sel:#8a6d1d; --peer:#27452f; --same:#5c3532;
+      --bad:#6e332e; --accent:#c93b32; --accent-ink:#fff7f2; --chip:#223b29;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:ui-rounded,"Avenir Next","Segoe UI",system-ui,sans-serif;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+  .wrap>*{min-width:0}
+  @media(min-width:880px){.wrap{grid-template-columns:minmax(300px,380px) 1fr;align-items:start}}
+  .kicker{font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--accent);text-transform:uppercase}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.02;margin:.25em 0 .3em}
+  .lede{font-size:1.12rem;line-height:1.55;color:var(--muted);margin:0 0 18px}
+  .lede strong{color:var(--ink)}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{font-family:Georgia,serif;margin:0 0 10px;font-size:1.3rem}
+  .rules{margin:0;padding-left:1.2em;line-height:1.6;font-size:1.02rem}
+  .rules li{margin:.35em 0}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--chip);border-radius:14px;padding:10px 14px;min-width:96px}
+  .stat b{display:block;font-size:1.35rem;line-height:1.1}
+  .stat span{font-size:.82rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .levels{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+  button{font:inherit;cursor:pointer;min-height:44px;border-radius:999px;border:2px solid var(--thick);
+    background:transparent;color:var(--ink);font-weight:750;padding:8px 18px}
+  button:hover{filter:brightness(1.05)}
+  button:focus-visible,.cell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .levels button[aria-pressed="true"]{background:var(--thick);color:var(--panel)}
+  .boardbox{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+  .board{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,560px);margin:0 auto;
+    border:3px solid var(--thick);border-radius:10px;overflow:hidden;background:var(--cell)}
+  .cell{aspect-ratio:1;min-height:0;min-width:0;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    border-radius:0;padding:0;background:var(--cell);color:var(--user);
+    font-size:clamp(1.15rem,5.2vw,1.7rem);font-weight:800;display:grid;place-items:center;position:relative}
+  .cell.alt{background:var(--cell-alt)}
+  .cell.given{color:var(--given);font-weight:900}
+  .cell.peer{background:var(--peer)}
+  .cell.same{background:var(--same)}
+  .cell.selected{background:var(--sel)}
+  .cell.conflict{background:var(--bad)}
+  .cell.br{border-right:3px solid var(--thick)}
+  .cell.bb{border-bottom:3px solid var(--thick)}
+  .cell .notes{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;
+    font-size:clamp(.5rem,2.2vw,.72rem);font-weight:700;color:var(--muted);line-height:1}
+  .cell .notes i{font-style:normal;display:grid;place-items:center}
+  .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;width:min(100%,560px);margin:14px auto 0}
+  .pad button{padding:6px 0;border-radius:14px;font-size:1.3rem;background:var(--chip);position:relative}
+  .pad button small{display:block;font-size:.62rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .pad button.done{opacity:.35}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .msg{text-align:center;font-size:1.08rem;font-weight:750;min-height:1.6em;margin:14px 0 0}
+  .motto{text-align:center;color:var(--muted);font-weight:700;margin:18px 0 0}
+  .motto b{color:var(--accent)}
+  .bug{position:fixed;top:-40px;width:16px;height:20px;border-radius:50% 50% 46% 46%;
+    background:var(--accent);pointer-events:none;z-index:5;animation:fall linear forwards}
+  .bug::before{content:"";position:absolute;inset:3px 7px auto;height:12px;background:rgba(0,0,0,.55);border-radius:4px}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  @media (prefers-reduced-motion: reduce){.bug{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <p class="kicker">BUGAPP-081</p>
+    <h1>The Eighty-One Squares</h1>
+    <p class="lede">Nine rows by nine columns makes <strong>exactly 81 squares</strong> — so this
+      bug app is a ladybird ledger. Every number is a count of spots, and no ladybird
+      may repeat her spots in any row, column, or 3×3 burrow.</p>
+    <div class="panel">
+      <h2>How to play</h2>
+      <ol class="rules">
+        <li>Tap an empty square, then tap a spot-count from 1 to 9.</li>
+        <li>Each row, column and burrow must hold 1–9 exactly once.</li>
+        <li>Turn on <strong>Pencil</strong> to jot small candidate notes.</li>
+        <li>Clashing squares blush pink. Stuck? Ask for a <strong>Hint</strong>.</li>
+      </ol>
+      <div class="stats">
+        <div class="stat"><b id="timer">0:00</b><span>Time</span></div>
+        <div class="stat"><b id="filled">0 / 81</b><span>Squares</span></div>
+        <div class="stat"><b id="hints">0</b><span>Hints</span></div>
+      </div>
+    </div>
+    <p class="motto">Bugs are free <b>!!!</b></p>
+  </section>
+
+  <section class="boardbox" aria-label="Sudoku board">
+    <div class="levels" role="group" aria-label="Difficulty">
+      <button type="button" data-level="0" aria-pressed="true">Gentle stroll</button>
+      <button type="button" data-level="1" aria-pressed="false">Brisk scuttle</button>
+      <button type="button" data-level="2" aria-pressed="false">Full beetle</button>
+    </div>
+    <div class="board" id="board" role="grid" aria-label="81 squares"></div>
+    <div class="pad" id="pad" aria-label="Spot counts"></div>
+    <div class="tools">
+      <button type="button" id="pencil" aria-pressed="false">✎ Pencil</button>
+      <button type="button" id="erase">Erase</button>
+      <button type="button" id="hint">Hint</button>
+      <button type="button" id="restart">Start again</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite">Pick a square to begin.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var PUZZLES=[
+    {p:"530070000600195000098000060800060003400803001700020006060000280000419005000080079",
+     s:"534678912672195348198342567859761423426853791713924856961537284287419635345286179"},
+    {p:"003020600900305001001806400008102900700000008006708200002609500800203009005010300",
+     s:"483921657967345821251876493548132976729564138136798245372689514814253769695417382"},
+    {p:"800000000003600000070090200050007000000045700000100030001000068008500010090000400",
+     s:"812753649943682175675491283154237896369845721287169534521974368438526917796318452"}
+  ];
+  var board=document.getElementById("board"), pad=document.getElementById("pad"),
+      msg=document.getElementById("msg"), timerEl=document.getElementById("timer"),
+      filledEl=document.getElementById("filled"), hintsEl=document.getElementById("hints"),
+      pencilBtn=document.getElementById("pencil");
+  var level=0, values=[], given=[], notes=[], selected=-1, pencil=false,
+      hints=0, seconds=0, ticking=null, finished=false;
+  var cells=[], padBtns=[];
+
+  for(var i=0;i<81;i++){
+    var b=document.createElement("button");
+    b.type="button"; b.className="cell"; b.dataset.i=i;
+    var r=Math.floor(i/9), c=i%9;
+    if((Math.floor(r/3)+Math.floor(c/3))%2===1) b.classList.add("alt");
+    if(c%3===2&&c!==8) b.classList.add("br");
+    if(r%3===2&&r!==8) b.classList.add("bb");
+    b.setAttribute("aria-label","Row "+(r+1)+", column "+(c+1));
+    (function(idx){ b.addEventListener("click",function(){ select(idx); }); })(i);
+    board.appendChild(b); cells.push(b);
+  }
+  for(var n=1;n<=9;n++){
+    var pb=document.createElement("button");
+    pb.type="button"; pb.innerHTML=n+"<small>spots</small>";
+    pb.setAttribute("aria-label","Place "+n);
+    (function(num){ pb.addEventListener("click",function(){ place(num); }); })(n);
+    pad.appendChild(pb); padBtns.push(pb);
+  }
+
+  function peers(idx){
+    var r=Math.floor(idx/9), c=idx%9, out={};
+    for(var k=0;k<9;k++){ out[r*9+k]=1; out[k*9+c]=1; }
+    var br=Math.floor(r/3)*3, bc=Math.floor(c/3)*3;
+    for(var dr=0;dr<3;dr++) for(var dc=0;dc<3;dc++) out[(br+dr)*9+bc+dc]=1;
+    delete out[idx]; return out;
+  }
+  function conflicts(){
+    var bad={};
+    for(var i=0;i<81;i++){
+      if(!values[i]) continue;
+      var ps=peers(i);
+      for(var j in ps) if(values[j]===values[i]){ bad[i]=1; bad[j]=1; }
+    }
+    return bad;
+  }
+  function render(){
+    var bad=conflicts(), ps=selected>=0?peers(selected):{};
+    var selVal=selected>=0?values[selected]:0, count=0, used=[0,0,0,0,0,0,0,0,0,0];
+    for(var i=0;i<81;i++){
+      var el=cells[i];
+      el.classList.toggle("given",!!given[i]);
+      el.classList.toggle("peer",!!ps[i]);
+      el.classList.toggle("same",!!selVal&&values[i]===selVal&&i!==selected);
+      el.classList.toggle("selected",i===selected);
+      el.classList.toggle("conflict",!!bad[i]);
+      if(values[i]){
+        count++; used[values[i]]++;
+        el.textContent=values[i];
+      }else if(notes[i]&&notes[i].length){
+        var html='<span class="notes">';
+        for(var d=1;d<=9;d++) html+="<i>"+(notes[i].indexOf(d)>=0?d:"")+"</i>";
+        el.innerHTML=html+"</span>";
+      }else el.textContent="";
+    }
+    for(var n=1;n<=9;n++) padBtns[n-1].classList.toggle("done",used[n]>=9);
+    filledEl.textContent=count+" / 81";
+    hintsEl.textContent=hints;
+    if(count===81&&Object.keys(bad).length===0&&!finished) win();
+  }
+  function select(idx){
+    selected=idx;
+    if(given[idx]) msg.textContent="That ladybird arrived with her spots — she stays put.";
+    else if(!finished) msg.textContent=pencil?"Pencil mode: tap counts to note them down.":"Now tap a spot-count below.";
+    render();
+  }
+  function place(num){
+    if(finished) return;
+    if(selected<0){ msg.textContent="First tap a square on the board."; return; }
+    if(given[selected]){ msg.textContent="That square is fixed. Choose an empty one."; return; }
+    startTimer();
+    if(pencil){
+      if(values[selected]){ msg.textContent="Erase the big number before pencilling notes."; return; }
+      var at=notes[selected].indexOf(num);
+      if(at>=0) notes[selected].splice(at,1); else notes[selected].push(num);
+    }else{
+      values[selected]=(values[selected]===num)?0:num;
+      notes[selected]=[];
+      var ps=peers(selected);
+      for(var j in ps){
+        var k=notes[j].indexOf(num);
+        if(k>=0&&values[selected]) notes[j].splice(k,1);
+      }
+      msg.textContent=values[selected]?num+" spots, placed.":"Square cleared.";
+    }
+    render();
+  }
+  function fmt(s){ return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+  function startTimer(){
+    if(ticking||finished) return;
+    ticking=setInterval(function(){ seconds++; timerEl.textContent=fmt(seconds); },1000);
+  }
+  function stopTimer(){ if(ticking){ clearInterval(ticking); ticking=null; } }
+  function win(){
+    finished=true; stopTimer();
+    msg.textContent="All 81 squares settled in "+fmt(seconds)+" — every ladybird unique. Splendid scuttling!";
+    if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      for(var i=0;i<36;i++){
+        var bug=document.createElement("span");
+        bug.className="bug";
+        bug.style.left=(Math.random()*96)+"vw";
+        bug.style.animationDuration=(2.4+Math.random()*2.2)+"s";
+        bug.style.animationDelay=(Math.random()*0.9)+"s";
+        document.body.appendChild(bug);
+        (function(el){ setTimeout(function(){ el.remove(); },6000); })(bug);
+      }
+    }
+  }
+  function load(lv){
+    level=lv; finished=false; hints=0; seconds=0; selected=-1; pencil=false;
+    pencilBtn.setAttribute("aria-pressed","false");
+    stopTimer(); timerEl.textContent="0:00";
+    var p=PUZZLES[lv].p;
+    values=[]; given=[]; notes=[];
+    for(var i=0;i<81;i++){
+      values.push(p[i]==="0"?0:parseInt(p[i],10));
+      given.push(p[i]!=="0"); notes.push([]);
+    }
+    document.querySelectorAll(".levels button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.level,10)===lv));
+    });
+    msg.textContent="Pick a square to begin.";
+    render();
+  }
+  document.querySelectorAll(".levels button").forEach(function(b){
+    b.addEventListener("click",function(){ load(parseInt(b.dataset.level,10)); });
+  });
+  pencilBtn.addEventListener("click",function(){
+    pencil=!pencil;
+    pencilBtn.setAttribute("aria-pressed",String(pencil));
+    msg.textContent=pencil?"Pencil on — small notes, no commitment.":"Pencil off — placing real spots.";
+  });
+  document.getElementById("erase").addEventListener("click",function(){
+    if(selected<0||given[selected]||finished) return;
+    values[selected]=0; notes[selected]=[];
+    msg.textContent="Square wiped clean."; render();
+  });
+  document.getElementById("hint").addEventListener("click",function(){
+    if(finished) return;
+    var sol=PUZZLES[level].s, target=-1;
+    if(selected>=0&&!given[selected]&&values[selected]!==parseInt(sol[selected],10)) target=selected;
+    else for(var i=0;i<81;i++) if(values[i]!==parseInt(sol[i],10)){ target=i; break; }
+    if(target<0){ msg.textContent="Nothing to hint — it all agrees already."; return; }
+    values[target]=parseInt(sol[target],10); notes[target]=[]; selected=target; hints++;
+    startTimer();
+    msg.textContent="A friendly ladybird whispers: "+values[target]+" spots there.";
+    render();
+  });
+  document.getElementById("restart").addEventListener("click",function(){ load(level); });
+  document.addEventListener("keydown",function(e){
+    if(e.key>="1"&&e.key<="9") place(parseInt(e.key,10));
+    else if(e.key==="Backspace"||e.key==="Delete") document.getElementById("erase").click();
+    else if(selected>=0&&e.key.indexOf("Arrow")===0){
+      e.preventDefault();
+      var r=Math.floor(selected/9), c=selected%9;
+      if(e.key==="ArrowUp") r=Math.max(0,r-1);
+      if(e.key==="ArrowDown") r=Math.min(8,r+1);
+      if(e.key==="ArrowLeft") c=Math.max(0,c-1);
+      if(e.key==="ArrowRight") c=Math.min(8,c+1);
+      select(r*9+c); cells[selected].focus();
+    }
+  });
+  load(0);
+})();
+</script>
+</body>
+</html>

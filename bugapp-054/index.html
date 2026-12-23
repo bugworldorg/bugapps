@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-054 — Club 54</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#160a2e; --bg2:#24104a; --panel:#2b1454; --panel2:#371b68;
+    --ink:#fdf6ff; --muted:#cdbcf0; --pink:#ff4fa3; --cyan:#2ee6e6;
+    --yellow:#ffd23f; --violet:#9b5cff; --green:#7bf29a; --red:#ff5d6c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 50% -120px, #4a1d8f 0%, transparent 60%),
+      radial-gradient(700px 420px at 90% 30%, rgba(255,79,163,.18), transparent 60%),
+      radial-gradient(700px 420px at 5% 70%, rgba(46,230,230,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:20px 16px 56px}
+
+  header{text-align:center;position:relative;padding-top:6px}
+  .club-sign{
+    display:inline-block;font-family:"Bungee",cursive;font-size:clamp(2.4rem,9vw,4.2rem);
+    line-height:1;letter-spacing:.02em;margin:0;
+    background:linear-gradient(92deg,var(--pink),var(--yellow) 45%,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 22px rgba(255,79,163,.35));
+  }
+  .tagline{margin:8px auto 0;max-width:34rem;color:var(--muted);font-weight:700;font-size:1.02rem}
+  .tagline strong{color:var(--yellow)}
+
+  .stage{position:relative;margin-top:10px;height:196px}
+  .beam{
+    position:absolute;top:34px;width:150px;height:196px;pointer-events:none;
+    clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);
+    mix-blend-mode:screen;opacity:.5;transform-origin:50% 0;
+  }
+  .beam.left{left:calc(50% - 190px);background:linear-gradient(180deg,rgba(46,230,230,.55),transparent 85%);animation:swayL 5.2s ease-in-out infinite alternate}
+  .beam.right{right:calc(50% - 190px);background:linear-gradient(180deg,rgba(255,79,163,.55),transparent 85%);animation:swayR 6.1s ease-in-out infinite alternate}
+  @keyframes swayL{from{transform:rotate(16deg)}to{transform:rotate(-20deg)}}
+  @keyframes swayR{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
+  .string{position:absolute;left:50%;top:0;width:2px;height:34px;background:repeating-linear-gradient(180deg,#b9a8e8 0 4px,transparent 4px 8px);transform:translateX(-50%)}
+  .mirrorball{position:absolute;left:50%;top:30px;transform:translateX(-50%);animation:ballSpin 9s linear infinite;filter:drop-shadow(0 0 26px rgba(155,92,255,.65))}
+  @keyframes ballSpin{from{transform:translateX(-50%) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg)}}
+  .sparkle{position:absolute;color:#fff;opacity:0;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none;font-size:15px}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}}
+  .dj{position:absolute;bottom:0;left:50%;transform:translateX(-50%);text-align:center}
+  .dj .booth{
+    background:linear-gradient(180deg,var(--panel2),#1d0b3d);border:2px solid #5b34a8;
+    border-radius:14px 14px 6px 6px;padding:6px 22px 8px;font-weight:900;letter-spacing:.14em;
+    font-size:.78rem;color:var(--cyan);box-shadow:0 10px 24px rgba(0,0,0,.45);
+  }
+  .dj svg{display:block;margin:0 auto -6px}
+  .dj-name{font-size:.8rem;color:var(--muted);font-weight:800;margin-top:5px}
+
+  .hud{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:stretch;margin:16px 0 12px}
+  .hud-card{background:rgba(43,20,84,.82);border:2px solid #4c2a8f;border-radius:var(--radius);padding:10px 14px}
+  .hud-label{font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .groove-num{font-family:"Bungee",cursive;font-size:1.5rem;line-height:1.15}
+  .groove-num .of{color:var(--muted);font-size:1rem}
+  .bar{height:12px;border-radius:99px;background:#1a0b38;border:1px solid #4c2a8f;overflow:hidden;margin-top:6px}
+  .bar-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--cyan));transition:width .25s ease}
+  .combo-num{font-family:"Bungee",cursive;font-size:1.5rem;line-height:1.15;color:var(--yellow)}
+  .combo-sub{font-size:.78rem;color:var(--muted);font-weight:800}
+  .lives{display:flex;gap:5px;margin-top:8px}
+  .life{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,#b9c8ff 38%,#6f7fd8 72%,#39438f);box-shadow:0 0 8px rgba(155,180,255,.8)}
+  .life.lost{background:#2a1a4d;box-shadow:none;border:1px solid #4c2a8f}
+
+  .floor-shell{
+    background:linear-gradient(180deg,#1d0b3d,#150830);border:2px solid #5b34a8;border-radius:22px;
+    padding:12px;box-shadow:0 22px 44px rgba(0,0,0,.5), inset 0 0 60px rgba(90,40,180,.35);
+    position:relative;
+  }
+  .floor{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+  .tile{
+    appearance:none;border:1px solid rgba(255,255,255,.14);border-radius:9px;aspect-ratio:1/1;
+    width:100%;min-width:0;min-height:0;cursor:pointer;position:relative;padding:0;
+    font-family:"Nunito",sans-serif;font-weight:900;font-size:1.05rem;color:transparent;
+    transition:transform .08s ease, filter .12s ease, background .12s ease;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .tile:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .tile.lit{color:rgba(20,6,40,.85);transform:scale(1.1);z-index:2;animation:pulse .32s ease-in-out infinite alternate}
+  .tile.lit.golden{color:#5c3a00}
+  .tile.hit-flash{filter:brightness(2.1)}
+  .tile.miss-flash{background:#3a3a4d !important;box-shadow:none !important;transform:scale(.94)}
+  .tile.wrong{animation:shake .22s ease}
+  @keyframes pulse{from{filter:brightness(1.05)}to{filter:brightness(1.45)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .floater{
+    position:absolute;pointer-events:none;font-family:"Bungee",cursive;font-size:1rem;z-index:5;
+    text-shadow:0 2px 0 rgba(0,0,0,.5);animation:floatUp .8s ease-out forwards;white-space:nowrap;
+  }
+  @keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-44px)}}
+  .floor-caption{text-align:center;color:var(--muted);font-weight:800;font-size:.85rem;margin:10px 2px 0}
+  .floor-caption b{color:var(--cyan)}
+
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+  .btn{
+    font-family:"Bungee",cursive;font-size:1rem;border:none;border-radius:99px;cursor:pointer;
+    padding:14px 26px;min-height:50px;
+    background:linear-gradient(92deg,var(--yellow),var(--pink));color:#fff;
+    text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 8px 20px rgba(255,79,163,.4);
+    transition:transform .1s ease, filter .1s ease;
+  }
+  .btn:hover{filter:brightness(1.1)} .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent;color:var(--muted);border:2px solid #5b34a8;box-shadow:none;text-shadow:none;font-size:.85rem;padding:12px 20px}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--violet)}
+  .status{text-align:center;min-height:1.5em;font-weight:900;color:var(--yellow);margin:8px 0 0;font-size:1.02rem}
+
+  .dancers{display:flex;justify-content:center;gap:clamp(6px,3vw,26px);margin:22px 0 4px;flex-wrap:wrap}
+  .dancer{text-align:center;width:76px}
+  .dancer svg{animation:bob .62s ease-in-out infinite alternate}
+  .dancer:nth-child(2) svg{animation-delay:.14s}.dancer:nth-child(3) svg{animation-delay:.3s}
+  .dancer:nth-child(4) svg{animation-delay:.08s}.dancer:nth-child(5) svg{animation-delay:.22s}
+  .dancer:nth-child(6) svg{animation-delay:.38s}
+  @keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+  .dancer .who{font-size:.72rem;font-weight:900;color:var(--muted);line-height:1.25;margin-top:2px}
+  .howto{background:rgba(43,20,84,.7);border:2px solid #4c2a8f;border-radius:var(--radius);padding:16px 20px;margin-top:18px}
+  .howto h2{font-family:"Bungee",cursive;font-size:1.05rem;margin:0 0 8px;color:var(--cyan);letter-spacing:.03em}
+  .howto ul{margin:0;padding-left:1.15rem;color:var(--muted);font-weight:700;line-height:1.55}
+  .howto b{color:var(--ink)} .howto .gold{color:var(--yellow)}
+  footer{text-align:center;color:#8f7cc4;font-weight:800;font-size:.85rem;margin-top:26px}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(10,3,26,.78);display:none;align-items:center;justify-content:center;
+    padding:18px;z-index:50;
+  }
+  .overlay.show{display:flex}
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));border:3px solid var(--pink);
+    border-radius:24px;padding:30px 28px;max-width:440px;width:100%;text-align:center;
+    box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 44px rgba(255,79,163,.35);
+  }
+  .card h2{font-family:"Bungee",cursive;font-size:clamp(1.7rem,7vw,2.4rem);margin:0 0 10px;line-height:1.1;
+    background:linear-gradient(92deg,var(--pink),var(--yellow),var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .card p{color:var(--muted);font-weight:800;line-height:1.55;margin:0 0 18px}
+  .card .stats{display:flex;justify-content:center;gap:22px;margin-bottom:20px}
+  .card .stats div b{display:block;font-family:"Bungee",cursive;font-size:1.4rem;color:var(--yellow)}
+  .card .stats div span{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:60;pointer-events:none;border-radius:2px}
+
+  @media (max-width:560px){
+    .hud{grid-template-columns:1fr 1fr}
+    .hud-card.groove{grid-column:1/-1}
+    .stage{height:178px}
+    .beam{width:104px;height:178px}
+    .beam.left{left:calc(50% - 140px)} .beam.right{right:calc(50% - 140px)}
+    .tile{border-radius:7px;font-size:.9rem}
+    .floor{gap:4px}
+    .wrap{padding-left:12px;padding-right:12px}
+    .floor-shell{padding:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .beam,.mirrorball,.dancer svg,.sparkle,.tile.lit{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1 class="club-sign">CLUB 54</h1>
+    <p class="tagline">The hedgerow's funkiest nightclub. <strong>54 dance-floor tiles</strong>, one mirrorball,
+      and a queue of bugs who did <em>not</em> come to stand still. Bugs are free — and tonight, so is entry.</p>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <div class="beam left"></div>
+    <div class="beam right"></div>
+    <div class="string"></div>
+    <svg class="mirrorball" width="104" height="104" viewBox="0 0 104 104">
+      <defs>
+        <radialGradient id="ballGrad" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#cdd8ff"/>
+          <stop offset="70%" stop-color="#7d8fe0"/><stop offset="100%" stop-color="#3c448f"/>
+        </radialGradient>
+        <clipPath id="ballClip"><circle cx="52" cy="52" r="48"/></clipPath>
+      </defs>
+      <circle cx="52" cy="52" r="48" fill="url(#ballGrad)"/>
+      <g clip-path="url(#ballClip)" stroke="rgba(30,20,80,.45)" stroke-width="1.6">
+        <path d="M4 28h96M4 44h96M4 60h96M4 76h96"/>
+        <path d="M28 4v96M44 4v96M60 4v96M76 4v96"/>
+        <ellipse cx="52" cy="52" rx="30" ry="48" fill="none"/>
+        <ellipse cx="52" cy="52" rx="14" ry="48" fill="none"/>
+      </g>
+      <circle cx="36" cy="32" r="9" fill="rgba(255,255,255,.85)"/>
+      <rect x="44" y="0" width="16" height="8" rx="2" fill="#8f7cc4"/>
+    </svg>
+    <span class="sparkle" style="left:32%;top:18px">✦</span>
+    <span class="sparkle" style="left:64%;top:44px;animation-delay:.7s">✦</span>
+    <span class="sparkle" style="left:42%;top:96px;animation-delay:1.3s">✦</span>
+    <span class="sparkle" style="left:58%;top:10px;animation-delay:1.8s">✦</span>
+    <div class="dj">
+      <svg width="86" height="64" viewBox="0 0 86 64" role="img" aria-label="DJ Lumen the moth wearing headphones">
+        <ellipse cx="16" cy="34" rx="15" ry="9" fill="#cdbcf0" transform="rotate(-32 16 34)"/>
+        <ellipse cx="70" cy="34" rx="15" ry="9" fill="#cdbcf0" transform="rotate(32 70 34)"/>
+        <ellipse cx="43" cy="40" rx="17" ry="21" fill="#8a6fd6"/>
+        <circle cx="43" cy="22" r="13" fill="#a98fe8"/>
+        <path d="M36 12 Q30 2 24 3M50 12 Q56 2 62 3" stroke="#a98fe8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="24" cy="3" r="3.4" fill="#ffd23f"/><circle cx="62" cy="3" r="3.4" fill="#ffd23f"/>
+        <rect x="30" y="17" width="26" height="9" rx="4.5" fill="#160a2e"/>
+        <rect x="32.5" y="19" width="9" height="5" rx="2.5" fill="#2ee6e6"/>
+        <rect x="44.5" y="19" width="9" height="5" rx="2.5" fill="#ff4fa3"/>
+        <path d="M28 20 a15 15 0 0 1 30 0" stroke="#ffd23f" stroke-width="4" fill="none"/>
+        <rect x="24" y="18" width="7" height="13" rx="3" fill="#ffd23f"/>
+        <rect x="55" y="18" width="7" height="13" rx="3" fill="#ffd23f"/>
+      </svg>
+      <div class="booth">♪ ♪ ♪</div>
+      <div class="dj-name">DJ Lumen on the decks</div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-card groove">
+      <div class="hud-label">Groove points</div>
+      <div class="groove-num"><span id="score">0</span> <span class="of">/ 54</span></div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Combo</div>
+      <div class="combo-num" id="combo">×0</div>
+      <div class="combo-sub" id="bestCombo">best ×0</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Mirrorballs</div>
+      <div class="lives" id="lives"></div>
+      <div class="combo-sub" style="margin-top:5px">miss 5, party's over</div>
+    </div>
+  </div>
+
+  <div class="floor-shell" id="floorShell">
+    <div class="floor" id="floor" role="group" aria-label="Dance floor, 54 tiles"></div>
+    <p class="floor-caption">9 × 6 = <b>54 tiles</b>. When one lights up on the beat — <b>tap it before it fades!</b></p>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="startBtn">▶ Start the music</button>
+    <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound: on</button>
+  </div>
+  <p class="status" id="status">The queue is buzzing. Hit start when you're ready to boogie.</p>
+
+  <div class="dancers" id="dancers" aria-hidden="true"></div>
+
+  <section class="howto">
+    <h2>How to rule the floor</h2>
+    <ul>
+      <li>DJ Lumen drops a beat and tiles light up in time. <b>Tap each lit tile</b> before it fades to earn groove points.</li>
+      <li>Tap <b>fast</b> for a PERFECT bonus point. <span class="gold"><b>Golden tiles ★</b></span> are worth 3.</li>
+      <li>Reach <b>54 groove points</b> to be crowned Disco Legend of the Hedgerow.</li>
+      <li>Let a tile fade and you lose a mirrorball. Lose all five and the bouncer — Barry the stag beetle — shows you the door.</li>
+      <li>The tempo rises at 18 and 36 points. At full funk, two tiles may light at once. Keep those antennae sharp.</li>
+    </ul>
+  </section>
+
+  <footer>BUGAPP-054 · Club 54 · No wallflowers, no cover charge — bugs are free !!!</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+  <div class="card">
+    <h2 id="overlayTitle">Disco Legend!</h2>
+    <p id="overlayText"></p>
+    <div class="stats">
+      <div><b id="statScore">54</b><span>Groove</span></div>
+      <div><b id="statCombo">×0</b><span>Best combo</span></div>
+      <div><b id="statPerfect">0</b><span>Perfects</span></div>
+    </div>
+    <button class="btn" id="againBtn">Encore! Play again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var COLS = 9, ROWS = 6, TARGET = 54;
+  var PALETTE = [
+    {dim:"#3d1663", lit:"#ff4fa3", glow:"rgba(255,79,163,.85)"},
+    {dim:"#123a5e", lit:"#2ee6e6", glow:"rgba(46,230,230,.85)"},
+    {dim:"#4d3a08", lit:"#ffd23f", glow:"rgba(255,210,63,.85)"},
+    {dim:"#2c1660", lit:"#9b5cff", glow:"rgba(155,92,255,.9)"},
+    {dim:"#0f4028", lit:"#7bf29a", glow:"rgba(123,242,154,.85)"},
+    {dim:"#4d1430", lit:"#ff7a59", glow:"rgba(255,122,89,.85)"}
+  ];
+  var GOLD = {lit:"#ffe066", glow:"rgba(255,224,102,1)"};
+
+  var floorEl = document.getElementById("floor");
+  var shellEl = document.getElementById("floorShell");
+  var scoreEl = document.getElementById("score");
+  var barEl = document.getElementById("barFill");
+  var comboEl = document.getElementById("combo");
+  var bestEl = document.getElementById("bestCombo");
+  var livesEl = document.getElementById("lives");
+  var statusEl = document.getElementById("status");
+  var startBtn = document.getElementById("startBtn");
+  var soundBtn = document.getElementById("soundBtn");
+  var overlay = document.getElementById("overlay");
+
+  var tiles = [];
+  for (var i = 0; i < COLS * ROWS; i++) {
+    (function(idx){
+      var r = Math.floor(idx / COLS), c = idx % COLS;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.setAttribute("aria-label", "Dance tile " + (idx + 1));
+      b.style.background = PALETTE[(r + c) % PALETTE.length].dim;
+      b.addEventListener("pointerdown", function(ev){ ev.preventDefault(); tapTile(idx); });
+      floorEl.appendChild(b);
+      tiles.push(b);
+    })(i);
+  }
+
+  var DANCERS = [
+    {name:"Gloria<br>Grasshopper", body:"#7bf29a", wing:"#c9f7d4"},
+    {name:"Barry<br>the Bouncer", body:"#8a5a2b", wing:"#c99a5b"},
+    {name:"Vera<br>Dragonfly", body:"#2ee6e6", wing:"#c8fafa"},
+    {name:"Bumble<br>the Bee", body:"#ffd23f", wing:"#fff3c4"},
+    {name:"Argenta<br>Silverfish", body:"#cfd8ff", wing:"#eef1ff"},
+    {name:"Nod<br>the Moth", body:"#ff9ecb", wing:"#ffd6ea"}
+  ];
+  var dancersEl = document.getElementById("dancers");
+  DANCERS.forEach(function(d){
+    var div = document.createElement("div");
+    div.className = "dancer";
+    div.innerHTML =
+      '<svg width="54" height="52" viewBox="0 0 54 52">' +
+        '<ellipse cx="10" cy="26" rx="10" ry="6" fill="' + d.wing + '" opacity=".85" transform="rotate(-35 10 26)"/>' +
+        '<ellipse cx="44" cy="26" rx="10" ry="6" fill="' + d.wing + '" opacity=".85" transform="rotate(35 44 26)"/>' +
+        '<ellipse cx="27" cy="34" rx="11" ry="14" fill="' + d.body + '"/>' +
+        '<circle cx="27" cy="16" r="9" fill="' + d.body + '"/>' +
+        '<path d="M22 9 Q18 2 13 2M32 9 Q36 2 41 2" stroke="' + d.body + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<rect x="18" y="13" width="18" height="6.5" rx="3.2" fill="#160a2e"/>' +
+        '<rect x="19.8" y="14.6" width="6" height="3.4" rx="1.7" fill="#2ee6e6"/>' +
+        '<rect x="28.2" y="14.6" width="6" height="3.4" rx="1.7" fill="#ff4fa3"/>' +
+      '</svg><div class="who">' + d.name + '</div>';
+    dancersEl.appendChild(div);
+  });
+
+  var audio = null, soundOn = true;
+  function ensureAudio(){
+    if (!audio) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audio = new AC();
+    }
+    if (audio && audio.state === "suspended") audio.resume();
+  }
+  function tone(freq, dur, type, vol, when, slideTo){
+    if (!audio || !soundOn) return;
+    var t = audio.currentTime + (when || 0);
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol, when, freq){
+    if (!audio || !soundOn) return;
+    var t = audio.currentTime + (when || 0);
+    var len = Math.max(1, Math.floor(audio.sampleRate * dur));
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / len);
+    var src = audio.createBufferSource(); src.buffer = buf;
+    var f = audio.createBiquadFilter(); f.type = "highpass"; f.frequency.value = freq || 6000;
+    var g = audio.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(audio.destination);
+    src.start(t);
+  }
+  var BASSLINE = [82.4, 0, 82.4, 98, 0, 82.4, 123.5, 110, 82.4, 0, 82.4, 98, 146.8, 0, 123.5, 98];
+  function playBeat(beat, ms){
+    tone(150, 0.16, "sine", 0.5, 0, 48);
+    noise(0.05, 0.12, ms / 2000, 7000);
+    if (beat % 4 === 2) noise(0.14, 0.22, 0, 1800);
+    var bass = BASSLINE[beat % 16];
+    if (bass) tone(bass, 0.22, "triangle", 0.42, 0);
+    if (beat % 8 === 6) tone(659.3, 0.14, "square", 0.05, ms / 2000);
+    if (beat % 8 === 7) tone(987.8, 0.16, "square", 0.05, ms / 2000);
+  }
+  function hitSound(comboCount, golden){
+    var base = 523.25 * Math.pow(2, Math.min(comboCount, 24) / 12);
+    tone(base, 0.16, "sine", 0.3, 0);
+    tone(base * 1.5, 0.2, "sine", 0.22, 0.05);
+    if (golden) tone(base * 2, 0.3, "triangle", 0.3, 0.1);
+  }
+  function missSound(){ tone(196, 0.28, "sawtooth", 0.12, 0, 98); }
+  function fanfare(){
+    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function(f, k){
+      tone(f, 0.34, "triangle", 0.32, k * 0.14);
+    });
+  }
+
+  var playing = false, paused = false;
+  var score = 0, combo = 0, bestCombo = 0, lives = 5, perfects = 0, beat = 0;
+  var active = {};
+  var beatTimer = null, tickTimer = null;
+
+  function beatMs(){
+    if (score >= 36) return 470;
+    if (score >= 18) return 545;
+    return 625;
+  }
+  function tempoName(){
+    if (score >= 36) return "FULL FUNK";
+    if (score >= 18) return "getting funky";
+    return "warm-up groove";
+  }
+
+  function renderHud(){
+    scoreEl.textContent = Math.min(score, TARGET);
+    barEl.style.width = Math.min(100, score / TARGET * 100) + "%";
+    comboEl.textContent = "×" + combo;
+    bestEl.textContent = "best ×" + bestCombo;
+    livesEl.innerHTML = "";
+    for (var k = 0; k < 5; k++) {
+      var s = document.createElement("span");
+      s.className = "life" + (k < lives ? "" : " lost");
+      livesEl.appendChild(s);
+    }
+  }
+  function setStatus(msg){ statusEl.textContent = msg; }
+
+  function clearTile(idx){
+    var r = Math.floor(idx / COLS), c = idx % COLS;
+    var t = tiles[idx];
+    t.classList.remove("lit", "golden");
+    t.textContent = "";
+    t.style.background = PALETTE[(r + c) % PALETTE.length].dim;
+    t.style.boxShadow = "none";
+    delete active[idx];
+  }
+  function clearAllTiles(){
+    Object.keys(active).forEach(function(k){ clearTile(+k); });
+  }
+
+  function spawnTile(){
+    if (Object.keys(active).length >= (score >= 36 ? 3 : 2)) return;
+    var free = [];
+    for (var k = 0; k < tiles.length; k++) if (!active[k]) free.push(k);
+    if (!free.length) return;
+    var idx = free[Math.floor(Math.random() * free.length)];
+    var golden = Math.random() < 0.09;
+    var r = Math.floor(idx / COLS), c = idx % COLS;
+    var col = golden ? GOLD : PALETTE[(r + c) % PALETTE.length];
+    var t = tiles[idx];
+    t.classList.add("lit");
+    if (golden) t.classList.add("golden");
+    t.textContent = golden ? "★" : "♪";
+    t.style.background = col.lit;
+    t.style.boxShadow = "0 0 20px " + col.glow + ", inset 0 0 12px rgba(255,255,255,.55)";
+    active[idx] = { spawnedAt: performance.now(), lifeMs: beatMs() * 1.55, golden: golden };
+  }
+
+  function floater(idx, text, color){
+    var shell = shellEl.getBoundingClientRect(), rect = tiles[idx].getBoundingClientRect();
+    var f = document.createElement("span");
+    f.className = "floater";
+    f.textContent = text;
+    f.style.color = color;
+    f.style.left = (rect.left - shell.left + rect.width / 2) + "px";
+    f.style.top = (rect.top - shell.top) + "px";
+    shellEl.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 820);
+  }
+
+  var PRAISE = ["Groovy!", "Feel that funk!", "The floor loves you!", "Antennae in the air!", "Barry is nodding along!", "Gloria approves!"];
+
+  function tapTile(idx){
+    if (!playing || paused) return;
+    var a = active[idx];
+    if (!a) {
+      combo = 0; renderHud();
+      var t = tiles[idx];
+      t.classList.remove("wrong"); void t.offsetWidth; t.classList.add("wrong");
+      setStatus("Ooh — that tile wasn't lit. Combo reset, keep dancing!");
+      return;
+    }
+    var age = performance.now() - a.spawnedAt;
+    var perfect = age < a.lifeMs * 0.42;
+    var pts = (a.golden ? 3 : 1) + (perfect ? 1 : 0);
+    var wasGolden = a.golden;
+    clearTile(idx);
+    tiles[idx].classList.add("hit-flash");
+    setTimeout(function(){ tiles[idx].classList.remove("hit-flash"); }, 160);
+    score += pts;
+    combo += 1;
+    if (combo > bestCombo) bestCombo = combo;
+    if (perfect) perfects += 1;
+    hitSound(combo, wasGolden);
+    floater(idx, (perfect ? "PERFECT +" : "+") + pts, wasGolden ? "#ffd23f" : perfect ? "#2ee6e6" : "#ffffff");
+    if (score - pts < 18 && score >= 18) setStatus("Tempo up — it's getting funky in here!");
+    else if (score - pts < 36 && score >= 36) setStatus("FULL FUNK! Two tiles may light at once — stay sharp!");
+    else if (combo > 0 && combo % 10 === 0) setStatus(combo + " in a row! " + PRAISE[Math.floor(Math.random() * PRAISE.length)]);
+    renderHud();
+    if (score >= TARGET) endGame(true);
+  }
+
+  function expireTiles(){
+    if (!playing || paused) return;
+    var now = performance.now();
+    Object.keys(active).forEach(function(k){
+      var idx = +k, a = active[idx];
+      if (!a) return;
+      if (now - a.spawnedAt > a.lifeMs) {
+        clearTile(idx);
+        tiles[idx].classList.add("miss-flash");
+        setTimeout(function(){ tiles[idx].classList.remove("miss-flash"); }, 300);
+        lives -= 1; combo = 0;
+        missSound();
+        floater(idx, "missed!", "#ff5d6c");
+        renderHud();
+        if (lives <= 0) { endGame(false); }
+        else setStatus(lives === 1 ? "One mirrorball left — Barry is reaching for the door handle…" :
+                       "A tile faded! " + lives + " mirrorballs left.");
+      }
+    });
+  }
+
+  function beatLoop(){
+    if (!playing || paused) return;
+    playBeat(beat, beatMs());
+    spawnTile();
+    if (score >= 36 && Math.random() < 0.32) spawnTile();
+    beat += 1;
+    beatTimer = setTimeout(beatLoop, beatMs());
+  }
+
+  function startGame(){
+    ensureAudio();
+    score = 0; combo = 0; bestCombo = 0; lives = 5; perfects = 0; beat = 0;
+    clearAllTiles();
+    playing = true; paused = false;
+    overlay.classList.remove("show");
+    startBtn.textContent = "❚❚ Pause";
+    setStatus("And we're dancing! Tap the lit tiles on the beat.");
+    renderHud();
+    clearTimeout(beatTimer); clearInterval(tickTimer);
+    beatLoop();
+    tickTimer = setInterval(expireTiles, 50);
+  }
+
+  function endGame(won){
+    playing = false; paused = false;
+    clearTimeout(beatTimer); clearInterval(tickTimer);
+    clearAllTiles();
+    startBtn.textContent = "▶ Start the music";
+    document.getElementById("overlayTitle").textContent = won ? "Disco Legend!" : "Shown the door…";
+    document.getElementById("overlayText").textContent = won
+      ? "54 groove points! The mirrorball spins for you alone, Gloria is doing the hustle, and even Barry the bouncer is smiling. The hedgerow will talk about this night for seasons."
+      : "The last mirrorball went dark at " + Math.min(score, TARGET) + " groove points. Barry escorts you out kindly — the night is young, and the queue is already chanting for an encore.";
+    document.getElementById("statScore").textContent = Math.min(score, TARGET);
+    document.getElementById("statCombo").textContent = "×" + bestCombo;
+    document.getElementById("statPerfect").textContent = perfects;
+    overlay.classList.add("show");
+    if (won) { fanfare(); confetti(); }
+    setStatus(won ? "54! Legend status achieved." : "Party over — fancy another go?");
+  }
+
+  function confetti(){
+    var colors = ["#ff4fa3", "#2ee6e6", "#ffd23f", "#9b5cff", "#7bf29a", "#ff7a59"];
+    for (var k = 0; k < 90; k++) {
+      var p = document.createElement("div");
+      p.className = "confetti";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[k % colors.length];
+      document.body.appendChild(p);
+      (function(el){
+        var drift = (Math.random() - 0.5) * 220;
+        var fall = 1800 + Math.random() * 1600;
+        el.animate([
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+          { transform: "translate(" + drift + "px," + (window.innerHeight + 60) + "px) rotate(" + (540 + Math.random() * 540) + "deg)", opacity: 0.9 }
+        ], { duration: fall, easing: "cubic-bezier(.2,.6,.4,1)", delay: Math.random() * 500 })
+        .onfinish = function(){ el.remove(); };
+      })(p);
+    }
+  }
+
+  function setPaused(wantPause){
+    if (!playing || paused === wantPause) return;
+    if (wantPause) {
+      paused = true;
+      clearTimeout(beatTimer);
+      startBtn.textContent = "▶ Keep dancing";
+      setStatus("Breather at the bar. The floor waits for you.");
+    } else {
+      paused = false;
+      ensureAudio();
+      startBtn.textContent = "❚❚ Pause";
+      setStatus("Back on the floor — " + tempoName() + "!");
+      var now = performance.now();
+      Object.keys(active).forEach(function(k){ active[k].spawnedAt = now; });
+      beatLoop();
+    }
+  }
+  startBtn.addEventListener("click", function(){
+    if (!playing) { startGame(); return; }
+    setPaused(!paused);
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) setPaused(true);
+  });
+  document.getElementById("againBtn").addEventListener("click", startGame);
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) ensureAudio();
+  });
+
+  renderHud();
+})();
+</script>
+</body>
+</html>

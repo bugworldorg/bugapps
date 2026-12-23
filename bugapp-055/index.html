@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-055 — The Fifty-Five Dominoes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --felt:#14532d; --felt2:#0d3b20; --rail:#5b3a1e; --rail2:#3e2712;
+    --ivory:#fdf6e3; --ivory2:#f3e5c3; --ink:#2b2118; --brass:#c9a227;
+    --burg:#7f1d2d; --paper:#f7ecd2; --muted:#d8c9a3; --good:#8ee6a8; --bad:#ffb4a2;
+    --tw:64px; /* chain tile width, shrinks as the chain grows */
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --felt:#0e4023; --felt2:#082b16; --paper:#efe0bd; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"DM Sans",system-ui,sans-serif; color:var(--paper);
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #2a6b40 0%, transparent 60%),
+      linear-gradient(180deg,#1a120a,#241708 40%,#170f06);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+  header{text-align:center;margin-bottom:6px}
+  .kicker{letter-spacing:.22em;font-size:.72rem;font-weight:700;color:var(--brass);text-transform:uppercase}
+  h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:clamp(2rem,6vw,3.2rem);margin:.15em 0 .1em;color:var(--ivory)}
+  .sub{margin:0 auto;max-width:620px;color:var(--muted);font-size:.98rem;line-height:1.45}
+  .sub b{color:var(--ivory)}
+
+  .scoreboard{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;
+    margin:18px 0 12px;
+  }
+  .score{
+    background:linear-gradient(180deg,#2e1d0e,#211407);border:1px solid #6b4a22;border-radius:14px;
+    padding:10px 14px;text-align:center;
+  }
+  .score .who{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .score .pts{font-family:"DM Serif Display",serif;font-size:2.1rem;line-height:1.05;color:var(--ivory)}
+  .score .bar{height:6px;border-radius:3px;background:#00000055;margin-top:6px;overflow:hidden}
+  .score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),#ffe08a);width:0%;transition:width .6s ease}
+  .score.turn{outline:2px solid var(--brass);outline-offset:1px}
+  .mid{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    padding:6px 10px;color:var(--muted);font-size:.82rem;text-align:center;min-width:104px;
+  }
+  .mid .big{font-family:"DM Serif Display",serif;font-size:1.25rem;color:var(--brass)}
+
+  .table{
+    background:
+      radial-gradient(700px 320px at 50% 40%, #1d6a3c 0%, var(--felt) 55%, var(--felt2) 100%);
+    border:10px solid var(--rail);
+    outline:2px solid var(--rail2);
+    border-radius:26px;
+    box-shadow:inset 0 0 60px #00000066, 0 14px 34px #00000088;
+    padding:16px 14px 18px;
+  }
+  .opp-label,.hand-label{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#cfe8d2;margin:2px 2px 8px;
+  }
+  .opp-label .count,.hand-label .count{letter-spacing:0;text-transform:none;color:#a9cdb0}
+  .opp-hand{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:44px}
+  .back{
+    width:26px;height:42px;border-radius:5px;
+    background:
+      radial-gradient(circle at 50% 50%, var(--brass) 0 3px, transparent 4px),
+      repeating-linear-gradient(45deg,#5d1420 0 5px,#7f1d2d 5px 10px);
+    border:1px solid #2b0a10;box-shadow:0 2px 4px #0007;
+  }
+  .ends{
+    display:flex;justify-content:space-between;gap:10px;margin:14px 2px 6px;
+    font-size:.85rem;color:#dff2e0;
+  }
+  .ends .end b{
+    display:inline-block;min-width:1.7em;text-align:center;background:var(--ivory);color:var(--ink);
+    border-radius:6px;padding:1px 6px;font-size:1rem;box-shadow:0 2px 4px #0006;
+  }
+  .chain{
+    display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;
+    min-height:118px;padding:10px 4px;border-radius:16px;
+    background:#00000022;box-shadow:inset 0 0 0 1px #ffffff14;
+  }
+  .chain .empty{color:#bcdcc0;font-style:italic;text-align:center;max-width:420px;line-height:1.5}
+
+  /* ---- domino tiles ---- */
+  .dom{
+    background:linear-gradient(160deg,var(--ivory),var(--ivory2));
+    border:1px solid #b8a678;border-radius:8px;color:var(--ink);
+    box-shadow:0 3px 6px #0008, inset 0 1px 0 #fff;
+    display:flex;align-items:stretch;padding:3px;flex:0 0 auto;
+  }
+  .dom .half{
+    flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    align-items:center;justify-items:center;padding:2px;
+  }
+  .dom .pip{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -1px 2px #0006}
+  .dom .pip.off{background:transparent;box-shadow:none}
+  .dom .blankbug{grid-column:1/4;grid-row:1/4;font-size:.8rem;color:#a08c5a}
+  .dom.h{width:var(--tw);height:calc(var(--tw)*.52);flex-direction:row}
+  .dom.h .half+.half{border-left:2px solid #c4b183}
+  .dom.v{width:calc(var(--tw)*.52);height:var(--tw);flex-direction:column}
+  .dom.v .half+.half{border-top:2px solid #c4b183}
+  .dom.last{outline:3px solid var(--brass);outline-offset:1px}
+
+  .message{
+    text-align:center;font-size:1.05rem;line-height:1.45;color:var(--ivory);
+    min-height:3.1em;padding:14px 8px 2px;
+  }
+  .message .who{color:var(--brass);font-weight:700}
+
+  .chooser{
+    display:none;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px;
+  }
+  .chooser.show{display:flex}
+  button{
+    font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:1px solid #6b4a22;
+    background:linear-gradient(180deg,#3a2712,#2a1a09);color:var(--paper);
+    padding:10px 18px;min-height:44px;
+  }
+  button:hover:not(:disabled){border-color:var(--brass)}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  button.primary{background:linear-gradient(180deg,#e5c04a,#c9a227);color:#2b1d05;border-color:#8a6d14}
+  .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+
+  .hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 2px 2px}
+  button.tile{
+    padding:0;border:none;background:none;border-radius:9px;min-height:0;
+  }
+  button.tile .dom{--tw:104px;transition:transform .15s ease, box-shadow .15s ease}
+  button.tile.playable .dom{box-shadow:0 0 0 3px var(--good),0 6px 12px #0009}
+  button.tile.playable:hover .dom,button.tile.selected .dom{transform:translateY(-8px)}
+  button.tile.selected .dom{box-shadow:0 0 0 3px var(--brass),0 10px 16px #000a}
+  button.tile:disabled{opacity:1;cursor:default}
+  button.tile.dim .dom{filter:saturate(.45) brightness(.82)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .shake{animation:shake .28s ease 2}
+  @media (prefers-reduced-motion: reduce){ .shake{animation:none} button.tile .dom{transition:none} }
+
+  .howto{
+    margin-top:18px;background:#00000038;border:1px solid #6b4a2255;border-radius:16px;
+    padding:14px 18px;color:var(--muted);line-height:1.55;font-size:.94rem;
+  }
+  .howto h2{font-family:"DM Serif Display",serif;font-weight:400;color:var(--ivory);margin:.1em 0 .4em;font-size:1.3rem}
+  .howto ul{margin:.2em 0;padding-left:1.2em}
+  .accounted{text-align:center;color:#9d8a5f;font-size:.85rem;margin-top:14px}
+
+  .overlay{
+    position:fixed;inset:0;background:#0a0603cc;display:none;align-items:center;justify-content:center;
+    padding:18px;z-index:5;
+  }
+  .overlay.show{display:flex}
+  .card{
+    background:linear-gradient(180deg,#2e1d0e,#1d1105);border:2px solid var(--brass);border-radius:20px;
+    max-width:440px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 24px 60px #000;
+  }
+  .card h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.9rem;margin:.1em 0 .3em;color:var(--ivory)}
+  .card p{color:var(--muted);line-height:1.55;margin:.4em 0 1em}
+  .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:6}
+  @media (max-width:560px){
+    .scoreboard{grid-template-columns:1fr 1fr}
+    .mid{grid-column:1/3;order:3;flex-direction:row;gap:14px}
+    button.tile .dom{--tw:88px}
+    .table{border-width:7px;padding:12px 8px 14px}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="kicker">Bugapp-055 · The Fifty-Five Dominoes</div>
+    <h1>The Double-Nine Burrow</h1>
+    <p class="sub">A double-nine domino set holds exactly <b>55 tiles</b> — and every last one lives
+    down here, polished nightly by <b>Baroness Von Click</b>, the domino beetle.
+    Match her ends, empty your hand, and be first to <b>55 points</b> to take the Burrow Cup.</p>
+  </header>
+
+  <section class="scoreboard" aria-label="Scores">
+    <div class="score" id="scoreYou">
+      <div class="who">You</div>
+      <div class="pts" id="ptsYou">0</div>
+      <div class="bar"><i id="barYou"></i></div>
+    </div>
+    <div class="mid">
+      <div>first to <span class="big">55</span></div>
+      <div id="roundLabel">Round 1</div>
+      <div id="boneLabel">Boneyard: 37</div>
+    </div>
+    <div class="score" id="scoreBar">
+      <div class="who">Baroness Von Click</div>
+      <div class="pts" id="ptsBar">0</div>
+      <div class="bar"><i id="barBar"></i></div>
+    </div>
+  </section>
+
+  <section class="table" aria-label="Domino table">
+    <div class="opp-label"><span>🦗 Baroness Von Click</span><span class="count" id="oppCount"></span></div>
+    <div class="opp-hand" id="oppHand" aria-hidden="true"></div>
+
+    <div class="ends" id="endsRow">
+      <span class="end">◀ left end <b id="leftEnd">–</b></span>
+      <span class="end">right end <b id="rightEnd">–</b> ▶</span>
+    </div>
+    <div class="chain" id="chain"></div>
+
+    <p class="message" id="message" aria-live="polite"></p>
+
+    <div class="chooser" id="chooser">
+      <button id="chooseLeft" type="button"></button>
+      <button id="chooseRight" type="button"></button>
+    </div>
+
+    <div class="controls">
+      <button id="drawBtn" type="button" class="primary">Draw from the boneyard</button>
+      <button id="passBtn" type="button">Pass</button>
+      <button id="newBtn" type="button">New match</button>
+      <button id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+    </div>
+
+    <div class="hand-label"><span>Your tiles</span><span class="count" id="handCount"></span></div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <section class="howto">
+    <h2>House rules of the Burrow</h2>
+    <ul>
+      <li>All <b>55 tiles</b> of the double-nine set are in play: nine each, the rest face-down in the boneyard.</li>
+      <li>Play a tile whose pips match either open end of the chain. Doubles sit crossways, as is proper.</li>
+      <li>Stuck? Draw from the boneyard until you can play. Boneyard empty and still stuck — pass, with dignity.</li>
+      <li>Empty your hand to win the round and score every pip left in the Baroness's claws.</li>
+      <li>If the chain blocks solid, the lighter hand wins the difference in pips.</li>
+      <li>First to <b>55 points</b> lifts the Burrow Cup. The Baroness has held it since 1849 and mentions this often.</li>
+    </ul>
+  </section>
+  <p class="accounted" id="accounted"></p>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="card">
+    <h2 id="ovTitle"></h2>
+    <p id="ovText"></p>
+    <div class="row">
+      <button id="ovNext" type="button" class="primary">Next round</button>
+      <button id="ovNew" type="button">New match</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PIP_POS = {
+    0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],
+    6:[0,2,3,5,6,8],7:[0,2,3,4,5,6,8],8:[0,1,2,3,5,6,7,8],9:[0,1,2,3,4,5,6,7,8]
+  };
+  var PIP_COL = ["#8a7a52","#7f1d2d","#14532d","#1d4ed8","#b45309","#6d28d9","#0e7490","#be185d","#3f6212","#111827"];
+  var BAR_LINES = [
+    "“Click,” says the Baroness, which in beetle means <i>your move, darling</i>.",
+    "The Baroness polishes a tile that is already spotless. Intimidation, Burrow-style.",
+    "Somewhere below, 55 tiles hold their breath.",
+    "“I taught the hedgerow this game,” the Baroness remarks, inaccurately.",
+    "A woodlouse in the corner places a tiny bet on you. No pressure."
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = null;
+  var soundOn = true, audioCtx = null;
+
+  function clack(){
+    if(!soundOn) return;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1900, t);
+      osc.frequency.exponentialRampToValueAtTime(700, t + 0.07);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    }catch(e){}
+  }
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+    return a;
+  }
+  function fullSet(){
+    var tiles=[];
+    for(var a=0;a<=9;a++) for(var b=a;b<=9;b++) tiles.push([a,b]);
+    return tiles; // 55 tiles: the whole double-nine set
+  }
+  function pipTotal(hand){ return hand.reduce(function(s,t){return s+t[0]+t[1];},0); }
+  function ends(){
+    if(!state.chain.length) return null;
+    return { left: state.chain[0].l, right: state.chain[state.chain.length-1].r };
+  }
+  function playableSides(tile){
+    var e = ends();
+    if(!e) return ["right"];
+    var sides=[];
+    if(tile[0]===e.left || tile[1]===e.left) sides.push("left");
+    if(tile[0]===e.right || tile[1]===e.right) sides.push("right");
+    return sides;
+  }
+  function anyPlayable(hand){ return hand.some(function(t){ return playableSides(t).length>0; }); }
+
+  function halfEl(n){
+    var half = document.createElement("div");
+    half.className = "half";
+    if(n===0){
+      var bug = document.createElement("span");
+      bug.className = "blankbug"; bug.textContent = "🪲";
+      half.appendChild(bug);
+      return half;
+    }
+    for(var i=0;i<9;i++){
+      var pip = document.createElement("span");
+      var on = PIP_POS[n].indexOf(i) !== -1;
+      pip.className = "pip" + (on ? "" : " off");
+      if(on) pip.style.background = PIP_COL[n];
+      half.appendChild(pip);
+    }
+    return half;
+  }
+  function tileEl(a,b,orientation){
+    var d = document.createElement("div");
+    d.className = "dom " + orientation;
+    d.appendChild(halfEl(a));
+    d.appendChild(halfEl(b));
+    return d;
+  }
+
+  function setMessage(html){ $("message").innerHTML = html; }
+
+  function render(){
+    $("ptsYou").textContent = state.scores.you;
+    $("ptsBar").textContent = state.scores.bar;
+    $("barYou").style.width = Math.min(100, state.scores.you/55*100) + "%";
+    $("barBar").style.width = Math.min(100, state.scores.bar/55*100) + "%";
+    $("scoreYou").classList.toggle("turn", state.turn==="you" && !state.over);
+    $("scoreBar").classList.toggle("turn", state.turn==="bar" && !state.over);
+    $("roundLabel").textContent = "Round " + state.round;
+    $("boneLabel").textContent = "Boneyard: " + state.boneyard.length;
+    $("oppCount").textContent = state.barHand.length + (state.barHand.length===1 ? " tile" : " tiles") +
+      " · " + pipTotal(state.barHand) + " pips hiding";
+    $("handCount").textContent = state.youHand.length + (state.youHand.length===1 ? " tile" : " tiles") +
+      " · " + pipTotal(state.youHand) + " pips";
+
+    var opp = $("oppHand"); opp.innerHTML = "";
+    state.barHand.forEach(function(){ var b=document.createElement("div"); b.className="back"; opp.appendChild(b); });
+
+    var e = ends();
+    $("leftEnd").textContent = e ? e.left : "–";
+    $("rightEnd").textContent = e ? e.right : "–";
+
+    var chainEl = $("chain"); chainEl.innerHTML = "";
+    var n = state.chain.length;
+    var tw = n<=10 ? 72 : n<=16 ? 62 : n<=24 ? 52 : 44;
+    chainEl.style.setProperty("--tw", tw + "px");
+    if(!n){
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "The felt is bare, the lamps are lit, and the Baroness is pretending not to watch your tiles.";
+      chainEl.appendChild(p);
+    } else {
+      state.chain.forEach(function(seg, i){
+        var el = tileEl(seg.l, seg.r, seg.l===seg.r ? "v" : "h");
+        if(i === state.lastPlaced) el.classList.add("last");
+        chainEl.appendChild(el);
+      });
+    }
+
+    var handEl = $("hand"); handEl.innerHTML = "";
+    var myTurn = state.turn==="you" && !state.over && !state.busy;
+    state.youHand.forEach(function(tile, i){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "tile";
+      btn.setAttribute("aria-label", "Domino " + tile[0] + " and " + tile[1]);
+      var sides = playableSides(tile);
+      if(myTurn && sides.length) btn.classList.add("playable");
+      if(myTurn && !sides.length && state.chain.length) btn.classList.add("dim");
+      if(state.selected === i) btn.classList.add("selected");
+      btn.disabled = !myTurn;
+      btn.appendChild(tileEl(tile[0], tile[1], "v"));
+      btn.addEventListener("click", function(){ onTileClick(i, btn); });
+      handEl.appendChild(btn);
+    });
+
+    var stuck = myTurn && state.chain.length && !anyPlayable(state.youHand);
+    $("drawBtn").disabled = !(stuck && state.boneyard.length>0);
+    $("drawBtn").textContent = "Draw from the boneyard (" + state.boneyard.length + ")";
+    $("passBtn").disabled = !(stuck && state.boneyard.length===0);
+
+    var total = state.chain.length + state.youHand.length + state.barHand.length + state.boneyard.length;
+    $("accounted").textContent = "Tiles accounted for: " + total + " of 55 — the Baroness counts them twice a day.";
+  }
+
+  function onTileClick(i, btn){
+    if(state.turn!=="you" || state.over || state.busy) return;
+    var tile = state.youHand[i];
+    var sides = playableSides(tile);
+    if(!sides.length){
+      btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+      var e = ends();
+      setMessage("That tile matches neither the <b>" + e.left + "</b> nor the <b>" + e.right +
+        "</b>. The Baroness clicks sympathetically. Almost.");
+      return;
+    }
+    if(sides.length===2 && ends().left !== ends().right){
+      if(state.selected === i){ state.selected = -1; $("chooser").classList.remove("show"); render(); return; }
+      state.selected = i;
+      var e2 = ends();
+      $("chooseLeft").textContent = "◀ Play on the " + e2.left + " (left)";
+      $("chooseRight").textContent = "Play on the " + e2.right + " (right) ▶";
+      $("chooser").classList.add("show");
+      setMessage("The <b>" + tile[0] + "–" + tile[1] + "</b> fits both ends. Choose wisely — she is watching.");
+      render();
+      return;
+    }
+    playTile("you", i, sides[0]);
+  }
+
+  function playTile(who, idx, side){
+    var hand = who==="you" ? state.youHand : state.barHand;
+    var tile = hand.splice(idx,1)[0];
+    state.selected = -1;
+    $("chooser").classList.remove("show");
+    if(!state.chain.length){
+      state.chain.push({l:tile[0], r:tile[1]});
+      state.lastPlaced = 0;
+    } else if(side==="left"){
+      var le = state.chain[0].l;
+      var otherL = tile[0]===le ? tile[1] : tile[0];
+      state.chain.unshift({l:otherL, r:le});
+      state.lastPlaced = 0;
+    } else {
+      var re = state.chain[state.chain.length-1].r;
+      var otherR = tile[0]===re ? tile[1] : tile[0];
+      state.chain.push({l:re, r:otherR});
+      state.lastPlaced = state.chain.length-1;
+    }
+    state.passes = 0;
+    clack();
+    render();
+
+    if(hand.length===0){ endRound(who, "domino"); return; }
+
+    if(who==="you"){
+      state.turn = "bar";
+      setMessage("You lay the <b>" + tile[0] + "–" + tile[1] + "</b> with a satisfying <i>click</i>. " +
+        BAR_LINES[Math.floor(Math.random()*BAR_LINES.length)]);
+      render();
+      state.busy = true;
+      setTimeout(aiStep, 950);
+    } else {
+      state.turn = "you";
+      state.busy = false;
+      var e = ends();
+      if(anyPlayable(state.youHand)){
+        setMessage("The Baroness plays the <b>" + tile[0] + "–" + tile[1] + "</b>. Open ends: <b>" +
+          e.left + "</b> and <b>" + e.right + "</b>. Your move.");
+      } else if(state.boneyard.length){
+        setMessage("The Baroness plays the <b>" + tile[0] + "–" + tile[1] + "</b> — and nothing in your hand matches <b>" +
+          e.left + "</b> or <b>" + e.right + "</b>. To the boneyard with you.");
+      } else {
+        setMessage("The Baroness plays the <b>" + tile[0] + "–" + tile[1] + "</b> and the boneyard is bare. " +
+          "Nothing matches. You must pass, chin high.");
+      }
+      render();
+    }
+  }
+
+  function aiStep(){
+    if(state.over) return;
+    var hand = state.barHand;
+    var best = -1, bestScore = -Infinity;
+    hand.forEach(function(tile, i){
+      var sides = playableSides(tile);
+      if(!sides.length) return;
+      var mates = 0;
+      hand.forEach(function(t){ if(t[0]===tile[0]||t[1]===tile[0]) mates++; if(t[0]===tile[1]||t[1]===tile[1]) mates++; });
+      var score = (tile[0]+tile[1])*2 + mates + (tile[0]===tile[1] ? 3 : 0) + Math.random()*2;
+      if(score > bestScore){ bestScore = score; best = i; }
+    });
+    if(best >= 0){
+      var tile = hand[best];
+      var sides = playableSides(tile);
+      var side = sides[0];
+      if(sides.length===2 && ends() && ends().left !== ends().right){
+        // leave the end she holds most of
+        var countFor = function(v){ return hand.filter(function(t){return t[0]===v||t[1]===v;}).length; };
+        var e = ends();
+        var leftLeaves = tile[0]===e.left ? tile[1] : tile[0];
+        var rightLeaves = tile[0]===e.right ? tile[1] : tile[0];
+        side = countFor(leftLeaves) >= countFor(rightLeaves) ? "left" : "right";
+      }
+      playTile("bar", best, side);
+      return;
+    }
+    if(state.boneyard.length){
+      hand.push(state.boneyard.pop());
+      setMessage("The Baroness draws from the boneyard… <i>click, click</i>… still rummaging.");
+      render();
+      setTimeout(aiStep, 650);
+      return;
+    }
+    // Baroness passes
+    state.passes++;
+    state.busy = false;
+    if(state.passes >= 2){ endRound(null, "blocked"); return; }
+    state.turn = "you";
+    setMessage("“I pass,” says the Baroness, through gritted mandibles. The boneyard is empty and she cannot match either end. Your move.");
+    render();
+  }
+
+  function endRound(winner, how){
+    state.over = true; state.busy = false; state.selected = -1;
+    $("chooser").classList.remove("show");
+    var youPips = pipTotal(state.youHand), barPips = pipTotal(state.barHand);
+    var points = 0, title = "", text = "";
+    if(how === "domino"){
+      if(winner === "you"){ points = barPips; state.scores.you += points;
+        title = "Domino! You win the round";
+        text = "Your last tile clicks home. The Baroness is left holding " + barPips +
+          " pips, so you score " + points + ". She applauds with all six legs, which is either sportsmanship or sarcasm.";
+      } else { points = youPips; state.scores.bar += points;
+        title = "The Baroness goes out";
+        text = "Her final tile lands with a flourish. You are left holding " + youPips +
+          " pips, so she scores " + points + ". “Fifty-five tiles,” she purrs, “and I knew every one.”";
+      }
+    } else {
+      if(youPips < barPips){ points = barPips - youPips; state.scores.you += points;
+        title = "Blocked — and you are lighter";
+        text = "Neither of you can move. You hold " + youPips + " pips to her " + barPips +
+          ", so you score the difference: " + points + ".";
+      } else if(barPips < youPips){ points = youPips - barPips; state.scores.bar += points;
+        title = "Blocked — the Baroness is lighter";
+        text = "The chain seizes solid. She holds " + barPips + " pips to your " + youPips +
+          ", so she scores the difference: " + points + ".";
+      } else {
+        title = "Blocked, and dead level";
+        text = "Both hands weigh exactly " + youPips + " pips. Nobody scores. The woodlouse tears up his betting slip.";
+      }
+    }
+    render();
+
+    var matchWinner = state.scores.you >= 55 ? "you" : state.scores.bar >= 55 ? "bar" : null;
+    if(matchWinner){
+      if(matchWinner === "you"){
+        title = "🏆 The Burrow Cup is yours!";
+        text += " That takes you to " + state.scores.you + " — past 55! The Baroness surrenders the cup, " +
+          "polishes it one last time, and immediately demands a rematch.";
+        confetti();
+      } else {
+        title = "The Baroness keeps her cup";
+        text += " That takes her to " + state.scores.bar + " — past 55. She raises the Burrow Cup overhead. " +
+          "It is nearly as big as she is. The crowd of woodlice goes mild.";
+      }
+      $("ovNext").style.display = "none";
+    } else {
+      text += " Score: you " + state.scores.you + ", Baroness " + state.scores.bar + ". First to 55.";
+      $("ovNext").style.display = "";
+    }
+    $("ovTitle").textContent = title;
+    $("ovText").textContent = text;
+    setTimeout(function(){ $("overlay").classList.add("show"); }, 650);
+  }
+
+  function startRound(firstOfMatch){
+    var tiles = shuffle(fullSet());
+    state.youHand = tiles.slice(0,9);
+    state.barHand = tiles.slice(9,18);
+    state.boneyard = tiles.slice(18); // 37 tiles
+    state.chain = []; state.selected = -1; state.passes = 0;
+    state.over = false; state.busy = false; state.lastPlaced = -1;
+    $("overlay").classList.remove("show");
+    $("chooser").classList.remove("show");
+
+    // Whoever holds the highest double (else the heaviest tile) opens.
+    function opener(hand){
+      var best = -1;
+      hand.forEach(function(t){ var v = t[0]===t[1] ? 100+t[0] : t[0]+t[1]; if(v>best) best=v; });
+      return best;
+    }
+    var youOpen = opener(state.youHand) >= opener(state.barHand);
+    state.turn = youOpen ? "you" : "bar";
+    render();
+    if(youOpen){
+      setMessage((firstOfMatch ? "Welcome to the Burrow. " : "") +
+        "You hold the grandest opening tile, so the first <i>click</i> is yours. Lay any tile to begin the chain.");
+    } else {
+      setMessage("The Baroness holds the grandest opening tile and insists on the first <i>click</i>. Watch her claws…");
+      state.busy = true; render();
+      setTimeout(aiStep, 1100);
+    }
+  }
+
+  function newMatch(){
+    state = { scores:{you:0, bar:0}, round:1 };
+    startRound(true);
+  }
+
+  $("chooseLeft").addEventListener("click", function(){
+    if(state.selected >= 0) playTile("you", state.selected, "left");
+  });
+  $("chooseRight").addEventListener("click", function(){
+    if(state.selected >= 0) playTile("you", state.selected, "right");
+  });
+  $("drawBtn").addEventListener("click", function(){
+    if(state.turn!=="you" || state.over || state.busy) return;
+    if(anyPlayable(state.youHand) || !state.boneyard.length) return;
+    var tile = state.boneyard.pop();
+    state.youHand.push(tile);
+    clack();
+    if(anyPlayable(state.youHand)){
+      setMessage("You draw the <b>" + tile[0] + "–" + tile[1] + "</b> — and it plays. The woodlouse nods approvingly.");
+    } else if(state.boneyard.length){
+      setMessage("You draw the <b>" + tile[0] + "–" + tile[1] + "</b>. Still nothing matches. Draw again, brave bug.");
+    } else {
+      setMessage("You draw the <b>" + tile[0] + "–" + tile[1] + "</b>, the boneyard's last tile — and it still doesn't match. Pass, chin high.");
+    }
+    render();
+  });
+  $("passBtn").addEventListener("click", function(){
+    if(state.turn!=="you" || state.over || state.busy) return;
+    if(anyPlayable(state.youHand) || state.boneyard.length) return;
+    state.passes++;
+    if(state.passes >= 2){ endRound(null, "blocked"); return; }
+    state.turn = "bar"; state.busy = true;
+    setMessage("You pass. The Baroness leans in, antennae aquiver…");
+    render();
+    setTimeout(aiStep, 950);
+  });
+  $("newBtn").addEventListener("click", newMatch);
+  $("ovNew").addEventListener("click", newMatch);
+  $("ovNext").addEventListener("click", function(){
+    state.round++;
+    startRound(false);
+  });
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = "Sound: " + (soundOn ? "on" : "off");
+    this.setAttribute("aria-pressed", String(soundOn));
+    if(soundOn) clack();
+  });
+
+  function confetti(){
+    var c = $("confetti"), ctx = c.getContext("2d");
+    c.width = innerWidth; c.height = innerHeight;
+    var cols = ["#c9a227","#fdf6e3","#7f1d2d","#2a6b40","#e5c04a"];
+    var bits = [];
+    for(var i=0;i<160;i++) bits.push({
+      x:Math.random()*c.width, y:-20-Math.random()*c.height*0.4,
+      w:5+Math.random()*6, h:8+Math.random()*8,
+      vy:2+Math.random()*3.2, vx:-1.4+Math.random()*2.8,
+      rot:Math.random()*Math.PI, vr:-0.12+Math.random()*0.24,
+      col:cols[i%cols.length]
+    });
+    var start = performance.now();
+    (function frame(now){
+      ctx.clearRect(0,0,c.width,c.height);
+      bits.forEach(function(b){
+        b.x+=b.vx; b.y+=b.vy; b.rot+=b.vr;
+        ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+        ctx.fillStyle=b.col; ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h); ctx.restore();
+      });
+      if(now-start < 4200) requestAnimationFrame(frame);
+      else ctx.clearRect(0,0,c.width,c.height);
+    })(start);
+  }
+
+  newMatch();
+})();
+</script>
+</body>
+</html>

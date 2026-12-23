@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-020 · 20/20 The Bug Optician</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Karla:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#0d3b3a; --bg2:#0a2f2e; --panel:#114744; --panel2:#15524d;
+    --ink:#f4ecd9; --muted:#b9d2c8; --amber:#eda93c; --amber2:#c97e1d;
+    --red:#d94f3d; --paper:#fffdf2; --paper-ink:#17201e; --line:rgba(244,236,217,.22);
+    --good:#7fd08a; --bad:#ff9a86;
+    --shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#072625; --bg2:#051c1b; --panel:#0b3331; --panel2:#0e3d3a; --ink:#f2ead6; --muted:#a9c6bb; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 85% -10%, rgba(237,169,60,.20), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(127,208,138,.12), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); font-family:Karla,system-ui,sans-serif; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+
+  .topbar{
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:16px 0 10px;border-bottom:1px solid var(--line);
+    font-family:"Space Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  }
+  .topbar b{color:var(--amber)}
+  .topbar .free{color:var(--ink)}
+
+  .hero{display:grid;grid-template-columns:auto 1fr;gap:10px 34px;align-items:end;padding:26px 0 20px}
+  h1{
+    font-family:"DM Serif Display",serif;font-weight:400;margin:0;line-height:.85;
+    font-size:clamp(4.6rem,14vw,9.5rem);letter-spacing:-.01em;
+  }
+  h1 .slash{color:var(--amber)}
+  .hero-copy{max-width:520px;padding-bottom:12px}
+  .hero-copy h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 8px;line-height:1.1}
+  .hero-copy p{margin:0;color:var(--muted);font-size:1.02rem}
+  .hero-copy p b{color:var(--ink)}
+
+  .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:start}
+
+  /* ---------- the chart ---------- */
+  .chart-board{
+    background:var(--paper);color:var(--paper-ink);border-radius:14px;box-shadow:var(--shadow);
+    padding:20px 18px 14px;position:relative;overflow:hidden;
+  }
+  .chart-board::before,.chart-board::after{
+    content:"";position:absolute;top:12px;width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#f6cf7d,#a86a12);box-shadow:inset 0 -2px 3px rgba(0,0,0,.35);
+  }
+  .chart-board::before{left:14px}.chart-board::after{right:14px}
+  .chart-head{text-align:center;border-bottom:3px double #b9b29a;padding-bottom:10px;margin-bottom:6px}
+  .chart-head .clinic{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:#7a7257}
+  .chart-head .name{font-family:"DM Serif Display",serif;font-size:1.55rem;line-height:1.15}
+  .row{
+    display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;
+    transition:background .25s,opacity .25s;position:relative;
+  }
+  .row .lab{font-family:"Space Mono",monospace;font-size:.72rem;font-weight:700;color:#8a8163;width:52px;flex:0 0 52px;text-align:right;padding-right:6px}
+  .row .bugs{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,18px);flex:1;min-width:0}
+  .row .tick{width:26px;flex:0 0 26px;text-align:center;font-weight:800;color:#3d8a4c}
+  .row.future{opacity:.38}
+  .row.past{opacity:.5}
+  .row.current{background:#fdf3d3;box-shadow:inset 0 0 0 2px var(--amber)}
+  .cell{position:relative;display:grid;place-items:center;flex:0 1 auto}
+  .cell svg{display:block;max-width:100%;height:auto;color:var(--paper-ink)}
+  .cell.target::after{
+    content:"▲";position:absolute;left:50%;transform:translateX(-50%);bottom:-14px;
+    color:var(--red);font-size:12px;line-height:1;
+  }
+  .cell.target{box-shadow:0 3px 0 var(--red);border-radius:6px}
+  .chart-foot{
+    text-align:center;font-family:"Space Mono",monospace;font-size:.72rem;color:#8a8163;
+    border-top:1px solid #ddd6ba;margin-top:10px;padding-top:9px;letter-spacing:.06em;
+  }
+
+  /* ---------- side panel ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .doctor{display:flex;gap:14px;align-items:flex-start}
+  .doctor svg{flex:0 0 92px;width:92px;height:auto}
+  .bubble{
+    background:var(--paper);color:var(--paper-ink);border-radius:12px;padding:12px 14px;position:relative;flex:1;
+    font-size:.98rem;
+  }
+  .bubble::before{content:"";position:absolute;left:-8px;top:26px;border:8px solid transparent;border-right-color:var(--paper);border-left:0}
+  .bubble .who{display:block;font-family:"Space Mono",monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#8a8163;margin-bottom:3px}
+  .bubble p{margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px;text-align:center}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+  .stat .k{font-family:"Space Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:"DM Serif Display",serif;font-size:1.45rem;line-height:1.15}
+  .squints{letter-spacing:.25em;color:var(--amber);font-size:1.05rem}
+  .progress{height:8px;background:rgba(0,0,0,.3);border-radius:99px;overflow:hidden;margin:14px 0 4px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber2),var(--amber));border-radius:99px;transition:width .45s ease}
+  .question{font-family:"DM Serif Display",serif;font-size:1.35rem;margin:16px 0 4px;line-height:1.2}
+  .question-sub{color:var(--muted);margin:0 0 12px;font-size:.94rem}
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .opt{
+    background:var(--paper);color:var(--paper-ink);border:2px solid transparent;border-radius:12px;
+    padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:.86rem;
+    transition:transform .12s,border-color .12s,opacity .2s;
+  }
+  .opt svg{width:46px;height:46px;color:var(--paper-ink)}
+  .opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--amber)}
+  .opt:disabled{opacity:.32;cursor:default;text-decoration:line-through}
+  .opt.right{border-color:#3d8a4c;background:#e2f3df;opacity:1;text-decoration:none}
+  .opt.wrong{border-color:var(--red);background:#fbe3dc}
+  .feedback{min-height:1.6em;margin:12px 2px 0;font-weight:700}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{
+    border-radius:99px;border:2px solid var(--amber);background:var(--amber);color:#3a2703;
+    font-weight:800;padding:10px 20px;
+  }
+  .btn:hover{background:#f6bc58}
+  .btn.ghost{background:transparent;color:var(--amber)}
+  .btn.ghost:hover{background:rgba(237,169,60,.14)}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @media (prefers-reduced-motion:reduce){.shake{animation:none}.opt:hover{transform:none}html{scroll-behavior:auto}}
+
+  /* ---------- below ---------- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px;align-items:start}
+  .rx{
+    background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:22px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);transform:rotate(-.6deg);
+  }
+  .rx h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.7rem;margin:0}
+  .rx .clinic{font-family:"Space Mono",monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#8a8163}
+  .rx hr{border:0;border-top:2px solid var(--paper-ink);margin:12px 0}
+  .rx dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:.98rem}
+  .rx dt{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8163;padding-top:3px}
+  .rx dd{margin:0;font-weight:700}
+  .rx .sign{font-family:"DM Serif Display",serif;font-style:italic;font-size:1.25rem;margin-top:16px;transform:rotate(-2deg)}
+  .stamp{
+    position:absolute;right:14px;bottom:16px;border:3px solid var(--red);color:var(--red);border-radius:8px;
+    font-family:"Space Mono",monospace;font-weight:700;letter-spacing:.12em;padding:5px 10px;transform:rotate(-9deg);
+    opacity:0;transition:opacity .3s;font-size:.82rem;text-align:center;line-height:1.35;
+  }
+  .stamp.on{opacity:.92}
+  .frames h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.7rem;margin:0 0 4px}
+  .frames p{color:var(--muted);margin:0 0 10px}
+  .basil{display:block;width:100%;max-width:380px;margin:0 auto;height:auto}
+  .frame-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .chip{
+    border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--ink);
+    font-weight:800;padding:8px 16px;font-size:.92rem;
+  }
+  .chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(237,169,60,.16);color:var(--amber)}
+  .tints{display:flex;gap:8px;justify-content:center;margin-top:12px;align-items:center}
+  .tints span{font-family:"Space Mono",monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .tint{width:36px;height:36px;min-height:36px;border-radius:50%;border:3px solid var(--line);padding:0}
+  .tint[aria-pressed="true"]{border-color:var(--amber);transform:scale(1.12)}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.92rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer b{color:var(--amber)}
+
+  @media (max-width:860px){
+    .main,.below{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr;gap:4px}
+    .hero-copy{padding-bottom:0}
+    .options{grid-template-columns:repeat(2,1fr)}
+    .row .lab{width:44px;flex-basis:44px;font-size:.64rem}
+    .doctor svg{flex-basis:72px;width:72px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Bug glyph library: black silhouettes, as nature and opticians intended -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="bug-ladybird" viewBox="0 0 100 100">
+      <path d="M42 14 Q34 2 26 4 M58 14 Q66 2 74 4" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="50" cy="24" r="14" fill="currentColor"/>
+      <circle cx="50" cy="60" r="33" fill="currentColor"/>
+      <path d="M50 30 L50 92" stroke="#fff" stroke-width="4"/>
+      <circle cx="34" cy="50" r="6" fill="#fff"/><circle cx="66" cy="50" r="6" fill="#fff"/>
+      <circle cx="40" cy="74" r="5" fill="#fff"/><circle cx="62" cy="74" r="5" fill="#fff"/>
+      <circle cx="44" cy="22" r="3" fill="#fff"/><circle cx="56" cy="22" r="3" fill="#fff"/>
+    </symbol>
+    <symbol id="bug-bee" viewBox="0 0 100 100">
+      <ellipse cx="30" cy="28" rx="21" ry="12" transform="rotate(-32 30 28)" fill="currentColor" opacity=".3"/>
+      <ellipse cx="70" cy="28" rx="21" ry="12" transform="rotate(32 70 28)" fill="currentColor" opacity=".3"/>
+      <ellipse cx="50" cy="60" rx="26" ry="33" fill="currentColor"/>
+      <path d="M27 48 Q50 59 73 48 M26 68 Q50 79 74 68" fill="none" stroke="#fff" stroke-width="7"/>
+      <path d="M44 92 L50 100 L56 92 Z" fill="currentColor"/>
+      <circle cx="42" cy="38" r="3.5" fill="#fff"/><circle cx="58" cy="38" r="3.5" fill="#fff"/>
+    </symbol>
+    <symbol id="bug-ant" viewBox="0 0 100 100">
+      <path d="M44 60 L30 84 M52 56 L46 86 M58 50 L62 82 M40 62 L18 74" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="27" cy="74" rx="19" ry="14" transform="rotate(-32 27 74)" fill="currentColor"/>
+      <circle cx="51" cy="53" r="11" fill="currentColor"/>
+      <circle cx="71" cy="35" r="14" fill="currentColor"/>
+      <path d="M76 24 Q82 10 94 8 M66 23 Q62 9 50 5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="75" cy="32" r="3.5" fill="#fff"/>
+    </symbol>
+    <symbol id="bug-butterfly" viewBox="0 0 100 100">
+      <ellipse cx="29" cy="35" rx="25" ry="16" transform="rotate(-34 29 35)" fill="currentColor"/>
+      <ellipse cx="71" cy="35" rx="25" ry="16" transform="rotate(34 71 35)" fill="currentColor"/>
+      <ellipse cx="33" cy="69" rx="20" ry="14" transform="rotate(34 33 69)" fill="currentColor"/>
+      <ellipse cx="67" cy="69" rx="20" ry="14" transform="rotate(-34 67 69)" fill="currentColor"/>
+      <circle cx="27" cy="33" r="5" fill="#fff"/><circle cx="73" cy="33" r="5" fill="#fff"/>
+      <circle cx="35" cy="68" r="4" fill="#fff"/><circle cx="65" cy="68" r="4" fill="#fff"/>
+      <ellipse cx="50" cy="56" rx="7" ry="30" fill="currentColor"/>
+      <path d="M47 28 Q40 12 30 8 M53 28 Q60 12 70 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="29" cy="8" r="4" fill="currentColor"/><circle cx="71" cy="8" r="4" fill="currentColor"/>
+    </symbol>
+    <symbol id="bug-beetle" viewBox="0 0 100 100">
+      <path d="M28 48 L10 40 M26 64 L7 64 M29 80 L13 92 M72 48 L90 40 M74 64 L93 64 M71 80 L87 92" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M42 16 Q34 2 22 2 M58 16 Q66 2 78 2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="50" cy="26" r="14" fill="currentColor"/>
+      <ellipse cx="50" cy="63" rx="28" ry="33" fill="currentColor"/>
+      <path d="M50 34 L50 94" stroke="#fff" stroke-width="4"/>
+      <path d="M32 52 Q50 60 68 52" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+      <circle cx="43" cy="24" r="3.5" fill="#fff"/><circle cx="57" cy="24" r="3.5" fill="#fff"/>
+    </symbol>
+    <symbol id="bug-grasshopper" viewBox="0 0 100 100">
+      <path d="M78 34 Q90 14 98 10 M72 32 Q76 12 86 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 62 L18 40 L8 78" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="47" cy="60" rx="37" ry="16" transform="rotate(-14 47 60)" fill="currentColor"/>
+      <circle cx="79" cy="46" r="14" fill="currentColor"/>
+      <path d="M62 70 L58 90 M76 66 L80 88" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M18 66 Q46 52 74 52" fill="none" stroke="#fff" stroke-width="3.5" opacity=".8"/>
+      <circle cx="83" cy="43" r="4" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="topbar">
+    <span><b>BUGAPP-020</b> · No. 20 of 1,000</span>
+    <span>Facets &amp; Frames · Est. this morning</span>
+    <span class="free">Bugs are free !!!</span>
+  </div>
+
+  <header class="hero">
+    <h1>20<span class="slash">/</span>20</h1>
+    <div class="hero-copy">
+      <h2>The Bug Optician</h2>
+      <p>Twenty-twenty vision, tested the hedgerow way. Dr Iris Facet — dragonfly, optometrist, owner of roughly <b>30,000 eyes</b> — will point at one bug per line. Name it, and the next line gets smaller. You have <b>three squints</b>. No leaning in. She can see you. From behind. Simultaneously.</p>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="chart-board" id="chartBoard" aria-label="Bug eye chart">
+      <div class="chart-head">
+        <div class="clinic">Facets &amp; Frames · Consulting Room 20</div>
+        <div class="name">The Standard Bug Chart</div>
+      </div>
+      <div id="chart"></div>
+      <div class="chart-foot">COVER ONE EYE · READ THE BUG ABOVE THE RED POINTER · ARM'S LENGTH, PLEASE</div>
+    </section>
+
+    <section class="panel" aria-label="Examination">
+      <div class="doctor">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Dr Iris Facet, a dragonfly optician wearing spectacles">
+          <ellipse cx="22" cy="34" rx="26" ry="10" transform="rotate(-28 22 34)" fill="#bfe3dd" opacity=".55"/>
+          <ellipse cx="98" cy="34" rx="26" ry="10" transform="rotate(28 98 34)" fill="#bfe3dd" opacity=".55"/>
+          <ellipse cx="60" cy="104" rx="13" ry="17" fill="#1d7a6e"/>
+          <circle cx="40" cy="52" r="24" fill="#2a9d8f"/>
+          <circle cx="80" cy="52" r="24" fill="#2a9d8f"/>
+          <g fill="#14665a" opacity=".65">
+            <circle cx="30" cy="42" r="4"/><circle cx="42" cy="38" r="4"/><circle cx="50" cy="48" r="4"/><circle cx="34" cy="58" r="4"/><circle cx="48" cy="62" r="4"/>
+            <circle cx="70" cy="42" r="4"/><circle cx="82" cy="38" r="4"/><circle cx="90" cy="48" r="4"/><circle cx="74" cy="58" r="4"/><circle cx="88" cy="62" r="4"/>
+          </g>
+          <circle cx="40" cy="52" r="8" fill="#0b2b28"/><circle cx="80" cy="52" r="8" fill="#0b2b28"/>
+          <circle cx="43" cy="49" r="2.6" fill="#fff"/><circle cx="83" cy="49" r="2.6" fill="#fff"/>
+          <g fill="none" stroke="#eda93c" stroke-width="4">
+            <circle cx="40" cy="52" r="27"/><circle cx="80" cy="52" r="27"/>
+            <path d="M67 46 Q60 40 53 46"/>
+          </g>
+          <path d="M48 86 Q60 94 72 86" fill="none" stroke="#f4ecd9" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="34" cy="80" r="6" fill="#e8876f" opacity=".7"/><circle cx="86" cy="80" r="6" fill="#e8876f" opacity=".7"/>
+        </svg>
+        <div class="bubble">
+          <span class="who">Dr Iris Facet, O.D. (Optometrist, Dragonfly)</span>
+          <p id="doctorSay">Chin on the rest, please. Top line first — even a mole could read that one. Probably.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Line</div><div class="v" id="statLine">20/200</div></div>
+        <div class="stat"><div class="k">Squints left</div><div class="v squints" id="statSquints">●●●</div></div>
+        <div class="stat"><div class="k">Score</div><div class="v" id="statScore">0</div></div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+      <h3 class="question" id="question">Which bug is above the pointer?</h3>
+      <p class="question-sub" id="questionSub">Line 1 of 8. Choose carefully — wrong answers cost a squint.</p>
+
+      <div class="options" id="options"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+
+      <div class="actions">
+        <button class="btn" id="newChartBtn" type="button">New chart</button>
+        <button class="btn ghost" id="coverBtn" type="button" aria-pressed="false">Cover one eye</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="below">
+    <section class="rx" aria-label="Your prescription">
+      <div class="clinic">Facets &amp; Frames · Prescription</div>
+      <h3>℞ — for the patient</h3>
+      <hr>
+      <dl>
+        <dt>Patient</dt><dd id="rxPatient">You (two eyes, allegedly)</dd>
+        <dt>Vision</dt><dd id="rxVision">Awaiting examination…</dd>
+        <dt>Diagnosis</dt><dd id="rxDiagnosis">—</dd>
+        <dt>Lenses</dt><dd id="rxLenses">—</dd>
+        <dt>Frames</dt><dd id="rxFrames">Basil is still choosing</dd>
+        <dt>Fee</dt><dd>Free. Bugs are free !!!</dd>
+      </dl>
+      <div class="sign">Dr Iris Facet</div>
+      <div class="stamp" id="stamp">EXAMINED<br>20 / 20</div>
+    </section>
+
+    <section class="panel frames" aria-label="Frame fitting">
+      <h3>While you wait: fit Basil</h3>
+      <p>Basil the beetle is next in the chair and cannot decide. Choose his frames — Dr Facet will write them on your prescription too, for reasons of her own.</p>
+      <svg class="basil" id="basilSvg" viewBox="0 0 400 300" role="img" aria-label="Basil the beetle trying on spectacles" style="--lens:rgba(160,210,225,.28)">
+        <path d="M150 62 Q120 14 84 10 M250 62 Q280 14 316 10" fill="none" stroke="#173d33" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="82" cy="10" r="10" fill="#eda93c"/><circle cx="318" cy="10" r="10" fill="#eda93c"/>
+        <ellipse cx="200" cy="172" rx="128" ry="112" fill="#1d5c4a"/>
+        <ellipse cx="200" cy="172" rx="128" ry="112" fill="none" stroke="#123c30" stroke-width="6"/>
+        <path d="M200 62 L200 282" stroke="#123c30" stroke-width="5" opacity=".55"/>
+        <circle cx="140" cy="150" r="34" fill="#fff"/><circle cx="260" cy="150" r="34" fill="#fff"/>
+        <circle cx="148" cy="156" r="15" fill="#17201e"/><circle cx="252" cy="156" r="15" fill="#17201e"/>
+        <circle cx="153" cy="150" r="5" fill="#fff"/><circle cx="257" cy="150" r="5" fill="#fff"/>
+        <circle cx="104" cy="212" r="17" fill="#e8876f" opacity=".65"/><circle cx="296" cy="212" r="17" fill="#e8876f" opacity=".65"/>
+        <path d="M162 226 Q200 252 238 226" fill="none" stroke="#f4ecd9" stroke-width="8" stroke-linecap="round"/>
+        <g id="frameLayer"></g>
+      </svg>
+      <div class="frame-btns" id="frameBtns">
+        <button class="chip" type="button" data-frame="round" aria-pressed="true">Round brass</button>
+        <button class="chip" type="button" data-frame="square" aria-pressed="false">Square tortoise</button>
+        <button class="chip" type="button" data-frame="stars" aria-pressed="false">Star shades</button>
+        <button class="chip" type="button" data-frame="monocle" aria-pressed="false">The monocle</button>
+        <button class="chip" type="button" data-frame="none" aria-pressed="false">Au naturel</button>
+      </div>
+      <div class="tints" id="tints">
+        <span>Lens tint</span>
+        <button class="tint" type="button" data-tint="rgba(160,210,225,.28)" data-name="clear blue" style="background:#a0d2e1" aria-label="Clear blue tint" aria-pressed="true"></button>
+        <button class="tint" type="button" data-tint="rgba(237,169,60,.45)" data-name="amber" style="background:#eda93c" aria-label="Amber tint" aria-pressed="false"></button>
+        <button class="tint" type="button" data-tint="rgba(217,79,61,.42)" data-name="rose" style="background:#d94f3d" aria-label="Rose tint" aria-pressed="false"></button>
+        <button class="tint" type="button" data-tint="rgba(127,208,138,.42)" data-name="pond green" style="background:#7fd08a" aria-label="Pond green tint" aria-pressed="false"></button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span><b>BUGAPP-020</b> · The twentieth of a thousand bug apps.</span>
+    <span>Better one… or two? Bugs are free !!!</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var BUGS = [
+    {id:"ladybird",   name:"Ladybird"},
+    {id:"bee",        name:"Honeybee"},
+    {id:"ant",        name:"Ant"},
+    {id:"butterfly",  name:"Butterfly"},
+    {id:"beetle",     name:"Stag beetle"},
+    {id:"grasshopper",name:"Grasshopper"}
+  ];
+  var ROWS = [
+    {label:"20/200", size:60, points:10},
+    {label:"20/100", size:50, points:20},
+    {label:"20/70",  size:42, points:30},
+    {label:"20/50",  size:35, points:45},
+    {label:"20/40",  size:29, points:60},
+    {label:"20/30",  size:24, points:80},
+    {label:"20/20",  size:19, points:110},
+    {label:"20/10",  size:14, points:160}
+  ];
+  var VERDICTS = [
+    {vision:"20/200", diag:"Legally a mole. A charming mole, but a mole.", lens:"Jam-jar bottoms, both sides, immediately"},
+    {vision:"20/100", diag:"Severe hedgerow myopia. The fence is not a friend.", lens:"Strong lenses; mind the gateposts"},
+    {vision:"20/70",  diag:"Moderate blur. Bees and wasps currently interchangeable.", lens:"Proper spectacles, worn at all times outdoors"},
+    {vision:"20/50",  diag:"Mild myopia with excellent confidence.", lens:"Light prescription; confidence to be moderated"},
+    {vision:"20/40",  diag:"Nearly there. The small print is merely shy.", lens:"A gentle nudge of a lens"},
+    {vision:"20/30",  diag:"Sharp. Only the tiniest print keeps secrets from you.", lens:"Reading glasses for menus and manifestos"},
+    {vision:"20/20",  diag:"Perfect human vision. Dr Facet is politely unimpressed.", lens:"None needed. Show-off."},
+    {vision:"20/20",  diag:"Perfect human vision, one line from glory.", lens:"None needed. The last line was showing off."},
+    {vision:"20/10",  diag:"Better than perfect. Somewhere, a hawk just nodded.", lens:"None. Consider a career spotting aphids."}
+  ];
+  var PRAISE = [
+    "Correct. The mole theory is withdrawn.",
+    "Yes. My 30,000 eyes concur.",
+    "Splendid. Smaller, then. Naturally.",
+    "Correct — and no leaning in. I checked. From behind.",
+    "Mmm. Sharper than Basil, and he has compound eyes.",
+    "Correct. The chart is beginning to respect you.",
+    "That was the famous line. Twenty-twenty. One more, for glory?",
+    "Impossible. And yet. I shall write to the hawk society."
+  ];
+  var SCOLD = [
+    "No. That squint is spent. Look again — slowly.",
+    "Incorrect. Somewhere a ladybird just took offence.",
+    "No no. Better one… or two? Choose again.",
+    "That is not the bug above the pointer. The pointer is very clear about this."
+  ];
+
+  var chartEl = document.getElementById("chart");
+  var optionsEl = document.getElementById("options");
+  var sayEl = document.getElementById("doctorSay");
+  var feedbackEl = document.getElementById("feedback");
+  var boardEl = document.getElementById("chartBoard");
+
+  var state = null;
+  var audioCtx = null;
+
+  function bugSvg(id, size){
+    var s = size ? ' width="'+size+'" height="'+size+'"' : '';
+    return '<svg'+s+' aria-hidden="true"><use href="#bug-'+id+'"></use></svg>';
+  }
+  function rand(n){ return Math.floor(Math.random()*n); }
+  function tone(freq, dur, type, delay){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay||0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type||"sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+dur+0.05);
+    }catch(e){ /* silence is also a diagnosis */ }
+  }
+
+  function newGame(){
+    state = { row:0, squints:3, score:0, over:false, wrongPicks:{}, lines:[] };
+    for(var i=0;i<ROWS.length;i++){
+      var seq = [], last = -1;
+      for(var j=0;j<5;j++){
+        var pick;
+        do { pick = rand(BUGS.length); } while(pick === last);
+        seq.push(pick); last = pick;
+      }
+      state.lines.push({ seq:seq, target:rand(5) });
+    }
+    document.getElementById("stamp").classList.remove("on");
+    setRx("Awaiting examination…","—","—");
+    say("Chin on the rest, please. Top line first — even a mole could read that one. Probably.");
+    setFeedback("", "");
+    render();
+  }
+
+  function say(text){ sayEl.textContent = text; }
+  function setFeedback(text, cls){
+    feedbackEl.textContent = text;
+    feedbackEl.className = "feedback" + (cls ? " "+cls : "");
+  }
+  function setRx(vision, diag, lens){
+    document.getElementById("rxVision").textContent = vision;
+    document.getElementById("rxDiagnosis").textContent = diag;
+    document.getElementById("rxLenses").textContent = lens;
+  }
+
+  function render(){
+    // chart
+    var html = "";
+    for(var i=0;i<ROWS.length;i++){
+      var cls = state.over ? (i < state.row ? "past" : "future")
+              : i < state.row ? "past" : i === state.row ? "current" : "future";
+      html += '<div class="row '+cls+'"><span class="lab">'+ROWS[i].label+'</span><span class="bugs">';
+      for(var j=0;j<5;j++){
+        var isTarget = !state.over && i === state.row && j === state.lines[i].target;
+        html += '<span class="cell'+(isTarget?" target":"")+'">'+bugSvg(BUGS[state.lines[i].seq[j]].id, ROWS[i].size)+'</span>';
+      }
+      html += '</span><span class="tick">'+(i < state.row ? "✓" : "")+'</span></div>';
+    }
+    chartEl.innerHTML = html;
+
+    // stats
+    document.getElementById("statLine").textContent = state.over ? "—" : ROWS[state.row].label;
+    document.getElementById("statSquints").textContent =
+      "●●●".slice(0, state.squints) + "○○○".slice(0, 3 - state.squints);
+    document.getElementById("statScore").textContent = state.score;
+    document.getElementById("progressBar").style.width = (state.row / ROWS.length * 100) + "%";
+
+    // options
+    var ohtml = "";
+    for(var k=0;k<BUGS.length;k++){
+      var dis = state.over || state.wrongPicks[k];
+      ohtml += '<button type="button" class="opt'+(state.wrongPicks[k]?" wrong":"")+'" data-bug="'+k+'"'+(dis?" disabled":"")+'>'
+             + bugSvg(BUGS[k].id) + '<span>'+BUGS[k].name+'</span></button>';
+    }
+    optionsEl.innerHTML = ohtml;
+    var btns = optionsEl.querySelectorAll(".opt");
+    for(var b=0;b<btns.length;b++){
+      btns[b].addEventListener("click", onPick);
+    }
+
+    if(!state.over){
+      document.getElementById("question").textContent = "Which bug is above the pointer?";
+      document.getElementById("questionSub").textContent =
+        "Line " + (state.row+1) + " of 8 · " + ROWS[state.row].label + " · worth " + ROWS[state.row].points + " points.";
+    }
+  }
+
+  function onPick(ev){
+    if(state.over) return;
+    var pick = parseInt(ev.currentTarget.getAttribute("data-bug"), 10);
+    var answer = state.lines[state.row].seq[state.lines[state.row].target];
+
+    if(pick === answer){
+      state.score += ROWS[state.row].points;
+      var clearedRow = state.row;
+      state.row += 1;
+      state.wrongPicks = {};
+      tone(880, .18, "sine"); tone(1318, .22, "sine", .09);
+      if(state.row >= ROWS.length){
+        finish(true);
+      } else {
+        say(PRAISE[clearedRow]);
+        setFeedback("✓ " + BUGS[answer].name + " — line " + ROWS[clearedRow].label + " cleared. Next line is smaller…", "good");
+        render();
+      }
+    } else {
+      state.wrongPicks[pick] = true;
+      state.squints -= 1;
+      tone(196, .25, "triangle");
+      boardEl.classList.remove("shake"); void boardEl.offsetWidth; boardEl.classList.add("shake");
+      if(state.squints <= 0){
+        finish(false);
+      } else {
+        say(SCOLD[rand(SCOLD.length)]);
+        setFeedback("✗ Not the " + BUGS[pick].name.toLowerCase() + ". " + state.squints + (state.squints===1?" squint":" squints") + " left on this line.", "bad");
+        render();
+      }
+    }
+  }
+
+  function finish(completedAll){
+    state.over = true;
+    var cleared = state.row; // rows fully cleared
+    var v = VERDICTS[cleared];
+    setRx(v.vision, v.diag, v.lens);
+    document.getElementById("stamp").classList.add("on");
+    document.getElementById("question").textContent = "Examination complete.";
+    document.getElementById("questionSub").textContent =
+      "Final score " + state.score + " · " + cleared + " of 8 lines read · vision " + v.vision + ".";
+    if(completedAll){
+      say("Twenty-ten. I have 30,000 eyes and I am still jealous. Your prescription is written — the fee, as ever, is nothing.");
+      setFeedback("★ Every line read. Hawk-grade eyesight.", "good");
+      tone(659,.2,"sine"); tone(880,.2,"sine",.14); tone(1175,.34,"sine",.28);
+    } else if(cleared >= 7){
+      say("Twenty-twenty, and the last line was pure vanity on my part. Prescription written. Basil, you're next.");
+      setFeedback("✓ Perfect vision achieved — the bonus line was just showing off.", "good");
+      tone(659,.2,"sine"); tone(880,.3,"sine",.14);
+    } else {
+      say("And we stop there, before the chart wins. Your prescription is written below. The frames, I am told, are very flattering.");
+      setFeedback("Out of squints on the " + ROWS[state.row].label + " line. Vision recorded as " + v.vision + ".", "bad");
+      tone(392,.25,"triangle"); tone(311,.35,"triangle",.16);
+    }
+    render();
+    // keep the end-state question text (render only sets it when not over)
+    document.getElementById("progressBar").style.width = (cleared / ROWS.length * 100) + "%";
+  }
+
+  document.getElementById("newChartBtn").addEventListener("click", function(){
+    tone(523,.12,"sine");
+    newGame();
+  });
+
+  var coverBtn = document.getElementById("coverBtn");
+  coverBtn.addEventListener("click", function(){
+    var on = coverBtn.getAttribute("aria-pressed") === "true";
+    coverBtn.setAttribute("aria-pressed", String(!on));
+    coverBtn.textContent = !on ? "Uncover eye" : "Cover one eye";
+    document.body.style.filter = !on ? "brightness(.82) saturate(.85)" : "";
+    say(!on
+      ? "Left eye covered. Everything slightly dimmer — that is the authentic consulting-room experience."
+      : "Both eyes open. The full, glorious hedgerow returns.");
+  });
+
+  /* ---------- Basil's frames ---------- */
+  var FRAMES = {
+    round:   {label:"Round brass", html:
+      '<g fill="var(--lens)" stroke="#c97e1d" stroke-width="10"><circle cx="140" cy="150" r="54"/><circle cx="260" cy="150" r="54"/></g>'
+      +'<path d="M194 140 Q200 128 206 140 M86 142 L74 132 M314 142 L326 132" fill="none" stroke="#c97e1d" stroke-width="9" stroke-linecap="round"/>'},
+    square:  {label:"Square tortoise", html:
+      '<g fill="var(--lens)" stroke="#5b3a1e" stroke-width="11"><rect x="84" y="98" width="112" height="104" rx="20"/><rect x="204" y="98" width="112" height="104" rx="20"/></g>'
+      +'<path d="M196 128 L204 128 M84 122 L72 112 M316 122 L328 112" fill="none" stroke="#5b3a1e" stroke-width="10" stroke-linecap="round"/>'},
+    stars:   {label:"Star shades", html:
+      '<g fill="#eda93c" stroke="#c97e1d" stroke-width="6" stroke-linejoin="round">'
+      +'<polygon transform="translate(140 150)" points="0,-58 14,-19 55,-18 21,7 34,47 0,23 -34,47 -21,7 -55,-18 -14,-19"/>'
+      +'<polygon transform="translate(260 150)" points="0,-58 14,-19 55,-18 21,7 34,47 0,23 -34,47 -21,7 -55,-18 -14,-19"/></g>'
+      +'<path d="M192 142 Q200 132 208 142" fill="none" stroke="#c97e1d" stroke-width="8" stroke-linecap="round"/>'},
+    monocle: {label:"The monocle", html:
+      '<circle cx="260" cy="150" r="56" fill="var(--lens)" stroke="#c97e1d" stroke-width="9"/>'
+      +'<path d="M292 196 Q316 250 288 292" fill="none" stroke="#eda93c" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>'},
+    none:    {label:"Au naturel", html:""}
+  };
+  var frameLayer = document.getElementById("frameLayer");
+  var basilSvg = document.getElementById("basilSvg");
+  var chosenFrame = "round", chosenTint = "clear blue";
+  var BASIL_SAYS = {
+    round:"Basil approves of the round brass. Very professorial. He has read one book and mentions it often.",
+    square:"Square tortoise. Basil looks like he owns a tiny accountancy firm. He does not. Yet.",
+    stars:"Star shades. Basil is now legally a celebrity in three hedgerows.",
+    monocle:"The monocle. Basil just said 'indeed' in a voice he did not previously have.",
+    none:"Au naturel. Basil blinks bravely at the world, exactly as nature issued him."
+  };
+  function applyFrames(){
+    frameLayer.innerHTML = FRAMES[chosenFrame].html;
+    document.getElementById("rxFrames").textContent =
+      chosenFrame === "none" ? "None — au naturel, like Basil"
+                             : FRAMES[chosenFrame].label + ", " + chosenTint + " tint (as modelled by Basil)";
+  }
+  document.getElementById("frameBtns").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-frame]");
+    if(!btn) return;
+    chosenFrame = btn.getAttribute("data-frame");
+    var chips = this.querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++) chips[i].setAttribute("aria-pressed", String(chips[i]===btn));
+    applyFrames();
+    say(BASIL_SAYS[chosenFrame]);
+    tone(740,.12,"sine");
+  });
+  document.getElementById("tints").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-tint]");
+    if(!btn) return;
+    chosenTint = btn.getAttribute("data-name");
+    basilSvg.style.setProperty("--lens", btn.getAttribute("data-tint"));
+    var tints = this.querySelectorAll(".tint");
+    for(var i=0;i<tints.length;i++) tints[i].setAttribute("aria-pressed", String(tints[i]===btn));
+    applyFrames();
+  });
+
+  applyFrames();
+  newGame();
+})();
+</script>
+</body>
+</html>

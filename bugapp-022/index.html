@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-022 · Two Little Ducks — The Bug Bingo Hall</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --felt: #14532d;
+        --felt-deep: #0c3a20;
+        --felt-panel: #175c34;
+        --felt-line: rgba(255, 236, 190, 0.22);
+        --gold: #f2c14e;
+        --gold-deep: #c98f1b;
+        --cream: #fff6df;
+        --ink: #20301f;
+        --paper: #fffaf0;
+        --paper-line: #d9c9a3;
+        --blank: #f3e7c8;
+        --text: #fdf6e0;
+        --text-dim: #cfe3c9;
+        --ball: #fdf6e0;
+        --ball-ink: #274029;
+        --dab: #d93636;
+        --shadow: rgba(0, 0, 0, 0.35);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --felt: #0a2e1a;
+          --felt-deep: #061f11;
+          --felt-panel: #0e3a21;
+          --felt-line: rgba(255, 236, 190, 0.16);
+          --paper: #f7ecd2;
+          --blank: #e8d9b4;
+          --text: #f7ecd2;
+          --text-dim: #a9c4a4;
+          --shadow: rgba(0, 0, 0, 0.55);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; background: var(--felt-deep); }
+      body {
+        margin: 0;
+        font-family: "Archivo", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(120% 480px at 50% -120px, rgba(242, 193, 78, 0.16), transparent 70%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 4px),
+          linear-gradient(180deg, var(--felt) 0%, var(--felt-deep) 900px, var(--felt-deep) 100%);
+        min-height: 100vh;
+        overflow-x: clip;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- Hall sign ---------- */
+      .sign { text-align: center; padding: 10px 8px 4px; position: relative; }
+      .sign .appno {
+        font-weight: 700; letter-spacing: 0.32em; font-size: 0.78rem;
+        color: var(--gold); text-transform: uppercase;
+      }
+      .sign h1 {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800; line-height: 0.98; margin: 6px 0 4px;
+        font-size: clamp(2.4rem, 7.5vw, 4.4rem);
+        color: var(--cream);
+        text-shadow: 0 3px 0 rgba(0,0,0,0.25);
+      }
+      .sign h1 .num { color: var(--gold); }
+      .sign .sub { color: var(--text-dim); font-size: clamp(0.95rem, 2.6vw, 1.08rem); margin: 0; }
+      .sign .motto { margin-top: 8px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+      .ducks { display: flex; justify-content: center; gap: clamp(18px, 8vw, 90px); margin-top: 2px; }
+      .duck { width: clamp(74px, 18vw, 118px); height: auto; filter: drop-shadow(0 6px 8px var(--shadow)); }
+      .duck.flip { transform: scaleX(-1); }
+      body.duck-party .duck { animation: duckDance 0.45s ease-in-out infinite alternate; }
+      body.duck-party .duck.flip { animation-name: duckDanceFlip; }
+      @keyframes duckDance { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-14px) rotate(6deg); } }
+      @keyframes duckDanceFlip { from { transform: scaleX(-1) translateY(0) rotate(-5deg); } to { transform: scaleX(-1) translateY(-14px) rotate(6deg); } }
+
+      /* ---------- Layout ---------- */
+      .hall {
+        display: grid; gap: 18px; margin-top: 18px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "stage" "tickets" "board";
+      }
+      @media (min-width: 900px) {
+        .hall {
+          grid-template-columns: 400px minmax(0, 1fr);
+          grid-template-areas: "stage tickets" "board tickets";
+          align-items: start;
+        }
+      }
+      .panel {
+        background: var(--felt-panel);
+        border: 1px solid var(--felt-line);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 14px 30px var(--shadow);
+        min-width: 0;
+      }
+      .stage { grid-area: stage; text-align: center; }
+      .tickets-panel { grid-area: tickets; }
+      .board-panel { grid-area: board; }
+      .panel h2 {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+        margin: 0 0 12px; font-size: 1.25rem; color: var(--cream);
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      }
+      .panel h2 .hint { font-family: "Archivo", sans-serif; font-size: 0.82rem; font-weight: 500; color: var(--text-dim); }
+
+      /* ---------- Caller stage ---------- */
+      .caller-name { color: var(--text-dim); font-size: 0.92rem; margin: 0 0 10px; }
+      .caller-name strong { color: var(--cream); }
+      .big-ball-zone { display: flex; justify-content: center; padding: 6px 0 2px; min-height: 168px; align-items: center; }
+      .big-ball {
+        width: 156px; height: 156px; border-radius: 50%;
+        background:
+          radial-gradient(circle at 32% 28%, #ffffff 0%, var(--ball) 42%, #e7d9b8 78%, #cbb586 100%);
+        color: var(--ball-ink);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 16px 28px var(--shadow), inset 0 -10px 18px rgba(120, 90, 20, 0.25);
+        border: 3px solid rgba(255,255,255,0.65);
+        position: relative;
+      }
+      .big-ball .ring {
+        position: absolute; inset: 14px; border-radius: 50%;
+        border: 2.5px solid var(--gold-deep); opacity: 0.75; pointer-events: none;
+      }
+      .big-ball .n {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: 4.4rem; line-height: 1; font-variant-numeric: tabular-nums;
+      }
+      .big-ball.waiting .n { font-size: 2.6rem; color: #8a7a52; }
+      .big-ball.golden {
+        background: radial-gradient(circle at 32% 28%, #fff7d6 0%, #ffd968 45%, #eda91f 80%, #c98f1b 100%);
+        border-color: #fff3c4;
+      }
+      .big-ball.roll { animation: rollIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+      @keyframes rollIn {
+        0% { transform: translateX(-130px) rotate(-220deg) scale(0.7); opacity: 0; }
+        60% { opacity: 1; }
+        100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+      }
+      .call-text {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+        font-size: clamp(1.35rem, 5vw, 1.7rem); line-height: 1.15;
+        color: var(--cream); margin: 12px 4px 2px; min-height: 2.4em;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .call-quip { color: var(--gold); font-style: italic; margin: 0 4px 4px; min-height: 1.4em; font-size: 1rem; }
+      .tray { display: flex; gap: 8px; justify-content: center; align-items: center; min-height: 44px; margin: 8px 0 2px; flex-wrap: wrap; }
+      .tray .tray-label { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); width: 100%; }
+      .mini-ball {
+        width: 40px; height: 40px; border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffffff, var(--ball) 55%, #d9c69a);
+        color: var(--ball-ink); font-weight: 800; font-size: 1rem;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 8px var(--shadow); font-variant-numeric: tabular-nums;
+      }
+      .mini-ball.golden { background: radial-gradient(circle at 34% 30%, #fff7d6, #ffd968 55%, #d99a16); }
+      .mini-ball.latest { outline: 2.5px solid var(--gold); outline-offset: 2px; }
+      .tray-empty { color: var(--text-dim); font-size: 0.92rem; }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+      button {
+        font-family: inherit; cursor: pointer; border-radius: 999px;
+        border: 1px solid transparent; font-weight: 700;
+      }
+      button:focus-visible, select:focus-visible, .cell:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .btn-call {
+        background: linear-gradient(180deg, #ffd968, var(--gold-deep));
+        color: #3a2a05; font-size: 1.12rem; padding: 14px 30px; min-height: 52px;
+        box-shadow: 0 8px 18px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.7);
+        font-family: "Bricolage Grotesque", sans-serif; letter-spacing: 0.01em;
+      }
+      .btn-call:active { transform: translateY(1px); }
+      .btn-call:disabled { opacity: 0.45; cursor: default; transform: none; }
+      .btn-ghost {
+        background: rgba(255, 246, 223, 0.08); color: var(--cream);
+        border-color: var(--felt-line); padding: 10px 18px; font-size: 0.95rem; min-height: 44px;
+      }
+      .btn-ghost[aria-pressed="true"] { background: var(--gold); color: #3a2a05; border-color: var(--gold); }
+      .settings {
+        display: flex; flex-wrap: wrap; gap: 14px 20px; justify-content: center;
+        margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--felt-line);
+        font-size: 0.92rem; color: var(--text-dim);
+      }
+      .settings label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+      .settings select {
+        font-family: inherit; font-weight: 600; border-radius: 10px; padding: 8px 10px;
+        background: var(--felt-deep); color: var(--cream); border: 1px solid var(--felt-line);
+        min-height: 40px;
+      }
+      .dab-swatches { display: inline-flex; gap: 8px; align-items: center; }
+      .swatch {
+        width: 36px; height: 36px; border-radius: 50%; padding: 0;
+        border: 3px solid rgba(255,255,255,0.35);
+      }
+      .swatch[aria-pressed="true"] { border-color: var(--cream); box-shadow: 0 0 0 2px var(--gold); }
+      .stats {
+        display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;
+      }
+      .stat {
+        background: rgba(0,0,0,0.22); border: 1px solid var(--felt-line);
+        border-radius: 12px; padding: 8px 14px; min-width: 96px;
+      }
+      .stat .v { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--cream); line-height: 1.1; }
+      .stat .k { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+      .tension { margin: 12px 4px 0; color: var(--gold); font-weight: 600; min-height: 1.4em; }
+
+      /* ---------- Tickets ---------- */
+      .ticket {
+        background: var(--paper); color: var(--ink); border-radius: 14px;
+        padding: 12px 12px 14px; margin-bottom: 16px;
+        box-shadow: 0 10px 22px var(--shadow);
+        border: 1px solid var(--paper-line);
+      }
+      .ticket:last-child { margin-bottom: 0; }
+      .ticket-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin-bottom: 10px; flex-wrap: wrap;
+      }
+      .ticket-head .tname { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.05rem; }
+      .ticket-head .tname .duckmark { color: var(--gold-deep); }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        border: 1.5px solid var(--paper-line); color: #8a7a52;
+        padding: 4px 10px; border-radius: 999px; background: #fffdf6;
+      }
+      .chip.won { background: var(--gold); border-color: var(--gold-deep); color: #3a2a05; }
+      .chip.house-won { background: #b91c1c; border-color: #7f1d1d; color: #fff; }
+      .grid {
+        display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px;
+      }
+      .cell {
+        aspect-ratio: 1 / 1.08; border-radius: 9px; position: relative;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+        font-size: clamp(0.95rem, 4.4vw, 1.45rem); font-variant-numeric: tabular-nums;
+        background: #fffdf6; border: 1.5px solid var(--paper-line); color: var(--ink);
+        padding: 0; min-height: 36px;
+      }
+      @media (min-width: 900px) { .cell { font-size: 1.5rem; } }
+      .cell.blank {
+        background:
+          repeating-linear-gradient(45deg, var(--blank) 0 6px, #eeddaf 6px 12px);
+        border-color: var(--paper-line);
+      }
+      .cell.blank::after { content: "·"; color: #c3ab72; font-size: 1.2rem; }
+      .cell.called { border-color: var(--gold-deep); box-shadow: inset 0 0 0 2px rgba(242,193,78,0.55); }
+      .cell .dab {
+        position: absolute; inset: 7%; border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, color-mix(in srgb, var(--dab) 62%, white), var(--dab) 62%, color-mix(in srgb, var(--dab) 78%, black));
+        opacity: 0.88; transform: scale(0); pointer-events: none;
+      }
+      .cell.dabbed .dab { animation: dabPop 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+      .cell.dabbed .num-label { position: relative; z-index: 1; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+      @keyframes dabPop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0deg); } }
+      .cell.shake { animation: shake 0.32s ease-in-out; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+      .cell.duck-cell { background: #fff3c4; border-color: var(--gold-deep); }
+      .ticket-note { margin: 10px 2px 0; font-size: 0.9rem; color: #6b5d3a; min-height: 1.3em; }
+      .ticket-note strong { color: #8a5a00; }
+
+      /* ---------- Call board ---------- */
+      .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+      .bnum {
+        aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: clamp(0.78rem, 3vw, 0.98rem); font-variant-numeric: tabular-nums;
+        background: rgba(0,0,0,0.24); color: rgba(253,246,224,0.42);
+        border: 1px solid rgba(255,236,190,0.10);
+      }
+      .bnum.drawn { background: var(--ball); color: var(--ball-ink); border-color: transparent; }
+      .bnum.latest { outline: 2.5px solid var(--gold); outline-offset: 1px; }
+      .bnum.duck-num { border: 2px dashed var(--gold); color: var(--gold); }
+      .bnum.duck-num.drawn { background: radial-gradient(circle at 34% 30%, #fff7d6, #ffd968 60%, #d99a16); color: #3a2a05; border-style: solid; }
+
+      /* ---------- Banner & confetti ---------- */
+      .banner {
+        position: fixed; left: 50%; top: 16%; transform: translate(-50%, 0);
+        background: linear-gradient(180deg, #fff8e1, #ffe9a8);
+        color: #3a2a05; border: 3px solid var(--gold-deep); border-radius: 20px;
+        padding: 20px 30px; text-align: center; z-index: 60; max-width: min(92vw, 520px);
+        box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+        display: none;
+      }
+      .banner.show {
+        display: block;
+        animation: bannerIn 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+      }
+      @keyframes bannerIn {
+        from { opacity: 0; transform: translate(-50%, -18px) scale(0.92); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
+      .banner .b-title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.05; }
+      .banner .b-sub { margin-top: 6px; font-weight: 600; color: #6b4e08; }
+      .banner button { margin-top: 14px; background: var(--felt); color: var(--cream); padding: 12px 26px; font-size: 1rem; min-height: 48px; }
+      .confetti-ball {
+        position: fixed; top: -46px; border-radius: 50%; z-index: 55; pointer-events: none;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; color: #3a2a05; box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+        animation: fall linear forwards;
+      }
+      @keyframes fall {
+        to { transform: translateY(112vh) rotate(560deg); }
+      }
+      footer { text-align: center; color: var(--text-dim); font-size: 0.9rem; margin-top: 26px; line-height: 1.6; }
+      footer .motto { color: var(--gold); font-weight: 700; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @media (prefers-reduced-motion: reduce) {
+        .big-ball.roll, .cell.dabbed .dab, .cell.shake,
+        body.duck-party .duck, body.duck-party .duck.flip { animation: none; }
+        .cell.dabbed .dab { transform: scale(1); }
+        .banner { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="sign">
+        <div class="appno">Bugapp-022</div>
+        <h1>Two Little Ducks, <span class="num">22</span></h1>
+        <p class="sub">The Bug Bingo Hall — ninety balls, one golden pair of ducks, and a caller who has seen things.</p>
+        <div class="ducks" aria-hidden="true">
+          <svg class="duck" viewBox="0 0 120 100" role="img" aria-label="">
+            <ellipse cx="58" cy="68" rx="42" ry="26" fill="#ffd968"/>
+            <ellipse cx="52" cy="66" rx="26" ry="16" fill="#f2c14e"/>
+            <path d="M18 60 Q4 46 10 34 Q24 44 30 56 Z" fill="#f2c14e"/>
+            <circle cx="92" cy="38" r="20" fill="#ffd968"/>
+            <path d="M108 36 Q126 38 124 46 Q112 52 104 47 Z" fill="#f08c1e"/>
+            <circle cx="97" cy="33" r="3.4" fill="#20301f"/>
+            <circle cx="98.2" cy="31.8" r="1.2" fill="#fff"/>
+            <circle cx="86" cy="44" r="5" fill="#ffb3a0" opacity="0.75"/>
+            <path d="M44 92 h16 M44 92 l-4 6 M60 92 l4 6" stroke="#f08c1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M74 92 h16 M74 92 l-4 6 M90 92 l4 6" stroke="#f08c1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </svg>
+          <svg class="duck flip" viewBox="0 0 120 100" role="img" aria-label="">
+            <ellipse cx="58" cy="68" rx="42" ry="26" fill="#ffe08a"/>
+            <ellipse cx="52" cy="66" rx="26" ry="16" fill="#ffd968"/>
+            <path d="M18 60 Q4 46 10 34 Q24 44 30 56 Z" fill="#ffd968"/>
+            <circle cx="92" cy="38" r="20" fill="#ffe08a"/>
+            <path d="M108 36 Q126 38 124 46 Q112 52 104 47 Z" fill="#f08c1e"/>
+            <circle cx="97" cy="33" r="3.4" fill="#20301f"/>
+            <circle cx="98.2" cy="31.8" r="1.2" fill="#fff"/>
+            <circle cx="86" cy="44" r="5" fill="#ffb3a0" opacity="0.75"/>
+            <path d="M80 18 q4 -10 12 -12 q-2 8 -8 12 Z" fill="#f2c14e"/>
+            <path d="M44 92 h16 M44 92 l-4 6 M60 92 l4 6" stroke="#f08c1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M74 92 h16 M74 92 l-4 6 M90 92 l4 6" stroke="#f08c1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <p class="motto">Bugs are free !!! &nbsp;·&nbsp; Ducks are honorary bugs. It is known.</p>
+      </header>
+
+      <main class="hall">
+        <section class="panel stage" aria-label="The caller">
+          <p class="caller-name">Your caller tonight: <strong>Mavis the Moth</strong>, drawn to the spotlight since 1974.</p>
+          <div class="big-ball-zone">
+            <div class="big-ball waiting" id="bigBall">
+              <span class="ring"></span>
+              <span class="n" id="bigBallNum">?</span>
+            </div>
+          </div>
+          <p class="call-text" id="callText">Eyes down, wings folded. Dabbers at the ready…</p>
+          <p class="call-quip" id="callQuip">First prize: a jam jar of moonlight. Full house: the Hedgerow Crown.</p>
+          <div class="tray" id="tray">
+            <span class="tray-label">Last balls out</span>
+            <span class="tray-empty">None yet — the machine is warming up.</span>
+          </div>
+          <div class="controls">
+            <button class="btn-call" id="callBtn" type="button">Call the next ball</button>
+            <button class="btn-ghost" id="autoBtn" type="button" aria-pressed="false">Auto-call</button>
+            <button class="btn-ghost" id="newBtn" type="button">New game</button>
+          </div>
+          <div class="stats" aria-label="Game progress">
+            <div class="stat"><div class="v" id="statCalled">0</div><div class="k">Balls called</div></div>
+            <div class="stat"><div class="v" id="statLeft">90</div><div class="k">Still in</div></div>
+            <div class="stat"><div class="v" id="statDabbed">0</div><div class="k">Dabbed</div></div>
+          </div>
+          <p class="tension" id="tension"></p>
+          <div class="settings">
+            <label>Tickets
+              <select id="ticketCount" aria-label="Number of tickets">
+                <option value="1">1 ticket</option>
+                <option value="2" selected>2 tickets</option>
+                <option value="3">3 tickets</option>
+                <option value="4">4 tickets</option>
+              </select>
+            </label>
+            <label>Auto-call pace
+              <select id="pace" aria-label="Auto-call pace">
+                <option value="3400">Leisurely</option>
+                <option value="2300" selected>Hall standard</option>
+                <option value="1300">Brisk</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="autoDab" /> Auto-dab for me</label>
+            <label><input type="checkbox" id="soundOn" checked /> Sound</label>
+            <span class="dab-swatches" role="group" aria-label="Dabber colour">
+              <span>Dabber</span>
+              <button class="swatch" type="button" data-dab="#d93636" style="background:#d93636" aria-pressed="true" aria-label="Red dabber"></button>
+              <button class="swatch" type="button" data-dab="#2563eb" style="background:#2563eb" aria-pressed="false" aria-label="Blue dabber"></button>
+              <button class="swatch" type="button" data-dab="#7c3aed" style="background:#7c3aed" aria-pressed="false" aria-label="Purple dabber"></button>
+              <button class="swatch" type="button" data-dab="#db2777" style="background:#db2777" aria-pressed="false" aria-label="Pink dabber"></button>
+            </span>
+          </div>
+        </section>
+
+        <section class="panel tickets-panel" aria-label="Your tickets">
+          <h2>Your tickets <span class="hint">Tap a number to dab it once Mavis calls it. A line, then two lines, then the full house.</span></h2>
+          <div id="tickets"></div>
+        </section>
+
+        <section class="panel board-panel" aria-label="Call board">
+          <h2>The board <span class="hint">The dashed gold square is where the ducks live.</span></h2>
+          <div class="board" id="board"></div>
+        </section>
+      </main>
+
+      <footer>
+        <div>BUGAPP-022 of the thousand bug apps · House rules: no wing-flapping during calls, crumbs are legal tender.</div>
+        <div class="motto">Bugs are free !!!</div>
+      </footer>
+    </div>
+
+    <div class="banner" id="banner" role="alertdialog" aria-labelledby="bannerTitle" aria-describedby="bannerSub">
+      <div class="b-title" id="bannerTitle">HOUSE!</div>
+      <div class="b-sub" id="bannerSub">You win the Hedgerow Crown.</div>
+      <button type="button" id="bannerBtn">Splendid</button>
+    </div>
+    <p class="sr-only" aria-live="polite" id="liveRegion"></p>
+
+    <script>
+      "use strict";
+
+      /* ---- Mavis's calls: [nickname, quip] for every ball ---- */
+      var CALLS = {
+        1: ["Kelly's eye", "One-eyed Weevil Kelly sees all. Mostly."],
+        2: ["One little duck", "The understudy. The other duck is parking."],
+        3: ["Cup of tea", "Three sugars, said the ant. Obviously."],
+        4: ["Knock at the door", "The woodlouse is in. He is always in."],
+        5: ["Five bees alive", "Man alive, the hive is humming."],
+        6: ["Half a dozen", "Six legs, naturally. House standard."],
+        7: ["Lucky seven", "Count the ladybird's spots. Go on."],
+        8: ["Garden gate", "The snail will be through it by Thursday."],
+        9: ["Doctor's orders", "Dr Moth prescribes rest and less lamplight."],
+        10: ["Ten tiny toes", "The caterpillar waves with all of them."],
+        11: ["Legs eleven", "The centipede, showing off. He has more."],
+        12: ["One dozen", "A dozen dragonflies over the pond."],
+        13: ["Unlucky for some", "The spider disagrees, from her corner."],
+        14: ["The lawnmower", "Mind how you go, grasshoppers."],
+        15: ["Young and keen", "The mayfly, briefly. Very briefly."],
+        16: ["Sweet sixteen", "Honey. It was always honey."],
+        17: ["Dancing queen", "The bee does the waggle. Encore!"],
+        18: ["Coming of age", "The chrysalis opens. Mind the wings."],
+        19: ["Goodbye teens", "The nymph grows wings and leaves home."],
+        20: ["One score", "Twenty aphids on a single rose. Cosy."],
+        21: ["Key of the door", "The earwig keeps it under the mat."],
+        22: ["Two little ducks", "QUACK QUACK! The golden pair themselves!"],
+        23: ["Thee and me", "Two beetles and one crumb. Diplomacy."],
+        24: ["Two dozen", "Two dozen midges, dancing at dusk."],
+        25: ["Duck and dive", "The diving beetle takes the plunge."],
+        26: ["Pick and mix", "The ant buffet is now open."],
+        27: ["Gateway to heaven", "The moth sees the light. Again."],
+        28: ["Overweight", "The slug, after lunch. No judgement."],
+        29: ["Rise and shine", "Dawn chorus. The crickets have started."],
+        30: ["Dirty Gertie", "Gertie the grub, bless her."],
+        31: ["Get up and run", "The cockroach dash. Blink and miss it."],
+        32: ["Buckle my shoe", "The millipede despairs. So many shoes."],
+        33: ["All the threes", "Three little fleas, knees and all."],
+        34: ["Ask for more", "Oliver the aphid holds out his bowl."],
+        35: ["Jump and jive", "The grasshopper hop, in 4/4 time."],
+        36: ["Three dozen", "Three dozen ladybirds on one leaf."],
+        37: ["More than eleven", "The spider counted twice. Still more."],
+        38: ["Christmas cake", "The wasp has found the picnic."],
+        39: ["The thirty-nine steps", "The beetle climbs. Slowly. Heroically."],
+        40: ["Life begins", "The old oak beetle nods wisely."],
+        41: ["Time for fun", "Fireflies out. Lanterns lit."],
+        42: ["Winnie the Pooh", "Mind the bees, Pooh. Mind the bees."],
+        43: ["Down on your knees", "The praying mantis leads the service."],
+        44: ["Droopy drawers", "The caterpillar's trousers. Again."],
+        45: ["Halfway there", "Half the hive called, half to go."],
+        46: ["Up to tricks", "The flea circus is in town."],
+        47: ["Four and seven", "The spider counts her legs. Eight. Wait."],
+        48: ["Four dozen", "Four dozen ants, marching in step."],
+        49: ["Constable Cricket", "PC49 of the Hedgerow Constabulary."],
+        50: ["Half a century", "The old stag beetle takes a bow."],
+        51: ["Tweak of the thumb", "The ladybird gets a gentle nudge."],
+        52: ["Weeks in a year", "The cicada is counting. Patiently."],
+        53: ["Stuck in a tree", "The beetle in the bark. He lives there now."],
+        54: ["Clean the floor", "The woodlouse tidies. Someone must."],
+        55: ["All the fives", "The worms wriggle. Snakes send apologies."],
+        56: ["Was she worth it?", "The moth and the flame. Every time."],
+        57: ["Heinz varieties", "Fifty-seven spots between them."],
+        58: ["Make them wait", "The snail, always. Fashionably late."],
+        59: ["The Brighton line", "Next stop: the seaside. Mind the gulls."],
+        60: ["Five dozen", "Five dozen bees in the choir."],
+        61: ["Baker's bun", "The wasp has claimed the jam tart."],
+        62: ["Tickety-boo", "All is well in the hedgerow."],
+        63: ["Tickle me", "The feather-moth obliges."],
+        64: ["Almost retired", "The old earwig clocks off soon."],
+        65: ["Stop work", "Pension day at the hive."],
+        66: ["Clickety click", "The crickets click in harmony."],
+        67: ["Stairway to heaven", "The moth ascends. Mind the bulb."],
+        68: ["Pick a mate", "The fireflies are flashing."],
+        69: ["Either way up", "The woodlouse rolls. Either way works."],
+        70: ["Three score and ten", "The tortoise beetle approves."],
+        71: ["Bang on the drum", "The deathwatch beetle keeps time."],
+        72: ["Six dozen", "Six dozen midges. A midge convention."],
+        73: ["The Queen Bee", "Seventy-three — Her Majesty herself."],
+        74: ["Hit the floor", "The beetles dance. The floor survives."],
+        75: ["The hive is alive", "Seventy-five and buzzing."],
+        76: ["Trombones", "The crickets' orchestra tunes up."],
+        77: ["Sunset strip", "All the sevens, fireflies at dusk."],
+        78: ["Heaven's gate", "The moth ascends. Again."],
+        79: ["One more time", "The chorus demands an encore."],
+        80: ["Eight and blank", "Gandhi's breakfast, said the ant."],
+        81: ["Stop and run", "The cockroach, in two minds."],
+        82: ["Straight on through", "The ant trail never wavers."],
+        83: ["Time for tea", "The ants again. They brought cake."],
+        84: ["Seven dozen", "Seven dozen ladybirds. A red tide."],
+        85: ["Staying alive", "The cockroach, obviously."],
+        86: ["Between the sticks", "The grasshopper takes the penalty."],
+        87: ["Torquay in Devon", "The seaside bugs send a postcard."],
+        88: ["Two fat ladybirds", "Waddle waddle. Mind the spots."],
+        89: ["Nearly there", "The snail can see home from here."],
+        90: ["Top of the shop", "The whole hedgerow, in one number."]
+      };
+      var PRIZES = {
+        line: "a jam jar of moonlight",
+        two: "the Golden Crumb, lightly buttered",
+        house: "the Hedgerow Crown and a year's supply of crumbs"
+      };
+
+      /* ---- State ---- */
+      var tickets = [];       // [{rows: [[n|null x9] x3], dabbed: Set, wonLine, wonTwo, wonHouse}]
+      var drawn = [];         // in call order
+      var drawnSet = {};
+      var autoTimer = null;
+      var gameOver = false;
+      var duckPartyTimer = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---- Ticket generation (proper 90-ball rules) ---- */
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function makeTicket() {
+        var ranges = [[1,9],[10,19],[20,29],[30,39],[40,49],[50,59],[60,69],[70,79],[80,90]];
+        for (var attempt = 0; attempt < 2000; attempt++) {
+          // Column counts: at least 1 each, 15 total, max 3 each.
+          var counts = [1,1,1,1,1,1,1,1,1];
+          var extra = 6;
+          var order = shuffle([0,1,2,3,4,5,6,7,8]);
+          for (var k = 0; k < order.length && extra > 0; k++) {
+            var add = Math.min(extra, Math.random() < 0.45 ? 2 : 1);
+            counts[order[k]] += add;
+            extra -= add;
+          }
+          if (extra > 0) continue;
+          // Assign rows: each row exactly 5.
+          var rowLeft = [5, 5, 5];
+          var placement = []; // per column: array of rows
+          var ok = true;
+          var colOrder = shuffle([0,1,2,3,4,5,6,7,8]);
+          var byCol = {};
+          for (var c = 0; c < colOrder.length && ok; c++) {
+            var col = colOrder[c];
+            var need = counts[col];
+            var rowsAvail = shuffle([0,1,2]).sort(function (a, b) { return rowLeft[b] - rowLeft[a]; });
+            var chosen = [];
+            for (var r = 0; r < rowsAvail.length && chosen.length < need; r++) {
+              if (rowLeft[rowsAvail[r]] > 0) chosen.push(rowsAvail[r]);
+            }
+            if (chosen.length < need) { ok = false; break; }
+            chosen.forEach(function (row) { rowLeft[row]--; });
+            byCol[col] = chosen.sort();
+          }
+          if (!ok || rowLeft[0] !== 0 || rowLeft[1] !== 0 || rowLeft[2] !== 0) continue;
+          // Pick numbers, sorted within each column.
+          var rows = [[], [], []];
+          for (var col2 = 0; col2 < 9; col2++) {
+            var lo = ranges[col2][0], hi = ranges[col2][1];
+            var pool = [];
+            for (var n = lo; n <= hi; n++) pool.push(n);
+            shuffle(pool);
+            var picked = pool.slice(0, counts[col2]).sort(function (a, b) { return a - b; });
+            var colRows = byCol[col2];
+            for (var i2 = 0; i2 < 3; i2++) {
+              var idx = colRows.indexOf(i2);
+              rows[i2][col2] = idx >= 0 ? picked[idx] : null;
+            }
+          }
+          return rows;
+        }
+        return null; // practically unreachable
+      }
+
+      /* ---- Sound (WebAudio, only after a user gesture) ---- */
+      var audioCtx = null;
+      function ensureAudio() {
+        if (!$("soundOn").checked) return null;
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freqFrom, freqTo, dur, type, gain, when) {
+        var ctx = ensureAudio(); if (!ctx) return;
+        var t = ctx.currentTime + (when || 0);
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freqFrom, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(freqTo, 1), t + dur);
+        g.gain.setValueAtTime(gain || 0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      function sndBall() { tone(660, 440, 0.14, "triangle", 0.10); tone(990, 880, 0.10, "sine", 0.05, 0.03); }
+      function sndDab() { tone(220, 110, 0.10, "sine", 0.14); }
+      function sndQuack(delay) {
+        var ctx = ensureAudio(); if (!ctx) return;
+        var t = ctx.currentTime + (delay || 0);
+        var osc = ctx.createOscillator();
+        var filter = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(420, t);
+        osc.frequency.exponentialRampToValueAtTime(170, t + 0.16);
+        filter.type = "bandpass"; filter.frequency.value = 900; filter.Q.value = 1.4;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        osc.connect(filter); filter.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.22);
+      }
+      function sndFanfare(big) {
+        var notes = big ? [523, 659, 784, 1047, 784, 1047] : [523, 659, 784];
+        notes.forEach(function (f, i) { tone(f, f, 0.32, "triangle", 0.12, i * 0.13); });
+      }
+
+      /* ---- Rendering ---- */
+      function renderBoard() {
+        var board = $("board");
+        board.innerHTML = "";
+        var latest = drawn[drawn.length - 1];
+        for (var n = 1; n <= 90; n++) {
+          var d = document.createElement("div");
+          d.className = "bnum" + (drawnSet[n] ? " drawn" : "") + (n === latest ? " latest" : "") + (n === 22 ? " duck-num" : "");
+          d.textContent = n;
+          board.appendChild(d);
+        }
+      }
+      function renderTray() {
+        var tray = $("tray");
+        tray.innerHTML = '<span class="tray-label">Last balls out</span>';
+        if (!drawn.length) {
+          tray.innerHTML += '<span class="tray-empty">None yet — the machine is warming up.</span>';
+          return;
+        }
+        drawn.slice(-6).forEach(function (n, i, arr) {
+          var b = document.createElement("span");
+          b.className = "mini-ball" + (n === 22 ? " golden" : "") + (i === arr.length - 1 ? " latest" : "");
+          b.textContent = n;
+          tray.appendChild(b);
+        });
+      }
+      function ticketProgress(t) {
+        // Returns {linesComplete, rowRemaining:[..], totalRemaining}
+        var rowRemaining = t.rows.map(function (row) {
+          return row.filter(function (n) { return n !== null && !t.dabbed[n]; }).length;
+        });
+        var lines = rowRemaining.filter(function (r) { return r === 0; }).length;
+        var total = rowRemaining.reduce(function (a, b) { return a + b; }, 0);
+        return { lines: lines, rowRemaining: rowRemaining, total: total };
+      }
+      function renderTickets() {
+        var host = $("tickets");
+        host.innerHTML = "";
+        tickets.forEach(function (t, ti) {
+          var prog = ticketProgress(t);
+          var el = document.createElement("div");
+          el.className = "ticket";
+          var hasDuck = t.rows.some(function (row) { return row.indexOf(22) >= 0; });
+          var head = document.createElement("div");
+          head.className = "ticket-head";
+          head.innerHTML =
+            '<span class="tname">Ticket ' + (ti + 1) +
+            (hasDuck ? ' <span class="duckmark">· home of the ducks</span>' : "") + "</span>" +
+            '<span class="chips">' +
+            '<span class="chip' + (t.wonLine ? " won" : "") + '">Line</span>' +
+            '<span class="chip' + (t.wonTwo ? " won" : "") + '">Two lines</span>' +
+            '<span class="chip' + (t.wonHouse ? " house-won" : "") + '">Full house</span>' +
+            "</span>";
+          el.appendChild(head);
+          var grid = document.createElement("div");
+          grid.className = "grid";
+          t.rows.forEach(function (row) {
+            row.forEach(function (n) {
+              if (n === null) {
+                var blank = document.createElement("div");
+                blank.className = "cell blank";
+                blank.setAttribute("aria-hidden", "true");
+                grid.appendChild(blank);
+              } else {
+                var cell = document.createElement("button");
+                cell.type = "button";
+                cell.className = "cell" +
+                  (drawnSet[n] ? " called" : "") +
+                  (t.dabbed[n] ? " dabbed" : "") +
+                  (n === 22 ? " duck-cell" : "");
+                cell.innerHTML = '<span class="dab"></span><span class="num-label">' + n + "</span>";
+                cell.setAttribute("aria-label",
+                  "Ticket " + (ti + 1) + ", number " + n +
+                  (t.dabbed[n] ? ", dabbed" : drawnSet[n] ? ", called, tap to dab" : ", not called yet"));
+                cell.addEventListener("click", function () { dabCell(ti, n, cell); });
+                grid.appendChild(cell);
+              }
+            });
+          });
+          el.appendChild(grid);
+          var note = document.createElement("p");
+          note.className = "ticket-note";
+          if (t.wonHouse) note.innerHTML = "<strong>FULL HOUSE!</strong> The Hedgerow Crown is yours.";
+          else if (prog.total === 1) note.innerHTML = "<strong>One number from a full house.</strong> The hall holds its breath…";
+          else if (prog.lines === 2) note.innerHTML = "Two lines in the bag — <strong>" + prog.total + " numbers</strong> from the full house.";
+          else if (prog.lines === 1) note.innerHTML = "One line dabbed. " + prog.total + " numbers still hiding on this ticket.";
+          else {
+            var best = Math.min.apply(null, prog.rowRemaining);
+            note.textContent = best === 1
+              ? "One number away from a line. Mavis, please…"
+              : best + " numbers away from your first line on this ticket.";
+          }
+          el.appendChild(note);
+          host.appendChild(el);
+        });
+      }
+      function renderStats() {
+        $("statCalled").textContent = drawn.length;
+        $("statLeft").textContent = 90 - drawn.length;
+        var dabbedCount = 0;
+        tickets.forEach(function (t) { dabbedCount += Object.keys(t.dabbed).length; });
+        $("statDabbed").textContent = dabbedCount;
+        // Tension line
+        var tension = "";
+        if (!gameOver && drawn.length > 0) {
+          var bestHouse = Infinity, bestLine = Infinity, anyLine = false, anyTwo = false;
+          tickets.forEach(function (t) {
+            var p = ticketProgress(t);
+            if (p.total < bestHouse) bestHouse = p.total;
+            if (p.lines >= 1) anyLine = true;
+            if (p.lines >= 2) anyTwo = true;
+            var rl = Math.min.apply(null, p.rowRemaining.filter(function (r) { return r > 0; }).concat([Infinity]));
+            if (rl < bestLine) bestLine = rl;
+          });
+          if (bestHouse === 1) tension = "One number from a FULL HOUSE. Nobody breathe.";
+          else if (anyTwo) tension = "Two lines done — now hunting the full house.";
+          else if (anyLine) tension = "A line is in. Two lines next, then glory.";
+          else if (bestLine === 1) tension = "One number from a line. The dabber trembles…";
+          else if (!drawnSet[22]) tension = "The ducks are still in the machine. Patience.";
+          else tension = "The ducks have landed. The hall is still quacking about it.";
+        }
+        $("tension").textContent = tension;
+      }
+      function renderAll() { renderBoard(); renderTray(); renderTickets(); renderStats(); }
+
+      /* ---- Dabbing & winning ---- */
+      function dabCell(ti, n, cellEl) {
+        ensureAudio();
+        var t = tickets[ti];
+        if (t.dabbed[n]) return;
+        if (!drawnSet[n]) {
+          cellEl.classList.remove("shake");
+          void cellEl.offsetWidth;
+          cellEl.classList.add("shake");
+          $("callQuip").textContent = n + " hasn't been called yet — Mavis saw that. She sees everything.";
+          return;
+        }
+        t.dabbed[n] = true;
+        sndDab();
+        renderTickets();
+        renderStats();
+        checkWins(ti);
+      }
+      function checkWins(ti) {
+        var t = tickets[ti];
+        var p = ticketProgress(t);
+        if (p.lines >= 1 && !t.wonLine) {
+          t.wonLine = true;
+          celebrate("A LINE!", "Ticket " + (ti + 1) + " wins " + PRIZES.line + ".", false);
+        }
+        if (p.lines >= 2 && !t.wonTwo) {
+          t.wonTwo = true;
+          celebrate("TWO LINES!", "Ticket " + (ti + 1) + " wins " + PRIZES.two + ".", false);
+        }
+        if (p.total === 0 && !t.wonHouse) {
+          t.wonHouse = true;
+          gameOver = true;
+          stopAuto();
+          $("callBtn").disabled = true;
+          $("callBtn").textContent = "House called — game over";
+          celebrate("FULL HOUSE!", "Ticket " + (ti + 1) + " takes " + PRIZES.house + ". Bugs are free !!!", true);
+        }
+        renderTickets();
+        renderStats();
+      }
+      var bannerTimer = null;
+      function celebrate(title, sub, big) {
+        $("bannerTitle").textContent = title;
+        $("bannerSub").textContent = sub;
+        $("banner").classList.add("show");
+        $("liveRegion").textContent = title + " " + sub;
+        sndFanfare(big);
+        confetti(big ? 46 : 22);
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(hideBanner, big ? 6500 : 4200);
+      }
+      function hideBanner() { $("banner").classList.remove("show"); }
+      $("bannerBtn").addEventListener("click", hideBanner);
+      function confetti(count) {
+        if (reducedMotion) return;
+        var colours = ["#ffd968", "#fff6df", "#f2c14e", "#a7d7a0", "#ffb3a0"];
+        for (var i = 0; i < count; i++) {
+          var b = document.createElement("div");
+          var size = 16 + Math.random() * 26;
+          b.className = "confetti-ball";
+          b.style.width = size + "px";
+          b.style.height = size + "px";
+          b.style.left = Math.random() * 90 + "vw";
+          b.style.background = "radial-gradient(circle at 34% 30%, #ffffff, " +
+            colours[Math.floor(Math.random() * colours.length)] + " 70%)";
+          b.style.fontSize = Math.max(10, size * 0.45) + "px";
+          b.style.animationDuration = 1.8 + Math.random() * 1.8 + "s";
+          b.style.animationDelay = Math.random() * 0.5 + "s";
+          b.textContent = Math.random() < 0.3 ? "22" : String(1 + Math.floor(Math.random() * 90));
+          document.body.appendChild(b);
+          (function (el) { setTimeout(function () { el.remove(); }, 4600); })(b);
+        }
+      }
+
+      /* ---- Calling ---- */
+      function callNext() {
+        if (gameOver) return;
+        if (drawn.length >= 90) { stopAuto(); return; }
+        ensureAudio();
+        var remaining = [];
+        for (var n = 1; n <= 90; n++) if (!drawnSet[n]) remaining.push(n);
+        var ball = remaining[Math.floor(Math.random() * remaining.length)];
+        drawn.push(ball);
+        drawnSet[ball] = true;
+
+        var big = $("bigBall");
+        big.classList.remove("waiting", "roll", "golden");
+        void big.offsetWidth;
+        if (ball === 22) big.classList.add("golden");
+        big.classList.add("roll");
+        $("bigBallNum").textContent = ball;
+
+        var call = CALLS[ball];
+        $("callText").textContent = ball + " — " + call[0] + "!";
+        $("callQuip").textContent = call[1];
+        $("liveRegion").textContent = "Number " + ball + ". " + call[0] + ". " + call[1];
+
+        if (ball === 22) {
+          sndQuack(0.05); sndQuack(0.32); sndQuack(0.59);
+          document.body.classList.add("duck-party");
+          clearTimeout(duckPartyTimer);
+          duckPartyTimer = setTimeout(function () {
+            document.body.classList.remove("duck-party");
+          }, reducedMotion ? 400 : 3600);
+          confetti(26);
+        } else {
+          sndBall();
+        }
+
+        if ($("autoDab").checked) {
+          tickets.forEach(function (t) {
+            t.rows.forEach(function (row) {
+              if (row.indexOf(ball) >= 0) t.dabbed[ball] = true;
+            });
+          });
+        }
+        renderAll();
+        if ($("autoDab").checked) {
+          tickets.forEach(function (t, ti) { checkWins(ti); });
+        }
+        if (drawn.length >= 90 && !gameOver) {
+          stopAuto();
+          $("callBtn").disabled = true;
+          $("callBtn").textContent = "Every ball called";
+          $("callQuip").textContent = "That's the lot. Dab anything you missed, then start a new game.";
+        }
+      }
+      function startAuto() {
+        stopAuto();
+        $("autoBtn").setAttribute("aria-pressed", "true");
+        $("autoBtn").textContent = "Pause auto-call";
+        autoTimer = setInterval(callNext, parseInt($("pace").value, 10));
+      }
+      function stopAuto() {
+        if (autoTimer) clearInterval(autoTimer);
+        autoTimer = null;
+        $("autoBtn").setAttribute("aria-pressed", "false");
+        $("autoBtn").textContent = "Auto-call";
+      }
+      $("callBtn").addEventListener("click", callNext);
+      $("autoBtn").addEventListener("click", function () {
+        ensureAudio();
+        if (autoTimer) stopAuto(); else { callNext(); if (!gameOver) startAuto(); }
+      });
+      $("pace").addEventListener("change", function () { if (autoTimer) startAuto(); });
+      $("autoDab").addEventListener("change", function () {
+        if (this.checked) {
+          // Catch up on everything already called.
+          tickets.forEach(function (t, ti) {
+            t.rows.forEach(function (row) {
+              row.forEach(function (n) { if (n !== null && drawnSet[n]) t.dabbed[n] = true; });
+            });
+            renderAll();
+            checkWins(ti);
+          });
+        }
+      });
+      document.querySelectorAll(".swatch").forEach(function (sw) {
+        sw.addEventListener("click", function () {
+          document.documentElement.style.setProperty("--dab", sw.getAttribute("data-dab"));
+          document.querySelectorAll(".swatch").forEach(function (s) {
+            s.setAttribute("aria-pressed", s === sw ? "true" : "false");
+          });
+          ensureAudio(); sndDab();
+        });
+      });
+
+      /* ---- New game ---- */
+      function newGame() {
+        stopAuto();
+        hideBanner();
+        document.body.classList.remove("duck-party");
+        drawn = [];
+        drawnSet = {};
+        gameOver = false;
+        var count = parseInt($("ticketCount").value, 10);
+        tickets = [];
+        for (var i = 0; i < count; i++) {
+          tickets.push({
+            rows: makeTicket(), dabbed: {},
+            wonLine: false, wonTwo: false, wonHouse: false
+          });
+        }
+        var big = $("bigBall");
+        big.classList.add("waiting");
+        big.classList.remove("golden", "roll");
+        $("bigBallNum").textContent = "?";
+        $("callText").textContent = "Eyes down, wings folded. Dabbers at the ready…";
+        $("callQuip").textContent = "First prize: a jam jar of moonlight. Full house: the Hedgerow Crown.";
+        $("callBtn").disabled = false;
+        $("callBtn").textContent = "Call the next ball";
+        renderAll();
+      }
+      $("newBtn").addEventListener("click", function () { ensureAudio(); sndBall(); newGame(); });
+      $("ticketCount").addEventListener("change", newGame);
+
+      newGame();
+    </script>
+  </body>
+</html>

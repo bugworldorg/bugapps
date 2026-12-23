@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>BUGAPP-064 — The Sixty-Four Squares</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef3e4; --panel:#fbfaf2; --ink:#24301c; --muted:#5d6b50;
+    --light-sq:#f2e8c9; --dark-sq:#7fa05a; --dark-sq2:#6d8f4c;
+    --accent:#b3541e; --accent2:#e09f3e; --line:#d8dfc6;
+    --visited:#cdbf8f; --visited-dark:#55703c;
+    --good:#3e7c2e; --bad:#a83226;
+    --shadow:0 10px 30px rgba(50,70,35,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141a10; --panel:#1e2617; --ink:#e9efdc; --muted:#a9b695;
+      --light-sq:#e6d9ae; --dark-sq:#5d7c42; --dark-sq2:#4f6c37;
+      --accent:#e08a4c; --accent2:#eab54f; --line:#33402a;
+      --visited:#b7a671; --visited-dark:#3c5527;
+      --good:#8fce7a; --bad:#f0937f;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 44px}
+  header{text-align:center;margin:6px 0 18px}
+  .appno{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
+    letter-spacing:.22em;color:var(--accent);font-weight:700;
+  }
+  h1{font-size:clamp(1.9rem,5.4vw,3rem);margin:.18em 0 .1em;line-height:1.05;font-weight:700}
+  .sub{color:var(--muted);font-style:italic;margin:0 auto;max-width:34em;font-size:1.02rem;line-height:1.45}
+  .layout{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .board-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .board{
+    display:grid;grid-template-columns:repeat(8,1fr);
+    width:min(88vw,520px);aspect-ratio:1/1;
+    border:6px solid #6b4a2a;border-radius:8px;overflow:hidden;
+  }
+  .sq{
+    position:relative;border:0;padding:0;margin:0;cursor:pointer;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;
+    min-height:36px;-webkit-tap-highlight-color:transparent;
+  }
+  .sq.light{background:var(--light-sq)}
+  .sq.dark{background:var(--dark-sq)}
+  .sq.visited.light{background:var(--visited)}
+  .sq.visited.dark{background:var(--visited-dark)}
+  .sq .num{
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:clamp(.55rem,1.8vw,.78rem);font-weight:700;
+    color:rgba(36,48,28,.62);pointer-events:none;
+  }
+  .sq.visited.dark .num{color:rgba(255,255,240,.78)}
+  .sq.legal::after{
+    content:"";position:absolute;width:34%;height:34%;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffd97a,#e09f3e 70%);
+    box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 3px rgba(179,84,30,.35);
+    animation:pulse 1.1s ease-in-out infinite alternate;pointer-events:none;
+  }
+  .sq.hint{box-shadow:inset 0 0 0 4px var(--accent)}
+  .sq:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:2}
+  @keyframes pulse{from{transform:scale(.82)}to{transform:scale(1.08)}}
+  @media (prefers-reduced-motion: reduce){.sq.legal::after{animation:none}}
+  .knight{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(2.1rem,9.5vw,3.6rem);line-height:1;color:#33240f;
+    text-shadow:0 2px 0 rgba(255,240,200,.75),0 4px 8px rgba(0,0,0,.35);
+    pointer-events:none;animation:hop .45s ease;
+  }
+  @keyframes hop{0%{transform:translateY(-46%) scale(1.15)}55%{transform:translateY(4%) scale(.96)}100%{transform:none}}
+  @media (prefers-reduced-motion: reduce){.knight{animation:none}}
+  .coords{
+    display:flex;justify-content:space-between;width:min(88vw,520px);
+    margin:8px auto 0;color:var(--muted);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;
+  }
+  .coords span{flex:1;text-align:center}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:20px;box-shadow:var(--shadow);width:min(88vw,340px);
+  }
+  .panel h2{margin:0 0 8px;font-size:1.25rem}
+  .panel p{margin:0 0 12px;line-height:1.5}
+  .score{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px}
+  .score .big{font-size:2.6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .score .of{color:var(--muted);font-size:1.05rem}
+  .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--dark-sq),var(--accent2));border-radius:6px;transition:width .35s ease}
+  .rank{font-style:italic;color:var(--accent);min-height:1.4em;margin:0 0 12px}
+  .msg{
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    line-height:1.5;background:var(--bg);min-height:4.6em;margin-bottom:14px;
+  }
+  .msg.good{border-color:var(--good);color:var(--good)}
+  .msg.bad{border-color:var(--bad);color:var(--bad)}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button.act{
+    font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;
+    border-radius:12px;padding:13px 10px;min-height:48px;
+    border:2px solid var(--dark-sq2);background:transparent;color:var(--ink);
+  }
+  button.act:hover{background:var(--line)}
+  button.act.primary{background:var(--accent);border-color:var(--accent);color:#fff8ec}
+  button.act.primary:hover{filter:brightness(1.08)}
+  button.act:disabled{opacity:.4;cursor:default}
+  button.act:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+  .how{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .how h3{margin:0 0 6px;font-size:1rem}
+  .how ul{margin:0;padding-left:1.15em;line-height:1.55;font-size:.95rem;color:var(--muted)}
+  footer{text-align:center;color:var(--muted);font-style:italic;margin-top:26px;font-size:.95rem}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(680deg)}}
+  @media (prefers-reduced-motion: reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="appno">BUGAPP-064</div>
+    <h1>The Sixty-Four Squares</h1>
+    <p class="sub">Sir Hopsalot, grasshopper knight of the Hedgerow, has sworn a solemn oath:
+    to land upon every one of the 64 squares of the picnic blanket — each square once, and once only.</p>
+  </header>
+
+  <div class="layout">
+    <div class="board-card">
+      <div class="board" id="board" role="grid" aria-label="8 by 8 board of 64 squares"></div>
+      <div class="coords" aria-hidden="true">
+        <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <h2>The Knight&rsquo;s Tour</h2>
+      <p>Tap any square to place Sir Hopsalot, then hop him in the knight&rsquo;s
+      crooked L — two squares one way, one square sideways — visiting all <strong>64 squares</strong>
+      without ever landing on the same one twice.</p>
+
+      <div class="score"><span class="big" id="count">0</span><span class="of">of 64 squares visited</span></div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <p class="rank" id="rank">No oath sworn yet.</p>
+
+      <div class="msg" id="msg" role="status" aria-live="polite">
+        The blanket is spread, the lemonade is poured. Choose Sir Hopsalot&rsquo;s starting square.
+      </div>
+
+      <div class="btns">
+        <button class="act" id="undoBtn" disabled>↩ Undo hop</button>
+        <button class="act" id="hintBtn" disabled>✦ Hint</button>
+        <button class="act" id="tourBtn">▶ Show a full tour</button>
+        <button class="act primary" id="resetBtn">New tour</button>
+      </div>
+
+      <div class="how">
+        <h3>Field notes for squires</h3>
+        <ul>
+          <li>Glowing amber dots mark every legal hop.</li>
+          <li>Numbers show the order of your visits — the trail of the tour.</li>
+          <li>Corner squares are treacherous: each has only two ways in or out. Visit them early, or save one for the grand finale.</li>
+          <li>Stuck? Undo a few hops, or ask for a hint — it points to the hop with the fewest escapes, which is usually the wise one.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Bugs are free !!! — and so is every square of the blanket.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var N = 8, TOTAL = 64;
+  var MOVES = [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+  var boardEl = document.getElementById('board');
+  var countEl = document.getElementById('count');
+  var barEl = document.getElementById('barFill');
+  var rankEl = document.getElementById('rank');
+  var msgEl = document.getElementById('msg');
+  var undoBtn = document.getElementById('undoBtn');
+  var hintBtn = document.getElementById('hintBtn');
+  var tourBtn = document.getElementById('tourBtn');
+  var resetBtn = document.getElementById('resetBtn');
+
+  var squares = [];
+  var order = [];
+  var visited = new Array(TOTAL).fill(false);
+  var hintIdx = -1;
+  var animating = false;
+  var animTimer = null;
+  var best = 0;
+
+  function rc(i){ return [Math.floor(i/N), i%N]; }
+  function name(i){ var p=rc(i); return "abcdefgh"[p[1]] + (8-p[0]); }
+  function neighbours(i){
+    var p=rc(i), out=[];
+    for(var k=0;k<MOVES.length;k++){
+      var r=p[0]+MOVES[k][0], c=p[1]+MOVES[k][1];
+      if(r>=0&&r<N&&c>=0&&c<N) out.push(r*N+c);
+    }
+    return out;
+  }
+  function legalMoves(){
+    if(!order.length) return [];
+    return neighbours(order[order.length-1]).filter(function(i){ return !visited[i]; });
+  }
+
+  var RANKS = [
+    [64,"Grand Knight of the Sixty-Four Squares!"],
+    [56,"Nearly legendary — the hedgerow holds its breath."],
+    [48,"Knight of the Three-Quarter Blanket."],
+    [40,"Sir Hopsalot is well past halfway."],
+    [32,"Half the blanket conquered."],
+    [24,"A respectable ramble so far."],
+    [16,"The oath is taking shape."],
+    [8, "Warmed up and hopping nicely."],
+    [1, "The tour has begun."],
+    [0, "No oath sworn yet."]
+  ];
+
+  function say(text, cls){
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function render(){
+    var legal = legalMoves();
+    var current = order.length ? order[order.length-1] : -1;
+    for(var i=0;i<TOTAL;i++){
+      var el = squares[i];
+      var step = order.indexOf(i);
+      el.classList.toggle('visited', visited[i]);
+      el.classList.toggle('legal', legal.indexOf(i) !== -1);
+      el.classList.toggle('hint', i === hintIdx);
+      var inner = '';
+      if(step !== -1 && i !== current) inner = '<span class="num">'+(step+1)+'</span>';
+      if(i === current) inner = '<span class="knight" aria-hidden="true">♞</span>';
+      if(el._html !== inner){ el.innerHTML = inner; el._html = inner; }
+      el.setAttribute('aria-label',
+        'Square ' + name(i) +
+        (i===current ? ', Sir Hopsalot is here, square ' + order.length + ' of 64' :
+         step!==-1 ? ', visited as square ' + (step+1) :
+         legal.indexOf(i)!==-1 ? ', legal hop' : ''));
+    }
+    countEl.textContent = order.length;
+    barEl.style.width = (order.length/TOTAL*100) + '%';
+    for(var r=0;r<RANKS.length;r++){
+      if(order.length >= RANKS[r][0]){ rankEl.textContent = RANKS[r][1]; break; }
+    }
+    undoBtn.disabled = animating || order.length === 0;
+    hintBtn.disabled = animating || order.length === 0 || order.length === TOTAL;
+    tourBtn.disabled = animating;
+  }
+
+  function confetti(){
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var colours = ['#7fa05a','#e09f3e','#b3541e','#f2e8c9','#55703c'];
+    for(var i=0;i<90;i++){
+      var p = document.createElement('i');
+      p.style.left = (Math.random()*100) + 'vw';
+      p.style.background = colours[i % colours.length];
+      p.style.animationDuration = (2.2 + Math.random()*2.2) + 's';
+      p.style.animationDelay = (Math.random()*0.7) + 's';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ box.remove(); }, 5600);
+  }
+
+  function afterMove(){
+    hintIdx = -1;
+    if(order.length > best) best = order.length;
+    if(order.length === TOTAL){
+      say('Sixty-four squares, each visited exactly once — the oath is fulfilled! ' +
+          'Sir Hopsalot bows so deeply his antennae sweep the blanket. ' +
+          'The Hedgerow declares a small but heartfelt parade.', 'good');
+      confetti();
+    } else {
+      var legal = legalMoves();
+      if(legal.length === 0){
+        say('Alas — stranded on ' + name(order[order.length-1]) + ' with ' +
+            (TOTAL-order.length) + ' squares still unvisited and nowhere legal to hop. ' +
+            'Your best tour this sitting reached ' + best + '. Undo a few hops, or begin anew.', 'bad');
+      } else if(order.length === 1){
+        say('Sir Hopsalot lands on ' + name(order[0]) + ' and salutes the lemonade. ' +
+            legal.length + ' hops beckon — follow the amber dots.');
+      } else if(legal.length === 1){
+        say('Only one hop remains from ' + name(order[order.length-1]) + ' — no choice but onward!');
+      } else {
+        var quips = [
+          'A fine, crooked hop.',
+          'The blanket approves.',
+          'Antennae up, Sir Hopsalot.',
+          'Somewhere, a chess problem smiles.',
+          'Graceful as a grasshopper in armour.'
+        ];
+        say(quips[order.length % quips.length] + ' ' + legal.length +
+            ' legal hops from ' + name(order[order.length-1]) + '.');
+      }
+    }
+    render();
+  }
+
+  function hop(i){
+    if(animating || visited[i]) return;
+    if(order.length && legalMoves().indexOf(i) === -1) return;
+    visited[i] = true;
+    order.push(i);
+    afterMove();
+  }
+
+  function stopAnim(){
+    if(animTimer){ clearInterval(animTimer); animTimer = null; }
+    animating = false;
+  }
+
+  function reset(){
+    stopAnim();
+    order = [];
+    visited = new Array(TOTAL).fill(false);
+    hintIdx = -1;
+    say('A fresh blanket, a fresh oath. Choose Sir Hopsalot’s starting square — ' +
+        'a corner makes a brave beginning, the middle a forgiving one.');
+    render();
+  }
+
+  undoBtn.addEventListener('click', function(){
+    if(!order.length || animating) return;
+    var i = order.pop();
+    visited[i] = false;
+    hintIdx = -1;
+    if(order.length === 0){
+      say('Back to the very beginning. Choose a starting square.');
+    } else {
+      say('Hop undone. Sir Hopsalot stands on ' + name(order[order.length-1]) +
+          ' with ' + legalMoves().length + ' legal hops. Best this sitting: ' + best + ' of 64.');
+    }
+    render();
+  });
+
+  hintBtn.addEventListener('click', function(){
+    var legal = legalMoves();
+    if(!legal.length){ say('No legal hops remain — undo is your only friend now.', 'bad'); return; }
+    var scored = legal.map(function(i){
+      var onward = neighbours(i).filter(function(j){ return !visited[j] && j !== i; }).length;
+      return {i:i, onward:onward};
+    }).sort(function(a,b){ return a.onward - b.onward; });
+    hintIdx = scored[0].i;
+    say('The old hedgerow wisdom says: hop to ' + name(hintIdx) + ' — it has only ' +
+        scored[0].onward + ' escape' + (scored[0].onward===1?'':'s') +
+        ' onwards, so take it before it strands. (Outlined in rust.)');
+    render();
+  });
+
+  function solve(start){
+    var seen = new Array(TOTAL).fill(false);
+    var path = [];
+    function dfs(i){
+      seen[i] = true; path.push(i);
+      if(path.length === TOTAL) return true;
+      var next = neighbours(i).filter(function(j){ return !seen[j]; });
+      next.sort(function(a,b){
+        var da = neighbours(a).filter(function(j){ return !seen[j]; }).length;
+        var db = neighbours(b).filter(function(j){ return !seen[j]; }).length;
+        return da - db;
+      });
+      for(var k=0;k<next.length;k++){
+        if(dfs(next[k])) return true;
+      }
+      seen[i] = false; path.pop();
+      return false;
+    }
+    return dfs(start) ? path.slice() : null;
+  }
+
+  tourBtn.addEventListener('click', function(){
+    if(animating) return;
+    var start = order.length ? order[0] : Math.floor(Math.random()*TOTAL);
+    var path = solve(start);
+    if(!path){
+      say('Even the old masters could not tour from ' + name(start) + '. Try another start.', 'bad');
+      return;
+    }
+    order = []; visited = new Array(TOTAL).fill(false); hintIdx = -1;
+    animating = true;
+    say('Watch closely: a complete tour from ' + name(start) +
+        ', all 64 squares, each exactly once. Study it, then try to beat the blanket yourself.');
+    render();
+    var step = 0;
+    animTimer = setInterval(function(){
+      var i = path[step++];
+      visited[i] = true; order.push(i);
+      if(step >= TOTAL){
+        stopAnim();
+        best = TOTAL;
+        say('There it is — 64 of 64, a perfect tour from ' + name(start) +
+            '. Now the blanket is yours: press New tour and swear the oath yourself.', 'good');
+        confetti();
+      }
+      render();
+    }, 170);
+  });
+
+  resetBtn.addEventListener('click', reset);
+
+  for(var r=0;r<N;r++){
+    for(var c=0;c<N;c++){
+      (function(i, r, c){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sq ' + (((r+c)%2===0) ? 'light' : 'dark');
+        b.setAttribute('role','gridcell');
+        b.addEventListener('click', function(){ hop(i); });
+        boardEl.appendChild(b);
+        squares[i] = b;
+      })(r*N+c, r, c);
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

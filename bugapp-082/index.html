@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-082 — The 82nd Airborne Bugs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --sky1:#7ecbf0;--sky2:#e2f5ff;--ink:#17324a;--muted:#45657d;--panel:#fff;--line:#cfe8f4;
+    --accent:#e4572e;--accent-dark:#c7431f;--gold:#f2b705;--good:#2e9e5b;--btn-soft:#eaf6fc;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--sky1:#10243c;--sky2:#1c3a57;--ink:#eaf6ff;--muted:#a9c6da;--panel:#16293d;--line:#2a4a66;
+      --accent:#ff7a4d;--accent-dark:#e4572e;--gold:#ffc61a;--good:#4cc47c;--btn-soft:#1d3a52}
+  }
+  html,body{margin:0}
+  body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);min-height:100dvh;
+    background:linear-gradient(180deg,var(--sky1),var(--sky2) 75%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 28px}
+  header{text-align:center;margin-bottom:12px}
+  .badge{display:inline-block;background:#33475c;color:#fff;font-weight:900;letter-spacing:.14em;
+    font-size:.72rem;padding:5px 12px;border-radius:999px}
+  h1{font-family:"Baloo 2",cursive;font-size:clamp(1.8rem,5.5vw,2.8rem);line-height:1.05;margin:8px 0 4px}
+  h1 .n{color:var(--accent)}
+  .sub{margin:0 auto;max-width:580px;color:var(--muted);font-weight:700}
+  .sub b{color:var(--ink)}
+  .stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--line);
+    box-shadow:0 14px 34px rgba(10,40,70,.18);background:var(--sky2)}
+  canvas{display:block;width:100%;height:min(58dvh,540px);min-height:380px;touch-action:none}
+  .hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
+  .chip{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 12px;
+    font-weight:900;font-size:.9rem;min-width:92px;text-align:center}
+  .chip small{display:block;font-size:.62rem;letter-spacing:.14em;color:var(--muted)}
+  .chip .val{font-family:"Baloo 2",cursive;font-size:1.25rem;line-height:1}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px;background:color-mix(in srgb,var(--sky2) 55%,transparent);backdrop-filter:blur(2px)}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"Baloo 2",cursive;font-size:clamp(1.5rem,5vw,2.2rem);margin:0 0 6px}
+  .overlay p{margin:0 0 16px;font-weight:700;color:var(--muted);max-width:460px}
+  .bigbtn{font-family:"Baloo 2",cursive;font-size:1.25rem;font-weight:800;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;padding:14px 34px;border-radius:999px;min-height:56px;box-shadow:0 6px 0 var(--accent-dark)}
+  .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-dark)}
+  .status{text-align:center;font-weight:900;min-height:1.5em;margin:12px 0 10px;color:var(--muted)}
+  .status.good{color:var(--good)}
+  .controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px}
+  .ctl{font-family:"Baloo 2",cursive;font-size:1.25rem;font-weight:800;cursor:pointer;border-radius:18px;
+    min-height:72px;padding:12px 8px;border:3px solid var(--line);color:var(--ink);background:var(--panel);
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:0 6px 0 var(--line)}
+  .ctl small{display:block;font-family:"Nunito",sans-serif;font-size:.72rem;font-weight:800;color:var(--muted)}
+  .ctl.drop{background:var(--gold);border-color:#d99e00;color:#4a3400;box-shadow:0 6px 0 #d99e00}
+  .ctl.drop small{color:#7a5a00}
+  .ctl:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+  .ctl.drop:active{box-shadow:0 2px 0 #d99e00}
+  .ctl:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .smallbtn{font-family:"Nunito",sans-serif;font-weight:900;font-size:.95rem;cursor:pointer;min-height:48px;
+    padding:10px 22px;border-radius:999px;border:2px solid var(--line);background:var(--btn-soft);color:var(--ink)}
+  .howto{margin:18px auto 0;max-width:640px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+  .howto h2{font-family:"Baloo 2",cursive;margin:0 0 6px;font-size:1.15rem}
+  .howto p{margin:0;color:var(--muted);font-weight:700;line-height:1.55}
+  kbd{background:var(--btn-soft);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;
+    padding:1px 7px;font-family:inherit;font-weight:900;color:var(--ink)}
+  footer{text-align:center;margin-top:18px;font-weight:900;color:var(--muted);font-size:.9rem}
+  footer b{color:var(--accent)}
+  @media (max-width:480px){ .chip{min-width:76px;padding:5px 8px} .ctl{font-size:1.05rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">BUGAPP-082</span>
+    <h1>The <span class="n">82nd</span> Airborne Bugs</h1>
+    <p class="sub">The hedgerow's bravest beetles are jumping at dawn. Drop each paratrooper from the
+      plane, ride the wind, and land the squad on the <b>target flower</b>.</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="game" aria-label="Bug paratroopers dropping from a plane onto a target flower"></canvas>
+    <div class="hud">
+      <div class="chip"><small>SCORE</small><span class="val" id="score">0</span></div>
+      <div class="chip"><small>WIND</small><span class="val" id="wind">calm</span></div>
+      <div class="chip"><small>JUMPERS</small><span class="val" id="left">8</span></div>
+    </div>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">Ready to jump, Sergeant?</h2>
+      <p id="ovText">Eight bug paratroopers, one target flower. Time each drop, steer with the
+        arrow buttons, and mind the wind — it changes for every jump.</p>
+      <button class="bigbtn" id="startBtn" type="button">Start the drop</button>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status">Press start when the squad is ready.</p>
+
+  <div class="controls">
+    <button class="ctl" id="leftBtn" type="button" disabled>◀ Steer<small>hold to drift left</small></button>
+    <button class="ctl drop" id="dropBtn" type="button" disabled>Drop!<small>release the next bug</small></button>
+    <button class="ctl" id="rightBtn" type="button" disabled>Steer ▶<small>hold to drift right</small></button>
+  </div>
+  <div class="row">
+    <button class="smallbtn" id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <section class="howto">
+    <h2>Jump orders</h2>
+    <p>The plane crosses the sky back and forth. Press <kbd>Space</kbd> or <b>Drop!</b> to release a bug,
+      then steer with <kbd>←</kbd> and <kbd>→</kbd> (or hold the buttons) while the parachute is open.
+      A bullseye on the flower scores <b>82 points</b>; near misses score less, and landing in the
+      pond scores nothing but a splash. Eight jumpers per mission — 656 points is a perfect drop.</p>
+  </section>
+
+  <footer>BUGAPP-082 · The 82nd Airborne Bugs · <b>Bugs are free !!!</b></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+  var overlay=document.getElementById('overlay'), ovTitle=document.getElementById('ovTitle'),
+      ovText=document.getElementById('ovText'), startBtn=document.getElementById('startBtn'),
+      dropBtn=document.getElementById('dropBtn'), leftBtn=document.getElementById('leftBtn'),
+      rightBtn=document.getElementById('rightBtn'), resetBtn=document.getElementById('resetBtn'),
+      status=document.getElementById('status'), scoreEl=document.getElementById('score'),
+      windEl=document.getElementById('wind'), leftEl=document.getElementById('left');
+  var dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var TOTAL=8;
+  var W=0,H=0,groundY=0,targetX=0.5;
+  var running=false, score=0, jumpersLeft=TOTAL, wind=0;
+  var plane={x:0.1,dir:1,speed:0.16};
+  var bug=null, landed=[], clouds=[], last=null, raf=null;
+  var steerL=false, steerR=false;
+  var colours=['#e4572e','#f2b705','#2e9e5b','#7b5ea7','#2a9d8f','#e76f9b','#4361ee','#f4845f'];
+  var names=['Bertie','Brenda','Basil','Beatrix','Boris','Beryl','Barney','Blossom'];
+
+  function resize(){
+    var r=canvas.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+    W=r.width; H=r.height;
+    canvas.width=W*dpr; canvas.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    groundY=H-64;
+    draw();
+  }
+  function newWind(){
+    wind=(Math.random()*2-1)*0.055;
+    var a=Math.abs(wind);
+    windEl.textContent=a<0.012?'calm':(wind>0?'▶ ':'◀ ')+(a<0.03?'light':'strong');
+  }
+  function makeClouds(){
+    clouds=[];
+    for(var i=0;i<6;i++) clouds.push({x:Math.random(),y:0.06+Math.random()*0.4,s:0.006+Math.random()*0.014,w:60+Math.random()*80});
+  }
+  makeClouds();
+
+  function drawBug(x,y,colour,scale,sway,landedFlag){
+    ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale); ctx.rotate(sway||0);
+    if(!landedFlag){
+      // parachute canopy
+      ctx.fillStyle=colour;
+      ctx.beginPath(); ctx.arc(0,-34,30,Math.PI,0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      ctx.beginPath(); ctx.arc(0,-34,30,Math.PI*1.28,Math.PI*1.52); ctx.lineTo(0,-34); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0,-34,30,Math.PI*1.72,Math.PI*1.96); ctx.lineTo(0,-34); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle=dark?'#a9c6da':'#45657d'; ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.moveTo(-30,-34); ctx.lineTo(-7,-4);
+      ctx.moveTo(30,-34); ctx.lineTo(7,-4);
+      ctx.moveTo(0,-34); ctx.lineTo(0,-6);
+      ctx.stroke();
+    }
+    // body
+    ctx.fillStyle='#5b6572';
+    ctx.beginPath(); ctx.ellipse(0,6,13,15,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#333c47'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(0,20); ctx.stroke();
+    ctx.fillStyle=colour;
+    ctx.beginPath(); ctx.ellipse(-6,4,4,7,0.3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(6,12,4,7,-0.3,0,Math.PI*2); ctx.fill();
+    // head + helmet
+    ctx.fillStyle='#333c47';
+    ctx.beginPath(); ctx.arc(0,-12,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#4a6741';
+    ctx.beginPath(); ctx.arc(0,-14,10.5,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-12,-15,24,3.5);
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(-3.4,-11,2.2,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.4,-11,2.2,0,Math.PI*2); ctx.fill();
+    // legs
+    ctx.strokeStyle='#333c47'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(-8,16); ctx.lineTo(-13,landedFlag?22:26);
+    ctx.moveTo(8,16); ctx.lineTo(13,landedFlag?22:26);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawPlane(x,y,dir){
+    ctx.save(); ctx.translate(x,y); ctx.scale(dir,1);
+    ctx.fillStyle=dark?'#7d8fa3':'#8fa6b8';
+    ctx.beginPath(); ctx.ellipse(0,0,52,13,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=dark?'#5d7186':'#6e879c';
+    ctx.beginPath(); ctx.moveTo(-8,-4); ctx.lineTo(14,-30); ctx.lineTo(28,-30); ctx.lineTo(16,-2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-46,-2); ctx.lineTo(-62,-22); ctx.lineTo(-50,-23); ctx.lineTo(-36,-4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#e4572e';
+    ctx.beginPath(); ctx.arc(-30,1,7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='800 10px Nunito,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('82',-30,4.5);
+    ctx.fillStyle=dark?'#cfe8f4':'#dff6ff';
+    for(var i=0;i<4;i++){ ctx.beginPath(); ctx.arc(8+i*13,-3,4,0,Math.PI*2); ctx.fill(); }
+    ctx.strokeStyle=dark?'#a9c6da':'#45657d'; ctx.lineWidth=3; ctx.lineCap='round';
+    var p=Math.sin(performance.now()/28)*16;
+    ctx.beginPath(); ctx.moveTo(52,-p); ctx.lineTo(52,p); ctx.stroke();
+    ctx.restore();
+  }
+  function draw(){
+    if(!W) return;
+    var sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,dark?'#10243c':'#7ecbf0');
+    sky.addColorStop(1,dark?'#1c3a57':'#e2f5ff');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    // clouds
+    ctx.fillStyle=dark?'#28455f':'#ffffff';
+    clouds.forEach(function(c){
+      var x=c.x*W,y=c.y*H,w=c.w;
+      ctx.beginPath();
+      ctx.ellipse(x,y,w/2,w/6,0,0,Math.PI*2);
+      ctx.ellipse(x-w/5,y-w/9,w/3.4,w/6.5,0,0,Math.PI*2);
+      ctx.ellipse(x+w/5,y-w/12,w/4,w/7,0,0,Math.PI*2);
+      ctx.fill();
+    });
+    // hills + ground
+    ctx.fillStyle=dark?'#1f4d33':'#58b368';
+    ctx.beginPath(); ctx.moveTo(0,groundY+18);
+    ctx.quadraticCurveTo(W*0.25,groundY-26,W*0.52,groundY+6);
+    ctx.quadraticCurveTo(W*0.78,groundY+30,W,groundY+2);
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=dark?'#173d29':'#3e9455';
+    ctx.fillRect(0,groundY+34,W,H-groundY-34);
+    // pond
+    ctx.fillStyle=dark?'#1d4e6e':'#5db9e8';
+    ctx.beginPath(); ctx.ellipse(W*0.13,groundY+46,Math.min(86,W*0.13),13,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.ellipse(W*0.10,groundY+43,26,4,0,0,Math.PI*2); ctx.fill();
+    // target flower
+    var tx=targetX*W, ty=groundY+30;
+    ctx.strokeStyle=dark?'#2e7d4f':'#2e9e5b'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(tx,ty+26); ctx.quadraticCurveTo(tx+4,ty+8,tx,ty); ctx.stroke();
+    var rings=[[46,'#e4572e'],[34,'#ffffff'],[22,'#f2b705'],[11,'#e4572e']];
+    rings.forEach(function(r){
+      ctx.fillStyle=r[1];
+      ctx.beginPath(); ctx.ellipse(tx,ty+24,r[0],r[0]*0.30,0,0,Math.PI*2); ctx.fill();
+    });
+    // petals
+    ctx.fillStyle='#e76f9b';
+    for(var i=0;i<6;i++){
+      var a=i/6*Math.PI*2;
+      ctx.beginPath();
+      ctx.ellipse(tx+Math.cos(a)*52,ty+24+Math.sin(a)*13,11,6,a,0,Math.PI*2);
+      ctx.fill();
+    }
+    // landed squad
+    landed.forEach(function(b){ drawBug(b.x*W,groundY+30,b.colour,0.72,0,true); });
+    // plane + falling bug
+    drawPlane(plane.x*W,64,plane.dir);
+    if(bug) drawBug(bug.x*W,bug.y,colours[bug.idx],1,Math.sin(bug.sway)*0.14,false);
+  }
+  function land(){
+    var dx=Math.abs(bug.x-targetX)*W;
+    var inPond=Math.abs(bug.x-0.13)*W<Math.min(86,W*0.13);
+    var pts=0,msg='';
+    if(inPond){ msg=names[bug.idx]+' landed in the pond. Splash! No points.'; }
+    else if(dx<16){ pts=82; msg='Bullseye! '+names[bug.idx]+' lands right on the flower — 82 points!'; }
+    else if(dx<34){ pts=55; msg='Lovely landing, '+names[bug.idx]+' — 55 points.'; }
+    else if(dx<58){ pts=30; msg=names[bug.idx]+' is on the petals — 30 points.'; }
+    else if(dx<110){ pts=12; msg=names[bug.idx]+' made it down safely — 12 points.'; }
+    else { pts=4; msg=names[bug.idx]+' is in the next field, but unhurt — 4 points.'; }
+    score+=pts;
+    if(!inPond) landed.push({x:bug.x,colour:colours[bug.idx]});
+    bug=null;
+    scoreEl.textContent=score;
+    leftEl.textContent=jumpersLeft;
+    status.textContent=msg;
+    status.className='status'+(pts>=30?' good':'');
+    if(jumpersLeft<=0){ finish(); }
+    else { newWind(); dropBtn.disabled=false; }
+  }
+  function finish(){
+    running=false;
+    var rank=score>=560?'Supreme Commander of the Hedgerow':score>=420?'Colonel of the Clover':
+      score>=280?'Major of the Meadow':score>=140?'Captain of the Cabbage Patch':'Honorary Pond Inspector';
+    ovTitle.textContent='Mission complete: '+score+' points';
+    ovText.textContent='The 82nd Airborne Bugs salute you. Rank earned: '+rank+'. '+
+      (score>=656?'A perfect drop — every bug on the bullseye!':'Drop again to beat your score.');
+    startBtn.textContent='Drop again';
+    overlay.hidden=false;
+    dropBtn.disabled=true; leftBtn.disabled=true; rightBtn.disabled=true;
+    status.textContent='Mission complete — '+score+' points.';
+    status.className='status good';
+  }
+  function step(now){
+    if(!running){ last=null; return; }
+    if(last===null) last=now;
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    plane.x+=plane.dir*plane.speed*dt;
+    if(plane.x>0.94){ plane.x=0.94; plane.dir=-1; }
+    if(plane.x<0.06){ plane.x=0.06; plane.dir=1; }
+    clouds.forEach(function(c){ c.x-=c.s*dt*(1+wind*8); if(c.x<-0.18)c.x=1.15; if(c.x>1.18)c.x=-0.15; });
+    if(bug){
+      bug.sway+=dt*2.4;
+      var steer=(steerR?0.14:0)-(steerL?0.14:0);
+      bug.vx+=((wind+steer)-bug.vx)*Math.min(1,dt*2.2);
+      bug.x+=bug.vx*dt;
+      bug.x=Math.max(0.03,Math.min(0.97,bug.x));
+      bug.vy=Math.min(bug.vy+dt*260,86);      // chute opens, descent settles
+      bug.y+=bug.vy*dt;
+      if(bug.y>=groundY+8){ land(); }
+    }
+    draw();
+    if(running) raf=requestAnimationFrame(step);
+  }
+  function drop(){
+    if(!running||bug||jumpersLeft<=0) return;
+    jumpersLeft--;
+    leftEl.textContent=jumpersLeft;
+    bug={x:plane.x,y:88,vx:plane.dir*0.05,vy:30,sway:0,idx:TOTAL-jumpersLeft-1};
+    dropBtn.disabled=true;
+    status.textContent=names[bug.idx]+' is away! Steer for the flower…';
+    status.className='status';
+  }
+  function start(){
+    score=0; jumpersLeft=TOTAL; landed=[]; bug=null;
+    plane={x:0.1,dir:1,speed:0.16};
+    targetX=0.38+Math.random()*0.34;
+    scoreEl.textContent='0'; leftEl.textContent=TOTAL;
+    newWind();
+    running=true; last=null;
+    overlay.hidden=true;
+    dropBtn.disabled=false; leftBtn.disabled=false; rightBtn.disabled=false;
+    status.textContent='The plane is overhead — drop when you judge it right!';
+    status.className='status';
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(step);
+  }
+  function reset(){
+    running=false; bug=null; landed=[]; score=0; jumpersLeft=TOTAL;
+    cancelAnimationFrame(raf);
+    scoreEl.textContent='0'; leftEl.textContent=TOTAL; windEl.textContent='calm';
+    ovTitle.textContent='Ready to jump, Sergeant?';
+    ovText.textContent='Eight bug paratroopers, one target flower. Time each drop, steer with the arrow buttons, and mind the wind — it changes for every jump.';
+    startBtn.textContent='Start the drop';
+    overlay.hidden=false;
+    dropBtn.disabled=true; leftBtn.disabled=true; rightBtn.disabled=true;
+    status.textContent='Press start when the squad is ready.';
+    status.className='status';
+    draw();
+  }
+  function bindHold(btn,set){
+    btn.addEventListener('pointerdown',function(e){e.preventDefault();set(true);});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+      btn.addEventListener(ev,function(){set(false);});
+    });
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+  }
+  bindHold(leftBtn,function(v){steerL=v;});
+  bindHold(rightBtn,function(v){steerR=v;});
+  dropBtn.addEventListener('click',drop);
+  startBtn.addEventListener('click',start);
+  resetBtn.addEventListener('click',reset);
+  document.addEventListener('keydown',function(e){
+    if(e.code==='ArrowLeft'){ e.preventDefault(); steerL=true; }
+    if(e.code==='ArrowRight'){ e.preventDefault(); steerR=true; }
+    if(e.code==='Space'){ e.preventDefault(); if(!e.repeat){ if(running) drop(); else start(); } }
+  });
+  document.addEventListener('keyup',function(e){
+    if(e.code==='ArrowLeft') steerL=false;
+    if(e.code==='ArrowRight') steerR=false;
+  });
+  window.addEventListener('resize',resize);
+  resize();
+})();
+</script>
+</body>
+</html>

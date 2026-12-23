@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-091 — 91 Paperclips: The Great Hedgerow Link-Up</title>
+    <style>
+      /* ---------- Palette ---------- */
+      :root {
+        color-scheme: light;
+        --bg: #2f5d3a;
+        --bg-deep: #21452b;
+        --panel: #fffdf4;
+        --panel-2: #f3ecd7;
+        --ink: #22301f;
+        --ink-soft: #4c5a45;
+        --line: #d8cfae;
+        --paper: #fffdf2;
+        --paper-line: #b9d2e8;
+        --paper-margin: #e8a7a7;
+        --accent: #c93a2e;
+        --accent-ink: #ffffff;
+        --gold: #d99a06;
+        --good: #1f7a3d;
+        --bad: #b3261e;
+        --btn: #ffffff;
+        --btn-border: #b7ab83;
+        --shadow: rgba(18, 38, 20, 0.35);
+        --focus: #1457d9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #12241a;
+          --bg-deep: #0b1811;
+          --panel: #1d2c21;
+          --panel-2: #26382a;
+          --ink: #eef3e4;
+          --ink-soft: #b9c6ac;
+          --line: #3d5340;
+          --paper: #22331f;
+          --paper-line: #3c5a44;
+          --paper-margin: #7a4a4a;
+          --accent: #e0574a;
+          --accent-ink: #ffffff;
+          --gold: #e8b23a;
+          --good: #5fce82;
+          --bad: #ff8a80;
+          --btn: #2a3d2d;
+          --btn-border: #54684f;
+          --shadow: rgba(0, 0, 0, 0.55);
+          --focus: #8ab6ff;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #12241a;
+        --bg-deep: #0b1811;
+        --panel: #1d2c21;
+        --panel-2: #26382a;
+        --ink: #eef3e4;
+        --ink-soft: #b9c6ac;
+        --line: #3d5340;
+        --paper: #22331f;
+        --paper-line: #3c5a44;
+        --paper-margin: #7a4a4a;
+        --accent: #e0574a;
+        --accent-ink: #ffffff;
+        --gold: #e8b23a;
+        --good: #5fce82;
+        --bad: #ff8a80;
+        --btn: #2a3d2d;
+        --btn-border: #54684f;
+        --shadow: rgba(0, 0, 0, 0.55);
+        --focus: #8ab6ff;
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-rounded, "Trebuchet MS", Verdana, system-ui, sans-serif;
+        font-size: 19px;
+        line-height: 1.45;
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 520px at 15% -5%, rgba(255, 255, 255, 0.14), transparent 60%),
+          radial-gradient(900px 600px at 105% 10%, rgba(0, 0, 0, 0.22), transparent 55%),
+          linear-gradient(180deg, var(--bg), var(--bg-deep));
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; min-height: 44px; }
+      button:focus-visible, a:focus-visible {
+        outline: 4px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 8px; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; color: #f4f7e8; padding: 6px 4px 14px; }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.3rem, 6.5vw, 4rem);
+        line-height: 1.05;
+        letter-spacing: 0.5px;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      }
+      h1 .num { color: #ffd75e; }
+      .subtitle { margin: 6px 0 0; font-size: clamp(1.15rem, 3.4vw, 1.55rem); font-weight: 700; }
+      .intro { margin: 8px auto 0; max-width: 760px; font-size: 1.08rem; color: #e6eed6; }
+      .intro strong { color: #ffd75e; }
+      .motto {
+        display: inline-block; margin-top: 12px; padding: 6px 18px;
+        background: #ffd75e; color: #43350a; font-weight: 800; font-size: 1.15rem;
+        border-radius: 999px; transform: rotate(-1.2deg);
+        box-shadow: 0 4px 10px var(--shadow);
+      }
+
+      /* ---------- Stats ---------- */
+      .stats {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+        margin: 6px 0 14px;
+      }
+      .stat {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+        padding: 8px 6px 10px; text-align: center; box-shadow: 0 4px 12px var(--shadow);
+      }
+      .stat .label { font-size: 0.92rem; font-weight: 700; color: var(--ink-soft); }
+      .stat .value { font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 800; line-height: 1.15; }
+      .stat .value small { font-size: 0.55em; color: var(--ink-soft); font-weight: 700; }
+      .stat.hero .value { color: var(--accent); }
+
+      /* ---------- Layout ---------- */
+      .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+      /* ---------- Board ---------- */
+      .board-wrap {
+        position: relative; border-radius: 20px; overflow: hidden;
+        box-shadow: 0 14px 34px var(--shadow);
+        border: 3px solid rgba(0, 0, 0, 0.25);
+        background: var(--paper);
+      }
+      .board-wrap svg { display: block; width: 100%; height: auto; }
+      .paper-rect { fill: var(--paper); }
+      .ruled { stroke: var(--paper-line); stroke-width: 2; }
+      .margin-line { stroke: var(--paper-margin); stroke-width: 3; }
+      .guide { fill: none; stroke: var(--ink-soft); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; opacity: 0.55; }
+      .bug-label { font-family: inherit; font-size: 21px; font-weight: 800; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 5; }
+      @media (max-width: 620px) { .bug-label { display: none; } }
+      .bug { transition: opacity 0.4s; }
+      .bug.waiting { opacity: 0.72; }
+      .bug .ring { fill: none; stroke: var(--gold); stroke-width: 5; opacity: 0; }
+      .bug.linked .ring { opacity: 1; }
+      .bug.next .ring { opacity: 1; stroke: var(--accent); animation: pulse 1.1s ease-in-out infinite; }
+      .bug .tick { opacity: 0; transition: opacity 0.3s; }
+      .bug.linked .tick { opacity: 1; }
+      @keyframes pulse { 0%, 100% { stroke-width: 4; } 50% { stroke-width: 9; } }
+      .chain-clip { opacity: 0; transform: scale(0.2); transform-box: fill-box; transform-origin: center; transition: opacity 0.18s, transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1); }
+      .chain-clip.shown { opacity: 1; transform: scale(1); }
+      .chain-clip rect { fill: none; stroke-linecap: round; }
+
+      /* ---------- Win overlay ---------- */
+      .win {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center; padding: 18px;
+        background: rgba(16, 34, 20, 0.55);
+      }
+      .win.show { display: flex; }
+      .win-card {
+        position: relative; background: var(--panel); color: var(--ink);
+        border: 3px solid var(--gold); border-radius: 22px;
+        padding: 22px 26px; text-align: center; max-width: 520px; width: 100%;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        max-height: 100%; overflow-y: auto;
+      }
+      .win-card h2 { margin: 0 0 4px; font-size: clamp(1.7rem, 5vw, 2.4rem); }
+      .win-card .rank { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin: 0 0 10px; }
+      .win-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 12px 0 16px; font-size: 1.1rem; }
+      .win-grid b { font-size: 1.35rem; }
+      .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .confetti i {
+        position: absolute; top: -24px; width: 12px; height: 20px; border-radius: 6px;
+        border: 3px solid; background: transparent; animation: fall linear forwards;
+      }
+      @keyframes fall { to { transform: translateY(115vh) rotate(560deg); } }
+
+      /* ---------- Control panel ---------- */
+      .panel {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 20px;
+        padding: 18px; box-shadow: 0 10px 26px var(--shadow);
+      }
+      .link-line { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--ink-soft); text-align: center; }
+      .link-line b { color: var(--ink); }
+      .dots { display: flex; justify-content: center; gap: 7px; margin: 10px 0 4px; }
+      .dots i {
+        width: 26px; height: 15px; border-radius: 8px; border: 3px solid var(--btn-border);
+        background: transparent; transition: background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+      .dots i.on { transform: rotate(-8deg) scale(1.12); }
+      .wants { text-align: center; margin: 10px 0 4px; font-size: 1.3rem; font-weight: 800; }
+      .wants .bug-name { color: var(--accent); }
+      .target-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 6px 0 12px; }
+      .target-clip { height: 104px; width: auto; filter: drop-shadow(0 5px 6px var(--shadow)); }
+      .target-name { font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 800; line-height: 1.15; text-align: left; }
+      .target-name small { display: block; font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
+
+      .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .clip-btn {
+        position: relative; background: var(--btn); color: var(--ink);
+        border: 3px solid var(--btn-border); border-radius: 18px;
+        padding: 14px 6px 12px; min-height: 168px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        transition: transform 0.12s, border-color 0.12s, background 0.12s;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .clip-btn:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); border-color: var(--gold); }
+      .clip-btn:active:not(:disabled) { transform: scale(0.97); }
+      .clip-btn svg { height: 88px; width: auto; }
+      .clip-btn .clip-name { font-size: 1.12rem; font-weight: 800; line-height: 1.2; text-align: center; }
+      .clip-btn .key {
+        position: absolute; top: 8px; left: 8px; width: 34px; height: 34px;
+        display: grid; place-items: center; border-radius: 10px;
+        background: var(--panel-2); border: 2px solid var(--line);
+        font-weight: 800; font-size: 1.05rem; color: var(--ink-soft);
+      }
+      .clip-btn.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, var(--btn)); }
+      .clip-btn.wrong { border-color: var(--bad); opacity: 0.45; }
+      .clip-btn.wrong::after {
+        content: "✕"; position: absolute; inset: 0; display: grid; place-items: center;
+        font-size: 4rem; font-weight: 800; color: var(--bad);
+      }
+      .clip-btn:disabled { cursor: default; }
+      .shake { animation: shake 0.4s; }
+      @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+      .feedback {
+        min-height: 2.6em; margin: 14px 0 0; text-align: center;
+        font-size: 1.22rem; font-weight: 800;
+      }
+      .feedback.good { color: var(--good); }
+      .feedback.bad { color: var(--bad); }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .controls button, .big-btn {
+        flex: 1 1 auto; padding: 12px 16px; border-radius: 14px;
+        border: 3px solid var(--btn-border); background: var(--btn); color: var(--ink);
+        font-size: 1.08rem; font-weight: 800; min-height: 56px;
+      }
+      .controls button:hover, .big-btn:hover { border-color: var(--gold); }
+      .big-btn { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.3rem; width: 100%; }
+      .hint { margin: 12px 0 0; text-align: center; color: var(--ink-soft); font-size: 1rem; }
+      kbd {
+        background: var(--panel-2); border: 2px solid var(--line); border-bottom-width: 4px;
+        border-radius: 7px; padding: 0 8px; font-family: inherit; font-weight: 800;
+      }
+
+      /* ---------- How to play / footer ---------- */
+      .howto {
+        margin-top: 16px; background: var(--panel); border: 2px solid var(--line);
+        border-radius: 20px; padding: 16px 22px; box-shadow: 0 8px 20px var(--shadow);
+      }
+      .howto h2 { margin: 0 0 8px; font-size: 1.45rem; }
+      .howto ol { margin: 0; padding-left: 1.4em; font-size: 1.08rem; }
+      .howto li { margin: 5px 0; }
+      footer {
+        text-align: center; color: #dfe9cf; padding: 20px 12px 26px; font-size: 1.02rem;
+      }
+      footer .motto-sm { font-weight: 800; color: #ffd75e; }
+      footer a { color: #ffd75e; font-weight: 700; padding: 6px 2px; }
+
+      @media (max-width: 620px) {
+        body { font-size: 18px; }
+        .stats { grid-template-columns: repeat(6, 1fr); }
+        .stat { grid-column: span 2; }
+        .stat:nth-child(4), .stat:nth-child(5) { grid-column: span 3; }
+        .clip-btn { min-height: 150px; padding-top: 18px; }
+        .clip-btn svg { height: 72px; }
+        .target-clip { height: 84px; }
+        .panel { padding: 14px 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1><span class="num">91</span> Paperclips</h1>
+        <p class="subtitle">The Great Hedgerow Link-Up · BUGAPP-091</p>
+        <p class="intro">
+          The hedgerow bugs are holding a stationery-desk party, but nobody can reach anybody else!
+          Link bug to bug with a chain of paperclips: <strong>13 links × 7 paperclips = 91</strong>.
+        </p>
+        <span class="motto">Bugs are free !!!</span>
+      </header>
+
+      <section class="stats" aria-label="Game score">
+        <div class="stat hero">
+          <div class="label">Paperclips</div>
+          <div class="value"><span id="statClips">0</span><small> / 91</small></div>
+        </div>
+        <div class="stat">
+          <div class="label">Score</div>
+          <div class="value" id="statScore">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Streak</div>
+          <div class="value" id="statStreak">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Bugs linked</div>
+          <div class="value"><span id="statBugs">1</span><small> / 14</small></div>
+        </div>
+        <div class="stat">
+          <div class="label">Time</div>
+          <div class="value" id="statTime">0:00</div>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="board-wrap">
+          <svg id="board" viewBox="0 0 1000 560" role="img"
+               aria-label="A sheet of paper on a hedgerow stationery desk. Fourteen bugs wait to be linked by a chain of ninety-one paperclips.">
+            <rect class="paper-rect" x="0" y="0" width="1000" height="560" />
+            <g id="ruledLines"></g>
+            <line class="margin-line" x1="64" y1="0" x2="64" y2="560" />
+            <g id="deskDecor"></g>
+            <polyline class="guide" id="guidePath" points="" />
+            <g id="chainLayer"></g>
+            <g id="bugLayer"></g>
+            <g id="leafLayer"></g>
+          </svg>
+
+          <div class="win" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+            <div class="confetti" id="confetti"></div>
+            <div class="win-card">
+              <h2 id="winTitle">The chain is complete!</h2>
+              <p class="rank" id="winRank"></p>
+              <p style="margin:0">All <b>91 paperclips</b> linked, bug to bug, right across the hedgerow desk. The party can begin!</p>
+              <div class="win-grid">
+                <div>Score<br /><b id="winScore">0</b></div>
+                <div>Time<br /><b id="winTime">0:00</b></div>
+                <div>Best streak<br /><b id="winStreak">0</b></div>
+                <div>Tangles<br /><b id="winTangles">0</b></div>
+              </div>
+              <button class="big-btn" id="playAgainBtn" type="button">Link another chain</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel" aria-label="Choose the next paperclip">
+          <p class="link-line" id="linkLine">Link <b>1 of 13</b> · Lottie Ladybird → Bertie Beetle</p>
+          <div class="dots" id="linkDots" aria-hidden="true"></div>
+          <p class="wants"><span class="bug-name" id="wantsName">Bertie Beetle</span> wants…</p>
+          <div class="target-row">
+            <span id="targetClip"></span>
+            <div class="target-name">
+              <span id="targetName">Red · Striped</span>
+              <small>Find this exact paperclip in the tray</small>
+            </div>
+          </div>
+
+          <div class="tray" id="tray"></div>
+
+          <p class="feedback" id="feedback" aria-live="polite">Pick the matching paperclip to start the chain!</p>
+
+          <div class="controls">
+            <button type="button" id="restartBtn">↻ New chain</button>
+            <button type="button" id="soundBtn" aria-pressed="true">Sound: On</button>
+            <button type="button" id="themeBtn">Dark mode</button>
+          </div>
+          <p class="hint">Keyboard: press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to pick a paperclip, <kbd>R</kbd> for a new chain.</p>
+        </section>
+      </div>
+
+      <section class="howto">
+        <h2>How to play</h2>
+        <ol>
+          <li>The next bug asks for one exact paperclip — a colour <em>and</em> a pattern, like “Blue · Dotted”.</li>
+          <li>Tap the matching paperclip in the tray. Beware: the other two each share either the colour or the pattern!</li>
+          <li>Every correct clip joins the chain: <b>10 points</b>, plus a streak bonus. A wrong clip is a tangle: <b>−5 points</b> and your streak ends.</li>
+          <li>Seven clips reach the next bug (<b>+50 points</b>). Link all 14 bugs with exactly <b>91 paperclips</b> to win.</li>
+        </ol>
+      </section>
+
+      <footer>
+        <p>
+          BUGAPP-091 · <span class="motto-sm">Bugs are free !!!</span><br />
+          Source available under the Apache-2.0 licence in
+          <a href="https://github.com/bugworldorg/bugapps" target="_blank" rel="noopener">bugworldorg/bugapps</a>
+          on GitHub.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------------- Data ---------------- */
+        var BUGS = [
+          { name: "Lottie Ladybird",   short: "Lottie",   type: "ladybird",   body: "#d63a2f", x: 118, y: 112 },
+          { name: "Bertie Beetle",     short: "Bertie",   type: "beetle",     body: "#5b4a8a", x: 308, y: 88 },
+          { name: "Bella Bee",         short: "Bella",    type: "bee",        body: "#f2b705", x: 498, y: 112 },
+          { name: "Sidney Snail",      short: "Sidney",   type: "snail",      body: "#7fb069", x: 688, y: 88 },
+          { name: "Flossie Butterfly", short: "Flossie",  type: "butterfly",  body: "#e05299", x: 872, y: 112 },
+          { name: "Archie Ant",        short: "Archie",   type: "ant",        body: "#8a5a2b", x: 872, y: 288 },
+          { name: "Clover Caterpillar",short: "Clover",   type: "caterpillar",body: "#3fa34d", x: 682, y: 310 },
+          { name: "Mabel Moth",        short: "Mabel",    type: "moth",       body: "#b08968", x: 492, y: 288 },
+          { name: "Sid Spider",        short: "Sid",      type: "spider",     body: "#3d405b", x: 302, y: 310 },
+          { name: "Gertie Grasshopper",short: "Gertie",   type: "grasshopper",body: "#6ab04c", x: 118, y: 288 },
+          { name: "Dora Dragonfly",    short: "Dora",     type: "dragonfly",  body: "#0e9594", x: 118, y: 442 },
+          { name: "Wilbur Worm",       short: "Wilbur",   type: "worm",       body: "#e07a5f", x: 362, y: 460 },
+          { name: "Winnie Woodlouse",  short: "Winnie",   type: "woodlouse",  body: "#7d8597", x: 612, y: 442 },
+          { name: "Pip Paperclip Beetle", short: "Pip",   type: "beetle",     body: "#2563eb", x: 858, y: 460 }
+        ];
+        var COLORS = [
+          { name: "Red",    hex: "#d63a2f" },
+          { name: "Blue",   hex: "#2563eb" },
+          { name: "Green",  hex: "#1f9d55" },
+          { name: "Gold",   hex: "#d99a06" },
+          { name: "Purple", hex: "#7c3aed" },
+          { name: "Teal",   hex: "#0e9594" },
+          { name: "Pink",   hex: "#e05299" }
+        ];
+        var PATTERNS = ["Plain", "Striped", "Dotted"];
+        var CLIPS_PER_LINK = 7;
+        var TOTAL = CLIPS_PER_LINK * (BUGS.length - 1); // 91
+
+        var CHEERS = [
+          "Click! Linked!", "Splendid clasping!", "That clip sings!",
+          "Neatly joined!", "The chain grows!", "Clink! Perfect fit!",
+          "Hedgerow handiwork!", "One more link!"
+        ];
+        var TANGLES = [
+          "Tangle! That is not the one.", "Oops — wrong clip, try again.",
+          "Nearly! Check colour and pattern.", "That clip belongs elsewhere."
+        ];
+
+        /* ---------------- State ---------------- */
+        var state;
+        function freshState() {
+          return {
+            clips: 0, score: 0, streak: 0, bestStreak: 0, tangles: 0,
+            target: null, options: [], locked: false, finished: false,
+            startedAt: Date.now(), elapsed: 0, timer: null
+          };
+        }
+
+        /* ---------------- Helpers ---------------- */
+        function $(id) { return document.getElementById(id); }
+        function rand(n) { return Math.floor(Math.random() * n); }
+        function shuffle(a) {
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        function fmtTime(ms) {
+          var s = Math.floor(ms / 1000);
+          return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        }
+        function clipLabel(c) { return c.color.name + " · " + c.pattern; }
+
+        /* A big paperclip drawn as one bent wire, with a pattern overlay. */
+        function clipSVG(clip, cls) {
+          var d = "M40 80 V24 a15 15 0 0 0 -30 0 V68 a10 10 0 0 0 20 0 V34";
+          var overlay = "";
+          if (clip.pattern === "Striped") {
+            overlay = '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="3.4" ' +
+              'stroke-linecap="round" stroke-dasharray="7 9" opacity="0.95"/>';
+          } else if (clip.pattern === "Dotted") {
+            overlay = '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="4.6" ' +
+              'stroke-linecap="round" stroke-dasharray="0.1 13" opacity="0.95"/>';
+          }
+          return '<svg class="' + (cls || "") + '" viewBox="0 0 64 92" aria-hidden="true">' +
+            '<path d="' + d + '" fill="none" stroke="' + clip.color.hex + '" stroke-width="8" stroke-linecap="round"/>' +
+            overlay + "</svg>";
+        }
+
+        /* ---------------- Sound ---------------- */
+        var soundOn = true, audioCtx = null;
+        function tone(freq, at, dur, type, vol) {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type || "sine"; o.frequency.value = freq;
+            var t = audioCtx.currentTime + (at || 0);
+            g.gain.setValueAtTime(vol || 0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.16));
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t); o.stop(t + (dur || 0.16) + 0.02);
+          } catch (e) { /* sound is a garnish, never a blocker */ }
+        }
+        function sndCorrect() { tone(520 + Math.min(state.streak, 14) * 36, 0, 0.15, "triangle", 0.14); }
+        function sndWrong() { tone(165, 0, 0.22, "sawtooth", 0.06); }
+        function sndBug() { [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.09, 0.2, "triangle", 0.14); }); }
+        function sndWin() { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, i * 0.13, 0.26, "triangle", 0.15); }); }
+
+        /* ---------------- Board building ---------------- */
+        var SVGNS = "http://www.w3.org/2000/svg";
+        function el(tag, attrs, parent) {
+          var n = document.createElementNS(SVGNS, tag);
+          for (var k in attrs) n.setAttribute(k, attrs[k]);
+          if (parent) parent.appendChild(n);
+          return n;
+        }
+        /* Deterministic pseudo-random so the hedgerow looks the same each visit. */
+        var seed = 91;
+        function srand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+
+        function buildBoard() {
+          var ruled = $("ruledLines");
+          for (var y = 56; y < 560; y += 44) {
+            el("line", { "class": "ruled", x1: 0, y1: y, x2: 1000, y2: y }, ruled);
+          }
+
+          var decor = $("deskDecor");
+          /* Sticky note */
+          var note = el("g", { transform: "translate(918 196) rotate(7)" }, decor);
+          el("rect", { x: -46, y: -40, width: 92, height: 84, rx: 4, fill: "#ffe066", stroke: "#d9b23a", "stroke-width": 2 }, note);
+          var nt = el("text", { x: 0, y: -6, "text-anchor": "middle", "font-size": 30, "font-weight": 800, fill: "#6b5410" }, note);
+          nt.textContent = "91";
+          var nt2 = el("text", { x: 0, y: 22, "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "#6b5410" }, note);
+          nt2.textContent = "clips!";
+          /* Ink pot */
+          var ink = el("g", { transform: "translate(70 196)" }, decor);
+          el("rect", { x: -26, y: -14, width: 52, height: 40, rx: 8, fill: "#2b2d42" }, ink);
+          el("ellipse", { cx: 0, cy: -14, rx: 26, ry: 8, fill: "#454a75" }, ink);
+          el("ellipse", { cx: 0, cy: -14, rx: 15, ry: 4.5, fill: "#14162b" }, ink);
+          /* Ruler along the bottom */
+          var ruler = el("g", { transform: "translate(500 540) rotate(-1)" }, decor);
+          el("rect", { x: -330, y: -13, width: 660, height: 26, rx: 4, fill: "#e9c46a", stroke: "#c39a3b", "stroke-width": 2 }, ruler);
+          for (var i = 0; i <= 30; i++) {
+            el("line", { x1: -320 + i * 21.3, y1: -13, x2: -320 + i * 21.3, y2: i % 5 === 0 ? 2 : -5, stroke: "#8a6d1f", "stroke-width": 2 }, ruler);
+          }
+          /* Pencil, top-left corner */
+          var pencil = el("g", { transform: "translate(128 34) rotate(24)" }, decor);
+          el("rect", { x: -95, y: -9, width: 150, height: 18, fill: "#e76f51" }, pencil);
+          el("polygon", { points: "55,-9 92,0 55,9", fill: "#f4e1c1" }, pencil);
+          el("polygon", { points: "80,-3.4 92,0 80,3.4", fill: "#333333" }, pencil);
+          el("rect", { x: -112, y: -9, width: 17, height: 18, fill: "#f2a7bb" }, pencil);
+          el("rect", { x: -98, y: -9, width: 6, height: 18, fill: "#b8b8b8" }, pencil);
+
+          /* Guide path through every bug */
+          $("guidePath").setAttribute("points", BUGS.map(function (b) { return b.x + "," + b.y; }).join(" "));
+
+          buildChain();
+          buildBugs();
+          buildLeaves();
+        }
+
+        var chainClips = [];
+        function buildChain() {
+          var layer = $("chainLayer");
+          chainClips = [];
+          for (var g = 0; g < BUGS.length - 1; g++) {
+            var a = BUGS[g], b = BUGS[g + 1];
+            var angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+            for (var i = 0; i < CLIPS_PER_LINK; i++) {
+              var t = (i + 0.5) / CLIPS_PER_LINK;
+              var x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+              var grp = el("g", {
+                "class": "chain-clip",
+                transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + angle.toFixed(1) + ")"
+              }, layer);
+              el("rect", { x: -19, y: -8, width: 38, height: 16, rx: 8, "stroke-width": 4.5, "class": "outer" }, grp);
+              el("rect", { x: -12, y: -4, width: 24, height: 8, rx: 4, "stroke-width": 3, "class": "inner" }, grp);
+              var pat = el("rect", { x: -19, y: -8, width: 38, height: 16, rx: 8, "stroke-width": 2, stroke: "#ffffff", "class": "pat" }, grp);
+              pat.style.display = "none";
+              chainClips.push(grp);
+            }
+          }
+        }
+
+        function bugMarkup(bug) {
+          var s = "";
+          var legs = "";
+          var legCount = bug.type === "spider" ? 4 : 3;
+          for (var i = 0; i < legCount; i++) {
+            var ly = -12 + i * (24 / Math.max(legCount - 1, 1));
+            legs += '<path d="M-16 ' + ly + ' l-16 ' + (ly < 0 ? -7 : 7) + '" stroke="#333" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+                    '<path d="M16 ' + ly + ' l16 ' + (ly < 0 ? -7 : 7) + '" stroke="#333" stroke-width="4" stroke-linecap="round" fill="none"/>';
+          }
+          var deco = "";
+          switch (bug.type) {
+            case "ladybird":
+              deco = '<line x1="0" y1="-24" x2="0" y2="26" stroke="#333" stroke-width="3.5"/>' +
+                [[-12, -8], [12, -8], [-14, 10], [14, 10], [0, 18]].map(function (p) {
+                  return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.6" fill="#2b2b2b"/>';
+                }).join("");
+              break;
+            case "bee":
+              deco = [-12, 2, 16].map(function (yy) {
+                return '<path d="M-23 ' + yy + ' Q0 ' + (yy + 8) + ' 23 ' + yy + '" stroke="#333" stroke-width="8" fill="none"/>';
+              }).join("") +
+              '<ellipse cx="-24" cy="-20" rx="15" ry="8" fill="#cfe8ff" opacity="0.85" transform="rotate(-32 -24 -20)"/>' +
+              '<ellipse cx="24" cy="-20" rx="15" ry="8" fill="#cfe8ff" opacity="0.85" transform="rotate(32 24 -20)"/>';
+              break;
+            case "butterfly": case "moth":
+              deco = '<ellipse cx="-27" cy="-12" rx="19" ry="13" fill="' + bug.body + '" opacity="0.75" transform="rotate(-28 -27 -12)"/>' +
+                     '<ellipse cx="27" cy="-12" rx="19" ry="13" fill="' + bug.body + '" opacity="0.75" transform="rotate(28 27 -12)"/>' +
+                     '<ellipse cx="-24" cy="14" rx="15" ry="11" fill="' + bug.body + '" opacity="0.55" transform="rotate(24 -24 14)"/>' +
+                     '<ellipse cx="24" cy="14" rx="15" ry="11" fill="' + bug.body + '" opacity="0.55" transform="rotate(-24 24 14)"/>' +
+                     '<circle cx="-27" cy="-12" r="4.5" fill="#fff" opacity="0.8"/><circle cx="27" cy="-12" r="4.5" fill="#fff" opacity="0.8"/>';
+              break;
+            case "snail":
+              deco = '<circle cx="-4" cy="2" r="19" fill="#c98f4e"/><circle cx="-4" cy="2" r="12" fill="none" stroke="#8a5a2b" stroke-width="4"/>' +
+                     '<circle cx="-4" cy="2" r="5" fill="none" stroke="#8a5a2b" stroke-width="3.5"/>';
+              break;
+            case "caterpillar": case "worm": case "woodlouse":
+              deco = [-16, -6, 4, 14].map(function (yy) {
+                return '<path d="M-23 ' + yy + ' Q0 ' + (yy + 7) + ' 23 ' + yy + '" stroke="rgba(0,0,0,0.28)" stroke-width="4" fill="none"/>';
+              }).join("");
+              break;
+            case "dragonfly":
+              deco = '<ellipse cx="-34" cy="-14" rx="26" ry="7" fill="#cfe8ff" opacity="0.85" transform="rotate(-18 -34 -14)"/>' +
+                     '<ellipse cx="34" cy="-14" rx="26" ry="7" fill="#cfe8ff" opacity="0.85" transform="rotate(18 34 -14)"/>' +
+                     '<ellipse cx="-30" cy="6" rx="22" ry="6" fill="#cfe8ff" opacity="0.65" transform="rotate(14 -30 6)"/>' +
+                     '<ellipse cx="30" cy="6" rx="22" ry="6" fill="#cfe8ff" opacity="0.65" transform="rotate(-14 30 6)"/>';
+              break;
+            case "grasshopper":
+              deco = '<path d="M-18 16 l-18 14 l20 2" stroke="#2f6b2f" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+                     '<path d="M18 16 l18 14 l-20 2" stroke="#2f6b2f" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+              break;
+            default:
+              deco = '<line x1="0" y1="-24" x2="0" y2="26" stroke="rgba(0,0,0,0.35)" stroke-width="3.5"/>' +
+                     '<ellipse cx="-12" cy="-4" rx="6" ry="13" fill="rgba(255,255,255,0.22)"/>' +
+                     '<ellipse cx="12" cy="-4" rx="6" ry="13" fill="rgba(255,255,255,0.22)"/>';
+          }
+          s += legs;
+          s += '<ellipse cx="0" cy="2" rx="24" ry="27" fill="' + bug.body + '" stroke="rgba(0,0,0,0.3)" stroke-width="2.5"/>';
+          s += deco;
+          /* head, antennae, face */
+          s += '<path d="M-7 -34 q-9 -13 -18 -15" stroke="#333" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+               '<path d="M7 -34 q9 -13 18 -15" stroke="#333" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+               '<circle cx="-26" cy="-50" r="4.5" fill="#333"/><circle cx="26" cy="-50" r="4.5" fill="#333"/>' +
+               '<circle cx="0" cy="-30" r="15" fill="#3a3a3a"/>' +
+               '<circle cx="-5.5" cy="-33" r="3.4" fill="#fff"/><circle cx="5.5" cy="-33" r="3.4" fill="#fff"/>' +
+               '<path d="M-5 -24 q5 5 10 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+          return s;
+        }
+
+        var bugEls = [];
+        function buildBugs() {
+          var layer = $("bugLayer");
+          bugEls = BUGS.map(function (bug) {
+            var g = el("g", { "class": "bug waiting", transform: "translate(" + bug.x + " " + bug.y + ")" }, layer);
+            el("circle", { "class": "ring", cx: 0, cy: -6, r: 46 }, g);
+            var inner = el("g", {}, g);
+            inner.innerHTML = bugMarkup(bug);
+            var tick = el("g", { "class": "tick", transform: "translate(34 -44)" }, g);
+            el("circle", { cx: 0, cy: 0, r: 13, fill: "#1f9d55", stroke: "#ffffff", "stroke-width": 3 }, tick);
+            el("path", { d: "M-6 0 l4.5 5 l8 -10", stroke: "#ffffff", "stroke-width": 3.6, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, tick);
+            var label = el("text", { "class": "bug-label", x: 0, y: 52 }, g);
+            label.textContent = bug.short;
+            return g;
+          });
+        }
+
+        function buildLeaves() {
+          var layer = $("leafLayer");
+          var greens = ["#2f7d3a", "#3f9d4d", "#57b25e", "#256b31", "#74c476"];
+          function leaf(x, y, s, rot) {
+            var g = el("g", { transform: "translate(" + x + " " + y + ") rotate(" + rot + ") scale(" + s + ")" }, layer);
+            el("path", { d: "M0 -22 Q16 -6 0 24 Q-16 -6 0 -22", fill: greens[rand(greens.length)], opacity: 0.92 }, g);
+            el("line", { x1: 0, y1: -18, x2: 0, y2: 20, stroke: "rgba(0,0,0,0.25)", "stroke-width": 2.4 }, g);
+          }
+          var i;
+          for (i = 0; i < 26; i++) leaf(srand() * 1000, -6 + srand() * 22, 0.8 + srand() * 0.9, -50 + srand() * 100);
+          for (i = 0; i < 26; i++) leaf(srand() * 1000, 544 + srand() * 22, 0.8 + srand() * 0.9, 130 + srand() * 100);
+          for (i = 0; i < 7; i++) leaf(-4 + srand() * 18, srand() * 560, 0.7 + srand() * 0.8, -90 + srand() * 70);
+          for (i = 0; i < 7; i++) leaf(986 + srand() * 18, srand() * 560, 0.7 + srand() * 0.8, 60 + srand() * 70);
+          /* a few hedgerow berries */
+          for (i = 0; i < 14; i++) {
+            var top = srand() > 0.5;
+            el("circle", { cx: srand() * 1000, cy: top ? 8 + srand() * 16 : 536 + srand() * 16, r: 5 + srand() * 3, fill: "#c93a2e" }, layer);
+          }
+        }
+
+        /* ---------------- Game flow ---------------- */
+        function currentLink() { return Math.min(Math.floor(state.clips / CLIPS_PER_LINK), BUGS.length - 2); }
+        function clipsInLink() { return state.clips % CLIPS_PER_LINK; }
+
+        function newTarget() {
+          var prev = state.target;
+          var color, pattern;
+          do {
+            color = COLORS[rand(COLORS.length)];
+            pattern = PATTERNS[rand(PATTERNS.length)];
+          } while (prev && prev.color === color && prev.pattern === pattern);
+          state.target = { color: color, pattern: pattern };
+
+          /* Distractors: one shares the colour, one shares the pattern. */
+          var otherPatterns = PATTERNS.filter(function (p) { return p !== pattern; });
+          var otherColors = COLORS.filter(function (c) { return c !== color; });
+          var opts = [
+            state.target,
+            { color: color, pattern: otherPatterns[rand(otherPatterns.length)] },
+            { color: otherColors[rand(otherColors.length)], pattern: pattern }
+          ];
+          state.options = shuffle(opts);
+          renderTray();
+          renderPrompt();
+        }
+
+        function renderPrompt() {
+          var link = currentLink();
+          var from = BUGS[link], to = BUGS[link + 1];
+          $("linkLine").innerHTML = "Link <b>" + (link + 1) + " of 13</b> · " + from.name + " → " + to.name;
+          $("wantsName").textContent = to.name;
+          $("targetClip").innerHTML = clipSVG(state.target, "target-clip");
+          $("targetName").textContent = clipLabel(state.target);
+          var dots = $("linkDots");
+          dots.innerHTML = "";
+          for (var i = 0; i < CLIPS_PER_LINK; i++) {
+            var d = document.createElement("i");
+            if (i < clipsInLink()) {
+              d.className = "on";
+              var used = chainClips[link * CLIPS_PER_LINK + i];
+              d.style.borderColor = used.getAttribute("data-hex") || "#888";
+              d.style.background = (used.getAttribute("data-hex") || "#888") + "33";
+            }
+            dots.appendChild(d);
+          }
+        }
+
+        function renderTray() {
+          var tray = $("tray");
+          tray.innerHTML = "";
+          state.options.forEach(function (opt, idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "clip-btn";
+            btn.setAttribute("aria-label", "Paperclip " + (idx + 1) + ": " + clipLabel(opt));
+            btn.innerHTML = '<span class="key" aria-hidden="true">' + (idx + 1) + "</span>" +
+              clipSVG(opt) + '<span class="clip-name">' + clipLabel(opt) + "</span>";
+            btn.addEventListener("click", function () { pick(idx, btn); });
+            tray.appendChild(btn);
+          });
+        }
+
+        function renderStats() {
+          $("statClips").textContent = state.clips;
+          $("statScore").textContent = state.score;
+          $("statStreak").textContent = state.streak;
+          $("statBugs").textContent = Math.min(1 + Math.floor(state.clips / CLIPS_PER_LINK), BUGS.length);
+        }
+
+        function renderBugs() {
+          var linkedUpTo = Math.floor(state.clips / CLIPS_PER_LINK); // index of last linked bug
+          bugEls.forEach(function (g, i) {
+            g.classList.toggle("linked", i <= linkedUpTo);
+            g.classList.toggle("next", i === linkedUpTo + 1 && !state.finished);
+            g.classList.toggle("waiting", i > linkedUpTo + 1);
+          });
+        }
+
+        function setFeedback(msg, kind) {
+          var f = $("feedback");
+          f.textContent = msg;
+          f.className = "feedback" + (kind ? " " + kind : "");
+        }
+
+        function revealClip(clip) {
+          var grp = chainClips[state.clips - 1];
+          grp.setAttribute("data-hex", clip.color.hex);
+          grp.querySelector(".outer").setAttribute("stroke", clip.color.hex);
+          grp.querySelector(".inner").setAttribute("stroke", clip.color.hex);
+          var pat = grp.querySelector(".pat");
+          if (clip.pattern === "Striped") {
+            pat.style.display = ""; pat.setAttribute("stroke-dasharray", "5 6");
+          } else if (clip.pattern === "Dotted") {
+            pat.style.display = ""; pat.setAttribute("stroke-dasharray", "0.1 8");
+            pat.setAttribute("stroke-linecap", "round");
+          } else {
+            pat.style.display = "none";
+          }
+          /* Force reflow so the pop transition plays even on fast picks. */
+          void grp.getBoundingClientRect();
+          grp.classList.add("shown");
+        }
+
+        function pick(idx, btn) {
+          if (state.locked || state.finished || btn.disabled) return;
+          var chosen = state.options[idx];
+          var correct = chosen.color === state.target.color && chosen.pattern === state.target.pattern;
+
+          if (!correct) {
+            state.tangles++;
+            state.streak = 0;
+            state.score = Math.max(0, state.score - 5);
+            btn.disabled = true;
+            btn.classList.add("wrong", "shake");
+            setTimeout(function () { btn.classList.remove("shake"); }, 450);
+            setFeedback(TANGLES[rand(TANGLES.length)] + " (−5)", "bad");
+            sndWrong();
+            renderStats();
+            return;
+          }
+
+          state.locked = true;
+          btn.classList.add("correct");
+          state.clips++;
+          state.streak++;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+          var gained = 10 + Math.min(state.streak - 1, 10);
+          state.score += gained;
+          revealClip(chosen);
+
+          var reachedBug = state.clips % CLIPS_PER_LINK === 0;
+          if (reachedBug && state.clips < TOTAL) {
+            state.score += 50;
+            setFeedback(BUGS[state.clips / CLIPS_PER_LINK].name + " is linked! +50 bonus. (" + state.clips + " of 91)", "good");
+            sndBug();
+          } else if (state.clips < TOTAL) {
+            setFeedback(CHEERS[rand(CHEERS.length)] + " +" + gained + " (" + state.clips + " of 91)", "good");
+            sndCorrect();
+          }
+          renderStats();
+          renderBugs();
+
+          if (state.clips >= TOTAL) {
+            state.score += 50;
+            renderStats();
+            finish();
+            return;
+          }
+          setTimeout(function () {
+            state.locked = false;
+            newTarget();
+          }, reachedBug ? 650 : 340);
+        }
+
+        function finish() {
+          state.finished = true;
+          state.elapsed = Date.now() - state.startedAt;
+          clearInterval(state.timer);
+          $("statTime").textContent = fmtTime(state.elapsed);
+          renderBugs();
+          setFeedback("Ninety-one paperclips! Every bug is linked!", "good");
+          sndWin();
+
+          var rank = state.tangles === 0 ? "Grand Paperclip Professor — not a single tangle!" :
+            state.tangles <= 5 ? "Master Linker of the Hedgerow" :
+            state.tangles <= 12 ? "Hedgerow Chain Champion" :
+            "Determined Desk Explorer";
+          $("winRank").textContent = rank;
+          $("winScore").textContent = state.score;
+          $("winTime").textContent = fmtTime(state.elapsed);
+          $("winStreak").textContent = state.bestStreak;
+          $("winTangles").textContent = state.tangles;
+
+          var conf = $("confetti");
+          conf.innerHTML = "";
+          for (var i = 0; i < 42; i++) {
+            var piece = document.createElement("i");
+            piece.style.left = Math.random() * 100 + "%";
+            piece.style.borderColor = COLORS[rand(COLORS.length)].hex;
+            piece.style.animationDuration = 2.2 + Math.random() * 2.4 + "s";
+            piece.style.animationDelay = Math.random() * 0.9 + "s";
+            piece.style.transform = "rotate(" + rand(360) + "deg)";
+            conf.appendChild(piece);
+          }
+          $("winOverlay").classList.add("show");
+          $("playAgainBtn").focus();
+        }
+
+        function startGame() {
+          if (state && state.timer) clearInterval(state.timer);
+          state = freshState();
+          chainClips.forEach(function (grp) {
+            grp.classList.remove("shown");
+            grp.removeAttribute("data-hex");
+          });
+          $("winOverlay").classList.remove("show");
+          $("statTime").textContent = "0:00";
+          state.timer = setInterval(function () {
+            if (!state.finished) $("statTime").textContent = fmtTime(Date.now() - state.startedAt);
+          }, 500);
+          renderStats();
+          renderBugs();
+          newTarget();
+          setFeedback("Pick the matching paperclip to start the chain!", "");
+        }
+
+        /* ---------------- Controls ---------------- */
+        $("restartBtn").addEventListener("click", startGame);
+        $("playAgainBtn").addEventListener("click", startGame);
+
+        $("soundBtn").addEventListener("click", function () {
+          soundOn = !soundOn;
+          this.textContent = "Sound: " + (soundOn ? "On" : "Off");
+          this.setAttribute("aria-pressed", String(soundOn));
+          if (soundOn) tone(660, 0, 0.12, "triangle", 0.12);
+        });
+
+        function effectiveTheme() {
+          var set = document.documentElement.getAttribute("data-theme");
+          if (set) return set;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        function syncThemeBtn() {
+          $("themeBtn").textContent = effectiveTheme() === "dark" ? "Light mode" : "Dark mode";
+        }
+        $("themeBtn").addEventListener("click", function () {
+          document.documentElement.setAttribute("data-theme", effectiveTheme() === "dark" ? "light" : "dark");
+          syncThemeBtn();
+        });
+        syncThemeBtn();
+
+        document.addEventListener("keydown", function (e) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key >= "1" && e.key <= "3") {
+            var btns = $("tray").querySelectorAll(".clip-btn");
+            var btn = btns[Number(e.key) - 1];
+            if (btn) { pick(Number(e.key) - 1, btn); e.preventDefault(); }
+          } else if (e.key === "r" || e.key === "R") {
+            startGame();
+          }
+        });
+
+        /* ---------------- Go ---------------- */
+        buildBoard();
+        startGame();
+      })();
+    </script>
+  </body>
+</html>

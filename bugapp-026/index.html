@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-026 — The Twenty-Six Letter Post Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  button,input{ min-height:2.75rem; }
+  body{ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)); }
+  :root{
+    --bg:#e8eef0; --panel:#fdfcf7; --panel2:#f3ead8; --ink:#17313a; --muted:#5b7078;
+    --red:#c0392b; --red-d:#96281b; --teal:#14666b; --teal-d:#0d4a4f; --gold:#d99a26;
+    --line:#c9d4d6; --hole:#dce7e8; --shadow:0 14px 34px rgba(16,48,58,.16);
+    --env:#f7efdb; --env-line:#d9c9a3;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0c1d22; --panel:#14303a; --panel2:#1a3a43; --ink:#eef4f2; --muted:#a7bcc0;
+      --red:#e05a4a; --red-d:#c0392b; --teal:#3fa7ad; --teal-d:#2b7f85; --gold:#e8b34b;
+      --line:#2a4b55; --hole:#10282f; --shadow:0 14px 34px rgba(0,0,0,.45);
+      --env:#23424c; --env-line:#3a5f6a; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5}
+  .airmail{height:14px;background:repeating-linear-gradient(45deg,var(--red) 0 22px,var(--panel) 22px 36px,var(--teal) 36px 58px,var(--panel) 58px 72px)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
+  header{padding:38px 0 8px;text-align:center}
+  .appno{font-family:"Special Elite",monospace;letter-spacing:.18em;font-size:.85rem;color:var(--red);font-weight:700}
+  h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.35rem 0 .5rem}
+  .sub{max-width:640px;margin:0 auto;color:var(--muted);font-size:1.05rem}
+  .motto{display:inline-block;margin-top:16px;font-family:"Special Elite",monospace;border:2px solid var(--red);color:var(--red);
+    padding:6px 16px;border-radius:4px;transform:rotate(-2deg);letter-spacing:.06em;font-size:1rem;background:var(--panel)}
+  .counterbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 6px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:132px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:1.5rem;line-height:1.1;font-family:"DM Serif Display",serif;font-weight:400}
+  .stat span{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  section{margin-top:44px}
+  h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 6px}
+  .lede{color:var(--muted);margin:0 0 18px;max-width:680px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+
+  /* Spell a parcel */
+  .spellrow{display:flex;gap:10px;flex-wrap:wrap}
+  .spellrow input{flex:1 1 220px;font:inherit;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--hole);color:var(--ink)}
+  .spellrow input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;background:var(--red);color:#fff;
+    box-shadow:0 6px 0 var(--red-d);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-d)}
+  .btn.teal{background:var(--teal);box-shadow:0 6px 0 var(--teal-d)}
+  .btn.teal:active{box-shadow:0 2px 0 var(--teal-d)}
+  .btn.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal);box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .envelope{margin-top:20px;background:var(--env);border:2px solid var(--env-line);border-radius:14px;padding:26px 20px 22px;position:relative;overflow:hidden}
+  .envelope::before{content:"";position:absolute;inset:0 0 auto;height:10px;
+    background:repeating-linear-gradient(45deg,var(--red) 0 18px,transparent 18px 30px,var(--teal) 30px 48px,transparent 48px 60px)}
+  .postmark{position:absolute;top:18px;right:16px;width:118px;height:118px;border:3px double var(--teal);border-radius:50%;
+    color:var(--teal);font-family:"Special Elite",monospace;font-size:.62rem;text-align:center;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;transform:rotate(10deg);opacity:.85;padding:8px;line-height:1.35;pointer-events:none}
+  .postmark b{font-size:.78rem}
+  .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 130px 6px 0;min-height:118px;align-content:center}
+  @media(max-width:640px){.tiles{padding-right:0;padding-top:96px}.postmark{width:96px;height:96px}}
+  .tile{width:74px;text-align:center;background:var(--panel);border-radius:8px;padding:8px 4px 6px;position:relative;
+    box-shadow:0 4px 10px rgba(0,0,0,.14);animation:drop .45s cubic-bezier(.2,1.6,.4,1) both}
+  .tile::after{content:"";position:absolute;inset:4px;border:1.5px dashed var(--line);border-radius:5px;pointer-events:none}
+  @keyframes drop{from{transform:translateY(-34px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+  .tile .L{font-family:"DM Serif Display",serif;font-size:1.7rem;line-height:1}
+  .tile svg{width:40px;height:34px;display:block;margin:2px auto 0}
+  .tile .who{font-size:.54rem;letter-spacing:0;color:var(--muted);text-transform:uppercase;font-weight:700;overflow-wrap:anywhere}
+  .tile.space{box-shadow:none;background:transparent}
+  .tile.space::after{display:none}
+  .envfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;border-top:1px dashed var(--env-line);padding-top:12px;
+    font-family:"Special Elite",monospace;font-size:.9rem;color:var(--muted)}
+  .envfoot b{color:var(--ink)}
+  .parcel-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .note{font-size:.9rem;color:var(--muted);margin-top:10px;min-height:1.4em}
+
+  /* Pigeonholes */
+  .holes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+  .hole{background:var(--hole);border:1px solid var(--line);border-radius:14px;padding:12px 8px 10px;text-align:center;cursor:pointer;
+    font:inherit;color:var(--ink);position:relative;transition:transform .12s,border-color .12s}
+  .hole:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .hole:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .hole .L{font-family:"DM Serif Display",serif;font-size:1.9rem;line-height:1}
+  .hole svg{width:46px;height:38px;display:block;margin:4px auto 2px}
+  .hole .who{font-size:.72rem;font-weight:700;letter-spacing:.03em}
+  .hole .stampdot{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#3a2a05;
+    font-size:.7rem;font-weight:900;display:none;align-items:center;justify-content:center;transform:rotate(12deg)}
+  .hole.collected .stampdot{display:flex}
+  .hole.selected{border-color:var(--red);border-width:2px;background:var(--panel)}
+  .detail{margin-top:18px;display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center}
+  @media(max-width:600px){.detail{grid-template-columns:1fr;text-align:center}}
+  .bigstamp{background:var(--panel2);border-radius:10px;padding:18px 12px 12px;text-align:center;position:relative}
+  .bigstamp::after{content:"";position:absolute;inset:6px;border:2px dashed var(--gold);border-radius:7px;pointer-events:none}
+  .bigstamp svg{width:110px;height:92px}
+  .bigstamp .L{font-family:"DM Serif Display",serif;font-size:2.4rem;line-height:1}
+  .bigstamp .denom{font-family:"Special Elite",monospace;color:var(--red);font-size:.85rem}
+  .detail h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.8rem;margin:0 0 2px}
+  .detail .job{color:var(--red);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.82rem}
+  .detail p{margin:10px 0}
+  .route{font-family:"Special Elite",monospace;background:var(--hole);border-radius:10px;padding:10px 14px;font-size:.92rem}
+
+  /* Delivery round */
+  .roundtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .clue{font-size:1.05rem}
+  .clue b{color:var(--red)}
+  .slots{display:flex;gap:8px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+  .slot{width:52px;height:62px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-family:"DM Serif Display",serif;font-size:1.8rem;background:var(--hole)}
+  .slot.filled{border-style:solid;border-color:var(--teal);background:var(--panel);animation:drop .35s both}
+  .slot.wrong{border-color:var(--red);animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  .key{width:52px;height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-family:"DM Serif Display",serif;font-size:1.45rem;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .key.used{opacity:.3;pointer-events:none}
+  .roundmsg{text-align:center;min-height:1.6em;font-weight:700;margin-top:14px}
+  .roundbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  footer{margin-top:56px;text-align:center;color:var(--muted);font-size:.9rem}
+  footer .motto{margin-bottom:12px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="airmail" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="appno">BUGAPP-026 · EST. UNDER THE HEDGE</div>
+    <h1>The Twenty-Six<br>Letter Post Office</h1>
+    <p class="sub">Twenty-six letters in the alphabet, twenty-six bugs on the staff, and not one of them charges for postage. Spell a parcel, meet the posties, and work a delivery round.</p>
+    <div class="motto">BUGS ARE FREE !!!</div>
+    <div class="counterbar" aria-label="Post office counters">
+      <div class="stat"><b id="statStamps">0 / 26</b><span>Stamps collected</span></div>
+      <div class="stat"><b id="statParcels">0</b><span>Parcels sent</span></div>
+      <div class="stat"><b id="statRounds">0</b><span>Rounds delivered</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="spell-h">
+    <h2 id="spell-h">Spell a parcel</h2>
+    <p class="lede">Type a name or a word. The bug whose letter it is will carry it — one bug per letter, no letter left behind.</p>
+    <div class="card">
+      <form class="spellrow" id="spellForm">
+        <input id="spellInput" type="text" maxlength="24" value="DOUGLAS" autocomplete="off" aria-label="Word or name to spell" placeholder="TYPE A WORD…">
+        <button class="btn" type="submit">Stamp &amp; send</button>
+      </form>
+      <div class="envelope" aria-live="polite">
+        <div class="postmark" aria-hidden="true"><b>BUGAPP-026</b><span id="postDate"></span><span>BUGS ARE<br>FREE !!!</span></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="envfoot">
+          <span>TO: <b id="envTo">—</b></span>
+          <span>POSTAGE: <b id="envPostage">0 crumbs</b></span>
+          <span>CLASS: <b>First-class hedgerow</b></span>
+        </div>
+      </div>
+      <div class="parcel-actions">
+        <button class="btn teal" id="copyBtn" type="button">Copy the postcard</button>
+        <button class="btn ghost" id="downloadBtn" type="button">Download postcard (.txt)</button>
+      </div>
+      <p class="note" id="spellNote"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="holes-h">
+    <h2 id="holes-h">The pigeonholes</h2>
+    <p class="lede">Every letter has its own bug, its own round, and its own opinions about the weather. Open all twenty-six to collect the full set of stamps.</p>
+    <div class="holes" id="holes"></div>
+    <div class="card detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="round-h">
+    <h2 id="round-h">Work a delivery round</h2>
+    <p class="lede">The postmaster has a parcel with the address smudged. Read the clue, then tap the letters in order to spell where it's going. A wrong letter costs you a crumb; a clean round earns a gold stamp.</p>
+    <div class="card">
+      <div class="roundtop">
+        <div class="clue" id="clue"></div>
+        <div class="clue">Crumbs: <b id="crumbs">10</b> · Gold stamps: <b id="gold">0</b></div>
+      </div>
+      <div class="slots" id="slots" aria-label="Letters spelled so far"></div>
+      <div class="keys" id="keys" aria-label="Letter keys"></div>
+      <p class="roundmsg" id="roundMsg" aria-live="polite"></p>
+      <div class="roundbtns">
+        <button class="btn ghost" id="hintBtn" type="button">Ask for a hint (−1 crumb)</button>
+        <button class="btn teal" id="nextBtn" type="button" disabled>Next parcel</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="motto">BUGS ARE FREE !!!</div>
+    <p>BUGAPP-026 · The Twenty-Six Letter Post Office · No stamps were charged for in the making of this app.<br>
+    Counter closes at dusk. The night shift is all moths.</p>
+  </footer>
+</div>
+<div class="airmail" aria-hidden="true"></div>
+
+<script>
+var BUGS = [
+ ["A","Ant","#b3402a","Head of Heavy Parcels","Carries fifty times her own weight and still asks if anyone needs a hand. Runs the crumb run before breakfast.","Anthill → picnic blanket → anthill"],
+ ["B","Bee","#d99a26","Airmail, Honey Division","Flies the fastest route in the hedge and sweetens every delivery. Will not discuss the waggle dance with strangers.","Hive → clover → hive, twice before noon"],
+ ["C","Cricket","#4d7c3a","Evening Collections","Collects the last post at dusk and sings the receipt. If you hear chirping, your parcel is on its way.","Long grass → garden wall → long grass"],
+ ["D","Dragonfly","#2b7f9e","Express Courier","Four wings, no brakes, zero late deliveries since the pond froze. Hovers at your door until you sign.","Pond → reed bed → anywhere, fast"],
+ ["E","Earwig","#7a4a2b","Returns Department","Handles everything nobody else wants, with pincers and patience. Nothing is too awkward to send back.","Under the bark → sorting office → under the bark"],
+ ["F","Firefly","#c9a227","Night Post","Delivers after dark by her own light. The glow means 'fragile' and also 'good evening'.","Hedgerow dusk → your window → home by moonrise"],
+ ["G","Grasshopper","#5d9c46","Rural Rounds","Covers the whole meadow in eleven hops. Long legs, longer stories, always lands on the right leaf.","Meadow gate → far fence → meadow gate"],
+ ["H","Hoverfly","#8a6d1f","Window Service","Hangs perfectly still at the counter so you can read the small print. A bee impersonator, but an honest one.","Flower to flower, hovering at each"],
+ ["I","Inchworm","#6fae5a","Slow Post, Guaranteed","Measures every route personally, one inch at a time. Slow, yes. Lost, never.","This leaf → that leaf → eventually, yours"],
+ ["J","June Beetle","#6b4a8a","Summer Seasonal Staff","Works one glorious month a year and talks about it for the other eleven. Bumps into the porch light. Every time.","Oak canopy → porch light → oak canopy"],
+ ["K","Katydid","#3f8a4f","Telegram Office","Repeats every message exactly as received: katy-did, katy-didn't. The hedge's most reliable gossip line.","Top of the hedge → everywhere the wind goes"],
+ ["L","Ladybird","#c0392b","Postmistress","Runs the whole office from a rose leaf, spots polished, ledger immaculate. Aphid complaints go straight to her.","Rose bush HQ → all rounds, daily inspection"],
+ ["M","Mantis","#4a7c59","Customs & Inspection","Inspects every parcel with folded arms and total calm. Nothing gets past Mantis. Nothing tries twice.","The tall stem → checkpoint → the tall stem"],
+ ["N","Nymph","#7fb3b0","Apprentice, All Rounds","Young, wingless, keen. Shadows a different postie each day and writes everything down in dew.","Wherever she's sent, twice as fast"],
+ ["O","Orb-weaver","#5a4a7c","Parcel Netting","Spins the string, ties the knots, wraps what no one else can wrap. Her webs hold the office together, literally.","Between two twigs → the whole web → centre"],
+ ["P","Pillbug","#6e7b8a","Fragile Goods","Rolls into a ball around anything breakable and trundles it home. The original padded envelope.","Damp corner → stone wall → damp corner"],
+ ["Q","Queen Bee","#b8860b","Royal Mail, Literally","Every stamp bears her portrait and she checks. Signs decrees, lays eggs, occasionally inspects the honey post.","Throne room → balcony → throne room"],
+ ["R","Rove Beetle","#8a4a3a","Lost Property","Short wings, long body, finds everything. If it's under a stone, Rove has already logged it.","Under stones → lost property shelf → owner"],
+ ["S","Stag Beetle","#5d4037","Oversized Loads","Antlers like a forklift, manners like a duke. Moves logs, doors, and once, a whole toadstool.","Old oak stump → wherever the heavy thing goes"],
+ ["T","Termite","#a08a6a","Buildings & Maintenance","Keeps the sorting office standing, mostly by eating the parts that were falling down anyway.","Inside the walls, always"],
+ ["U","Underwing Moth","#7c5a8a","Night Sorter","Drab grey by day, scarlet surprise by night — rather like the post. Sorts the midnight mail in silence.","Lamp post → sorting office → lamp post"],
+ ["V","Velvet Ant","#a03a2a","Complaints Desk","Not an ant, actually a wasp, and she will tell you so. Velvet coat, iron will, complaints resolved or else.","The sunny path → complaints desk → the sunny path"],
+ ["W","Weevil","#6a7c4a","Sack & Store Room","Long snout, longer memory. Knows which grain sack holds what, down to the last seed, since 2019.","Granary corner → store room → granary corner"],
+ ["X","Xylocopa","#3a3a5c","Carpenter Bee, Workshop","Her name means 'wood-cutter' and she built half the pigeonholes herself. The X drawer is small but magnificent.","Timber yard → workshop → the X pigeonhole"],
+ ["Y","Yellowjacket","#c9a227","Picnic Patrol","Guards every picnic delivery and samples the jam for quality. Strictly professional. Mostly.","Picnic blanket → jam jar → picnic blanket"],
+ ["Z","Zorapteran","#9a7b4f","The Last Drawer","Tiny, pale, and proud of it: an angel insect in the final pigeonhole. Delivers the letters nobody else can pronounce.","Under the last log → Z drawer → home"]
+];
+var byLetter = {};
+BUGS.forEach(function(b){ byLetter[b[0]] = b; });
+
+function bugSVG(color){
+  return '<svg viewBox="0 0 60 50" aria-hidden="true">'
+    + '<ellipse cx="14" cy="16" rx="13" ry="7" fill="'+color+'" opacity=".35" transform="rotate(-28 14 16)"/>'
+    + '<ellipse cx="46" cy="16" rx="13" ry="7" fill="'+color+'" opacity=".35" transform="rotate(28 46 16)"/>'
+    + '<path d="M22 30 L8 40 M24 36 L12 46 M38 30 L52 40 M36 36 L48 46" stroke="'+color+'" stroke-width="3" stroke-linecap="round"/>'
+    + '<ellipse cx="30" cy="30" rx="13" ry="15" fill="'+color+'"/>'
+    + '<circle cx="30" cy="14" r="8" fill="'+color+'"/>'
+    + '<path d="M25 8 Q18 0 13 2 M35 8 Q42 0 47 2" stroke="'+color+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="27" cy="13" r="1.8" fill="#fff"/><circle cx="33" cy="13" r="1.8" fill="#fff"/>'
+    + '<path d="M30 20 L30 43" stroke="rgba(0,0,0,.25)" stroke-width="2"/>'
+    + '</svg>';
+}
+
+var collected = {}, parcels = 0, roundsDone = 0;
+function refreshStats(){
+  document.getElementById('statStamps').textContent = Object.keys(collected).length + ' / 26';
+  document.getElementById('statParcels').textContent = parcels;
+  document.getElementById('statRounds').textContent = roundsDone;
+}
+
+/* ---------- Pigeonholes ---------- */
+var holesEl = document.getElementById('holes');
+BUGS.forEach(function(b){
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'hole'; btn.id = 'hole-' + b[0];
+  btn.setAttribute('aria-label', 'Open pigeonhole ' + b[0] + ', ' + b[1]);
+  btn.innerHTML = '<span class="stampdot" aria-hidden="true">✓</span><div class="L">' + b[0] + '</div>'
+    + bugSVG(b[2]) + '<div class="who">' + b[1] + '</div>';
+  btn.addEventListener('click', function(){ openHole(b[0], true); });
+  holesEl.appendChild(btn);
+});
+
+function openHole(letter, countIt){
+  var b = byLetter[letter];
+  document.querySelectorAll('.hole').forEach(function(h){ h.classList.remove('selected'); });
+  document.getElementById('hole-' + letter).classList.add('selected');
+  if (countIt && !collected[letter]){
+    collected[letter] = true;
+    document.getElementById('hole-' + letter).classList.add('collected');
+    refreshStats();
+    if (Object.keys(collected).length === 26){
+      document.getElementById('detail').scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }
+  var full = Object.keys(collected).length === 26;
+  document.getElementById('detail').innerHTML =
+    '<div class="bigstamp"><div class="L">' + b[0] + '</div>' + bugSVG(b[2])
+    + '<div class="denom">1 crumb · ' + b[1] + '</div></div>'
+    + '<div><div class="job">' + b[3] + '</div><h3>' + b[0] + ' is for ' + b[1] + '</h3>'
+    + '<p>' + b[4] + '</p>'
+    + '<div class="route">ROUND: ' + b[5] + '</div>'
+    + (full ? '<p><strong>That is the full set — all twenty-six stamps collected. The postmistress salutes you.</strong></p>' : '')
+    + '</div>';
+}
+openHole('L', false);
+
+/* ---------- Spell a parcel ---------- */
+var lastParcel = '';
+document.getElementById('postDate').textContent =
+  new Date().toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}).toUpperCase();
+
+function sendParcel(raw){
+  var word = (raw || '').toUpperCase().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();
+  var note = document.getElementById('spellNote');
+  if (!word){ note.textContent = 'The envelope is empty — type a word or a name first.'; return; }
+  var tiles = document.getElementById('tiles');
+  tiles.innerHTML = '';
+  var letters = word.replace(/ /g,'').length;
+  word.split('').forEach(function(ch, i){
+    var d = document.createElement('div');
+    if (ch === ' '){ d.className = 'tile space'; d.innerHTML = '<div class="L">&nbsp;</div>'; }
+    else {
+      var b = byLetter[ch];
+      d.className = 'tile'; d.style.animationDelay = (i * 0.09) + 's';
+      d.innerHTML = '<div class="L" style="color:' + b[2] + '">' + ch + '</div>' + bugSVG(b[2])
+        + '<div class="who">' + b[1] + '</div>';
+      if (!collected[ch]){
+        collected[ch] = true;
+        document.getElementById('hole-' + ch).classList.add('collected');
+      }
+    }
+    tiles.appendChild(d);
+  });
+  document.getElementById('envTo').textContent = word;
+  document.getElementById('envPostage').textContent = letters + (letters === 1 ? ' crumb' : ' crumbs') + ' (waived)';
+  parcels++; refreshStats();
+  var carriers = word.replace(/ /g,'').split('').map(function(ch){ return ch + ' — ' + byLetter[ch][1]; }).join('\n');
+  lastParcel = 'BUGAPP-026 · THE TWENTY-SIX LETTER POST OFFICE\n'
+    + '----------------------------------------\n'
+    + 'TO: ' + word + '\n\nCarried by:\n' + carriers + '\n\n'
+    + 'Postage: ' + letters + ' crumbs (waived)\nClass: First-class hedgerow\n\nBUGS ARE FREE !!!\n';
+  note.textContent = 'Sent! ' + letters + (letters === 1 ? ' bug is' : ' bugs are') + ' on the round. Postage waived, as always.';
+}
+document.getElementById('spellForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  sendParcel(document.getElementById('spellInput').value);
+});
+document.getElementById('copyBtn').addEventListener('click', function(){
+  var note = document.getElementById('spellNote');
+  if (!lastParcel){ note.textContent = 'Stamp and send a parcel first, then copy it.'; return; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastParcel).then(function(){
+      note.textContent = 'Postcard copied — paste it anywhere.';
+    }, function(){ note.textContent = 'Copy was refused by the browser; the download button will work instead.'; });
+  } else {
+    note.textContent = 'Copy is not available here; use the download button instead.';
+  }
+});
+document.getElementById('downloadBtn').addEventListener('click', function(){
+  var note = document.getElementById('spellNote');
+  if (!lastParcel){ note.textContent = 'Stamp and send a parcel first, then download it.'; return; }
+  var blob = new Blob([lastParcel], {type:'text/plain'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bugapp-026-postcard.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  note.textContent = 'Postcard downloaded.';
+});
+sendParcel('DOUGLAS'); parcels = 0; refreshStats();
+document.getElementById('spellNote').textContent = 'A parcel is already on the counter. Type your own word and stamp it.';
+
+/* ---------- Delivery round ---------- */
+var PARCELS = [
+  ["HONEY","Sweet, golden, and the bees insist on delivering it themselves"],
+  ["LEAF","Green, flat, and every caterpillar's first address"],
+  ["POND","Where the dragonfly courier refuels"],
+  ["ROSE","The postmistress lives here, among the aphids"],
+  ["ACORN","An oak tree, folded up small, addressed to the future"],
+  ["DEW","Morning post, written on grass, gone by nine"],
+  ["HIVE","Sixty thousand residents, one letterbox"],
+  ["MOSS","The soft green carpet of the damp corner"],
+  ["TWIG","Small branch, big ambitions"],
+  ["PETAL","A flower's calling card"],
+  ["COBWEB","The orb-weaver's parcel netting, slightly used"],
+  ["MEADOW","The grasshopper's whole round, in one word"],
+  ["NECTAR","What the hoverfly queues for at the window"],
+  ["BARK","The earwig's front door"],
+  ["POLLEN","Dusty gold, carried on bee knees"],
+  ["TOADSTOOL","Umbrella, house, and occasional oversized load"]
+];
+var order = [], roundIdx = -1, target = '', progress = 0, crumbs = 10, gold = 0, mistakes = 0, hinted = false;
+
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function newRound(){
+  if (roundIdx >= order.length - 1){ order = shuffle(PARCELS.slice()); roundIdx = -1; }
+  roundIdx++;
+  target = order[roundIdx][0]; progress = 0; mistakes = 0; hinted = false;
+  document.getElementById('clue').innerHTML = 'Parcel for… <b>' + order[roundIdx][1] + '</b> (' + target.length + ' letters)';
+  var slots = document.getElementById('slots'); slots.innerHTML = '';
+  target.split('').forEach(function(){ var s=document.createElement('div'); s.className='slot'; slots.appendChild(s); });
+  var keys = document.getElementById('keys'); keys.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(ch){
+    var k = document.createElement('button');
+    k.type='button'; k.className='key'; k.textContent=ch; k.id='key-'+ch;
+    k.setAttribute('aria-label','Letter ' + ch);
+    k.addEventListener('click', function(){ pressKey(ch, k); });
+    keys.appendChild(k);
+  });
+  document.getElementById('roundMsg').textContent = 'Tap the letters in order.';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('hintBtn').disabled = false;
+  updateRoundStats();
+}
+function updateRoundStats(){
+  document.getElementById('crumbs').textContent = crumbs;
+  document.getElementById('gold').textContent = gold;
+}
+function pressKey(ch, keyEl){
+  if (progress >= target.length) return;
+  var slots = document.getElementById('slots').children;
+  if (ch === target[progress]){
+    slots[progress].textContent = ch;
+    slots[progress].classList.add('filled');
+    slots[progress].style.color = byLetter[ch][2];
+    progress++;
+    if (progress === target.length){
+      roundsDone++;
+      var clean = mistakes === 0 && !hinted;
+      if (clean){ gold++; crumbs += 3; }
+      else { crumbs += 1; }
+      document.getElementById('roundMsg').textContent = clean
+        ? 'Delivered to ' + target + ', not a crumb out of place. Gold stamp earned, and three crumbs for the tin.'
+        : 'Delivered to ' + target + '. The ' + byLetter[target[0]][1] + ' signs for it. One crumb for the tin.';
+      document.getElementById('nextBtn').disabled = false;
+      document.getElementById('hintBtn').disabled = true;
+      refreshStats(); updateRoundStats();
+    } else {
+      document.getElementById('roundMsg').textContent = ch + ' — carried by the ' + byLetter[ch][1] + '. Keep going.';
+    }
+  } else {
+    mistakes++;
+    crumbs = Math.max(0, crumbs - 1);
+    var slot = slots[progress];
+    slot.classList.remove('wrong'); void slot.offsetWidth; slot.classList.add('wrong');
+    document.getElementById('roundMsg').textContent = 'Not ' + ch + ' — the ' + byLetter[ch][1] + ' shakes her head. That costs a crumb.';
+    updateRoundStats();
+    if (crumbs === 0){
+      crumbs = 5;
+      document.getElementById('roundMsg').textContent = 'Out of crumbs! The postmistress tops up your tin with five, out of kindness. Not ' + ch + ', though.';
+      updateRoundStats();
+    }
+  }
+}
+document.getElementById('hintBtn').addEventListener('click', function(){
+  if (progress >= target.length) return;
+  hinted = true;
+  crumbs = Math.max(0, crumbs - 1);
+  var ch = target[progress];
+  document.getElementById('roundMsg').textContent = 'Hint: the next letter is carried by the ' + byLetter[ch][1] + ' — ' + byLetter[ch][3].toLowerCase() + '.';
+  updateRoundStats();
+});
+document.getElementById('nextBtn').addEventListener('click', newRound);
+document.addEventListener('keydown', function(e){
+  var tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  var ch = (e.key || '').toUpperCase();
+  if (/^[A-Z]$/.test(ch)){
+    var k = document.getElementById('key-' + ch);
+    if (k) pressKey(ch, k);
+  }
+});
+newRound();
+refreshStats();
+</script>
+</body>
+</html>

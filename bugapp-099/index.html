@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-099 · 99 Bottles of Nectar on the Hedgerow Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6f2dc; --bg2:#cfe8bd; --card:#fbfff6; --card2:#eef7e2;
+  --ink:#21331c; --muted:#4c6344; --line:#b9d3a2;
+  --hedge:#2f6b2f; --hedge2:#478c3a; --leaf:#6db84f;
+  --amber:#e89b1c; --amber2:#ffb52e; --nectar:#f7b733;
+  --red:#d63a2f; --berry:#8e2f6b; --sky:#bfe3f2;
+  --wall:#c9b8a3; --wall2:#b39d83; --mortar:#e4d7c4;
+  --btn:#2f6b2f; --btn-ink:#ffffff; --btn2:#ffffff;
+  --shadow:0 10px 28px rgba(35,70,30,.18);
+  --gold:#c98a00;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1f12; --bg2:#16301a; --card:#1a2f1e; --card2:#213a26;
+    --ink:#eef7e4; --muted:#b9d3a8; --line:#37543a;
+    --hedge:#7fc96a; --hedge2:#5da84c; --leaf:#8fd47a;
+    --amber:#ffb52e; --amber2:#ffcf5e; --nectar:#ffc94d;
+    --red:#ff7a6b; --berry:#e58ac0; --sky:#1d3a4a;
+    --wall:#4a3f33; --wall2:#3a3128; --mortar:#5d5042;
+    --btn:#478c3a; --btn-ink:#ffffff; --btn2:#243d29;
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+    --gold:#ffcf5e;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:19px; line-height:1.5;
+  background:
+    radial-gradient(900px 420px at 85% -80px, var(--sky), transparent 65%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:"Fredoka","Nunito",system-ui,sans-serif; line-height:1.12; margin:0}
+button{font:inherit; cursor:pointer; min-height:44px}
+button:focus-visible,a:focus-visible{outline:4px solid var(--amber2); outline-offset:2px; border-radius:10px}
+.wrap{max-width:1180px; margin:0 auto; padding:18px 16px 40px}
+
+/* ---------- hero ---------- */
+.hero{text-align:center; padding:22px 10px 8px; position:relative}
+.badge-row{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:14px}
+.badge{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--card); border:2px solid var(--line); color:var(--ink);
+  border-radius:999px; padding:8px 16px; font-weight:900; font-size:16px;
+  box-shadow:var(--shadow);
+}
+.badge.hot{background:var(--red); border-color:var(--red); color:#fff}
+.badge.gold{background:var(--amber2); border-color:var(--amber); color:#3a2700}
+h1{font-size:clamp(36px,7vw,64px); font-weight:700; letter-spacing:.2px}
+h1 .num{color:var(--red)}
+h1 .nectar{color:var(--amber)}
+.lede{max-width:760px; margin:14px auto 0; font-size:clamp(19px,2.6vw,23px); font-weight:700; color:var(--muted)}
+.motto{margin-top:14px; font-family:"Fredoka",sans-serif; font-size:clamp(22px,3.4vw,30px); font-weight:700; color:var(--hedge)}
+
+/* ---------- stats ---------- */
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:22px 0 16px}
+.stat{background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px 10px; text-align:center; box-shadow:var(--shadow)}
+.stat .v{font-family:"Fredoka",sans-serif; font-size:clamp(30px,5vw,44px); font-weight:700; line-height:1}
+.stat .k{font-weight:900; font-size:15px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:6px}
+.stat.big .v{color:var(--red)}
+.progress{height:22px; background:var(--card2); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin:4px 0 6px}
+.progress>i{display:block; height:100%; width:0%; background:repeating-linear-gradient(45deg,var(--amber2) 0 16px,var(--amber) 16px 32px); transition:width .5s ease}
+.progress-label{text-align:center; font-weight:900; color:var(--muted); font-size:16px; margin-bottom:18px}
+
+/* ---------- layout ---------- */
+.grid{display:grid; grid-template-columns:1.25fr 1fr; gap:18px; align-items:start}
+.panel{background:var(--card); border:2px solid var(--line); border-radius:24px; padding:20px; box-shadow:var(--shadow)}
+.panel h2{font-size:clamp(24px,3.4vw,32px); margin-bottom:6px}
+.panel .sub{color:var(--muted); font-weight:700; margin:0 0 14px}
+
+/* ---------- the wall ---------- */
+.wall{
+  position:relative; border-radius:18px; padding:16px 12px 12px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 46px, var(--mortar) 46px 50px),
+    repeating-linear-gradient(90deg, transparent 0 74px, var(--mortar) 74px 78px),
+    linear-gradient(180deg,var(--wall),var(--wall2));
+  border:3px solid var(--wall2);
+  overflow:hidden;
+}
+.wall::before,.wall::after{
+  content:""; position:absolute; top:-14px; width:180px; height:64px; border-radius:50%;
+  background:radial-gradient(circle at 30% 60%, var(--leaf) 0 26px, transparent 27px),
+             radial-gradient(circle at 58% 40%, var(--hedge2) 0 32px, transparent 33px),
+             radial-gradient(circle at 82% 62%, var(--leaf) 0 24px, transparent 25px);
+  opacity:.95; pointer-events:none; z-index:2;
+}
+.wall::before{left:-30px}
+.wall::after{right:-30px}
+.bottles{display:grid; grid-template-columns:repeat(11,1fr); gap:6px 4px; position:relative; z-index:1}
+.bottle{
+  appearance:none; border:0; background:transparent; padding:2px 0 0; min-height:44px;
+  display:flex; flex-direction:column; align-items:center; gap:0; border-radius:10px;
+  transition:transform .15s ease, opacity .3s ease;
+}
+.bottle svg{width:100%; max-width:38px; height:auto; display:block; filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.bottle .bn{font-size:11px; font-weight:900; color:var(--ink); background:color-mix(in srgb, var(--card) 82%, transparent); border-radius:6px; padding:0 4px; line-height:1.35; margin-top:1px}
+.bottle:hover:not(:disabled){transform:translateY(-4px) rotate(-3deg)}
+.bottle.taken{opacity:.16; filter:grayscale(1); pointer-events:none}
+.bottle.taken .bn{visibility:hidden}
+.bottle.golden svg{filter:drop-shadow(0 0 7px var(--amber2))}
+.bottle.wobble{animation:wobble .8s ease}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.wall-note{margin:12px 2px 0; font-weight:800; color:var(--muted); font-size:16px}
+
+/* ---------- verse & controls ---------- */
+.verse{
+  background:var(--card2); border:2px dashed var(--line); border-radius:18px;
+  padding:18px; font-family:"Fredoka",sans-serif; font-weight:600;
+  font-size:clamp(22px,3.6vw,30px); line-height:1.35; text-align:center;
+}
+.verse .hl{color:var(--red)}
+.verse .hl2{color:var(--amber)}
+.speech{
+  margin-top:14px; min-height:64px; display:flex; align-items:center; justify-content:center; text-align:center;
+  background:var(--card); border:2px solid var(--line); border-radius:16px; padding:12px 16px;
+  font-weight:900; font-size:19px;
+}
+.controls{display:grid; gap:12px; margin-top:16px}
+.btn{
+  border-radius:18px; border:3px solid var(--hedge); padding:16px 18px;
+  font-family:"Fredoka",sans-serif; font-weight:700; font-size:clamp(21px,3vw,26px);
+  background:var(--btn); color:var(--btn-ink); box-shadow:0 6px 0 rgba(0,0,0,.22);
+  transition:transform .1s ease, box-shadow .1s ease, opacity .2s;
+}
+.btn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.secondary{background:var(--btn2); color:var(--ink); border-color:var(--line); font-size:20px; padding:13px 16px}
+.btn.amber{background:var(--amber2); border-color:var(--amber); color:#3a2700}
+.btn-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.keys{text-align:center; color:var(--muted); font-weight:800; font-size:15px; margin-top:12px}
+kbd{background:var(--card2); border:2px solid var(--line); border-bottom-width:4px; border-radius:8px; padding:1px 8px; font-family:inherit; font-weight:900}
+
+/* ---------- bug choir ---------- */
+.choir{margin-top:18px}
+.bugs{display:grid; grid-template-columns:repeat(7,1fr); gap:10px}
+.bug{
+  appearance:none; background:var(--card2); border:3px solid var(--line); border-radius:18px;
+  padding:10px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:4px;
+  color:var(--ink); font-weight:900; font-size:15px; line-height:1.15; min-height:104px;
+  transition:transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.bug svg{width:52px; height:52px}
+.bug small{color:var(--muted); font-weight:800; font-size:13px}
+.bug:hover:not(:disabled){transform:translateY(-3px)}
+.bug.calling{border-color:var(--amber); background:color-mix(in srgb, var(--amber2) 26%, var(--card)); animation:calling 1s ease infinite}
+.bug.caught{border-color:var(--hedge2); background:color-mix(in srgb, var(--leaf) 30%, var(--card))}
+.bug.shake{animation:shake .45s ease}
+@keyframes calling{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- banner / log / finale ---------- */
+.banner{
+  display:none; margin:18px 0 0; text-align:center; border-radius:20px; padding:18px;
+  background:linear-gradient(135deg,var(--amber2),var(--amber)); color:#3a2700;
+  font-family:"Fredoka",sans-serif; font-weight:700; font-size:clamp(22px,3.6vw,30px);
+  box-shadow:var(--shadow); border:3px solid var(--amber);
+}
+.banner.show{display:block; animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.92); opacity:0}100%{transform:scale(1); opacity:1}}
+.log{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.log li{background:var(--card2); border:2px solid var(--line); border-radius:14px; padding:10px 14px; font-weight:800; font-size:17px}
+.log li:first-child{border-color:var(--amber)}
+.finale{margin-top:18px; text-align:center}
+.rollcall{display:grid; grid-template-columns:repeat(10,1fr); gap:6px; margin-top:16px}
+.rollcall span{
+  background:var(--card2); border:2px solid var(--line); border-radius:10px;
+  padding:7px 0; font-weight:900; font-size:14px; color:var(--muted);
+}
+.rollcall span.last{background:var(--red); border-color:var(--red); color:#fff; font-size:15px}
+.finale.party .rollcall span{animation:twinkle 1.2s ease infinite alternate}
+.finale.party .rollcall span:nth-child(3n){animation-delay:.2s}
+.finale.party .rollcall span:nth-child(4n){animation-delay:.45s}
+@keyframes twinkle{from{transform:scale(1)}to{transform:scale(1.09)}}
+.party-msg{display:none; margin-top:16px}
+.finale.party .party-msg{display:block}
+.party-msg .big{font-family:"Fredoka",sans-serif; font-size:clamp(28px,5vw,42px); font-weight:700; color:var(--red)}
+.howto{margin-top:18px}
+.howto ol{margin:8px 0 0; padding-left:26px; font-weight:700}
+.howto li{margin:6px 0}
+footer{margin-top:28px; text-align:center; color:var(--muted); font-weight:800; font-size:16px; padding:0 8px}
+footer .motto{margin:0 0 8px}
+footer a{color:var(--hedge); font-weight:900}
+.petal{position:fixed; top:-30px; z-index:50; pointer-events:none; border-radius:60% 0 60% 0; animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(680deg); opacity:.15}}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .bugs{grid-template-columns:repeat(4,1fr)}
+  .bug{min-height:100px}
+  .rollcall{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:420px){
+  body{font-size:18px}
+  .bottles{gap:4px 2px}
+  .bottle .bn{display:none}
+  .bottle{min-height:38px}
+  .btn-row{grid-template-columns:1fr}
+  .bugs{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge-row">
+      <span class="badge hot">BUGAPP-099</span>
+      <span class="badge gold">The hundredth BUGAPP · 000–099</span>
+      <span class="badge">The grand finale — we stop at 100</span>
+    </div>
+    <h1><span class="num">99</span> Bottles of <span class="nectar">Nectar</span><br>on the Hedgerow Wall</h1>
+    <p class="lede">The whole hedgerow has gathered for the last song of the first hundred.
+      Take one down, pass it round to the bug who calls for it, and sing the wall
+      all the way down to none — then the stop-at-100 party begins.</p>
+    <p class="motto">Bugs are free !!!</p>
+  </header>
+
+  <section class="stats" aria-label="Song score">
+    <div class="stat big"><div class="v" id="stBottles">99</div><div class="k">Bottles on the wall</div></div>
+    <div class="stat"><div class="v" id="stVerses">0</div><div class="k">Verses sung</div></div>
+    <div class="stat"><div class="v" id="stDrops">0</div><div class="k">Dewdrops earned</div></div>
+    <div class="stat"><div class="v" id="stStreak">0</div><div class="k">Passing streak</div></div>
+  </section>
+  <div class="progress" role="progressbar" aria-label="Bottles taken down" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+  <p class="progress-label" id="progressLabel">99 to go — the hedgerow choir is warming up…</p>
+
+  <div class="banner" id="banner" role="status"></div>
+
+  <div class="grid">
+    <section class="panel" aria-label="The hedgerow wall">
+      <h2>The Hedgerow Wall</h2>
+      <p class="sub">Ninety-nine bottles of golden nectar, balanced by Bella Bee herself.
+        Tap any bottle to take that very one down — the glowing golden bottles are worth bonus dewdrops.</p>
+      <div class="wall"><div class="bottles" id="bottles"></div></div>
+      <p class="wall-note" id="wallNote">Every bottle is full, corked, and humming a little tune.</p>
+    </section>
+
+    <section class="panel" aria-label="Sing the verse">
+      <h2>Sing the Verse</h2>
+      <p class="sub" id="phaseHint">Step 1 — take one down.</p>
+      <div class="verse" id="verse" aria-live="polite"></div>
+      <div class="speech" id="speech" aria-live="polite">Dot the Ladybird: “Ready, hedgerow? On my count — ninety-nine!”</div>
+
+      <div class="controls">
+        <button class="btn" id="takeBtn" type="button">Take One Down</button>
+        <div class="btn-row">
+          <button class="btn secondary" id="autoBtn" type="button" aria-pressed="false">Auto-Sing: Off</button>
+          <button class="btn secondary amber" id="rushBtn" type="button">Chorus Rush ×10</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="soundBtn" type="button" aria-pressed="false">Sound: Off</button>
+          <button class="btn secondary" id="resetBtn" type="button">Refill the Wall</button>
+        </div>
+      </div>
+      <p class="keys"><kbd>Space</kbd> take one down · <kbd>1</kbd>–<kbd>7</kbd> pass to a bug ·
+        <kbd>A</kbd> auto-sing · <kbd>R</kbd> refill</p>
+    </section>
+  </div>
+
+  <section class="panel choir" aria-label="The hedgerow choir">
+    <h2>Pass It Round the Choir</h2>
+    <p class="sub">After you take a bottle down, one bug will call “Over here!” — tap that bug
+      (or press their number key) to pass it round and finish the verse. Correct passes build your streak.</p>
+    <div class="bugs" id="bugs"></div>
+  </section>
+
+  <div class="grid" style="margin-top:18px">
+    <section class="panel" aria-label="Verses so far">
+      <h2>Verses So Far</h2>
+      <p class="sub">The songbook fills up as the wall comes down.</p>
+      <ul class="log" id="log"><li>No verses yet — the first bottle is waiting.</li></ul>
+    </section>
+
+    <section class="panel howto" aria-label="How to play">
+      <h2>How the Finale Works</h2>
+      <ol>
+        <li><strong>Take one down</strong> with the big button, the Space bar, or by tapping a bottle on the wall.</li>
+        <li><strong>Pass it round</strong> to the bug who calls for it. Right bug: dewdrops and a growing streak.</li>
+        <li><strong>Milestones</strong> at 90, 75, 50, 25, 10 and the very last bottle bring hedgerow cheers.</li>
+        <li>In a hurry to party? <strong>Chorus Rush ×10</strong> sings ten verses at once, or let <strong>Auto-Sing</strong> carry the tune.</li>
+        <li>Reach <strong>no more bottles</strong> and the hundredth-BUGAPP party begins. Then refill and sing it all again.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="panel finale" id="finale" aria-label="The hundred BUGAPPs">
+    <h2>The Hundred: BUGAPP-000 to BUGAPP-099</h2>
+    <p class="sub" style="max-width:680px;margin-left:auto;margin-right:auto">
+      One hundred different little hedgerow games, and this counting song is the last of them.
+      When the wall is empty we stop at 100 — for now — and throw a party.</p>
+    <div class="rollcall" id="rollcall" aria-label="Roll call of one hundred BUGAPPs, 000 to 099"></div>
+    <div class="party-msg" id="partyMsg">
+      <p class="big">No more bottles — and one hundred BUGAPPs!</p>
+      <p style="font-weight:800;max-width:680px;margin:10px auto 16px">
+        The choir is dancing on the wall, Bella Bee is handing out nectar cake, and Dot has
+        declared it official: BUGAPP-000 to BUGAPP-099, a hundred games, every one different.
+        We stop at 100. Bugs are free !!!</p>
+      <button class="btn amber" id="encoreBtn" type="button">Encore — Refill All 99 Bottles</button>
+    </div>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-099 · 99 Bottles of Nectar on the Hedgerow Wall — the hundredth BUGAPP.<br>
+      Source code is free and open under the Apache-2.0 licence in
+      <a href="https://github.com/bugworldorg/bugapps" target="_blank" rel="noopener">bugworldorg/bugapps on GitHub</a>,
+      so anyone can download the game and the source that makes it run.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  var ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten",
+    "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  var TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function words(n){
+    if(n<20) return ONES[n];
+    var t=Math.floor(n/10), r=n%10;
+    return TENS[t]+(r?"-"+ONES[r]:"");
+  }
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  function bottleWord(n){return n===1?"bottle":"bottles";}
+  function $(id){return document.getElementById(id);}
+
+  /* ---------- the choir ---------- */
+  var BUGS=[
+    {name:"Dot",      kind:"Ladybird",    body:"#d63a2f", belly:"#3a2a2a", mark:"spots",  lines:["Ninety-nine and feeling fine!","That's the spirit, hedgerow!","One sip for the hundredth game!"]},
+    {name:"Barry",    kind:"Beetle",      body:"#3f5a8a", belly:"#22344f", mark:"shell",  lines:["Steady now, don't drop it!","A fine vintage, this nectar.","Barry approves. Barry always approves."]},
+    {name:"Gertie",   kind:"Grasshopper", body:"#5da84c", belly:"#d9edb8", mark:"legs",   lines:["Hop it over here, love!","I shall sing the high harmony!","Mind my knees, they're springs!"]},
+    {name:"Mavis",    kind:"Moth",        body:"#b08cc9", belly:"#e6d7f2", mark:"wings",  lines:["I flew ninety-three million miles for this.","Softly, softly, pass it softly.","The moonlight makes it sparkle."]},
+    {name:"Bella",    kind:"Bee",         body:"#f2b705", belly:"#3a2f10", mark:"stripes",lines:["I bottled every one myself!","Mind the cork, it's a good cork.","Nectar from the finest hedgerow flowers."]},
+    {name:"Pip",      kind:"Ant",         body:"#8a5a33", belly:"#5d3a1e", mark:"antennae",lines:["I can carry ten times my weight!","Small bug, big thirst.","Pass it down the line, team!"]},
+    {name:"Silas",    kind:"Spider",      body:"#5a4a7a", belly:"#cbbfe6", mark:"eyes",   lines:["Eight arms, never spill a drop.","I shall catch it in my web if need be.","A toast to a hundred games."]}
+  ];
+
+  function bugSVG(b){
+    var extra="";
+    if(b.mark==="spots") extra='<circle cx="20" cy="24" r="4" fill="#2b1a1a"/><circle cx="34" cy="30" r="4.5" fill="#2b1a1a"/><circle cx="26" cy="38" r="3.5" fill="#2b1a1a"/><path d="M27 14 V46" stroke="#2b1a1a" stroke-width="3"/>';
+    if(b.mark==="shell") extra='<path d="M27 14 V46" stroke="'+b.belly+'" stroke-width="3"/><path d="M15 26 Q27 20 39 26" stroke="'+b.belly+'" stroke-width="3" fill="none"/>';
+    if(b.mark==="legs") extra='<path d="M12 40 L4 50 M42 40 L50 50" stroke="'+b.body+'" stroke-width="5" stroke-linecap="round"/>';
+    if(b.mark==="wings") extra='<ellipse cx="10" cy="28" rx="9" ry="15" fill="'+b.belly+'" opacity=".85" transform="rotate(24 10 28)"/><ellipse cx="44" cy="28" rx="9" ry="15" fill="'+b.belly+'" opacity=".85" transform="rotate(-24 44 28)"/>';
+    if(b.mark==="stripes") extra='<path d="M13 26 H41 M14 36 H40" stroke="#3a2f10" stroke-width="5"/>';
+    if(b.mark==="antennae") extra='<path d="M21 12 Q14 2 8 4 M33 12 Q40 2 46 4" stroke="'+b.body+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    if(b.mark==="eyes") extra='<path d="M12 34 L3 42 M12 26 L2 26 M42 34 L51 42 M42 26 L52 26" stroke="'+b.body+'" stroke-width="4" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 54 54" aria-hidden="true">'+extra+
+      '<ellipse cx="27" cy="31" rx="16" ry="17" fill="'+b.body+'"/>'+
+      '<circle cx="27" cy="13" r="8" fill="'+b.belly+'"/>'+
+      '<circle cx="24" cy="12" r="2" fill="#fff"/><circle cx="30" cy="12" r="2" fill="#fff"/>'+
+      '<path d="M23 17 Q27 20 31 17" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  function bottleSVG(golden){
+    var glass = golden ? "#ffcf5e" : "#f7b733";
+    var deep  = golden ? "#e89b1c" : "#d9830d";
+    return '<svg viewBox="0 0 36 58" aria-hidden="true">'+
+      '<rect x="14" y="1" width="8" height="7" rx="2" fill="#a9743f"/>'+
+      '<path d="M14 8 h8 v8 c5 3 7 7 7 13 v20 a6 6 0 0 1 -6 6 H13 a6 6 0 0 1 -6 -6 V29 c0 -6 2 -10 7 -13 z" fill="'+glass+'"/>'+
+      '<path d="M7 32 h22 v17 a6 6 0 0 1 -6 6 H13 a6 6 0 0 1 -6 -6 z" fill="'+deep+'" opacity=".55"/>'+
+      '<rect x="11" y="34" width="14" height="13" rx="2" fill="#fff8e6"/>'+
+      '<path d="M18 37 c2 2 2 5 0 7 c-2 -2 -2 -5 0 -7z" fill="#478c3a"/>'+
+      '<rect x="10" y="14" width="3.5" height="30" rx="1.75" fill="#ffffff" opacity=".55"/></svg>';
+  }
+
+  /* ---------- state ---------- */
+  var TOTAL=99;
+  var taken={}, verses=0, drops=0, streak=0, bestStreak=0;
+  var phase="take";           /* take -> pass -> take … -> done */
+  var target=-1, lastTarget=-1, lineIdx=0;
+  var auto=false, autoTimer=null, sound=false, audioCtx=null;
+
+  var bottlesEl=$("bottles"), bugsEl=$("bugs"), verseEl=$("verse"), speechEl=$("speech");
+
+  /* build the wall: bottles numbered 99 down to 1 */
+  var bottleBtns={};
+  for(var n=TOTAL;n>=1;n--){
+    (function(num){
+      var golden = (num%11===0);
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="bottle"+(golden?" golden":"");
+      b.innerHTML=bottleSVG(golden)+'<span class="bn">'+num+"</span>";
+      b.setAttribute("aria-label","Take bottle number "+num+" down"+(golden?" (golden bonus bottle)":""));
+      b.addEventListener("click",function(){ takeDown(num,true); });
+      bottlesEl.appendChild(b);
+      bottleBtns[num]=b;
+    })(n);
+  }
+
+  /* build the choir */
+  var bugBtns=[];
+  BUGS.forEach(function(bug,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="bug";
+    b.innerHTML=bugSVG(bug)+"<span>"+bug.name+"</span><small>"+bug.kind+" · key "+(i+1)+"</small>";
+    b.setAttribute("aria-label","Pass the bottle to "+bug.name+" the "+bug.kind);
+    b.addEventListener("click",function(){ passTo(i); });
+    bugsEl.appendChild(b);
+    bugBtns.push(b);
+  });
+
+  /* roll call 000–099 */
+  var roll=$("rollcall");
+  for(var r=0;r<100;r++){
+    var s=document.createElement("span");
+    s.textContent=("00"+r).slice(-3);
+    if(r===99) s.className="last";
+    roll.appendChild(s);
+  }
+
+  function remaining(){ return TOTAL-Object.keys(taken).length; }
+
+  /* ---------- sound (off until switched on) ---------- */
+  function tone(freq,delay,dur){
+    if(!sound) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime+(delay||0);
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="triangle"; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.16,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+(dur||0.35)+0.05);
+    }catch(e){/* sound is a garnish, never a blocker */}
+  }
+  function jingle(kind){
+    if(kind==="take"){ tone(523.25,0,.3); tone(659.25,.14,.3); tone(783.99,.28,.45); }
+    if(kind==="pass"){ tone(659.25,0,.25); tone(783.99,.12,.25); tone(1046.5,.24,.5); }
+    if(kind==="oops"){ tone(220,0,.3); tone(196,.16,.4); }
+    if(kind==="party"){ [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,i*.16,.5);}); }
+  }
+
+  /* ---------- celebration petals ---------- */
+  function petals(count){
+    var colours=["#d63a2f","#ffb52e","#6db84f","#e58ac0","#7fc96a","#f7b733"];
+    for(var i=0;i<count;i++){
+      var p=document.createElement("div");
+      p.className="petal";
+      var size=9+Math.random()*13;
+      p.style.left=(Math.random()*100)+"vw";
+      p.style.width=size+"px"; p.style.height=(size*1.4)+"px";
+      p.style.background=colours[i%colours.length];
+      p.style.animationDuration=(2.4+Math.random()*2.2)+"s";
+      p.style.animationDelay=(Math.random()*0.7)+"s";
+      document.body.appendChild(p);
+      (function(el){ setTimeout(function(){ el.remove(); },5600); })(p);
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  var MILESTONES={
+    90:"90 left! The choir has found its harmony.",
+    75:"75 left — a quarter of the wall sung down!",
+    50:"50 left! Halfway down the wall, hedgerow!",
+    25:"25 left — three quarters sung. Keep going!",
+    10:"Only 10 left! The party bunting is going up…",
+    5:"Five little bottles, standing in a row…",
+    1:"One last bottle! Everybody sing this verse together!",
+    0:"NO MORE BOTTLES! One hundred BUGAPPs — party time!"
+  };
+
+  function verseHTML(){
+    var left=remaining();
+    if(phase==="done"){
+      return "No more bottles of nectar on the hedgerow wall,<br>"+
+             "no more bottles of nectar!<br>"+
+             "We sang them all down, passed them all round —<br>"+
+             "<span class=\"hl\">one hundred BUGAPPs, and we stop at 100!</span>";
+    }
+    var before = phase==="pass" ? left+1 : left;
+    var after  = phase==="pass" ? left   : left-1;
+    var afterText = after===0
+      ? "<span class=\"hl\">no more bottles</span> of nectar on the hedgerow wall!"
+      : "<span class=\"hl\">"+after+"</span> "+bottleWord(after)+" of nectar on the hedgerow wall!";
+    return "<span class=\"hl\">"+before+"</span> "+bottleWord(before)+" of nectar on the hedgerow wall,<br>"+
+           "<span class=\"hl2\">"+cap(words(before))+"</span> "+bottleWord(before)+" of nectar!<br>"+
+           "Take one down, pass it round,<br>"+afterText;
+  }
+
+  function render(){
+    var left=remaining();
+    $("stBottles").textContent=left;
+    $("stVerses").textContent=verses;
+    $("stDrops").textContent=drops;
+    $("stStreak").textContent=streak;
+    var done=TOTAL-left;
+    $("progressFill").style.width=(done/TOTAL*100)+"%";
+    $("progressBar").setAttribute("aria-valuenow",done);
+    $("progressLabel").textContent =
+      phase==="done" ? "All 99 verses sung — the wall is empty and the party has begun!" :
+      done===0 ? "99 to go — the hedgerow choir is warming up…" :
+      done+" taken down · "+left+" still on the wall · best passing streak "+bestStreak;
+    verseEl.innerHTML=verseHTML();
+    $("phaseHint").textContent =
+      phase==="take" ? "Step 1 — take one down. ("+cap(words(left))+" "+bottleWord(left)+" on the wall.)" :
+      phase==="pass" ? "Step 2 — pass it round to the bug who is calling!" :
+      "The song is finished. The hundredth BUGAPP party is under way!";
+    $("takeBtn").disabled = phase!=="take";
+    $("takeBtn").textContent =
+      phase==="done" ? "The Wall Is Empty!" :
+      phase==="pass" ? "Now Pass It Round ↓" :
+      left===1 ? "Take the Last One Down" : "Take One Down";
+    $("rushBtn").disabled = phase==="done";
+    bugBtns.forEach(function(b,i){
+      b.classList.toggle("calling", phase==="pass" && i===target);
+      b.disabled = phase!=="pass";
+    });
+  }
+
+  function say(text){ speechEl.textContent=text; }
+  function banner(text){
+    var b=$("banner");
+    if(!text){ b.className="banner"; b.textContent=""; return; }
+    b.textContent=text; b.className="banner show";
+  }
+  function logVerse(text){
+    var log=$("log");
+    if(verses===1) log.innerHTML="";
+    var li=document.createElement("li");
+    li.textContent=text;
+    log.insertBefore(li,log.firstChild);
+    while(log.children.length>6) log.removeChild(log.lastChild);
+  }
+
+  /* ---------- game moves ---------- */
+  function takeDown(num,byHand){
+    if(phase!=="take") {
+      if(byHand) say("One at a time! Pass this bottle round first, then take the next one down.");
+      return;
+    }
+    if(num==null){
+      num=remaining();                       /* highest bottle still standing */
+      while(num>=1 && taken[num]) num--;
+    }
+    if(num<1 || taken[num]) return;
+    taken[num]=true;
+    var btn=bottleBtns[num];
+    btn.classList.add("wobble");
+    setTimeout(function(){ btn.classList.remove("wobble"); btn.classList.add("taken"); btn.disabled=true; }, byHand?260:60);
+    if(byHand && num%11===0){ drops+=5; say("A golden bottle! +5 bonus dewdrops for taking bottle "+num+" down yourself."); }
+    phase="pass";
+    do{ target=Math.floor(Math.random()*BUGS.length); }while(target===lastTarget);
+    lastTarget=target;
+    var bug=BUGS[target];
+    if(!(byHand && num%11===0))
+      say(bug.name+" the "+bug.kind+": “Over here! Pass it to me!”");
+    jingle("take");
+    render();
+  }
+
+  function passTo(i){
+    if(phase!=="pass") return;
+    var bug=BUGS[i];
+    if(i!==target){
+      streak=0;
+      bugBtns[i].classList.add("shake");
+      setTimeout(function(){ bugBtns[i].classList.remove("shake"); },500);
+      say(bug.name+" the "+bug.kind+": “Not me — "+BUGS[target].name+" is calling for it!” Streak reset.");
+      jingle("oops");
+      render();
+      return;
+    }
+    bugBtns[i].classList.add("caught");
+    setTimeout(function(){ bugBtns[i].classList.remove("caught"); },900);
+    streak++; if(streak>bestStreak) bestStreak=streak;
+    var gained=10+Math.min(streak,10);
+    drops+=gained;
+    verses++;
+    var left=remaining();
+    var line=bug.lines[lineIdx++ % bug.lines.length];
+    say(bug.name+" the "+bug.kind+": “"+line+"”  (+"+gained+" dewdrops)");
+    logVerse("Verse "+verses+": "+(left+1)+" → "+(left===0?"no more":left)+" · passed to "+bug.name+" the "+bug.kind);
+    jingle("pass");
+    target=-1;
+    if(left===0){ finishParty(); }
+    else{
+      phase="take";
+      if(MILESTONES[left]){ banner(MILESTONES[left]); petals(left<=10?46:26); }
+      else banner("");
+      $("wallNote").textContent =
+        left>50 ? "The wall is still gloriously full of nectar." :
+        left>25 ? "Gaps are appearing — the choir sings louder to fill them." :
+        left>10 ? "You can see the hedgerow through the bottles now." :
+        left>1  ? "Nearly there — Bella Bee is polishing the party glasses." :
+                  "One lonely bottle left. Make this verse count!";
+    }
+    render();
+  }
+
+  function finishParty(){
+    phase="done";
+    banner(MILESTONES[0]);
+    $("wallNote").textContent="An empty wall, a full choir, and a hundred games behind us.";
+    $("finale").classList.add("party");
+    petals(110);
+    jingle("party");
+    stopAuto();
+    setTimeout(function(){ $("finale").scrollIntoView({behavior:"smooth",block:"start"}); },700);
+  }
+
+  function chorusRush(){
+    if(phase==="done") return;
+    banner("");
+    if(phase==="pass") passTo(target);
+    var count=0;
+    while(count<10 && phase==="take" && remaining()>0){
+      var num=remaining(); while(num>=1 && taken[num]) num--;
+      taken[num]=true;
+      bottleBtns[num].classList.add("taken"); bottleBtns[num].disabled=true;
+      verses++; drops+=5; count++;
+      var left=remaining();
+      logVerse("Verse "+verses+" (chorus): "+(left+1)+" → "+(left===0?"no more":left)+" · the whole choir sang it");
+      if(left===0){ say("The choir roars the final verse together — no more bottles!"); finishParty(); }
+    }
+    if(phase!=="done"){
+      say("Chorus Rush! The whole hedgerow sang "+count+" verses at once. "+remaining()+" bottles to go.");
+      if(MILESTONES[remaining()]){ banner(MILESTONES[remaining()]); petals(30); }
+      jingle("pass");
+    }
+    render();
+  }
+
+  function reset(){
+    taken={}; verses=0; drops=0; streak=0; bestStreak=0;
+    phase="take"; target=-1; lastTarget=-1;
+    Object.keys(bottleBtns).forEach(function(k){
+      bottleBtns[k].classList.remove("taken","wobble");
+      bottleBtns[k].disabled=false;
+    });
+    $("log").innerHTML="<li>No verses yet — the first bottle is waiting.</li>";
+    $("finale").classList.remove("party");
+    $("wallNote").textContent="Every bottle is full, corked, and humming a little tune.";
+    banner("");
+    say("Dot the Ladybird: “All ninety-nine back on the wall. From the top, hedgerow!”");
+    render();
+  }
+
+  /* ---------- auto-sing ---------- */
+  function stopAuto(){
+    auto=false;
+    if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+    $("autoBtn").textContent="Auto-Sing: Off";
+    $("autoBtn").setAttribute("aria-pressed","false");
+  }
+  function toggleAuto(){
+    if(auto){ stopAuto(); say("Auto-Sing off — the choir hands the song back to you."); return; }
+    if(phase==="done"){ say("The song is finished — refill the wall for an encore."); return; }
+    auto=true;
+    $("autoBtn").textContent="Auto-Sing: On";
+    $("autoBtn").setAttribute("aria-pressed","true");
+    say("Auto-Sing on — sit back, the hedgerow choir will carry the tune.");
+    autoTimer=setInterval(function(){
+      if(phase==="take") takeDown(null,false);
+      else if(phase==="pass") passTo(target);
+      else stopAuto();
+    },1500);
+  }
+
+  /* ---------- wiring ---------- */
+  $("takeBtn").addEventListener("click",function(){ takeDown(null,false); });
+  $("rushBtn").addEventListener("click",chorusRush);
+  $("autoBtn").addEventListener("click",toggleAuto);
+  $("resetBtn").addEventListener("click",function(){ stopAuto(); reset(); });
+  $("encoreBtn").addEventListener("click",function(){
+    reset();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("soundBtn").addEventListener("click",function(){
+    sound=!sound;
+    this.textContent="Sound: "+(sound?"On":"Off");
+    this.setAttribute("aria-pressed",sound?"true":"false");
+    if(sound) jingle("pass");
+  });
+
+  document.addEventListener("keydown",function(e){
+    if(e.repeat) return;
+    var k=e.key.toLowerCase();
+    if(k===" "||k==="enter"){
+      if(document.activeElement && document.activeElement.tagName==="BUTTON") return;
+      e.preventDefault();
+      if(phase==="take") takeDown(null,false);
+    }
+    else if(k>="1" && k<="7") passTo(parseInt(k,10)-1);
+    else if(k==="a") toggleAuto();
+    else if(k==="r"){ stopAuto(); reset(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

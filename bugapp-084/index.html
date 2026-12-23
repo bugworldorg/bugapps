@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-084 — 84, Hedgerow Cross Road</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9e2d0; --paper:#f7f1de; --paper2:#efe5cb; --ink:#24352a; --muted:#5d6b5a;
+  --green:#1e4634; --green2:#2c6249; --brass:#b3862e; --brass2:#d9ae55; --red:#9c3b2e;
+  --line:#cbbd97; --shadow:0 18px 40px rgba(36,53,42,.22);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101a14;--paper:#1a261d;--paper2:#222f24;--ink:#eee5cb;--muted:#b3bda6;
+  --green:#123326;--green2:#2c6249;--brass:#d9ae55;--brass2:#eccd85;--red:#d97a67;
+  --line:#3d4f3c;--shadow:0 18px 40px rgba(0,0,0,.5);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;font-size:18px;line-height:1.55;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 18px 70px}
+
+/* shopfront */
+.shopfront{margin:22px auto 0;max-width:1020px;padding:0 18px}
+.fascia{background:linear-gradient(180deg,var(--green2),var(--green));color:#f3ead2;border-radius:18px 18px 6px 6px;
+ padding:30px 26px 24px;text-align:center;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.25);position:relative;overflow:hidden}
+.fascia:before,.fascia:after{content:"";position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,var(--brass) 0 14px,transparent 14px 28px);opacity:.55}
+.fascia:before{left:12px}.fascia:after{right:12px}
+.no{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(64px,14vw,118px);line-height:.9;font-weight:700;color:var(--brass2)}
+.fascia h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,6vw,52px);margin:2px 0 4px;letter-spacing:.04em;font-weight:600}
+.fascia p{margin:0 auto;max-width:620px;color:#e4d9ba;font-size:17px}
+.awning{height:26px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,var(--red) 0 44px,var(--paper) 44px 88px);
+ box-shadow:0 10px 18px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.2);border-top:none}
+.bellrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn{background:var(--green);color:#f7f1de;border:2px solid var(--brass);border-radius:999px;padding:11px 24px;font-weight:800;font-size:17px}
+.btn:hover{background:var(--green2)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:active{transform:translateY(1px)}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:600}
+.stat b{color:var(--red);font-size:18px}
+
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,5vw,42px);margin:0 0 6px;font-weight:700}
+.lede{color:var(--muted);margin:0 0 20px;max-width:680px}
+section{margin-top:52px}
+
+/* shelf */
+.shelfcase{background:linear-gradient(180deg,#5a3d24,#46301c);border-radius:16px;padding:22px 18px 8px;box-shadow:var(--shadow)}
+@media(prefers-color-scheme:dark){.shelfcase{background:linear-gradient(180deg,#3a2917,#2a1d10)}}
+.shelf{display:flex;align-items:flex-end;gap:5px;min-height:190px;padding:0 6px}
+.book{flex:1 1 0;min-width:0;border:none;border-radius:5px 5px 2px 2px;color:#f7f1de;padding:12px 2px 10px;
+ display:flex;align-items:center;justify-content:center;transition:transform .25s ease,filter .25s}
+.book span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;
+ font-size:clamp(13px,2.4vw,18px);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:160px}
+.book:hover,.book:focus-visible{transform:translateY(-14px);filter:brightness(1.15)}
+.book.pulled{transform:translateY(-22px);outline:3px solid var(--brass2);outline-offset:2px}
+.plank{height:16px;background:linear-gradient(180deg,#7a5636,#543a20);border-radius:3px;margin:0 -6px 14px;box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.bookcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px;box-shadow:var(--shadow);
+ display:grid;grid-template-columns:110px 1fr;gap:22px;align-items:start}
+.cover{height:160px;border-radius:6px 12px 12px 6px;color:#f7f1de;display:flex;flex-direction:column;justify-content:space-between;
+ padding:14px 12px;box-shadow:inset 6px 0 0 rgba(0,0,0,.25),0 10px 20px rgba(0,0,0,.25)}
+.cover .ct{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:20px;line-height:1.15}
+.cover .ca{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.bookcard h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0;line-height:1.1}
+.byline{color:var(--muted);font-style:italic;margin:4px 0 10px}
+.price{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:4px 16px;transform:rotate(-2deg);margin-top:8px}
+@media(max-width:560px){.bookcard{grid-template-columns:84px 1fr;padding:18px;gap:16px}.cover{height:128px}.cover .ct{font-size:16px}}
+
+/* letter desk */
+.desk{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
+.chip{border:2px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--green);color:#f7f1de;border-color:var(--brass)}
+label{font-weight:800;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+@media(max-width:720px){.letters{grid-template-columns:1fr}}
+.letter{background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:24px 24px 20px;position:relative;
+ font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.5;min-height:280px}
+.letter .head{font-family:"Public Sans",sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.letter p{margin:0 0 12px}
+.sig{font-family:"Caveat",cursive;font-size:30px;color:var(--red)}
+.stamp{position:absolute;top:16px;right:16px;width:64px;height:76px;border:2px dashed var(--brass);border-radius:4px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--red);font-family:"Public Sans",sans-serif;
+ font-weight:800;font-size:13px;transform:rotate(5deg);background:var(--paper);text-align:center;line-height:1.2}
+.stamp .big{font-size:24px}
+.postmark{position:absolute;top:34px;right:66px;width:96px;height:96px;border:3px solid var(--muted);border-radius:50%;
+ display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Public Sans",sans-serif;font-size:11px;font-weight:800;
+ letter-spacing:.08em;color:var(--muted);transform:rotate(-12deg);opacity:0;pointer-events:none;padding:8px}
+.postmark.on{opacity:.75;animation:thump .45s ease}
+@keyframes thump{0%{transform:rotate(-12deg) scale(2.2);opacity:0}60%{transform:rotate(-12deg) scale(.94);opacity:.9}100%{transform:rotate(-12deg) scale(1);opacity:.75}}
+@media(prefers-reduced-motion:reduce){.postmark.on{animation:none}.book{transition:none}html{scroll-behavior:auto}}
+.empty{color:var(--muted);font-style:italic}
+.note{margin-top:14px;color:var(--muted);font-size:15px}
+footer{margin-top:60px;text-align:center;color:var(--muted)}
+footer .motto{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="shopfront">
+  <div class="fascia">
+    <div class="no" aria-hidden="true">84</div>
+    <h1>Hedgerow Cross Road</h1>
+    <p>A second-hand bookshop for bugs, run by Frank the bookseller beetle.
+       Browse the shelf, then write him a letter — he always writes back.</p>
+  </div>
+  <div class="awning" aria-hidden="true"></div>
+  <div class="bellrow">
+    <button class="btn" id="bell" type="button">🔔 Ring the shop bell</button>
+    <a class="btn ghost" href="#desk" style="text-decoration:none;display:inline-flex;align-items:center">✉️ Write to Frank</a>
+  </div>
+  <div class="stats" aria-live="polite">
+    <span class="stat">Books pulled from the shelf: <b id="statBooks">0</b></span>
+    <span class="stat">Letters posted: <b id="statLetters">0</b></span>
+    <span class="stat">Price of everything: <b>Free !!!</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section aria-labelledby="shelfH">
+  <h2 id="shelfH">The shelf by the window</h2>
+  <p class="lede">Twelve books, all slightly foxed, all much loved. Tap a spine to pull it out and read what Frank has pencilled inside the cover.</p>
+  <div class="shelfcase">
+    <div class="shelf" id="shelf" role="group" aria-label="Books on the shelf"></div>
+    <div class="plank" aria-hidden="true"></div>
+  </div>
+  <article class="bookcard" id="bookcard" aria-live="polite"></article>
+</section>
+
+<section id="desk" aria-labelledby="deskH">
+  <h2 id="deskH">The letter desk</h2>
+  <p class="lede">In the old days, readers wrote to bookshops by post and waited weeks for a reply.
+     Here, Frank answers before the ink is dry. Choose what you're after, sign your name if you like, and post it.</p>
+  <div class="desk">
+    <label id="topicLabel">Dear Frank, I am looking for…</label>
+    <div class="chips" id="chips" role="group" aria-labelledby="topicLabel"></div>
+    <label for="name">Signed, (your name — or leave it blank and be mysterious)</label>
+    <input type="text" id="name" maxlength="40" placeholder="e.g. A reader from the hedgerow" autocomplete="off">
+    <div class="bellrow" style="justify-content:flex-start">
+      <button class="btn" id="post" type="button">Post the letter 📮</button>
+      <button class="btn ghost" id="copy" type="button" disabled>Copy both letters</button>
+    </div>
+    <p class="note" id="copyNote" aria-live="polite"></p>
+
+    <div class="letters">
+      <div class="letter" id="outgoing">
+        <div class="head">Your letter</div>
+        <p class="empty">Your letter will appear here, on proper paper, once you post it.</p>
+      </div>
+      <div class="letter" id="reply">
+        <div class="head">Frank's reply</div>
+        <p class="empty">Frank is sharpening his pencil…</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="motto">Bugs are free !!!</p>
+  <p>BUGAPP-084 · 84, Hedgerow Cross Road · Open whenever the bell rings</p>
+</footer>
+</main>
+
+<script>
+var BOOKS=[
+ {t:"The Wind in the Hedgerow",a:"K. Mole",c:"#2c6249",h:178,b:"Frank's note: “Read it under a tree. If it rains, read it faster. The picnic chapter alone is worth the walk here.”"},
+ {t:"Pride and Pollen",a:"J. Bee",c:"#9c3b2e",h:196,b:"Frank's note: “A romance. She has six legs, he has six legs, and still they manage to put their feet in it.”"},
+ {t:"The Very Hungry Caterpillar: Director's Cut",a:"E. Carle (annotated)",c:"#b3862e",h:158,b:"Frank's note: “Now with the deleted chapter: Sunday, and the leaf that got away.”"},
+ {t:"Moby Moth",a:"H. Melville",c:"#33526b",h:205,b:"Frank's note: “Call me Ishmael. He chases the great white moth round the lamp for 600 pages. We all know how it ends.”"},
+ {t:"A Tale of Two Anthills",a:"C. Dickens",c:"#5d3a6b",h:188,b:"Frank's note: “It was the best of burrows, it was the worst of burrows. Bring a hanky for the guillotine scene — a blade of grass.”"},
+ {t:"The Hobbit: There and Back Again by Tuesday",a:"J.R.R. Tolkien",c:"#6b4a2a",h:172,b:"Frank's note: “Smaller hero, shorter legs, same amount of second breakfast. Highly recommended.”"},
+ {t:"War and Peas",a:"L. Tolstoy",c:"#7a2e3f",h:210,b:"Frank's note: “1,200 pages. The peas win in the end. They always do.”"},
+ {t:"The Secret Garden Party",a:"F. Hodgson Burnett",c:"#3f7a4e",h:166,b:"Frank's note: “Behind the locked gate: bunting, lemonade, and a robin who knows all the gossip.”"},
+ {t:"Crime and Punishment (for Stealing Jam)",a:"F. Dostoevsky",c:"#44403a",h:198,b:"Frank's note: “He took the jam. He confessed. The wasps held a tribunal. Gripping.”"},
+ {t:"Sense and Antennae",a:"J. Austen",c:"#a05a7a",h:180,b:"Frank's note: “It is a truth universally acknowledged that a single beetle in possession of a good burrow must be in want of a wife.”"},
+ {t:"The Great Gatsby Moth",a:"F. Scott Fitzgerald",c:"#1f5f5b",h:162,b:"Frank's note: “He threw parties under the porch light every night, hoping she'd flutter by. She did. Once.”"},
+ {t:"84, Hedgerow Cross Road",a:"H. Hanff (hedgerow edition)",c:"#8a3324",h:190,b:"Frank's note: “Our own story, more or less. Letters, books, and friendship across a very long garden path. The best one on the shelf.”"}
+];
+
+var shelf=document.getElementById('shelf'), card=document.getElementById('bookcard');
+var pulled=0, seen={};
+BOOKS.forEach(function(book,i){
+  var b=document.createElement('button');
+  b.type='button'; b.className='book'; b.style.background=book.c; b.style.height=book.h+'px';
+  b.setAttribute('aria-label','Pull out '+book.t+' by '+book.a);
+  b.innerHTML='<span>'+book.t+'</span>';
+  b.addEventListener('click',function(){ showBook(i,b); });
+  shelf.appendChild(b);
+});
+function showBook(i,btn){
+  var book=BOOKS[i];
+  shelf.querySelectorAll('.book').forEach(function(x){x.classList.remove('pulled')});
+  btn.classList.add('pulled');
+  if(!seen[i]){ seen[i]=1; pulled++; document.getElementById('statBooks').textContent=pulled; }
+  card.innerHTML=
+    '<div class="cover" style="background:'+book.c+'"><div class="ct">'+book.t+'</div><div class="ca">'+book.a+'</div></div>'+
+    '<div><h3>'+book.t+'</h3><p class="byline">by '+book.a+'</p><p>'+book.b+'</p>'+
+    '<span class="price">Free !!!</span></div>';
+}
+showBook(11, shelf.children[11]); pulled=0; seen={11:1};
+document.getElementById('statBooks').textContent=0;
+
+/* bell */
+var audio=null;
+document.getElementById('bell').addEventListener('click',function(){
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended') audio.resume();
+    [1568,2093].forEach(function(f,i){
+      var o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*0.14;
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.22,t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+1);
+    });
+  }catch(e){}
+  this.textContent='🔔 Frank looks up: “Morning! Mind the step.”';
+  var btn=this; setTimeout(function(){btn.textContent='🔔 Ring the shop bell';},2600);
+});
+
+/* letters */
+var TOPICS=[
+ {id:'adventure',label:'⚔️ An adventure',ask:'something with a journey in it — far-off flowerbeds, a brave heart, and a map with an X on it',
+  reply:'I have put aside “The Wind in the Hedgerow” for you. There is a river, a boat, and a toad who should not be allowed near motorcars. You will be home by teatime and changed by supper.'},
+ {id:'romance',label:'💛 A love story',ask:'a love story, the sort that makes the whole hedgerow sigh',
+  reply:'“Pride and Pollen” is yours. She pretends not to notice him; he pretends not to mind. By page ninety the whole garden is holding its breath. Mind you bring a hanky.'},
+ {id:'laugh',label:'😄 Something funny',ask:'something to make me laugh out loud on the bus',
+  reply:'Take “The Very Hungry Caterpillar: Director’s Cut”. The deleted Sunday chapter had the shop in stitches. The leaf never stood a chance.'},
+ {id:'classic',label:'🏛️ A great classic',ask:'one of the great classics — the kind people pretend to have read',
+  reply:'“War and Peas”, then. All 1,200 pages of it. Read ten a day and you will finish by Christmas, feeling terribly wise. The peas win. I spoil nothing; everyone knows.'},
+ {id:'mystery',label:'🔎 A mystery',ask:'a mystery with a culprit I will never guess',
+  reply:'“Crime and Punishment (for Stealing Jam)” — and no, I shall not tell you who took the jam, though the wasps’ tribunal scene is the finest in all literature.'},
+ {id:'surprise',label:'🎁 Surprise me',ask:'whatever you think I need, Frank. I trust your judgement completely',
+  reply:'Then it is “84, Hedgerow Cross Road” itself: letters, books, and a friendship across a long garden path. It is, more or less, the story of this very shop. Start tonight.'}
+];
+var chosen=TOPICS[5], chips=document.getElementById('chips');
+TOPICS.forEach(function(t){
+  var c=document.createElement('button');
+  c.type='button'; c.className='chip'; c.textContent=t.label;
+  c.setAttribute('aria-pressed', t===chosen?'true':'false');
+  c.addEventListener('click',function(){
+    chosen=t;
+    chips.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    c.setAttribute('aria-pressed','true');
+  });
+  chips.appendChild(c);
+});
+
+var letters=0, lastText='';
+document.getElementById('post').addEventListener('click',function(){
+  var name=document.getElementById('name').value.trim()||'A reader from the hedgerow';
+  var today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  letters++; document.getElementById('statLetters').textContent=letters;
+
+  document.getElementById('outgoing').innerHTML=
+    '<div class="stamp"><span class="big">84</span>BUG POST</div>'+
+    '<div class="postmark" id="pm">HEDGEROW<br>CROSS RD<br>'+today.toUpperCase()+'</div>'+
+    '<div class="head">Your letter · '+today+'</div>'+
+    '<p>Dear Frank,</p>'+
+    '<p>I hope the shop bell still rings sweetly. I am writing to ask for '+chosen.ask+'.</p>'+
+    '<p>Please send it by the usual snail, and put it on my account — which I understand, as ever, comes to nothing at all.</p>'+
+    '<p>Yours, in anticipation,</p><p class="sig">'+escapeHtml(name)+'</p>';
+
+  document.getElementById('reply').innerHTML=
+    '<div class="head">Frank’s reply · by return of snail</div>'+
+    '<p>Dear '+escapeHtml(name)+',</p>'+
+    '<p>'+chosen.reply+'</p>'+
+    '<p>It is wrapped in brown paper and string, and the snail leaves at dawn. No charge, as always — bugs are free !!!</p>'+
+    '<p>Yours from behind the counter,</p><p class="sig">Frank</p>'+
+    '<p style="font-size:16px;color:var(--muted)">Frank Beetle, Bookseller · 84, Hedgerow Cross Road</p>';
+
+  var pm=document.getElementById('pm');
+  requestAnimationFrame(function(){ pm.classList.add('on'); });
+
+  lastText='Dear Frank,\n\nI am writing to ask for '+chosen.ask+'.\n\nYours, in anticipation,\n'+name+
+    '\n\n— — —\n\nDear '+name+',\n\n'+chosen.reply+
+    '\n\nNo charge, as always — bugs are free !!!\n\nYours from behind the counter,\nFrank\nFrank Beetle, Bookseller · 84, Hedgerow Cross Road';
+  document.getElementById('copy').disabled=false;
+  document.getElementById('copyNote').textContent='Posted! Frank has replied already — the snail is warming up.';
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+document.getElementById('copy').addEventListener('click',function(){
+  var note=document.getElementById('copyNote');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastText).then(function(){note.textContent='Copied — both letters are yours to keep or send.';},
+      function(){note.textContent='Copying was blocked here; the letters are on the desk above to read.';});
+  }else{ note.textContent='Copying is not available here; the letters are on the desk above to read.'; }
+});
+</script>
+</body>
+</html>

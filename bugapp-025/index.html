@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BUGAPP-025 — The Silver Twenty-Five</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9edf1; --panel:#fbfcfd; --panel2:#eef2f6; --ink:#1c2733; --muted:#5b6b7a;
+    --line:#c9d3dd; --teal:#0d7a85; --teal-dark:#0a5f68; --silver1:#f4f7fa; --silver2:#aebccb;
+    --stamp:rgba(13,122,133,.28); --gold:#b8860b; --cell:#ffffff; --cell-hover:#eef6f7;
+    --shadow:0 10px 30px rgba(28,39,51,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f151c; --panel:#18222c; --panel2:#121b24; --ink:#e8eef4; --muted:#9db0c0;
+      --line:#2c3c4a; --teal:#2bb3c0; --teal-dark:#1d8b96; --silver1:#d7e1ea; --silver2:#7e93a8;
+      --stamp:rgba(43,179,192,.34); --gold:#e0aa3e; --cell:#1d2935; --cell-hover:#243444;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Instrument Sans",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  @media (min-width:860px){ body{padding-bottom:40px} }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 8px}
+  header{text-align:center;margin:6px 0 18px}
+  .appno{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(30px,6vw,52px);line-height:1.02;margin:6px 0 6px;
+  }
+  h1 .silver{
+    background:linear-gradient(105deg,var(--silver2) 10%,var(--ink) 45%,var(--silver2) 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);font-size:clamp(14px,2.6vw,17px);max-width:620px;margin:0 auto;line-height:1.45}
+  .layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  @media (min-width:860px){ .layout{grid-template-columns:340px 1fr} }
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px}
+  .panel h2{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13.5px;line-height:1.45;margin:0 0 14px}
+
+  .caller{text-align:center}
+  .ball{
+    width:168px;height:168px;margin:4px auto 10px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #ffffff 0%, var(--silver1) 38%, var(--silver2) 100%);
+    border:1px solid var(--line);
+    box-shadow:inset 0 -14px 28px rgba(60,80,100,.25), 0 12px 24px rgba(28,39,51,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:#1c2733;padding:14px;
+  }
+  .ball .bugart{width:74px;height:74px;display:flex;align-items:center;justify-content:center}
+  .ball .bugart svg{width:100%;height:100%}
+  .ball .bname{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;line-height:1.1}
+  .ball .bnum{font-size:12px;font-weight:700;letter-spacing:.14em;color:#5b6b7a;text-transform:uppercase}
+  .ball.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.82) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+  .quip{min-height:44px;font-size:15.5px;line-height:1.4;margin:6px 4px 14px}
+  .quip b{color:var(--teal)}
+  .drawbtn{
+    appearance:none;border:0;cursor:pointer;width:100%;min-height:54px;border-radius:14px;
+    background:var(--teal);color:#fff;font-family:"Bricolage Grotesque",sans-serif;
+    font-size:19px;font-weight:800;letter-spacing:.02em;padding:12px 18px;
+    box-shadow:0 6px 16px rgba(13,122,133,.35);
+  }
+  .drawbtn:hover{background:var(--teal-dark)}
+  .drawbtn:active{transform:translateY(1px)}
+  .drawbtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .rowbtns{display:flex;gap:10px;margin-top:10px}
+  .ghost{
+    appearance:none;cursor:pointer;flex:1;min-height:44px;border-radius:12px;
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    font-family:inherit;font-size:14.5px;font-weight:600;padding:10px;
+  }
+  .ghost:hover{border-color:var(--teal)}
+  .toggles{display:flex;flex-direction:column;gap:4px;margin-top:14px;text-align:left}
+  .toggles label{
+    display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;
+    font-size:14.5px;font-weight:500;padding:4px 2px;
+  }
+  .toggles input{width:20px;height:20px;accent-color:var(--teal);flex:none;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+  .stat .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;line-height:1.1}
+  .stat .k{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+  .cardhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:12px}
+  .cardhead h2{margin:0}
+  .prize{font-size:13.5px;color:var(--muted)}
+  .prize b{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media (max-width:520px){ .grid{gap:5px} .panel{padding:14px} }
+  .cell{
+    position:relative;appearance:none;cursor:pointer;border:1.5px solid var(--line);
+    background:var(--cell);color:var(--ink);border-radius:14px;
+    aspect-ratio:1/1.08;padding:6px 3px 4px;min-height:44px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:inherit;overflow:hidden;transition:background .15s,border-color .15s;
+  }
+  .cell:hover{background:var(--cell-hover)}
+  .cell .art{width:58%;max-width:64px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .cell .art svg{width:100%;height:100%}
+  .cell .nm{font-size:clamp(9.5px,2.2vw,13px);font-weight:600;line-height:1.12;text-align:center;pointer-events:none}
+  .cell.free{
+    background:linear-gradient(140deg,var(--silver1),var(--silver2));
+    color:#1c2733;border-color:var(--silver2);cursor:default;
+  }
+  .cell.free .star{font-size:clamp(26px,6vw,40px);line-height:1;color:#fff;text-shadow:0 2px 6px rgba(60,80,100,.5)}
+  .cell.free .nm{font-weight:800;letter-spacing:.06em}
+  .cell.marked{border-color:var(--teal)}
+  .cell.marked::after{
+    content:"";position:absolute;inset:9%;border-radius:50%;
+    background:radial-gradient(circle,var(--stamp) 0 62%,transparent 72%);
+    border:2.5px solid var(--teal);opacity:.85;pointer-events:none;
+    animation:stamp .28s cubic-bezier(.2,1.8,.4,1);
+  }
+  .cell.free.marked::after{display:none}
+  @keyframes stamp{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:.85}}
+  .cell.inline{background:var(--panel2);border-color:var(--gold)}
+  .cell.near{animation:near 1s ease-in-out infinite}
+  @keyframes near{0%,100%{box-shadow:0 0 0 0 rgba(184,134,11,0)}50%{box-shadow:0 0 0 4px rgba(184,134,11,.45)}}
+  .cell.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .banner{
+    display:none;margin-top:14px;border-radius:14px;padding:14px 16px;text-align:center;
+    background:linear-gradient(120deg,var(--silver1),var(--silver2));color:#1c2733;
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(18px,4vw,24px);
+  }
+  .banner small{display:block;font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:14px;margin-top:4px}
+  .banner.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+
+  .history{margin-top:16px}
+  .history h3{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 5px;
+  }
+  .chip .dot{width:18px;height:18px;display:inline-flex}
+  .chip .dot svg{width:100%;height:100%}
+  .chip.oncard{border-color:var(--teal);color:var(--teal)}
+  .empty{color:var(--muted);font-size:13.5px}
+
+  footer{text-align:center;color:var(--muted);font-size:13.5px;margin:20px 0 6px;line-height:1.5}
+  footer b{color:var(--ink)}
+
+  .stickybar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;
+    background:var(--panel);border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    gap:12px;align-items:center;
+  }
+  .stickybar .drawbtn{flex:1}
+  .stickybar .count{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;text-align:center;line-height:1.25}
+  @media (max-width:859px){
+    .stickybar{display:flex}
+    .caller .drawbtn{display:none}
+    .ball{width:138px;height:138px}
+    .ball .bugart{width:58px;height:58px}
+  }
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+  .confetti i{
+    position:absolute;top:-4vh;width:9px;height:14px;border-radius:2px;opacity:.95;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .ball.pop,.cell.marked::after,.banner.show,.cell.shake,.cell.near{animation:none}
+    .confetti{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="appno">Bugapp-025 · The Jubilee Hall</div>
+    <h1>The <span class="silver">Silver Twenty-Five</span></h1>
+    <p class="sub">Bug bingo for the silver jubilee: twenty-five squares, forty bugs in the drum,
+    and one very serious caller. Eyes down — first a line, then two, then the full house.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel caller" aria-label="The caller">
+      <h2>Madame Moth, calling</h2>
+      <p class="hint">She has run this hall for twenty-five years and has never once repeated herself. Probably.</p>
+      <div class="ball" id="ball">
+        <div class="bugart" id="ballArt"></div>
+        <div class="bname" id="ballName">Eyes down…</div>
+        <div class="bnum" id="ballNum">No bugs called yet</div>
+      </div>
+      <p class="quip" id="quip">“Take your seats, polish your daubers. When I call a bug on your card, <b>tap its square</b> to stamp it silver.”</p>
+      <button class="drawbtn" id="drawBtn" type="button">Call the next bug</button>
+      <div class="rowbtns">
+        <button class="ghost" id="newCardBtn" type="button">New card</button>
+        <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="autoDaub"> Auto-dauber (Madame stamps for you)</label>
+        <label><input type="checkbox" id="nearHint" checked> Glow when one square from a line</label>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="stDraws">0</div><div class="k">Called</div></div>
+        <div class="stat"><div class="v" id="stMarked">1</div><div class="k">Stamped</div></div>
+        <div class="stat"><div class="v" id="stLines">0</div><div class="k">Lines</div></div>
+        <div class="stat"><div class="v" id="stScore">0</div><div class="k">Score</div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Your bingo card">
+      <div class="cardhead">
+        <h2>Your card</h2>
+        <div class="prize">Line <b>250</b> · Two lines <b>600</b> · Full house up to <b>2,000</b> — fewer calls, bigger prize</div>
+      </div>
+      <div class="grid" id="grid" role="grid" aria-label="Bingo card, five by five"></div>
+      <div class="banner" id="banner"></div>
+      <div class="history">
+        <h3>Called so far</h3>
+        <div class="chips" id="chips"><span class="empty">The drum is full and rattling. Nothing called yet.</span></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Twenty-five squares, one free star in the middle, and the whole hedgerow in the drum.<br>
+    <b>Bugs are free !!!</b>
+  </footer>
+</div>
+
+<div class="stickybar">
+  <div class="count"><span id="stickyCount">0</span> called<br><span id="stickyLeft">40 in drum</span></div>
+  <button class="drawbtn" id="drawBtnMobile" type="button">Call the next bug</button>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var POOL = [
+    {n:"Ladybird",        k:"beetle",    c:"#c0392b", a:"#2b2b2b"},
+    {n:"Stag Beetle",     k:"beetle",    c:"#5d4037", a:"#3e2723"},
+    {n:"Dung Beetle",     k:"beetle",    c:"#37474f", a:"#102027"},
+    {n:"Click Beetle",    k:"beetle",    c:"#6d4c41", a:"#efebe9"},
+    {n:"Longhorn Beetle", k:"beetle",    c:"#8e6e2f", a:"#4e342e"},
+    {n:"Weevil",          k:"beetle",    c:"#7a5c3e", a:"#4e342e"},
+    {n:"Firefly",         k:"beetle",    c:"#f2c531", a:"#5d4037"},
+    {n:"Shield Bug",      k:"beetle",    c:"#4e7a3a", a:"#2e4a22"},
+    {n:"Honeybee",        k:"bee",       c:"#f2b705", a:"#333333"},
+    {n:"Bumblebee",       k:"bee",       c:"#f6c453", a:"#222222"},
+    {n:"Wasp",            k:"bee",       c:"#f7d117", a:"#1a1a1a"},
+    {n:"Hornet",          k:"bee",       c:"#d98e32", a:"#5d4037"},
+    {n:"Sawfly",          k:"bee",       c:"#e08a2e", a:"#333333"},
+    {n:"Monarch",         k:"butterfly", c:"#e67e22", a:"#2b2b2b"},
+    {n:"Peacock Butterfly",k:"butterfly",c:"#7d3c98", a:"#c0392b"},
+    {n:"Cabbage White",   k:"butterfly", c:"#eef2f0", a:"#7f8c8d"},
+    {n:"Hawk-moth",       k:"butterfly", c:"#a1887f", a:"#6d4c41"},
+    {n:"Moth",            k:"butterfly", c:"#b8a88f", a:"#7a6a52"},
+    {n:"Dragonfly",       k:"long",      c:"#1f8a9e", a:"#0d4f5c"},
+    {n:"Damselfly",       k:"long",      c:"#3a7bd5", a:"#1b3a5f"},
+    {n:"Grasshopper",     k:"long",      c:"#5da23a", a:"#2f5c1c"},
+    {n:"Cricket",         k:"long",      c:"#4a3b2a", a:"#241a10"},
+    {n:"Crane Fly",       k:"fly",       c:"#b09a72", a:"#6d5b3e"},
+    {n:"Housefly",        k:"fly",       c:"#6e7b8b", a:"#39434e"},
+    {n:"Bluebottle",      k:"fly",       c:"#2e6fb7", a:"#173a5e"},
+    {n:"Mayfly",          k:"fly",       c:"#c9b458", a:"#7a6a2a"},
+    {n:"Caddis Fly",      k:"fly",       c:"#8a7355", a:"#54432c"},
+    {n:"Ant",             k:"ant",       c:"#8e3b2f", a:"#5c241b"},
+    {n:"Queen Ant",       k:"ant",       c:"#a8552f", a:"#6e3418"},
+    {n:"Spider",          k:"spider",    c:"#4a3728", a:"#2a1e14"},
+    {n:"Harvestman",      k:"spider",    c:"#9c6b30", a:"#5f3f18"},
+    {n:"Woodlouse",       k:"worm",      c:"#7d8a99", a:"#4c5866"},
+    {n:"Centipede",       k:"worm",      c:"#c96f2e", a:"#7a3f14"},
+    {n:"Millipede",       k:"worm",      c:"#5b4a68", a:"#372a40"},
+    {n:"Glow-worm",       k:"worm",      c:"#b7d94e", a:"#6d8a24"},
+    {n:"Earwig",          k:"worm",      c:"#7a4a2b", a:"#472a16"},
+    {n:"Aphid",           k:"beetle",    c:"#8fce5a", a:"#4e7a2e"},
+    {n:"Greenfly",        k:"beetle",    c:"#a4d65e", a:"#5c8a34"},
+    {n:"Snail",           k:"snail",     c:"#c98a4b", a:"#7a4f24"},
+    {n:"Slug",            k:"snail",     c:"#8a7a5c", a:"#57492f"}
+  ];
+
+  var QUIPS = [
+    "Mind the wings, darling.",
+    "A hush falls over the hedgerow.",
+    "Someone at the back gasps. It is always someone at the back.",
+    "Check your card, check your neighbour's card, trust no one.",
+    "Twenty-five years I have called this hall, and still they cheer.",
+    "If that is on your card, stamp it like you mean it.",
+    "The drum rattles. The drum knows things.",
+    "No shouting out. This is a respectable jubilee.",
+    "Silver daubers at the ready.",
+    "I once called this one three times in a row. Nobody believed me.",
+    "Eyes down, antennae up.",
+    "A fine specimen. Terrible at bingo, but fine.",
+    "The beetles in row three are pretending not to care.",
+    "Stamp now, celebrate quietly, we are British about it.",
+    "That one owes me money. Moving on.",
+    "Lovely. Simply lovely. Next!"
+  ];
+  var MISS_QUIPS = [
+    "Not called yet, darling. Patience is a virtue, even for beetles.",
+    "Ah-ah. That one is still in the drum, having a little nap.",
+    "Keen! But Madame has not called that one.",
+    "No stamping ahead of the call. House rules since the jubilee began."
+  ];
+
+  function bugSVG(sp){
+    var c = sp.c, a = sp.a, s = "", legs = "", i, y;
+    if (sp.k === "beetle"){
+      for (i = 0; i < 3; i++){ y = 38 + i * 14;
+        legs += '<path d="M30 ' + y + ' L16 ' + (y + 6) + '" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>' +
+                '<path d="M70 ' + y + ' L84 ' + (y + 6) + '" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>';
+      }
+      s = legs +
+        '<ellipse cx="50" cy="56" rx="24" ry="30" fill="' + c + '"/>' +
+        '<path d="M50 28 L50 84" stroke="' + a + '" stroke-width="3"/>' +
+        '<circle cx="38" cy="46" r="4.5" fill="' + a + '"/><circle cx="62" cy="46" r="4.5" fill="' + a + '"/>' +
+        '<circle cx="40" cy="66" r="4" fill="' + a + '"/><circle cx="60" cy="66" r="4" fill="' + a + '"/>' +
+        '<circle cx="50" cy="24" r="11" fill="' + a + '"/>' +
+        '<path d="M44 15 Q36 4 28 4 M56 15 Q64 4 72 4" stroke="' + a + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    } else if (sp.k === "bee"){
+      s = '<ellipse cx="30" cy="34" rx="17" ry="10" fill="#cfe8f2" opacity=".85" transform="rotate(-32 30 34)"/>' +
+          '<ellipse cx="70" cy="34" rx="17" ry="10" fill="#cfe8f2" opacity=".85" transform="rotate(32 70 34)"/>' +
+          '<ellipse cx="50" cy="58" rx="22" ry="28" fill="' + c + '"/>' +
+          '<path d="M30 50 Q50 58 70 50 L70 60 Q50 68 30 60 Z" fill="' + a + '"/>' +
+          '<path d="M33 70 Q50 77 67 70 L64 80 Q50 86 36 80 Z" fill="' + a + '"/>' +
+          '<circle cx="50" cy="28" r="11" fill="' + a + '"/>' +
+          '<path d="M44 19 Q38 8 30 7 M56 19 Q62 8 70 7" stroke="' + a + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    } else if (sp.k === "butterfly"){
+      s = '<ellipse cx="27" cy="38" rx="21" ry="15" fill="' + c + '" transform="rotate(-28 27 38)"/>' +
+          '<ellipse cx="73" cy="38" rx="21" ry="15" fill="' + c + '" transform="rotate(28 73 38)"/>' +
+          '<ellipse cx="31" cy="66" rx="16" ry="12" fill="' + c + '" opacity=".8" transform="rotate(24 31 66)"/>' +
+          '<ellipse cx="69" cy="66" rx="16" ry="12" fill="' + c + '" opacity=".8" transform="rotate(-24 69 66)"/>' +
+          '<circle cx="26" cy="36" r="5" fill="' + a + '"/><circle cx="74" cy="36" r="5" fill="' + a + '"/>' +
+          '<ellipse cx="50" cy="56" rx="6" ry="26" fill="' + a + '"/>' +
+          '<circle cx="50" cy="27" r="7" fill="' + a + '"/>' +
+          '<path d="M46 21 Q38 8 30 7 M54 21 Q62 8 70 7" stroke="' + a + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if (sp.k === "long"){
+      s = '<ellipse cx="26" cy="32" rx="20" ry="8" fill="#cfe8f2" opacity=".8" transform="rotate(-24 26 32)"/>' +
+          '<ellipse cx="74" cy="32" rx="20" ry="8" fill="#cfe8f2" opacity=".8" transform="rotate(24 74 32)"/>' +
+          '<ellipse cx="28" cy="52" rx="17" ry="7" fill="#cfe8f2" opacity=".6" transform="rotate(-14 28 52)"/>' +
+          '<ellipse cx="72" cy="52" rx="17" ry="7" fill="#cfe8f2" opacity=".6" transform="rotate(14 72 52)"/>' +
+          '<rect x="45" y="26" width="10" height="62" rx="5" fill="' + c + '"/>' +
+          '<path d="M45 44 L55 44 M45 58 L55 58 M45 72 L55 72" stroke="' + a + '" stroke-width="3"/>' +
+          '<circle cx="42" cy="22" r="7" fill="' + a + '"/><circle cx="58" cy="22" r="7" fill="' + a + '"/>';
+    } else if (sp.k === "fly"){
+      s = '<ellipse cx="28" cy="36" rx="18" ry="9" fill="#dcebf2" opacity=".85" transform="rotate(-30 28 36)"/>' +
+          '<ellipse cx="72" cy="36" rx="18" ry="9" fill="#dcebf2" opacity=".85" transform="rotate(30 72 36)"/>' +
+          '<ellipse cx="50" cy="60" rx="17" ry="24" fill="' + c + '"/>' +
+          '<path d="M35 56 Q50 62 65 56 M37 70 Q50 76 63 70" stroke="' + a + '" stroke-width="3" fill="none"/>' +
+          '<circle cx="41" cy="32" r="8" fill="' + a + '"/><circle cx="59" cy="32" r="8" fill="' + a + '"/>' +
+          '<path d="M36 78 L26 90 M64 78 L74 90" stroke="' + a + '" stroke-width="3.5" stroke-linecap="round"/>';
+    } else if (sp.k === "ant"){
+      s = '<path d="M46 44 L28 58 M54 44 L72 58 M46 54 L26 66 M54 54 L74 66" stroke="' + a + '" stroke-width="3.5" stroke-linecap="round"/>' +
+          '<ellipse cx="50" cy="76" rx="15" ry="17" fill="' + c + '"/>' +
+          '<circle cx="50" cy="50" r="10" fill="' + c + '"/>' +
+          '<circle cx="50" cy="30" r="12" fill="' + c + '"/>' +
+          '<path d="M43 20 Q34 8 26 8 M57 20 Q66 8 74 8" stroke="' + a + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="45" cy="29" r="2.6" fill="' + a + '"/><circle cx="55" cy="29" r="2.6" fill="' + a + '"/>';
+    } else if (sp.k === "spider"){
+      var sp8 = "";
+      for (i = 0; i < 4; i++){ y = 34 + i * 11;
+        sp8 += '<path d="M36 ' + y + ' Q16 ' + (y - 8) + ' 10 ' + (y + 12) + '" stroke="' + a + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+               '<path d="M64 ' + y + ' Q84 ' + (y - 8) + ' 90 ' + (y + 12) + '" stroke="' + a + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      }
+      s = sp8 +
+          '<ellipse cx="50" cy="62" rx="19" ry="23" fill="' + c + '"/>' +
+          '<circle cx="50" cy="36" r="12" fill="' + c + '"/>' +
+          '<circle cx="45" cy="34" r="2.6" fill="#fff"/><circle cx="55" cy="34" r="2.6" fill="#fff"/>' +
+          '<circle cx="50" cy="62" r="6" fill="' + a + '" opacity=".55"/>';
+    } else if (sp.k === "snail"){
+      s = '<path d="M14 82 Q50 70 88 82 L88 88 Q50 80 14 88 Z" fill="' + a + '"/>' +
+          '<circle cx="42" cy="58" r="27" fill="' + c + '"/>' +
+          '<circle cx="42" cy="58" r="18" fill="none" stroke="' + a + '" stroke-width="4"/>' +
+          '<circle cx="42" cy="58" r="9" fill="none" stroke="' + a + '" stroke-width="4"/>' +
+          '<path d="M74 80 Q82 58 78 44 M84 80 Q92 62 90 48" stroke="' + a + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="78" cy="42" r="5" fill="' + a + '"/><circle cx="90" cy="46" r="5" fill="' + a + '"/>';
+    } else {
+      var seg = "";
+      for (i = 0; i < 6; i++){
+        var cx = 20 + i * 12, cy = 56 + Math.sin(i * 1.1) * 9;
+        seg += '<circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="11" fill="' + c + '"/>' +
+               '<path d="M' + cx + ' ' + (cy + 9).toFixed(1) + ' l-3 9 M' + cx + ' ' + (cy + 9).toFixed(1) + ' l4 9" stroke="' + a + '" stroke-width="3" stroke-linecap="round"/>';
+      }
+      s = seg + '<circle cx="86" cy="47" r="2.8" fill="' + a + '"/>' +
+          '<path d="M88 42 Q96 32 98 26" stroke="' + a + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="0 0 100 100" role="img" aria-label="' + sp.n + '">' + s + '</svg>';
+  }
+
+  var audioCtx = null, soundOn = true;
+  function tone(freq, t, dur, type, vol){
+    if (!soundOn) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.12, audioCtx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + dur + 0.02);
+    }catch(e){}
+  }
+  function sndDraw(){ tone(660, 0, 0.14, "triangle", 0.1); tone(880, 0.09, 0.16, "triangle", 0.1); }
+  function sndStamp(){ tone(320, 0, 0.1, "sine", 0.16); tone(520, 0.05, 0.12, "sine", 0.1); }
+  function sndMiss(){ tone(196, 0, 0.16, "sine", 0.09); }
+  function sndLine(){ [523,659,784].forEach(function(f,i){ tone(f, i*0.11, 0.24, "triangle", 0.12); }); }
+  function sndHouse(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*0.13, 0.34, "triangle", 0.13); }); }
+
+  var gridEl = document.getElementById("grid"),
+      ballEl = document.getElementById("ball"),
+      ballArt = document.getElementById("ballArt"),
+      ballName = document.getElementById("ballName"),
+      ballNum = document.getElementById("ballNum"),
+      quipEl = document.getElementById("quip"),
+      chipsEl = document.getElementById("chips"),
+      bannerEl = document.getElementById("banner"),
+      drawBtn = document.getElementById("drawBtn"),
+      drawBtnMobile = document.getElementById("drawBtnMobile");
+
+  var LINES = [];
+  (function(){
+    var r, c;
+    for (r = 0; r < 5; r++) LINES.push([r*5, r*5+1, r*5+2, r*5+3, r*5+4]);
+    for (c = 0; c < 5; c++) LINES.push([c, c+5, c+10, c+15, c+20]);
+    LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
+  })();
+
+  var card = [], marked = [], drum = [], called = [], calledSet = {},
+      linesDone = {}, lineCount = 0, score = 0, gameOver = false, quipIdx = 0;
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function newGame(){
+    var order = shuffle(POOL.map(function(_, i){ return i; }));
+    card = order.slice(0, 24);
+    card.splice(12, 0, -1);
+    drum = shuffle(POOL.map(function(_, i){ return i; }));
+    called = []; calledSet = {}; linesDone = {}; lineCount = 0; gameOver = false;
+    marked = card.map(function(v){ return v === -1; });
+    bannerEl.className = "banner"; bannerEl.innerHTML = "";
+    ballArt.innerHTML = "";
+    ballName.textContent = "Eyes down…";
+    ballNum.textContent = "No bugs called yet";
+    quipEl.innerHTML = "“Fresh card, fresh hopes. When I call a bug on your card, <b>tap its square</b> to stamp it silver.”";
+    renderCard(); renderChips(); renderStats(); setDrawEnabled(true);
+  }
+
+  function renderCard(){
+    gridEl.innerHTML = "";
+    card.forEach(function(spIdx, i){
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.setAttribute("role", "gridcell");
+      if (spIdx === -1){
+        cell.className = "cell free marked";
+        cell.innerHTML = '<span class="star" aria-hidden="true">★</span><span class="nm">FREE</span>';
+        cell.setAttribute("aria-label", "Free square, the Jubilee star");
+        cell.disabled = true;
+      } else {
+        var sp = POOL[spIdx];
+        cell.className = "cell" + (marked[i] ? " marked" : "");
+        cell.innerHTML = '<span class="art">' + bugSVG(sp) + '</span><span class="nm">' + sp.n + '</span>';
+        cell.setAttribute("aria-label", sp.n + (marked[i] ? ", stamped" : ""));
+        cell.addEventListener("click", function(){ tapCell(i, cell); });
+      }
+      cell.dataset.i = i;
+      gridEl.appendChild(cell);
+    });
+    refreshLineGlow();
+  }
+
+  function cellEl(i){ return gridEl.children[i]; }
+
+  function refreshLineGlow(){
+    var near = {};
+    LINES.forEach(function(line){
+      var missing = line.filter(function(i){ return !marked[i]; });
+      if (missing.length === 0){
+        line.forEach(function(i){ if (cellEl(i)) cellEl(i).classList.add("inline"); });
+      } else if (missing.length === 1 && document.getElementById("nearHint").checked){
+        var i = missing[0];
+        if (card[i] !== -1 && calledSet[card[i]]) near[i] = true;
+      }
+    });
+    for (var i = 0; i < 25; i++){
+      var el = cellEl(i);
+      if (el) el.classList.toggle("near", !!near[i]);
+    }
+  }
+
+  function renderChips(){
+    if (!called.length){
+      chipsEl.innerHTML = '<span class="empty">The drum is full and rattling. Nothing called yet.</span>';
+      return;
+    }
+    chipsEl.innerHTML = "";
+    called.forEach(function(spIdx){
+      var sp = POOL[spIdx];
+      var chip = document.createElement("span");
+      chip.className = "chip" + (card.indexOf(spIdx) !== -1 ? " oncard" : "");
+      chip.innerHTML = '<span class="dot">' + bugSVG(sp) + '</span>' + sp.n;
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  function renderStats(){
+    document.getElementById("stDraws").textContent = called.length;
+    document.getElementById("stMarked").textContent = marked.filter(Boolean).length;
+    document.getElementById("stLines").textContent = lineCount;
+    document.getElementById("stScore").textContent = score;
+    document.getElementById("stickyCount").textContent = called.length;
+    document.getElementById("stickyLeft").textContent = drum.length + " in drum";
+  }
+
+  function setDrawEnabled(on){
+    drawBtn.disabled = !on;
+    drawBtnMobile.disabled = !on;
+    var label = on ? "Call the next bug" : "Full house!";
+    drawBtn.textContent = label;
+    drawBtnMobile.textContent = label;
+  }
+
+  function say(html){ quipEl.innerHTML = html; }
+
+  function draw(){
+    if (gameOver || !drum.length) return;
+    var spIdx = drum.shift();
+    called.push(spIdx); calledSet[spIdx] = true;
+    var sp = POOL[spIdx];
+    ballArt.innerHTML = bugSVG(sp);
+    ballName.textContent = sp.n;
+    ballNum.textContent = "Call number " + called.length + " of 40";
+    ballEl.classList.remove("pop"); void ballEl.offsetWidth; ballEl.classList.add("pop");
+    sndDraw();
+
+    var onCard = card.indexOf(spIdx);
+    var quip = QUIPS[quipIdx % QUIPS.length]; quipIdx++;
+    if (onCard !== -1 && marked[onCard]){
+      say("“<b>" + sp.n + "!</b> Already stamped — Madame approves of your speed.”");
+    } else {
+      say("“<b>" + sp.n + "!</b> " + quip + "”");
+    }
+
+    if (document.getElementById("autoDaub").checked && onCard !== -1 && !marked[onCard]){
+      markCell(onCard);
+    }
+    renderChips(); renderStats(); refreshLineGlow();
+    if (!drum.length && !gameOver){
+      say("“That is the whole drum, darlings. If your card is not full, the hedgerow owes you an apology.”");
+      setDrawEnabled(false);
+    }
+  }
+
+  function tapCell(i, el){
+    if (gameOver || marked[i]) return;
+    var spIdx = card[i];
+    if (calledSet[spIdx]){
+      markCell(i);
+    } else {
+      sndMiss();
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+      say("“" + MISS_QUIPS[Math.floor(Math.random() * MISS_QUIPS.length)] + "”");
+    }
+  }
+
+  function markCell(i){
+    marked[i] = true;
+    var el = cellEl(i);
+    if (el){
+      el.classList.add("marked");
+      el.setAttribute("aria-label", POOL[card[i]].n + ", stamped");
+    }
+    sndStamp();
+    checkWins();
+    renderStats(); refreshLineGlow();
+  }
+
+  function checkWins(){
+    var newLines = 0;
+    LINES.forEach(function(line, li){
+      if (!linesDone[li] && line.every(function(i){ return marked[i]; })){
+        linesDone[li] = true; newLines++; lineCount++;
+      }
+    });
+    var fullHouse = marked.every(Boolean);
+    if (fullHouse && !gameOver){
+      gameOver = true;
+      var prize = Math.max(400, 2000 - Math.max(0, called.length - 24) * 60);
+      score += prize;
+      bannerEl.innerHTML = "FULL HOUSE! The Silver Twenty-Five is yours." +
+        "<small>All twenty-five squares stamped in " + called.length + " calls — prize " + prize +
+        " points. Madame Moth is weeping into her shawl. Bugs are free !!!</small>";
+      bannerEl.className = "banner show";
+      say("“<b>FULL HOUSE!</b> Twenty-five squares, every last one. The jubilee hall erupts — politely, but it erupts.”");
+      sndHouse(); confetti();
+      setDrawEnabled(false);
+    } else if (newLines > 0){
+      var award = lineCount === 1 ? 250 : (lineCount === 2 ? 600 : 350);
+      score += award * newLines;
+      var label = lineCount === 1 ? "A LINE!" : (lineCount === 2 ? "TWO LINES!" : lineCount + " LINES!");
+      bannerEl.innerHTML = label + " +" + (award * newLines) + " points" +
+        "<small>" + (lineCount === 1
+          ? "Five in a row, stamped in silver. Now for two lines…"
+          : "The hall murmurs appreciatively. The full house beckons.") + "</small>";
+      bannerEl.className = "banner show";
+      say("“<b>" + label + "</b> Hold your cards up, darlings, let the beetles admire them.”");
+      sndLine(); confetti(26);
+    }
+  }
+
+  function confetti(count){
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.getElementById("confetti");
+    var colours = ["#c0cdd9", "#e8eef4", "#0d7a85", "#b8860b", "#8fa9bd"];
+    var n = count || 70;
+    for (var i = 0; i < n; i++){
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colours[i % colours.length];
+      p.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+      p.style.animationDelay = (Math.random() * 0.5) + "s";
+      p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+      box.appendChild(p);
+      (function(el){ setTimeout(function(){ el.remove(); }, 4600); })(p);
+    }
+  }
+
+  drawBtn.addEventListener("click", draw);
+  drawBtnMobile.addEventListener("click", draw);
+  document.getElementById("newCardBtn").addEventListener("click", function(){
+    newGame(); tone(740, 0, 0.14, "triangle", 0.1);
+  });
+  document.getElementById("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = "Sound: " + (soundOn ? "on" : "off");
+    this.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) sndStamp();
+  });
+  document.getElementById("nearHint").addEventListener("change", refreshLineGlow);
+  document.addEventListener("keydown", function(e){
+    if ((e.code === "Space" || e.code === "Enter") &&
+        document.activeElement && !/BUTTON|INPUT/.test(document.activeElement.tagName)){
+      e.preventDefault(); draw();
+    }
+  });
+
+  newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>BUGAPP-087 — M87: The Bug Hole</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#05060f; --panel:#0d1024; --ink:#f4f1e6; --muted:#b9bce0;
+    --amber:#ffb347; --pink:#ff5d8f; --line:#2a2f5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1a1e4a 0%,var(--bg) 60%);color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  .kicker{font-family:ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-size:14px;text-align:center}
+  h1{font-size:clamp(38px,7vw,64px);line-height:1.05;text-align:center;margin:10px 0 6px}
+  h1 em{color:var(--amber)}
+  .sub{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 22px;font-size:20px}
+  .stage{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#02030a;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  canvas{display:block;width:100%;height:min(58vh,520px);min-height:340px;cursor:crosshair;touch-action:manipulation}
+  .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+  .hud span{background:rgba(5,6,20,.72);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+  .hud b{color:var(--amber)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0 8px}
+  button{font:inherit;font-size:18px;min-height:52px;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--amber)}
+  button.primary{background:linear-gradient(180deg,#ff9a3d,#f06414);color:#1d0d00;border:none;font-weight:700}
+  button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+  .hint{text-align:center;color:var(--muted);font-size:16px;margin:4px 0 26px}
+  .log{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;min-height:76px}
+  .log h2{margin:0 0 6px;font-size:17px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);font-weight:600}
+  .log p{margin:0;font-size:20px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+  .fact{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .fact .n{font-size:34px;color:var(--amber);line-height:1.1}
+  .fact p{margin:6px 0 0;color:var(--muted);font-size:17px}
+  footer{text-align:center;color:var(--muted);margin-top:34px;font-size:17px}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BUGAPP-087 · Bugworld Observatory</p>
+  <h1>M87: The <em>Bug Hole</em></h1>
+  <p class="sub">Professor Antenna has pointed the hedgerow telescope at the most famous
+  black hole in the sky — Messier 87 — and brought snacks. Tap the sky to toss one in.</p>
+
+  <div class="stage">
+    <canvas id="sky" aria-label="Animation of a glowing black hole with orbiting beetles. Tap to toss a crumb into it."></canvas>
+    <div class="hud">
+      <span>Crumbs swallowed <b id="eaten">0</b></span>
+      <span>Beetles in orbit <b id="orbiting">3</b></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="toss" type="button">Toss a crumb</button>
+    <button id="beetle" type="button">Launch a beetle satellite</button>
+    <button id="frenzy" type="button">Feeding frenzy</button>
+  </div>
+  <p class="hint">Or tap anywhere in the sky — crumbs spiral round the photon ring before they vanish past the event horizon.</p>
+
+  <div class="log" aria-live="polite">
+    <h2>Observatory log</h2>
+    <p id="logline">The Bug Hole is purring quietly. Professor Antenna adjusts her six spectacles.</p>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><div class="n">55 million</div><p>light-years away, in the galaxy Messier 87 — hence the 87. A long crawl, even for a beetle.</p></div>
+    <div class="fact"><div class="n">6.5 billion</div><p>Suns' worth of mass squeezed into the real M87 black hole. Our crumbs are a rounding error.</p></div>
+    <div class="fact"><div class="n">10 April 2019</div><p>the day humanity first photographed a black hole — this one, glowing orange ring and all.</p></div>
+  </div>
+
+  <footer><b>BUGAPP-087</b> · one of a thousand · Bugs are free !!!</footer>
+</main>
+
+<script>
+(function(){
+  var canvas=document.getElementById('sky'), ctx=canvas.getContext('2d');
+  var eatenEl=document.getElementById('eaten'), orbitEl=document.getElementById('orbiting');
+  var logEl=document.getElementById('logline');
+  var W=0,H=0,CX=0,CY=0,R=60, stars=[], crumbs=[], beetles=[], eaten=0, t=0;
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lines=[
+    "A crumb crosses the event horizon. Not even a postcard can escape now.",
+    "The photon ring flares. Professor Antenna applauds with all six legs.",
+    "Somewhere in there, that crumb is now part of the 6.5 billion Suns.",
+    "The Bug Hole burps a jet of light, politely, at nearly light speed.",
+    "Time itself slows near the ring. The crumb is in no hurry at all.",
+    "Another snack, spaghettified. The observatory cat looks away.",
+    "Gravity: 1. Crumb: 0. The hedgerow telescope records everything."
+  ];
+  var beetleLines=[
+    "A beetle satellite settles into orbit, waving as it passes.",
+    "New satellite away! It has packed sandwiches and a tiny radio.",
+    "The beetle achieves a stable orbit and immediately claims it as a roundabout."
+  ];
+  function resize(){
+    var r=canvas.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+    W=r.width; H=r.height; canvas.width=W*d; canvas.height=H*d; ctx.setTransform(d,0,0,d,0,0);
+    CX=W/2; CY=H/2; R=Math.min(W,H)*0.16;
+    stars=[]; for(var i=0;i<170;i++) stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.6+0.3,p:Math.random()*6.28});
+    if(reduced) frame();
+  }
+  window.addEventListener('resize',resize);
+  function addBeetle(){
+    beetles.push({a:Math.random()*6.28, r:R*(2.1+Math.random()*1.1), speed:0.006+Math.random()*0.006,
+      hue:['#7ee787','#ffb347','#ff5d8f','#8ecbff','#c792ff'][beetles.length%5]});
+    orbitEl.textContent=beetles.length;
+  }
+  function toss(x,y){
+    if(x===undefined){ var a=Math.random()*6.28; x=CX+Math.cos(a)*R*3.4; y=CY+Math.sin(a)*R*2.2; }
+    var dx=x-CX, dy=y-CY;
+    crumbs.push({a:Math.atan2(dy,dx), r:Math.max(Math.hypot(dx,dy),R*1.6), spin:0.05+Math.random()*0.04});
+    if(reduced){ eaten++; eatenEl.textContent=eaten; log(lines[Math.floor(Math.random()*lines.length)]); }
+  }
+  function log(msg){ logEl.textContent=msg; }
+  function drawBeetle(x,y,ang,color){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(0,0,11,8,0,0,6.29); ctx.fill();
+    ctx.fillStyle='#14142e'; ctx.beginPath(); ctx.ellipse(9,0,5,4.5,0,0,6.29); ctx.fill();
+    ctx.strokeStyle='#14142e'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(-10,0); ctx.lineTo(6,0); ctx.stroke();
+    ctx.strokeStyle=color; ctx.lineWidth=2;
+    for(var s=-1;s<=1;s+=2) for(var i=-1;i<=1;i++){
+      ctx.beginPath(); ctx.moveTo(i*5,s*6); ctx.lineTo(i*5-3,s*12); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function disk(front){
+    var cols=front?['rgba(255,140,50,0.35)','rgba(255,190,90,0.45)','rgba(255,93,143,0.25)']
+                   :['rgba(255,122,41,0.20)','rgba(255,179,71,0.30)','rgba(255,93,143,0.16)'];
+    for(var k=0;k<3;k++){
+      ctx.save(); ctx.translate(CX,CY); ctx.scale(1,0.36);
+      ctx.strokeStyle=cols[k]; ctx.lineWidth=R*(0.55-k*0.12);
+      ctx.beginPath(); ctx.arc(0,0,R*(1.55+k*0.28),front?0:Math.PI,front?Math.PI:6.29); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function frame(){
+    t+=0.016;
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){ var st=stars[i];
+      ctx.globalAlpha=0.45+0.4*Math.sin(t*2+st.p); ctx.fillStyle='#dfe4ff';
+      ctx.beginPath(); ctx.arc(st.x,st.y,st.s,0,6.29); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    var jet=ctx.createLinearGradient(CX,CY-R*3.4,CX,CY+R*3.4);
+    jet.addColorStop(0,'rgba(142,203,255,0)'); jet.addColorStop(0.5,'rgba(142,203,255,0.20)'); jet.addColorStop(1,'rgba(142,203,255,0)');
+    ctx.fillStyle=jet;
+    ctx.beginPath(); ctx.moveTo(CX-7,CY); ctx.lineTo(CX,CY-R*3.4); ctx.lineTo(CX+7,CY); ctx.lineTo(CX,CY+R*3.4); ctx.closePath(); ctx.fill();
+    disk(false);
+    var glow=ctx.createRadialGradient(CX,CY,R*0.7,CX,CY,R*1.9);
+    glow.addColorStop(0,'rgba(255,160,60,0.85)'); glow.addColorStop(0.45,'rgba(255,110,30,0.35)'); glow.addColorStop(1,'rgba(255,110,30,0)');
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(CX,CY,R*1.9,0,6.29); ctx.fill();
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(CX,CY,R,0,6.29); ctx.fill();
+    ctx.strokeStyle='#ffd9a0'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(CX,CY,R*1.06,0,6.29); ctx.stroke();
+    disk(true);
+    for(var c=crumbs.length-1;c>=0;c--){ var cr=crumbs[c];
+      cr.a+=cr.spin*(R*2.2/cr.r); cr.r-=Math.max(0.6,(cr.r-R)*0.012);
+      var squash=0.55+0.45*Math.abs(Math.sin(cr.a));
+      var x=CX+Math.cos(cr.a)*cr.r, y=CY+Math.sin(cr.a)*cr.r*squash;
+      var heat=Math.max(0,1-(cr.r-R)/(R*2.4));
+      ctx.fillStyle=heat>0.6?'#ffe9c4':(heat>0.3?'#ffb347':'#d9a05b');
+      ctx.beginPath(); ctx.arc(x,y,4.5-heat*1.8,0,6.29); ctx.fill();
+      if(cr.r<=R*1.08){ crumbs.splice(c,1); eaten++; eatenEl.textContent=eaten;
+        log(lines[Math.floor(Math.random()*lines.length)]); }
+    }
+    for(var b=0;b<beetles.length;b++){ var bt=beetles[b]; bt.a+=bt.speed;
+      var bx=CX+Math.cos(bt.a)*bt.r, by=CY+Math.sin(bt.a)*bt.r*0.62;
+      if(by<CY && Math.abs(bx-CX)<R*1.2) continue;
+      drawBeetle(bx,by,bt.a+Math.PI/2,bt.hue);
+    }
+    if(!reduced) requestAnimationFrame(frame);
+  }
+  canvas.addEventListener('pointerdown',function(e){
+    var r=canvas.getBoundingClientRect(); toss(e.clientX-r.left,e.clientY-r.top);
+  });
+  document.getElementById('toss').addEventListener('click',function(){ toss(); });
+  document.getElementById('beetle').addEventListener('click',function(){
+    if(beetles.length>=12){ log("Orbit is full. The beetles are requesting a traffic warden."); return; }
+    addBeetle(); log(beetleLines[Math.floor(Math.random()*beetleLines.length)]);
+    if(reduced) frame();
+  });
+  document.getElementById('frenzy').addEventListener('click',function(){
+    for(var i=0;i<14;i++) setTimeout(toss,i*90);
+    log("Feeding frenzy! Fourteen crumbs away — the Bug Hole glows with gratitude.");
+  });
+  resize(); addBeetle(); addBeetle(); addBeetle(); orbitEl.textContent=beetles.length;
+  frame();
+})();
+</script>
+</body>
+</html>

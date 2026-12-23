@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-043 — Forty-Three: The Acorn Darts Final</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --wall: #efe3cb;
+        --wall-2: #e4d3ae;
+        --ink: #2e2417;
+        --ink-soft: #6b5836;
+        --board: #22402f;
+        --board-2: #1a3325;
+        --chalk: #f4efdd;
+        --chalk-soft: #cfd8c2;
+        --amber: #e8a33d;
+        --amber-deep: #c07c1e;
+        --red: #b23a2e;
+        --card: #fbf5e4;
+        --card-edge: #d9c491;
+        --shadow: rgba(62, 44, 14, .25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --wall: #17251c;
+          --wall-2: #101b13;
+          --ink: #f0e8d2;
+          --ink-soft: #b9ac8a;
+          --card: #213528;
+          --card-edge: #3a5a45;
+          --shadow: rgba(0,0,0,.5);
+        }
+      }
+      html, body { margin: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 500px at 50% -120px, var(--wall-2), transparent 70%),
+          var(--wall);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px 44px; }
+
+      header { text-align: center; margin-bottom: 6px; }
+      .tag {
+        display: inline-block; font-weight: 900; letter-spacing: .18em; font-size: 11px;
+        color: var(--amber-deep); border: 2px dashed var(--amber-deep);
+        padding: 3px 10px; border-radius: 999px; transform: rotate(-1.5deg);
+      }
+      @media (prefers-color-scheme: dark) { .tag { color: var(--amber); border-color: var(--amber); } }
+      h1 {
+        font-family: "Caveat", cursive; font-weight: 700;
+        font-size: clamp(52px, 11vw, 84px); line-height: .95; margin: 8px 0 2px;
+      }
+      .sub { font-weight: 800; color: var(--ink-soft); margin: 0; font-size: clamp(14px, 3.4vw, 17px); }
+      .sub .motto { color: var(--amber-deep); }
+      @media (prefers-color-scheme: dark) { .sub .motto { color: var(--amber); } }
+
+      /* Scoreboard */
+      .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 12px; }
+      .score-card {
+        background: var(--card); border: 2px solid var(--card-edge); border-radius: 16px;
+        padding: 12px 14px; box-shadow: 0 4px 14px var(--shadow);
+        transition: border-color .25s, transform .25s;
+      }
+      .score-card.turn { border-color: var(--amber); transform: translateY(-2px); }
+      .who { display: flex; align-items: center; gap: 10px; }
+      .who svg { width: 42px; height: 42px; flex: none; }
+      .who .name { font-weight: 900; font-size: 17px; line-height: 1.1; }
+      .who .role { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+      .big-score { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+      .big-score .num { font-family: "Caveat", cursive; font-size: 54px; font-weight: 700; line-height: 1; }
+      .big-score .of { font-weight: 800; color: var(--ink-soft); }
+      .needs { font-weight: 900; color: var(--red); font-size: 14px; min-height: 20px; }
+      @media (prefers-color-scheme: dark) { .needs { color: #ff9d8a; } }
+      .track { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+      .track i {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: transparent; border: 1.5px solid var(--card-edge);
+      }
+      .track i.on { background: var(--amber); border-color: var(--amber-deep); }
+      .track i.last { background: transparent; border-color: var(--red); border-width: 2px; width: 8px; height: 8px; }
+      .track i.last.on { background: var(--red); }
+
+      /* Board */
+      .board-frame {
+        position: relative; margin: 6px auto 0; max-width: 520px;
+        background: linear-gradient(160deg, #7a5230, #5b3a1f 55%, #6d4827);
+        border-radius: 22px; padding: clamp(10px, 3vw, 20px);
+        box-shadow: 0 14px 34px var(--shadow), inset 0 2px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.35);
+      }
+      .board-inner {
+        position: relative; border-radius: 14px; overflow: hidden;
+        background:
+          radial-gradient(600px 300px at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+          linear-gradient(180deg, var(--board), var(--board-2));
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,.35), inset 0 0 60px rgba(0,0,0,.45);
+      }
+      svg#board { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; }
+      .chalk-note {
+        font-family: "Caveat", cursive; color: var(--chalk-soft);
+        text-align: center; font-size: 20px; margin: 2px 0 8px; padding: 0 10px;
+      }
+
+      .overlay {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+        background: rgba(16, 32, 22, .88); color: var(--chalk); padding: 22px;
+        z-index: 5;
+      }
+      .overlay[hidden] { display: none; }
+      .overlay h2 { font-family: "Caveat", cursive; font-size: clamp(36px, 8vw, 52px); margin: 0 0 6px; line-height: 1; }
+      .overlay p { margin: 4px 0; font-weight: 700; color: var(--chalk-soft); max-width: 400px; }
+      .overlay .trophy { width: 92px; height: 92px; margin-bottom: 4px; }
+
+      /* Controls */
+      .controls { max-width: 520px; margin: 14px auto 0; text-align: center; }
+      .wind-row {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        font-weight: 900; min-height: 36px;
+      }
+      .wind-arrow {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px; border-radius: 50%;
+        background: var(--card); border: 2px solid var(--card-edge); font-size: 18px;
+        transition: transform .4s;
+      }
+      .commentary {
+        font-family: "Caveat", cursive; font-size: clamp(24px, 5.6vw, 30px); font-weight: 700;
+        min-height: 44px; margin: 4px 0 10px; line-height: 1.15;
+      }
+      .throw-btn {
+        font-family: inherit; font-weight: 900; font-size: 21px; letter-spacing: .02em;
+        color: #3a2403; background: linear-gradient(180deg, #f6bc5c, var(--amber));
+        border: none; border-radius: 999px; padding: 16px 44px; min-height: 58px;
+        box-shadow: 0 6px 0 var(--amber-deep), 0 12px 22px var(--shadow);
+        cursor: pointer; transition: transform .08s, box-shadow .08s, opacity .2s;
+      }
+      .throw-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--amber-deep), 0 6px 12px var(--shadow); }
+      .throw-btn:disabled { opacity: .45; cursor: default; }
+      .hint { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: 10px; }
+
+      .settings {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+        margin: 20px auto 0; max-width: 640px;
+      }
+      .seg { display: inline-flex; background: var(--card); border: 2px solid var(--card-edge); border-radius: 999px; padding: 3px; }
+      .seg button {
+        font-family: inherit; font-weight: 900; font-size: 14px; border: none; background: transparent;
+        color: var(--ink-soft); padding: 9px 16px; border-radius: 999px; cursor: pointer; min-height: 40px;
+      }
+      .seg button[aria-pressed="true"] { background: var(--board); color: var(--chalk); }
+      .ghost-btn {
+        font-family: inherit; font-weight: 900; font-size: 14px; cursor: pointer;
+        background: var(--card); color: var(--ink); border: 2px solid var(--card-edge);
+        border-radius: 999px; padding: 9px 18px; min-height: 44px;
+      }
+      .settings .label { font-weight: 900; font-size: 13px; color: var(--ink-soft); letter-spacing: .06em; text-transform: uppercase; }
+
+      .rules {
+        max-width: 640px; margin: 24px auto 0; background: var(--card);
+        border: 2px solid var(--card-edge); border-radius: 16px; padding: 16px 20px;
+        box-shadow: 0 4px 14px var(--shadow);
+      }
+      .rules h3 { font-family: "Caveat", cursive; font-size: 30px; margin: 0 0 6px; }
+      .rules ul { margin: 0; padding-left: 20px; font-weight: 700; color: var(--ink-soft); line-height: 1.55; }
+      .rules b { color: var(--ink); }
+      .stats-line { text-align: center; font-weight: 800; color: var(--ink-soft); margin-top: 16px; font-size: 14px; }
+
+      canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+      @media (max-width: 520px) {
+        .scores { gap: 8px; }
+        .score-card { padding: 10px; }
+        .who svg { width: 34px; height: 34px; }
+        .who .name { font-size: 15px; }
+        .big-score .num { font-size: 44px; }
+        .throw-btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <span class="tag">BUGAPP-043</span>
+        <h1>Forty-Three</h1>
+        <p class="sub">The Acorn Darts Final · Hollow Oak Tavern · <span class="motto">Bugs are free !!!</span></p>
+      </header>
+
+      <section class="scores" aria-label="Scoreboard">
+        <div class="score-card" id="card-you">
+          <div class="who">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <ellipse cx="24" cy="27" rx="15" ry="16" fill="#c23b2e"/>
+              <path d="M24 12 V43" stroke="#2b1a12" stroke-width="3"/>
+              <circle cx="24" cy="11" r="7" fill="#2b1a12"/>
+              <circle cx="21" cy="9" r="1.8" fill="#fff"/><circle cx="27" cy="9" r="1.8" fill="#fff"/>
+              <circle cx="16" cy="22" r="3" fill="#2b1a12"/><circle cx="32" cy="22" r="3" fill="#2b1a12"/>
+              <circle cx="17" cy="33" r="3.4" fill="#2b1a12"/><circle cx="31" cy="33" r="3.4" fill="#2b1a12"/>
+              <path d="M20 5 Q16 0 12 1 M28 5 Q32 0 36 1" stroke="#2b1a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div class="name">You</div>
+              <div class="role">Challenger, hedgerow division</div>
+            </div>
+          </div>
+          <div class="big-score"><span class="num" id="score-you">0</span><span class="of">/ 43</span></div>
+          <div class="needs" id="needs-you"></div>
+          <div class="track" id="track-you" aria-hidden="true"></div>
+        </div>
+
+        <div class="score-card" id="card-beryl">
+          <div class="who">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <ellipse cx="14" cy="16" rx="11" ry="5.5" fill="#cfe4f2" opacity=".75" transform="rotate(-32 14 16)"/>
+              <ellipse cx="34" cy="16" rx="11" ry="5.5" fill="#cfe4f2" opacity=".75" transform="rotate(32 34 16)"/>
+              <ellipse cx="24" cy="29" rx="12" ry="15" fill="#2e6da8"/>
+              <ellipse cx="24" cy="29" rx="12" ry="15" fill="url(#sheen)"/>
+              <defs><linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#7fd4c1" stop-opacity=".65"/>
+                <stop offset=".55" stop-color="#2e6da8" stop-opacity="0"/>
+                <stop offset="1" stop-color="#5b3a8a" stop-opacity=".55"/>
+              </linearGradient></defs>
+              <path d="M14 26 Q24 31 34 26 M14.5 34 Q24 39 33.5 34" stroke="#173d5e" stroke-width="2.4" fill="none"/>
+              <circle cx="18.5" cy="14" r="6" fill="#a83226"/><circle cx="29.5" cy="14" r="6" fill="#a83226"/>
+              <circle cx="20" cy="12" r="1.7" fill="#ffd9d2"/><circle cx="31" cy="12" r="1.7" fill="#ffd9d2"/>
+            </svg>
+            <div>
+              <div class="name">Bullseye Beryl</div>
+              <div class="role">Bluebottle · reigning champion</div>
+            </div>
+          </div>
+          <div class="big-score"><span class="num" id="score-beryl">0</span><span class="of">/ 43</span></div>
+          <div class="needs" id="needs-beryl"></div>
+          <div class="track" id="track-beryl" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div class="board-frame">
+        <div class="board-inner">
+          <p class="chalk-note" id="chalk-note">first to exactly forty-three takes the Golden Acorn</p>
+          <svg id="board" viewBox="0 0 340 340" role="img" aria-label="Acorn dartboard. Rings score 10, 8, 6, 4, 2 and 1 from the centre out.">
+            <!-- rings, outermost first -->
+            <circle cx="170" cy="170" r="152" fill="#8a5a33"/>
+            <circle cx="170" cy="170" r="150" fill="#c99b5f"/>
+            <circle cx="170" cy="170" r="134" fill="#33302b"/>
+            <circle cx="170" cy="170" r="108" fill="#efe3c2"/>
+            <circle cx="170" cy="170" r="80"  fill="#2f6b46"/>
+            <circle cx="170" cy="170" r="52"  fill="#efe3c2"/>
+            <circle cx="170" cy="170" r="24"  fill="#b23a2e"/>
+            <circle cx="170" cy="170" r="9"   fill="#e8a33d"/>
+            <!-- sector spokes -->
+            <g stroke="rgba(0,0,0,.18)" stroke-width="1.5">
+              <path d="M170 20 V320 M20 170 H320 M64 64 L276 276 M276 64 L64 276"/>
+            </g>
+            <!-- ring wires -->
+            <g fill="none" stroke="rgba(240,230,200,.55)" stroke-width="1.6">
+              <circle cx="170" cy="170" r="150"/><circle cx="170" cy="170" r="134"/>
+              <circle cx="170" cy="170" r="108"/><circle cx="170" cy="170" r="80"/>
+              <circle cx="170" cy="170" r="52"/><circle cx="170" cy="170" r="24"/>
+            </g>
+            <!-- ring values -->
+            <g font-family="Nunito, sans-serif" font-weight="900" font-size="15" text-anchor="middle">
+              <text x="170" y="34"  fill="#5b3a1f">1</text>
+              <text x="170" y="50"  fill="#efe3c2">2</text>
+              <text x="170" y="76"  fill="#5b4a26">4</text>
+              <text x="170" y="104" fill="#eaf3e2">6</text>
+              <text x="170" y="132" fill="#5b4a26">8</text>
+              <text x="170" y="176" fill="#fff3e0" font-size="17">10</text>
+            </g>
+            <g id="darts"></g>
+            <g id="crosshair" hidden>
+              <circle id="ch-ring" cx="170" cy="170" r="15" fill="none" stroke="#ffd76a" stroke-width="2.6" stroke-dasharray="5 4"/>
+              <circle id="ch-dot" cx="170" cy="170" r="3" fill="#ffd76a"/>
+              <g id="ch-ticks" stroke="#ffd76a" stroke-width="2.6" stroke-linecap="round">
+                <path d="M170 146 v10 M170 184 v10 M146 170 h10 M184 170 h10"/>
+              </g>
+            </g>
+          </svg>
+
+          <div class="overlay" id="overlay">
+            <svg class="trophy" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 14 Q54 6 62 5" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M22 34 Q50 16 78 34 Q76 50 50 52 Q24 50 22 34Z" fill="#8a5a33"/>
+              <path d="M28 48 Q50 60 72 48 Q70 78 50 90 Q30 78 28 48Z" fill="#e8a33d"/>
+              <path d="M38 56 Q40 74 48 82" stroke="#f6cf8a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </svg>
+            <h2 id="overlay-title">The Golden Acorn</h2>
+            <p id="overlay-text">Race Beryl to <b>exactly 43</b>. Overshoot and the dart counts for nothing. The crosshair wanders — time your throw, and mind the tavern draught.</p>
+            <p id="overlay-stats" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="wind-row" aria-live="off">
+          <span class="wind-arrow" id="wind-arrow" aria-hidden="true">➤</span>
+          <span id="wind-label">Tavern draught: calm</span>
+        </div>
+        <p class="commentary" id="commentary" aria-live="polite">Beryl is polishing her wings. Ready when you are.</p>
+        <button class="throw-btn" id="throw-btn">Start the final</button>
+        <p class="hint" id="hint">Tap the board, press the button, or hit Space to throw. The draught pushes every dart — yours and Beryl's.</p>
+      </div>
+
+      <div class="settings">
+        <span class="label" id="diff-label">Beryl's form</span>
+        <div class="seg" role="group" aria-labelledby="diff-label">
+          <button data-diff="pub" aria-pressed="false">Pub night</button>
+          <button data-diff="league" aria-pressed="true">League</button>
+          <button data-diff="champion" aria-pressed="false">Champion</button>
+        </div>
+        <button class="ghost-btn" id="sound-btn" aria-pressed="true">Sound on</button>
+        <button class="ghost-btn" id="reset-btn">Restart match</button>
+      </div>
+
+      <section class="rules">
+        <h3>House rules, chalked by the landlord</h3>
+        <ul>
+          <li>Rings score <b>10 · 8 · 6 · 4 · 2 · 1</b> from the bull outwards. Miss the board, score nothing but shame.</li>
+          <li>First to <b>exactly 43</b> wins the Golden Acorn. Overshoot and that dart is <b>bust</b> — no points at all.</li>
+          <li>The <b>tavern draught</b> shoves every dart sideways. The arrow shows which way; aim off to compensate.</li>
+          <li>The closer you creep to 43, the worse your <b>nerves</b> — the crosshair wanders faster. Deep breaths.</li>
+          <li>Beryl is no fool: near the finish she aims for the exact ring she needs.</li>
+        </ul>
+      </section>
+
+      <p class="stats-line" id="stats-line">No darts thrown yet this evening.</p>
+    </main>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <script>
+      (function () {
+        "use strict";
+        var TARGET = 43, CX = 170, CY = 170;
+        var RINGS = [ // [maxRadius, points, aimRadius]
+          [24, 10, 0], [52, 8, 38], [80, 6, 66], [108, 4, 94], [134, 2, 121], [150, 1, 142]
+        ];
+        var DIFF = { pub: 36, league: 25, champion: 15 }; // Beryl's scatter (sigma, px)
+
+        var state = {
+          phase: "idle", // idle | aiming | flying | beryl | over
+          you: 0, beryl: 0,
+          diff: "league",
+          wind: { angle: 0, strength: 0 },
+          stats: { darts: 0, bulls: 0, busts: 0, misses: 0 },
+          sound: true
+        };
+
+        var $ = function (id) { return document.getElementById(id); };
+        var board = $("board"), dartsG = $("darts"), cross = $("crosshair");
+        var chRing = $("ch-ring"), chDot = $("ch-dot"), chTicks = $("ch-ticks");
+        var throwBtn = $("throw-btn"), commentary = $("commentary");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- tracks ---------- */
+        function buildTrack(el) {
+          for (var i = 0; i < TARGET; i++) {
+            var d = document.createElement("i");
+            if (i === TARGET - 1) d.className = "last";
+            el.appendChild(d);
+          }
+        }
+        buildTrack($("track-you")); buildTrack($("track-beryl"));
+        function paintTrack(el, score) {
+          var dots = el.children;
+          for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i < score);
+        }
+
+        /* ---------- sound ---------- */
+        var actx = null;
+        function tone(freq, dur, type, gain, when) {
+          if (!state.sound) return;
+          try {
+            actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+            if (actx.state === "suspended") actx.resume();
+            var t = actx.currentTime + (when || 0);
+            var o = actx.createOscillator(), g = actx.createGain();
+            o.type = type || "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(gain || 0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(actx.destination);
+            o.start(t); o.stop(t + dur + 0.02);
+          } catch (e) { /* silent tavern */ }
+        }
+        function thock() { tone(120, 0.16, "triangle", 0.22); tone(64, 0.22, "sine", 0.18); }
+        function ding() { tone(1318, 0.35, "sine", 0.12); tone(1975, 0.3, "sine", 0.06, 0.02); }
+        function bustSnd() { tone(392, 0.18, "square", 0.05); tone(311, 0.22, "square", 0.05, 0.14); tone(233, 0.34, "square", 0.05, 0.3); }
+        function fanfare() { [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) { tone(f, 0.32, "triangle", 0.13, i * 0.13); }); }
+
+        /* ---------- helpers ---------- */
+        function gauss(sigma) {
+          var u = Math.random() || 1e-9, v = Math.random();
+          return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * sigma;
+        }
+        function pointsAt(x, y) {
+          var r = Math.hypot(x - CX, y - CY);
+          for (var i = 0; i < RINGS.length; i++) if (r <= RINGS[i][0]) return RINGS[i][1];
+          return 0;
+        }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        var LINES = {
+          bull: ["BULLSEYE! The tavern erupts — someone's standing on a toadstool!", "Dead centre! Beryl's antennae droop, just a fraction.", "Ten points, straight through the acorn's heart!"],
+          good: ["Lovely dart. The landlord chalks it up with a flourish.", "Thock. Right where you wanted it. Probably.", "A dart to write home about. The hedgerow approves."],
+          small: ["It counts. Every crumb on the road to forty-three.", "A modest dart, but modest darts win finals.", "In the board, at least. Beryl raises one eyebrow."],
+          miss: ["Clean off the board! A woodlouse ducks for cover.", "Into the chalkboard. The landlord winces.", "That one is now part of the tavern wall. Forever."],
+          bust: ["BUST! Too many — the dart counts for nothing!", "Over forty-three! The crowd groans as one bug.", "Greedy! Bust, and Beryl does a little wing-shimmy."],
+          berylBull: ["Beryl lands a bullseye and pretends not to preen.", "Dead centre from Beryl. Champion's stuff, sadly."],
+          berylGood: ["Beryl thocks one in, cool as a cucumber slice.", "Beryl scores. She makes it look annoyingly easy."],
+          berylSmall: ["Beryl picks up a few. She shrugs with all six legs.", "A scruffy one from Beryl — hope springs eternal."],
+          berylMiss: ["Beryl misses the board entirely! The tavern howls!", "Off the board from Beryl! Is the champion rattled?"],
+          berylBust: ["BERYL BUSTS! Over forty-three — nothing counts!", "Too greedy, Beryl! The Golden Acorn wobbles on its shelf."]
+        };
+
+        /* ---------- wind ---------- */
+        function rollWind() {
+          var r = Math.random();
+          state.wind.strength = r < 0.3 ? 0 : r < 0.65 ? 1 : r < 0.88 ? 2 : 3;
+          state.wind.angle = Math.random() * Math.PI * 2;
+          var names = ["calm", "a whisper", "a draught", "a proper gust"];
+          $("wind-label").textContent = "Tavern draught: " + names[state.wind.strength] +
+            (state.wind.strength ? " — darts drift " + (state.wind.strength * 7) + " paces" : "");
+          var arrow = $("wind-arrow");
+          arrow.style.opacity = state.wind.strength ? "1" : ".35";
+          arrow.style.transform = "rotate(" + (state.wind.angle * 180 / Math.PI) + "deg)";
+        }
+        function windVec() {
+          return {
+            x: Math.cos(state.wind.angle) * state.wind.strength * 7,
+            y: Math.sin(state.wind.angle) * state.wind.strength * 7
+          };
+        }
+
+        /* ---------- scoreboard ---------- */
+        function refresh() {
+          $("score-you").textContent = state.you;
+          $("score-beryl").textContent = state.beryl;
+          paintTrack($("track-you"), state.you);
+          paintTrack($("track-beryl"), state.beryl);
+          var ny = TARGET - state.you, nb = TARGET - state.beryl;
+          $("needs-you").textContent = state.phase === "over" ? "" :
+            ny <= 10 ? "Needs exactly " + ny + " — aim for the " + ny + " ring!" : "Needs " + ny + " more";
+          $("needs-beryl").textContent = state.phase === "over" ? "" :
+            nb <= 10 ? "Beryl needs exactly " + nb + "…" : "Needs " + nb + " more";
+          $("card-you").classList.toggle("turn", state.phase === "aiming");
+          $("card-beryl").classList.toggle("turn", state.phase === "beryl" || state.phase === "flying");
+          var s = state.stats;
+          $("stats-line").textContent = s.darts === 0 ? "No darts thrown yet this evening." :
+            "Your evening so far: " + s.darts + " darts · " + s.bulls + " bullseye" + (s.bulls === 1 ? "" : "s") +
+            " · " + s.busts + " bust" + (s.busts === 1 ? "" : "s") + " · " + s.misses + " into the wall";
+        }
+
+        /* ---------- darts ---------- */
+        function drawDart(x, y, colour) {
+          var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          var tilt = -38 + Math.random() * 14;
+          g.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + tilt + ")");
+          g.innerHTML =
+            '<ellipse cx="4" cy="5" rx="16" ry="4" fill="rgba(0,0,0,.28)"/>' +
+            '<path d="M0 0 L34 -3 L34 3 Z" fill="#d8d2c4"/>' +
+            '<path d="M30 0 L48 -11 L44 0 L48 11 Z" fill="' + colour + '"/>' +
+            '<circle cx="0" cy="0" r="3.2" fill="#3a3a3a"/>';
+          dartsG.appendChild(g);
+          while (dartsG.children.length > 6) dartsG.removeChild(dartsG.firstChild);
+          for (var i = 0; i < dartsG.children.length; i++) {
+            dartsG.children[i].setAttribute("opacity", 0.45 + 0.55 * (i + 1) / dartsG.children.length);
+          }
+          if (!reduced && g.animate) {
+            g.animate([
+              { transform: "translate(" + (x + 90) + "px," + (y - 120) + "px) rotate(" + tilt + "deg) scale(2.1)", opacity: 0.4 },
+              { transform: "translate(" + x + "px," + y + "px) rotate(" + tilt + "deg) scale(1)", opacity: 1 }
+            ], { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" });
+          }
+        }
+
+        /* ---------- crosshair ---------- */
+        var raf = null, aimStart = 0, aimPos = { x: CX, y: CY };
+        function aimLoop(ts) {
+          if (state.phase !== "aiming") return;
+          if (!aimStart) aimStart = ts;
+          var t = (ts - aimStart) / 1000;
+          var nerves = 1 + (state.you / TARGET) * 0.9;         // faster near 43
+          var speed = (reduced ? 0.55 : 1.15) * nerves;
+          var amp = 104;
+          aimPos.x = CX + amp * Math.sin(t * 1.9 * speed) * Math.cos(t * 0.63 * speed);
+          aimPos.y = CY + amp * Math.sin(t * 2.6 * speed + 1.3) * Math.cos(t * 0.47 * speed);
+          chRing.setAttribute("cx", aimPos.x); chRing.setAttribute("cy", aimPos.y);
+          chDot.setAttribute("cx", aimPos.x); chDot.setAttribute("cy", aimPos.y);
+          chTicks.setAttribute("transform", "translate(" + (aimPos.x - CX) + " " + (aimPos.y - CY) + ")");
+          raf = requestAnimationFrame(aimLoop);
+        }
+        function startAiming() {
+          state.phase = "aiming";
+          cross.hidden = false;
+          aimStart = 0;
+          throwBtn.disabled = false;
+          throwBtn.textContent = "Throw the dart!";
+          refresh();
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(aimLoop);
+        }
+
+        /* ---------- game flow ---------- */
+        function beginMatch() {
+          state.you = 0; state.beryl = 0;
+          state.stats = { darts: 0, bulls: 0, busts: 0, misses: 0 };
+          dartsG.innerHTML = "";
+          $("overlay").hidden = true;
+          $("chalk-note").textContent = "first to exactly forty-three takes the Golden Acorn";
+          rollWind();
+          commentary.textContent = "Your throw first. Watch the crosshair, mind the draught…";
+          startAiming();
+        }
+
+        function resolveThrow(who, x, y) {
+          var pts = pointsAt(x, y);
+          var mine = who === "you";
+          var score = mine ? state.you : state.beryl;
+          drawDart(Math.max(14, Math.min(326, x)), Math.max(14, Math.min(326, y)), mine ? "#c23b2e" : "#2e6da8");
+          thock();
+
+          if (mine) {
+            state.stats.darts++;
+            if (pts === 10) state.stats.bulls++;
+            if (pts === 0) state.stats.misses++;
+          }
+
+          if (pts > 0 && score + pts > TARGET) {
+            if (mine) state.stats.busts++;
+            bustSnd();
+            commentary.textContent = pick(mine ? LINES.bust : LINES.berylBust) +
+              " (" + score + " + " + pts + " is over.)";
+          } else if (pts === 0) {
+            commentary.textContent = pick(mine ? LINES.miss : LINES.berylMiss);
+          } else {
+            score += pts;
+            if (mine) state.you = score; else state.beryl = score;
+            if (pts === 10) ding();
+            var line = mine
+              ? pick(pts === 10 ? LINES.bull : pts >= 6 ? LINES.good : LINES.small)
+              : pick(pts === 10 ? LINES.berylBull : pts >= 6 ? LINES.berylGood : LINES.berylSmall);
+            commentary.textContent = line + " +" + pts + " → " + score + ".";
+          }
+          refresh();
+
+          if (state.you === TARGET || state.beryl === TARGET) { endMatch(); return; }
+
+          rollWind();
+          if (mine) {
+            state.phase = "beryl";
+            throwBtn.disabled = true;
+            throwBtn.textContent = "Beryl is aiming…";
+            refresh();
+            setTimeout(berylThrows, reduced ? 500 : 1150);
+          } else {
+            var ny = TARGET - state.you;
+            if (ny <= 10) commentary.textContent += " You need exactly " + ny + ".";
+            startAiming();
+          }
+        }
+
+        function playerThrows() {
+          if (state.phase !== "aiming") return;
+          state.phase = "flying";
+          cross.hidden = true;
+          cancelAnimationFrame(raf);
+          throwBtn.disabled = true;
+          throwBtn.textContent = "Dart away…";
+          var w = windVec();
+          var x = aimPos.x + w.x + gauss(3.5);
+          var y = aimPos.y + w.y + gauss(3.5);
+          setTimeout(function () { resolveThrow("you", x, y); }, reduced ? 60 : 280);
+        }
+
+        function berylThrows() {
+          if (state.phase !== "beryl") return;
+          var remaining = TARGET - state.beryl;
+          var want = 1;
+          for (var i = 0; i < RINGS.length; i++) {
+            if (RINGS[i][1] <= remaining) { want = RINGS[i][1]; break; }
+          }
+          // occasionally she plays safe instead of greedy near the finish
+          if (remaining > 10 && Math.random() < 0.25) want = 8;
+          var aimR = 0;
+          for (var j = 0; j < RINGS.length; j++) if (RINGS[j][1] === want) aimR = RINGS[j][2];
+          var ang = Math.random() * Math.PI * 2;
+          var sigma = DIFF[state.diff];
+          var w = windVec();
+          var x = CX + Math.cos(ang) * aimR + gauss(sigma) + w.x;
+          var y = CY + Math.sin(ang) * aimR + gauss(sigma) + w.y;
+          resolveThrow("beryl", x, y);
+        }
+
+        function endMatch() {
+          state.phase = "over";
+          cross.hidden = true;
+          cancelAnimationFrame(raf);
+          var won = state.you === TARGET;
+          $("chalk-note").textContent = won ? "forty-three! the Golden Acorn is yours" : "beryl keeps the Golden Acorn… this time";
+          $("overlay-title").textContent = won ? "Champion of the Hollow Oak!" : "Beryl Takes the Acorn";
+          $("overlay-text").innerHTML = won
+            ? "Exactly <b>43</b> — not a point to spare. Beryl shakes your hand with three of her legs and demands a rematch next Friday."
+            : "Beryl lands on exactly <b>43</b> and polishes the Golden Acorn with one wing. The tavern applauds; your rematch is already chalked up.";
+          var s = state.stats;
+          var st = $("overlay-stats");
+          st.hidden = false;
+          st.textContent = "Final: You " + state.you + " — " + state.beryl + " Beryl · " +
+            s.darts + " darts, " + s.bulls + " bullseye" + (s.bulls === 1 ? "" : "s") + ", " + s.busts + " bust" + (s.busts === 1 ? "" : "s");
+          $("overlay").hidden = false;
+          throwBtn.disabled = false;
+          throwBtn.textContent = "Rematch!";
+          commentary.textContent = won ? "FORTY-THREE! The Golden Acorn is yours!" : "Beryl reaches forty-three. So close — run it back?";
+          refresh();
+          if (won) { fanfare(); confetti(); } else { bustSnd(); }
+        }
+
+        /* ---------- confetti ---------- */
+        function confetti() {
+          if (reduced) return;
+          var c = $("confetti"), ctx = c.getContext("2d");
+          c.width = innerWidth; c.height = innerHeight;
+          var colours = ["#e8a33d", "#b23a2e", "#2f6b46", "#efe3c2", "#2e6da8"];
+          var bits = [];
+          for (var i = 0; i < 160; i++) bits.push({
+            x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.4,
+            w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+            vy: 2 + Math.random() * 3.2, vx: -1.4 + Math.random() * 2.8,
+            rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+            col: pick(colours)
+          });
+          var start = performance.now();
+          (function frame(now) {
+            ctx.clearRect(0, 0, c.width, c.height);
+            bits.forEach(function (b) {
+              b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+              ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+              ctx.fillStyle = b.col; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+              ctx.restore();
+            });
+            if (now - start < 3400) requestAnimationFrame(frame);
+            else ctx.clearRect(0, 0, c.width, c.height);
+          })(start);
+        }
+
+        /* ---------- wiring ---------- */
+        throwBtn.addEventListener("click", function () {
+          if (state.phase === "idle" || state.phase === "over") beginMatch();
+          else playerThrows();
+        });
+        board.addEventListener("pointerdown", function () { playerThrows(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.code === "Space" && !/BUTTON|INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+            e.preventDefault();
+            if (state.phase === "idle" || state.phase === "over") beginMatch();
+            else playerThrows();
+          }
+        });
+        document.querySelectorAll(".seg button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.diff = btn.dataset.diff;
+            document.querySelectorAll(".seg button").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            commentary.textContent = state.diff === "pub"
+              ? "Pub-night Beryl: two nectars in, aim like a weather vane."
+              : state.diff === "champion"
+                ? "Champion Beryl. May the hedgerow have mercy."
+                : "League Beryl: sharp, but beatable.";
+          });
+        });
+        $("sound-btn").addEventListener("click", function () {
+          state.sound = !state.sound;
+          this.textContent = state.sound ? "Sound on" : "Sound off";
+          this.setAttribute("aria-pressed", state.sound ? "true" : "false");
+          if (state.sound) ding();
+        });
+        $("reset-btn").addEventListener("click", function () {
+          state.phase = "idle";
+          state.you = 0; state.beryl = 0;
+          state.stats = { darts: 0, bulls: 0, busts: 0, misses: 0 };
+          dartsG.innerHTML = "";
+          cross.hidden = true;
+          cancelAnimationFrame(raf);
+          $("overlay-title").textContent = "The Golden Acorn";
+          $("overlay-text").innerHTML = "Race Beryl to <b>exactly 43</b>. Overshoot and the dart counts for nothing. The crosshair wanders — time your throw, and mind the tavern draught.";
+          $("overlay-stats").hidden = true;
+          $("overlay").hidden = false;
+          throwBtn.disabled = false;
+          throwBtn.textContent = "Start the final";
+          commentary.textContent = "Fresh chalk, fresh board. Beryl cracks her knuckles — all of them.";
+          rollWind();
+          refresh();
+        });
+
+        rollWind();
+        refresh();
+      })();
+    </script>
+  </body>
+</html>

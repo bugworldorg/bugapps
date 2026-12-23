@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-050 · Fifty Not Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,700;0,900;1,500&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#dcead2; --panel:#f7f3e3; --ink:#1d2b1a; --muted:#52634c;
+    --green:#1e5c33; --green2:#2e7d46; --gold:#c9971c; --red:#b3322c;
+    --board:#14231a; --board-ink:#f5eeda; --line:#b9c9a8;
+    --shadow:0 14px 34px rgba(24,48,28,.22);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#101a12;--panel:#1a281c;--ink:#eef3e2;--muted:#a9bda0;--line:#33472f;--shadow:0 14px 34px rgba(0,0,0,.5)}
+  }
+  html,body{margin:0}
+  body{
+    font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(201,151,28,.28), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(46,125,70,.25), transparent 60%),
+      var(--bg);
+    padding:18px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin:4px 2px 14px}
+  .kicker{font-weight:800;letter-spacing:.16em;font-size:.72rem;color:var(--green2);text-transform:uppercase}
+  @media (prefers-color-scheme:dark){.kicker{color:#8fd0a2}}
+  h1{font-family:Bitter,Georgia,serif;font-weight:900;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.02;margin:2px 0 4px}
+  h1 .fifty{color:var(--gold)}
+  .sub{margin:0;color:var(--muted);max-width:56ch;line-height:1.45}
+  .badge{font-family:Bitter,Georgia,serif;font-weight:700;border:2px solid var(--gold);color:var(--gold);
+    border-radius:999px;padding:8px 14px;white-space:nowrap;background:rgba(201,151,28,.1)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#bfe0ef}
+  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px;background:rgba(16,32,20,.55);color:#f7f3e3;backdrop-filter:blur(2px)}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:Bitter,Georgia,serif;font-size:clamp(1.7rem,5vw,2.6rem);margin:0 0 8px}
+  .overlay p{margin:0 0 16px;max-width:46ch;line-height:1.5}
+  .bigbtn{font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:999px;cursor:pointer;
+    padding:14px 28px;min-height:52px;background:var(--gold);color:#231a02;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .bigbtn:hover{filter:brightness(1.07)}
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .shot{font:inherit;text-align:left;cursor:pointer;border-radius:14px;padding:12px 14px;min-height:74px;
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:0 4px 14px rgba(24,48,28,.12)}
+  .shot:hover{border-color:var(--green2)}
+  .shot:active{transform:translateY(1px)}
+  .shot:disabled{opacity:.45;cursor:default;transform:none}
+  .shot b{display:block;font-family:Bitter,Georgia,serif;font-size:1.12rem;margin-bottom:2px}
+  .shot span{font-size:.82rem;color:var(--muted);line-height:1.35;display:block}
+  .shot .key{float:right;font-size:.7rem;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--muted)}
+  .shot.slog b{color:var(--red)}
+  @media (max-width:560px){.shots{grid-template-columns:1fr}.shot{min-height:56px}.shot span{display:inline}}
+  .hint{color:var(--muted);font-size:.88rem;line-height:1.5;margin:12px 2px 0}
+  .hint b{color:var(--ink)}
+  aside{display:flex;flex-direction:column;gap:14px}
+  .board{background:var(--board);color:var(--board-ink);border-radius:16px;padding:18px;box-shadow:var(--shadow);
+    border:3px solid #2c4634}
+  .board .who{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#9fc7a8}
+  .score{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px}
+  .score .runs{font-family:Bitter,Georgia,serif;font-weight:900;font-size:3.4rem;line-height:1;color:#ffd75e}
+  .score .star{font-size:1.6rem;color:#ffd75e}
+  .score .target{color:#cfe3cf;font-weight:600}
+  .bar{height:12px;border-radius:999px;background:#2c4634;overflow:hidden;margin:12px 0 6px;position:relative}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e7d46,#ffd75e);border-radius:999px;transition:width .5s ease}
+  .ticks{display:flex;justify-content:space-between;font-size:.68rem;color:#9fc7a8;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;text-align:center}
+  .stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 2px}
+  .stats b{display:block;font-size:1.15rem}
+  .stats span{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:#9fc7a8;font-weight:700}
+  .wickets{margin-top:14px;font-size:.85rem;color:#cfe3cf;display:flex;justify-content:space-between;align-items:center}
+  .wickets .dots{font-size:1.15rem;letter-spacing:4px}
+  .recent{margin-top:12px;display:flex;gap:5px;flex-wrap:wrap;min-height:28px}
+  .recent i{font-style:normal;font-weight:800;font-size:.78rem;min-width:28px;height:28px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;background:#2c4634;color:#e8f2e2;padding:0 4px}
+  .recent i.four{background:#2e7d46}.recent i.six{background:var(--gold);color:#231a02}.recent i.wkt{background:var(--red)}
+  .comm{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+  .comm h3{margin:0 0 8px;font-family:Bitter,Georgia,serif;font-size:1rem}
+  .comm h3 .mic{color:var(--gold)}
+  #commentary{margin:0;line-height:1.55;font-size:.96rem;min-height:3em}
+  #log{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);list-style:none;color:var(--muted);font-size:.82rem;line-height:1.5}
+  #log li{margin:2px 0}
+  .restart{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;padding:10px 18px;min-height:44px;
+    border:2px solid var(--green2);background:transparent;color:var(--green2)}
+  @media (prefers-color-scheme:dark){.restart{color:#8fd0a2;border-color:#8fd0a2}}
+  footer{margin:18px 2px 6px;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">BUGAPP-050 · Hedgerow Cricket Club · Est. this afternoon</div>
+      <h1><span class="fifty">Fifty</span> Not Out</h1>
+      <p class="sub">Basil the Beetle opens the batting. Time your shots as the ball reaches the bat,
+      raise your bat at fifty, and try not to get out three times doing it. No LBW — the umpire is a mole.</p>
+    </div>
+    <div class="badge">🏏 Target: 50 runs</div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="stage">
+        <canvas id="cv" width="960" height="540" aria-label="Village cricket pitch: Basil the beetle batting against the hedgerow bowlers"></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="ovTitle">Basil walks out to bat…</h2>
+          <p id="ovText">The crowd of forty-odd bugs settles on the hedge. Griff the Grasshopper marks out his run.
+          Swing as the ball reaches the golden ring at Basil's bat.</p>
+          <button class="bigbtn" id="ovBtn">Face the first ball</button>
+        </div>
+      </div>
+
+      <div class="shots" role="group" aria-label="Shots — press as the ball reaches the bat">
+        <button class="shot" id="btnBlock"><span class="key">1 / B</span><b>🛡 Block</b>
+          <span>Safe as houses. Dead-bat it for 0, or nudge a single. Never gets you out.</span></button>
+        <button class="shot" id="btnDrive"><span class="key">2 / Space</span><b>🏏 Drive</b>
+          <span>The proper shot. Time it sweetly for four; edge it and the spider takes it.</span></button>
+        <button class="shot slog" id="btnSlog"><span class="key">3 / S</span><b>💥 Big Slog</b>
+          <span>Over the hedge for six — or skied straight to a fielder. Hero or haddock.</span></button>
+      </div>
+      <p class="hint"><b>Watch the bowler:</b> Griff bowls pace, Silas the Spider spins it (it darts after bouncing),
+      and Wanda the Wasp digs in bouncers that sail over the stumps — <b>leave those, or duck behind a Block</b>.
+      Doing nothing to a straight one means timber everywhere.</p>
+    </main>
+
+    <aside>
+      <section class="board" aria-label="Scoreboard">
+        <div class="who">Basil the Beetle · Hedgerow CC</div>
+        <div class="score"><span class="runs" id="runs">0</span><span class="star">*</span>
+          <span class="target" id="need">50 needed for the fifty</span></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="ticks"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 ★</span></div>
+        <div class="stats">
+          <div><b id="balls">0</b><span>Balls</span></div>
+          <div><b id="overs">0.0</b><span>Overs</span></div>
+          <div><b id="fours">0</b><span>Fours</span></div>
+          <div><b id="sixes">0</b><span>Sixes</span></div>
+        </div>
+        <div class="wickets"><span>Wickets in hand</span><span class="dots" id="wkts" aria-label="3 wickets left">🪲🪲🪲</span></div>
+        <div class="recent" id="recent" aria-label="Recent balls"></div>
+      </section>
+
+      <section class="comm" aria-label="Commentary">
+        <h3><span class="mic">🎙</span> Hedgerow FM — with Conker &amp; Crumb</h3>
+        <p id="commentary" aria-live="polite">“A glorious afternoon for it. Basil takes guard, taps the crease twice, and nods at absolutely nobody.”</p>
+        <ul id="log"></ul>
+      </section>
+
+      <button class="restart" id="restart">↺ &nbsp;New innings</button>
+    </aside>
+  </div>
+
+  <footer>
+    <span>BUGAPP-050 of a thousand bug apps. Bugs are free !!!</span>
+    <span>Tea interval postponed until the fifty. Scones are warming.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=960,H=540;
+var CONTACT_X=252, STUMP_X=196, BOWL_X=788, GROUND=452;
+
+var BOWLERS=[
+ {name:'Griff the Grasshopper',short:'Griff',kind:'pace',   col:'#4d9b3a', line:'Griff bounds in off his long run…'},
+ {name:'Silas the Spider',     short:'Silas',kind:'spin',   col:'#5a4a72', line:'Silas ambles in, all eight legs twirling the seam…'},
+ {name:'Wanda the Wasp',       short:'Wanda',kind:'bouncer',col:'#d9a521', line:'Wanda buzzes in, stinger up, menace in her eyes…'}
+];
+
+var S;
+function reset(){
+  S={runs:0,balls:0,fours:0,sixes:0,wkts:3,phase:'idle',ball:null,swingT:-9,swingKind:null,
+     flight:null,confetti:[],bails:0,raised:false,over:false,recent:[],milestones:{}};
+  render(); draw(performance.now());
+}
+var $=function(id){return document.getElementById(id)};
+
+function bowler(){ return BOWLERS[Math.floor(S.balls/6)%3]; }
+
+function render(){
+  $('runs').textContent=S.runs;
+  var need=50-S.runs;
+  $('need').textContent = need>0 ? (need+' needed for the fifty') : 'FIFTY! Bat raised ★';
+  $('barFill').style.width=Math.min(100,S.runs*2)+'%';
+  $('balls').textContent=S.balls;
+  $('overs').textContent=Math.floor(S.balls/6)+'.'+(S.balls%6);
+  $('fours').textContent=S.fours; $('sixes').textContent=S.sixes;
+  $('wkts').textContent='🪲'.repeat(Math.max(0,S.wkts))+'·'.repeat(3-Math.max(0,S.wkts));
+  $('wkts').setAttribute('aria-label',S.wkts+' wickets left');
+  var r=$('recent'); r.innerHTML='';
+  S.recent.slice(-12).forEach(function(x){
+    var i=document.createElement('i'); i.textContent=x;
+    if(x==='4')i.className='four'; if(x==='6')i.className='six'; if(x==='W')i.className='wkt';
+    r.appendChild(i);
+  });
+  var live=(S.phase==='windup'||S.phase==='bowling');
+  ['btnBlock','btnDrive','btnSlog'].forEach(function(id){$(id).disabled=!live;});
+}
+function say(text){
+  var c=$('commentary'), old=c.textContent;
+  if(old && old!==text){
+    var li=document.createElement('li'); li.textContent=old;
+    var log=$('log'); log.insertBefore(li,log.firstChild);
+    while(log.children.length>3)log.removeChild(log.lastChild);
+  }
+  c.textContent=text;
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ---------- sound (tiny, after user gesture only) ---------- */
+var AC=null;
+function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function crack(big){
+  var ac=audio(); if(!ac)return;
+  var t=ac.currentTime, dur=big?0.16:0.09;
+  var buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=big?900:1600; f.Q.value=0.8;
+  var g=ac.createGain(); g.gain.setValueAtTime(big?0.5:0.3,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function cheer(){
+  var ac=audio(); if(!ac)return;
+  var t=ac.currentTime, dur=1.1;
+  var buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1100; f.Q.value=0.4;
+  var g=ac.createGain(); g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+
+/* ---------- game flow ---------- */
+function nextBall(){
+  if(S.over)return;
+  S.phase='windup'; S.flight=null; S.bails=0; S.swingKind=null;
+  var b=bowler();
+  say('“'+b.line+'”');
+  render();
+  setTimeout(function(){
+    if(S.over||S.phase!=='windup')return;
+    var kind=b.kind, r=Math.random();
+    if(kind==='pace'&&r<0.18)kind='bouncer';
+    if(kind==='spin'&&r<0.12)kind='pace';
+    if(kind==='bouncer'&&r<0.35)kind='pace';
+    var speedUp=1+Math.min(0.18,S.runs*0.003);
+    var dur=(kind==='spin'?1650:kind==='bouncer'?1350:1250)/speedUp*(0.92+Math.random()*0.16);
+    S.ball={kind:kind,t0:performance.now(),dur:dur,swung:false,x:BOWL_X,y:330};
+    S.phase='bowling'; render();
+  },750);
+}
+function ballPos(now){
+  var b=S.ball; if(!b)return null;
+  var p=(now-b.t0)/b.dur; if(p>1.12)p=1.12;
+  var x=BOWL_X-(BOWL_X-(STUMP_X-26))*p;
+  var bounceP=0.55, y;
+  var handY=318, bounceY=GROUND-6;
+  var topY = b.kind==='bouncer'?GROUND-150:GROUND-78;
+  if(p<bounceP){ var q=p/bounceP; y=handY+(bounceY-handY)*(q*q); }
+  else{ var q2=(p-bounceP)/(1-bounceP); y=bounceY-(bounceY-topY)*Math.sin(Math.min(1,q2)*Math.PI*0.62); }
+  if(b.kind==='spin'&&p>bounceP){ y+=Math.sin((p-bounceP)*22)*7; }
+  b.x=x;b.y=y;b.p=p; return b;
+}
+function swing(kind){
+  if(S.phase!=='bowling'||!S.ball||S.ball.swung)return;
+  audio();
+  var now=performance.now(), b=ballPos(now);
+  b.swung=true; S.swingT=now; S.swingKind=kind;
+  var delta=b.x-CONTACT_X;                 /* + early, − late */
+  var ad=Math.abs(delta);
+  if(b.kind==='bouncer')ad*=1.45;
+  if(b.kind==='spin')ad*=1.15;
+  var early=delta>0;
+
+  if(kind==='block'){
+    if(ad<=92){
+      if(b.kind==='bouncer'){ finish(0,'duck','“Ducked and blocked! Basil disappears into his shell as it whistles over.”'); }
+      else if(ad<=36){ finish(1,'nudge',pick(['“Soft hands, nudged into the gap. They scamper a single.”','“Dropped at his feet — quick single, well run.”'])); }
+      else finish(0,'block',pick(['“Dead bat. Textbook. The crowd applauds the technique.”','“Blocked solidly. Nothing doing there.”']));
+      crack(false); startFlight(kind==='block'&&ad<=36?1:0,b);
+    } else miss(kind,early,b);
+    return;
+  }
+  if(kind==='drive'){
+    if(ad<=27){ finish(4,'four',pick(['“CRACKED through the covers! Four all the way, the hedge applauds.”','“Glorious drive! It races away — FOUR.”'])); crack(true); cheer(); startFlight(4,b); }
+    else if(ad<=50){ finish(2,'two',pick(['“Worked into the deep — they come back for two.”','“Pushed wide of mid-off, two more to Basil.”'])); crack(false); startFlight(2,b); }
+    else if(ad<=70){ finish(1,'one','“Misted it a touch, but it drops safe. A single.”'); crack(false); startFlight(1,b); }
+    else if(ad<=95){ out('edge','“EDGED! …and the spider pouches it behind the stumps! '+(early?'Too early on it.':'Chasing a late one.')+'”'); }
+    else miss(kind,early,b);
+    return;
+  }
+  /* slog */
+  if(ad<=21){ finish(6,'six',pick(['“LAUNCHED! Over the hedge, over the lane, into Mrs Mole’s compost! SIX!”','“ENORMOUS! That’s still going up. Six runs!”'])); crack(true); cheer(); startFlight(6,b); }
+  else if(ad<=40){ finish(4,'four','“Heaved away — one bounce into the boundary rope. Four!”'); crack(true); cheer(); startFlight(4,b); }
+  else if(ad<=58){ out('catch','“Skied it… fielder underneath… TAKEN! The big shot was '+(early?'far too early':'far too late')+'.”'); }
+  else miss(kind,early,b);
+}
+function miss(kind,early,b){
+  say('“A big swing and a miss — '+(early?'way too early!':'far too late!')+'”');
+  /* ball carries on: bowled, unless it was a bouncer sailing over */
+  S.phase='passing'; render();
+}
+function startFlight(runs,b){
+  S.phase='flight';
+  var tx,ty,arc;
+  if(runs===6){tx=940;ty=60;arc=300;}
+  else if(runs===4){tx=930;ty=GROUND-24;arc=70;}
+  else if(runs===2){tx=700;ty=GROUND-40;arc=120;}
+  else if(runs===1){tx=520;ty=GROUND-16;arc=55;}
+  else {tx=CONTACT_X+70;ty=GROUND-8;arc=26;}
+  S.flight={t0:performance.now(),dur:runs>=4?950:700,x0:b.x,y0:b.y,x1:tx,y1:ty,arc:arc};
+  render();
+}
+function finish(runs,tag,line){
+  S.balls++; S.runs+=runs;
+  if(runs===4)S.fours++; if(runs===6)S.sixes++;
+  S.recent.push(runs===0?'•':String(runs));
+  say(line);
+  [10,25,40].forEach(function(m){
+    if(S.runs>=m&&!S.milestones[m]){S.milestones[m]=1;
+      setTimeout(function(){ if(!S.over)say('“That brings up '+m+' for Basil. Polite ripple from the hedge.”'); },1600);}
+  });
+  render(); afterBall(1500);
+}
+function out(how,line){
+  S.balls++; S.wkts--; S.recent.push('W');
+  S.phase='flight';
+  if(how==='bowled')S.bails=1;
+  S.flight={t0:performance.now(),dur:650,x0:S.ball.x,y0:S.ball.y,
+            x1:how==='catch'?640:150,y1:how==='catch'?GROUND-95:GROUND-70,arc:how==='catch'?170:30};
+  say(line); render();
+  afterBall(1700);
+}
+function afterBall(delay){
+  setTimeout(function(){
+    if(S.runs>=50&&!S.over)return win();
+    if(S.wkts<=0&&!S.over)return lose();
+    if(!S.over)nextBall();
+  },delay);
+}
+function burst(n){
+  var cols=['#ffd75e','#2e7d46','#b3322c','#f7f3e3','#7fb069'];
+  for(var i=0;i<n;i++)S.confetti.push({x:120+Math.random()*720,y:-20-Math.random()*160,
+    vx:(Math.random()-0.5)*1.6,vy:1.6+Math.random()*2.4,s:5+Math.random()*6,
+    c:cols[i%cols.length],r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.25});
+}
+function win(){
+  S.over=true;S.phase='done';S.raised=true;burst(160);cheer();render();
+  say('“FIFTY NOT OUT! Basil raises his bat to all four corners of the hedge. What an innings!”');
+  showOverlay('★ Fifty Not Out! ★',
+    'Basil finishes '+S.runs+'* off '+S.balls+' balls, with '+S.fours+' fours and '+S.sixes+' sixes. '+
+    'The Golden Bat is his, the scones are served, and Griff is pretending he meant it all along.',
+    'Bat again');
+}
+function lose(){
+  S.over=true;S.phase='done';render();
+  say('“That’s the third wicket. Basil trudges off, bat under his arm, to warm applause.”');
+  showOverlay('All out for '+S.runs,
+    'Three wickets down, '+(50-S.runs)+' short of the fifty, off '+S.balls+' balls. '+
+    'The hedge still loves him. Block the straight ones, leave Wanda’s bouncers, and slog only what you can reach.',
+    'Pad up again');
+}
+function showOverlay(t,p,btn){
+  $('ovTitle').textContent=t; $('ovText').textContent=p; $('ovBtn').textContent=btn;
+  $('overlay').hidden=false;
+}
+
+/* ---------- drawing ---------- */
+function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+function circle(x,y,r,c){ellipse(x,y,r,r,c);}
+function limb(x1,y1,x2,y2,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+
+function drawScene(now){
+  var sky=ctx.createLinearGradient(0,0,0,340);
+  sky.addColorStop(0,'#8ec9e8');sky.addColorStop(1,'#dff2e4');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,340);
+  circle(862,64,34,'#ffd75e');circle(862,64,46,'rgba(255,215,94,.35)');
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  [[150,66,46],[196,58,34],[560,48,40],[604,42,28]].forEach(function(c){ellipse(c[0],c[1],c[2],c[2]*0.42,'rgba(255,255,255,.9)');});
+  /* hedge + crowd */
+  ctx.fillStyle='#2c5f38';ctx.fillRect(0,238,W,104);
+  for(var i=0;i<46;i++){var hx=(i*83)%W,hy=244+((i*37)%70);circle(hx,hy,26+((i*13)%18),i%2?'#35704a':'#265233');}
+  for(var j=0;j<54;j++){
+    var cx=14+(j*173)%(W-28),cy=262+((j*53)%52);
+    var bob=(S.phase==='flight'||S.raised)?Math.abs(Math.sin(now/160+j))*5:Math.sin(now/700+j)*1.5;
+    circle(cx,cy-bob,5,['#e8b04b','#c95d4e','#7fb069','#e9e2c8','#8a6fb8'][j%5]);
+    circle(cx,cy-6-bob,3.4,'#f2d5a0');
+  }
+  /* outfield + pitch */
+  ctx.fillStyle='#57a047';ctx.fillRect(0,340,W,H-340);
+  for(var s=0;s<8;s++){if(s%2)continue;ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(s*120,340,120,H-340);}
+  ctx.fillStyle='#e3cf9e';
+  ctx.beginPath();ctx.moveTo(120,GROUND+34);ctx.lineTo(852,GROUND+34);ctx.lineTo(812,GROUND-30);ctx.lineTo(160,GROUND-30);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;
+  limb(226,GROUND-28,214,GROUND+32,3,'rgba(255,255,255,.85)');
+  limb(742,GROUND-28,756,GROUND+32,3,'rgba(255,255,255,.85)');
+  /* boundary rope */
+  ctx.strokeStyle='#f7f3e3';ctx.lineWidth=4;ctx.setLineDash([14,10]);
+  ctx.beginPath();ctx.moveTo(0,GROUND+58);ctx.lineTo(W,GROUND+58);ctx.stroke();ctx.setLineDash([]);
+}
+function drawStumps(x,broken){
+  for(var i=-1;i<=1;i++){
+    ctx.save();ctx.translate(x+i*13,GROUND);
+    if(broken&&i!==0)ctx.rotate(i*0.5);
+    ctx.fillStyle='#e8b04b';ctx.fillRect(-4,-64,8,64);ctx.restore();
+  }
+  if(!broken){ctx.fillStyle='#b3322c';ctx.fillRect(x-16,GROUND-70,13,5);ctx.fillRect(x+3,GROUND-70,13,5);}
+  else{circle(x-26,GROUND-88,5,'#b3322c');circle(x+30,GROUND-70,5,'#b3322c');}
+}
+function drawBasil(now){
+  var x=272,y=GROUND;
+  /* shadow */ ellipse(x+6,y+6,52,9,'rgba(0,0,0,.18)');
+  /* pads + legs */
+  limb(x-14,y-58,x-20,y-4,15,'#f4efe0'); limb(x+16,y-58,x+24,y-4,15,'#f4efe0');
+  ellipse(x-22,y-2,13,6,'#3a2e22'); ellipse(x+27,y-2,13,6,'#3a2e22');
+  /* shell body */
+  ellipse(x,y-96,40,46,'#1f4d4a');
+  ellipse(x-8,y-104,28,34,'#2a6b64');
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y-140);ctx.lineTo(x,y-56);ctx.stroke();
+  circle(x-16,y-112,5,'#14332f');circle(x+14,y-92,5,'#14332f');circle(x-12,y-76,4,'#14332f');
+  /* head + helmet */
+  circle(x+8,y-152,21,'#274b3a');
+  ctx.fillStyle='#1e5c33';ctx.beginPath();ctx.arc(x+8,y-154,23,Math.PI,0);ctx.fill();
+  ctx.fillRect(x+8,y-158,30,6);
+  circle(x+18,y-150,3.4,'#101010');
+  limb(x+2,y-168,x-14,y-188,3,'#274b3a');circle(x-15,y-189,4,'#c9971c');
+  /* bat + arms */
+  var sw=(now-S.swingT)/260, ang;
+  if(S.raised)ang=-2.5;
+  else if(sw>=0&&sw<1)ang=0.55-Math.sin(sw*Math.PI)*1.9;
+  else ang=0.55+Math.sin(now/600)*0.05;
+  var hx=x+34,hy=y-104;
+  limb(x+22,y-116,hx,hy,11,'#274b3a');
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);
+  ctx.fillStyle='#8a5a2b';ctx.fillRect(-3,-4,7,26);
+  ctx.fillStyle='#e9d8ae';ctx.fillRect(-9,20,19,74);
+  ctx.fillStyle='#c9971c';ctx.fillRect(-9,20,19,8);
+  ctx.restore();
+  /* contact ring */
+  if(S.phase==='bowling'){
+    var pulse=1+Math.sin(now/90)*0.08;
+    ctx.strokeStyle='rgba(255,183,28,.9)';ctx.lineWidth=4;ctx.setLineDash([8,7]);
+    ctx.beginPath();ctx.ellipse(CONTACT_X,GROUND-72,30*pulse,44*pulse,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  }
+}
+function drawKeeper(now){
+  var x=140,y=GROUND,crouch=6+Math.sin(now/500)*2;
+  ellipse(x,y+5,36,8,'rgba(0,0,0,.18)');
+  ellipse(x,y-40+crouch,26,24,'#4a3d63');
+  circle(x+16,y-66+crouch,14,'#5a4a72');
+  circle(x+21,y-68+crouch,2.6,'#fff');circle(x+27,y-64+crouch,2.6,'#fff');
+  for(var i=0;i<4;i++){limb(x-14+i*9,y-28+crouch,x-30+i*16,y-2,5,'#4a3d63');}
+  limb(x+24,y-48+crouch,x+44,y-34+crouch,7,'#5a4a72');
+  ellipse(x+48,y-32+crouch,11,9,'#b3322c');
+}
+function drawBowler(now){
+  var b=bowler(),x=826,y=GROUND;
+  var run=(S.phase==='windup')?Math.sin(now/70)*7:0;
+  x+=run*0.4;
+  ellipse(x,y+6,46,9,'rgba(0,0,0,.18)');
+  if(b.kind==='pace'){ /* grasshopper */
+    limb(x+6,y-70,x+44,y-118,9,'#3c7d2e');limb(x+44,y-118,x+30,y-6,8,'#3c7d2e');
+    limb(x-4,y-66,x-34,y-4,9,'#4d9b3a');
+    ctx.save();ctx.translate(x,y-92);ctx.rotate(-0.5);ellipse(0,0,44,20,'#57a047');ctx.restore();
+    ellipse(x-30,y-122,17,15,'#4d9b3a');
+    circle(x-40,y-126,4,'#101010');
+    limb(x-38,y-136,x-64,y-168,3,'#3c7d2e');limb(x-28,y-138,x-40,y-172,3,'#3c7d2e');
+  }else if(b.kind==='spin'){ /* spider */
+    ellipse(x,y-58,34,30,'#4a3d63');circle(x-30,y-84,17,'#5a4a72');
+    circle(x-38,y-88,3,'#fff');circle(x-44,y-82,3,'#fff');
+    for(var i=0;i<4;i++){limb(x-18+i*12,y-40,x-44+i*24,y-2,6,'#4a3d63');}
+  }else{ /* wasp */
+    var hov=Math.sin(now/130)*6;
+    ellipse(x,y-96+hov,38,24,'#e9b81f');
+    ctx.fillStyle='#26221a';
+    [-18,-2,14].forEach(function(o){ctx.fillRect(x+o-5,y-118+hov,10,44);});
+    circle(x-40,y-104+hov,16,'#e9b81f');circle(x-48,y-108+hov,4,'#101010');
+    ellipse(x+6,y-132+hov,30,10,'rgba(220,240,255,.75)');
+    limb(x+36,y-92+hov,x+58,y-84+hov,6,'#26221a');
+    limb(x-10,y-76+hov,x-22,y-30,6,'#26221a');limb(x+12,y-76+hov,x+18,y-30,6,'#26221a');
+  }
+  /* bowling arm */
+  var armA=(S.phase==='windup')?(now/160)%(Math.PI*2):-2.2;
+  var sx=x-24,sy=y-108;
+  limb(sx,sy,sx+Math.cos(armA)*40,sy+Math.sin(armA)*40,9,b.col);
+  if(S.phase==='windup'||S.phase==='idle')circle(sx+Math.cos(armA)*44,sy+Math.sin(armA)*44,9,'#b3322c');
+  /* name tag */
+  ctx.font='700 15px "Public Sans",sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='rgba(20,35,26,.82)';
+  var label=b.name+' · '+(b.kind==='pace'?'pace':b.kind==='spin'?'spin':'bouncers');
+  var wdt=ctx.measureText(label).width+22;
+  ctx.beginPath();ctx.roundRect(x-wdt/2,y-196,wdt,26,13);ctx.fill();
+  ctx.fillStyle='#f5eeda';ctx.fillText(label,x,y-178);
+}
+function drawBall(x,y,r){
+  ellipse(x,GROUND+10,r*1.15,r*0.36,'rgba(0,0,0,.22)');
+  circle(x,y,r,'#b3322c');
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,r*0.72,-0.9,0.9);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,r*0.72,Math.PI-0.9,Math.PI+0.9);ctx.stroke();
+}
+function draw(now){
+  ctx.clearRect(0,0,W,H);
+  drawScene(now);
+  drawKeeper(now);
+  drawStumps(STUMP_X,S.bails===1);
+  drawStumps(758,false);
+  drawBasil(now);
+  drawBowler(now);
+
+  if((S.phase==='bowling'||S.phase==='passing')&&S.ball){
+    var b=ballPos(now);
+    if(b.kind==='bouncer'&&b.p<0.5){
+      ctx.font='800 17px "Public Sans",sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#8a5a00';ctx.fillText('⚠ BOUNCER — leave it or Block!',480,120);
+    }
+    if(b.kind==='spin'&&b.p<0.5){
+      ctx.font='800 17px "Public Sans",sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#4a3d63';ctx.fillText('🌀 spin — it darts after bouncing',480,120);
+    }
+    drawBall(b.x,b.y,11);
+    if(S.phase==='passing'&&b.x<STUMP_X-8){
+      if(b.kind==='bouncer'){
+        S.phase='flight';S.balls++;S.recent.push('•');
+        say('“Left alone! It sails over the stumps and thuds into the spider’s gloves. Dot ball.”');
+        S.flight={t0:now,dur:420,x0:b.x,y0:b.y,x1:150,y1:GROUND-60,arc:10};
+        render();afterBall(1300);
+      }else{
+        out('bowled','“BOWLED HIM! Straight through, stumps everywhere. Basil never moved.”');
+      }
+    }
+    if(S.phase==='bowling'&&b.x<STUMP_X-8){
+      if(b.kind==='bouncer'){
+        S.phase='passing';
+      }else{
+        out('bowled','“BOWLED HIM! Basil watched it all the way onto his stumps.”');
+      }
+    }
+  }
+  if(S.phase==='flight'&&S.flight){
+    var f=S.flight,p=Math.min(1,(now-f.t0)/f.dur);
+    var fx=f.x0+(f.x1-f.x0)*p;
+    var fy=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*f.arc;
+    drawBall(fx,fy,11);
+  }
+  /* confetti */
+  S.confetti=S.confetti.filter(function(c){return c.y<H+30;});
+  S.confetti.forEach(function(c){
+    c.x+=c.vx;c.y+=c.vy;c.r+=c.vr;
+    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);
+    ctx.fillStyle=c.c;ctx.fillRect(-c.s/2,-c.s/4,c.s,c.s/2);ctx.restore();
+  });
+  requestAnimationFrame(draw);
+}
+
+/* ---------- wiring ---------- */
+$('btnBlock').addEventListener('click',function(){swing('block');});
+$('btnDrive').addEventListener('click',function(){swing('drive');});
+$('btnSlog').addEventListener('click',function(){swing('slog');});
+cv.addEventListener('pointerdown',function(){ if(S.phase==='bowling')swing('drive'); });
+document.addEventListener('keydown',function(e){
+  if(e.repeat)return;
+  var k=e.key.toLowerCase();
+  if(k==='1'||k==='b')swing('block');
+  else if(k==='2'||k===' '){e.preventDefault();swing('drive');}
+  else if(k==='3'||k==='s')swing('slog');
+});
+function startGame(){
+  $('overlay').hidden=true;
+  $('log').innerHTML='';
+  reset(); audio(); nextBall();
+}
+$('ovBtn').addEventListener('click',startGame);
+$('restart').addEventListener('click',function(){
+  showOverlay('A fresh innings','Basil pads up again. Fifty to get, three wickets in hand, scones still warming.','Face the first ball');
+  reset();
+});
+reset();
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-070 — Seventy Years a Queen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ece2f6; --bg2:#dccdf2; --panel:#fffaf0; --panel2:#f6ecd9;
+    --ink:#2c1a3e; --ink-soft:#5d4a75; --gold:#a87b12; --gold-bright:#d9a51f;
+    --plum:#4b2a6e; --plum-deep:#341c50; --line:#cbb8e6;
+    --card:#fff6e0; --card-ink:#33241a; --good:#2e7d4f; --bad:#b03a3a;
+    --shadow:0 18px 40px rgba(52,28,80,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1c0f2e; --bg2:#2a1844; --panel:#2c1b45; --panel2:#38235a;
+      --ink:#f3e9d2; --ink-soft:#c9b8e4; --gold:#e3b83e; --gold-bright:#f2cd5e;
+      --plum:#6d439e; --plum-deep:#1c0f2e; --line:#4c3474;
+      --card:#fff3d9; --card-ink:#33241a; --good:#5fc98a; --bad:#f08a8a;
+      --shadow:0 18px 44px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 50% -120px, var(--bg2), transparent 70%),
+      var(--bg);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+  header{text-align:center;margin:6px 0 4px}
+  .appno{font-weight:900;letter-spacing:.35em;font-size:.72rem;color:var(--gold);text-transform:uppercase}
+  h1{font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(1.9rem,5.4vw,3.1rem);margin:.15em 0 .1em;line-height:1.05}
+  .sub{color:var(--ink-soft);font-weight:700;margin:0;font-size:clamp(.92rem,2.6vw,1.05rem)}
+  .sub em{font-family:"Playfair Display",serif}
+
+  /* timeline */
+  .timeline{margin:20px auto 6px;max-width:820px}
+  .tl-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+  .year-big{font-family:"Playfair Display",serif;font-size:1.5rem}
+  .year-big span{color:var(--gold)}
+  .tl-next{color:var(--ink-soft);font-size:.85rem;text-align:right}
+  .tl-track{position:relative;margin-left:14px;margin-right:14px;height:14px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin-top:8px}
+  .tl-fill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .6s ease}
+  .tl-gem{position:absolute;top:50%;width:20px;height:20px;transform:translate(-50%,-50%) rotate(45deg);border-radius:4px;background:var(--panel);border:2px solid var(--line);transition:all .4s}
+  .tl-gem.hit{background:var(--gold-bright);border-color:var(--gold);box-shadow:0 0 12px var(--gold-bright)}
+  .tl-labels{position:relative;margin:0 14px;height:1.2em;font-size:.68rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+  .tl-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+
+  .stage{display:grid;grid-template-columns:320px 1fr;gap:22px;margin-top:18px;align-items:start}
+  @media (max-width:820px){ .stage{grid-template-columns:1fr} }
+
+  /* queen panel */
+  .queen-panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .queen-row{display:flex;gap:14px;align-items:center}
+  .queen-art{width:104px;height:104px;flex:0 0 auto}
+  .queen-art svg{width:100%;height:100%}
+  .queen-name{font-family:"Playfair Display",serif;font-size:1.35rem;font-weight:800;line-height:1.1}
+  .queen-title{color:var(--ink-soft);font-weight:700;font-size:.85rem;margin-top:2px}
+  .speech{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700;font-size:.92rem;min-height:3.2em;position:relative}
+  .speech::before{content:"";position:absolute;top:-8px;left:34px;width:14px;height:14px;background:var(--panel2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+  .stats{margin-top:16px;display:grid;gap:12px}
+  .stat{display:grid;grid-template-columns:30px 1fr 34px;gap:10px;align-items:center}
+  .stat .ic{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+  .stat .ic svg{width:19px;height:19px}
+  .stat label{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;display:flex;justify-content:space-between}
+  .stat label .delta{font-size:.8rem;min-width:2.2em;text-align:right}
+  .delta.up{color:var(--good)} .delta.down{color:var(--bad)}
+  .bar{height:12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px;position:relative}
+  .bar i{display:block;height:100%;width:50%;border-radius:99px;transition:width .55s ease, background .3s}
+  .stat .num{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+  .stat.danger .bar{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(176,58,58,0)}50%{box-shadow:0 0 0 4px rgba(176,58,58,.35)}}
+  .hint{color:var(--ink-soft);font-size:.82rem;font-weight:700;margin-top:14px;line-height:1.45}
+
+  /* card area */
+  .card-zone{display:flex;flex-direction:column;align-items:center}
+  .outcome{min-height:2.6em;text-align:center;font-family:"Playfair Display",serif;font-style:italic;font-weight:600;font-size:1.02rem;color:var(--ink-soft);max-width:520px;display:flex;align-items:center}
+  .deck{position:relative;width:min(430px,92vw);height:470px;margin-top:4px}
+  @media (max-width:480px){ .deck{height:440px} }
+  .deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:24px;background:var(--panel2);border:1px solid var(--line)}
+  .deck::before{transform:rotate(-2.4deg) translateY(6px)}
+  .deck::after{transform:rotate(1.8deg) translateY(3px)}
+  .card{
+    position:absolute;inset:0;z-index:2;border-radius:24px;background:var(--card);color:var(--card-ink);
+    border:2px solid #e3cf9e;box-shadow:var(--shadow);padding:22px 22px 18px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
+  }
+  .card:active{cursor:grabbing}
+  .card.fly-left{transition:transform .38s ease,opacity .38s ease;transform:translateX(-130%) rotate(-16deg)!important;opacity:0}
+  .card.fly-right{transition:transform .38s ease,opacity .38s ease;transform:translateX(130%) rotate(16deg)!important;opacity:0}
+  .card.enter{animation:enter .35s ease}
+  @keyframes enter{from{transform:translateY(26px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .pet-year{font-weight:900;letter-spacing:.28em;font-size:.68rem;color:#a87b12;text-transform:uppercase}
+  .portrait{width:150px;height:150px;margin:8px 0 2px}
+  .portrait svg{width:100%;height:100%}
+  .pet-name{font-family:"Playfair Display",serif;font-size:1.5rem;font-weight:800;line-height:1.1}
+  .pet-role{font-weight:800;color:#8a6d3b;font-size:.85rem;margin-top:2px}
+  .pet-text{font-size:1.06rem;font-weight:700;line-height:1.5;margin:14px 2px 0;flex:1}
+  .banner{
+    position:absolute;top:18px;padding:7px 14px;border-radius:99px;font-weight:900;font-size:.9rem;
+    opacity:0;transition:opacity .15s;pointer-events:none;max-width:78%;
+  }
+  .banner.left{left:14px;background:#4b2a6e;color:#fff;transform:rotate(-5deg)}
+  .banner.right{right:14px;background:#a87b12;color:#fff;transform:rotate(5deg)}
+  .banner.show{opacity:1}
+  .swipe-hint{color:#b39b63;font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(560px,94vw);margin-top:18px}
+  .choice{
+    border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    font-weight:900;font-size:1rem;padding:14px 12px;line-height:1.25;box-shadow:0 6px 18px rgba(52,28,80,.14);
+    transition:transform .12s,border-color .12s;
+  }
+  .choice small{display:block;font-weight:800;color:var(--ink-soft);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+  .choice:hover,.choice:focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+  .choice:active{transform:translateY(0)}
+  .toolbar{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  .tool{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 18px;font-weight:900;font-size:.88rem}
+
+  /* overlays */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:rgba(24,10,42,.66);backdrop-filter:blur(4px)}
+  .overlay.open{display:grid}
+  .modal{background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-radius:26px;max-width:560px;width:100%;padding:30px 28px;text-align:center;box-shadow:var(--shadow);max-height:92vh;overflow:auto;position:relative}
+  .modal .kicker{font-weight:900;letter-spacing:.32em;font-size:.7rem;color:var(--gold);text-transform:uppercase}
+  .modal h2{font-family:"Playfair Display",serif;font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .3em;line-height:1.12}
+  .modal p{font-weight:700;color:var(--ink-soft);line-height:1.55;margin:.5em 0}
+  .modal .big-queen{width:150px;height:150px;margin:0 auto}
+  .modal .big-queen svg{width:100%;height:100%}
+  .rules{text-align:left;margin:16px auto;max-width:430px;display:grid;gap:9px;font-weight:700;color:var(--ink-soft)}
+  .rules b{color:var(--ink)}
+  .cta{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#2c1a05;border:none;border-radius:99px;padding:15px 34px;font-weight:900;font-size:1.08rem;box-shadow:0 10px 24px rgba(168,123,18,.4);margin-top:10px}
+  .cta:hover{filter:brightness(1.06)}
+  .bunting{display:flex;justify-content:center;gap:5px;margin-bottom:8px}
+  .bunting i{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid var(--gold-bright)}
+  .bunting i:nth-child(3n){border-top-color:#8e5bb5}
+  .bunting i:nth-child(3n+1){border-top-color:#c94f6d}
+  .final-stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:14px 0 4px;font-weight:900}
+  .final-stats span{display:block;font-family:"Playfair Display",serif;font-size:1.5rem;color:var(--gold)}
+  canvas#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+  footer{text-align:center;color:var(--ink-soft);font-weight:700;font-size:.82rem;margin-top:34px}
+  @media (max-width:600px){ .tl-name{display:none} }
+  .tl-top{flex-wrap:wrap;gap:2px 14px}
+  @media (max-width:820px){
+    .stage{gap:14px;margin-top:12px}
+    .queen-panel{padding:14px 16px}
+    .queen-art{width:62px;height:62px}
+    .queen-name{font-size:1.15rem}
+    .queen-title{font-size:.8rem}
+    .speech{margin-top:8px;min-height:0;padding:8px 10px;font-size:.88rem}
+    .stats{grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:12px}
+    .stat{grid-template-columns:24px 1fr 26px;gap:7px}
+    .stat .ic{width:24px;height:24px}
+    .stat label{font-size:.7rem}
+    .hint{display:none}
+    .deck{height:408px}
+    .portrait{width:116px;height:116px}
+    .pet-text{font-size:1rem;margin-top:10px}
+    .outcome{min-height:2.2em;font-size:.95rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card.enter{animation:none}.stat.danger .bar{animation:none}
+    .tl-fill,.bar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="appno">Bugapp-070</div>
+    <h1>Seventy Years a Queen</h1>
+    <p class="sub">The platinum reign of <em>Her Majesty Queen Bombus</em> of the Hedgerow</p>
+  </header>
+
+  <section class="timeline" aria-label="Reign progress">
+    <div class="tl-top">
+      <div class="year-big">Year <span id="yearNow">1</span> of 70</div>
+      <div class="tl-next" id="tlNext">Silver Jubilee at year 25</div>
+    </div>
+    <div class="tl-track" id="tlTrack">
+      <div class="tl-fill" id="tlFill"></div>
+    </div>
+    <div class="tl-labels" id="tlLabels"></div>
+  </section>
+
+  <div class="stage">
+    <aside class="queen-panel">
+      <div class="queen-row">
+        <div class="queen-art" id="queenArt" aria-hidden="true"></div>
+        <div>
+          <div class="queen-name">Queen Bombus</div>
+          <div class="queen-title">Bumblebee, by the grace of the hedgerow, Queen of Bramble &amp; Clover</div>
+        </div>
+      </div>
+      <div class="speech" id="speech">Seventy years, they said. A mere seventy. Bring me the first petitioner.</div>
+      <div class="stats" id="stats"></div>
+      <p class="hint">Keep every meter away from <b>empty</b> and <b>full</b> — a queen can fall to famine or to flattery. Survive all seventy years to reach the Platinum Jubilee.</p>
+    </aside>
+
+    <section class="card-zone">
+      <div class="outcome" id="outcome" aria-live="polite"></div>
+      <div class="deck">
+        <article class="card" id="card" aria-label="Petitioner card. Drag left or right, or use the buttons below.">
+          <div class="banner left" id="bannerLeft"></div>
+          <div class="banner right" id="bannerRight"></div>
+          <div class="pet-year" id="petYear">Year 1 · The Petition</div>
+          <div class="portrait" id="portrait"></div>
+          <div class="pet-name" id="petName"></div>
+          <div class="pet-role" id="petRole"></div>
+          <p class="pet-text" id="petText"></p>
+          <div class="swipe-hint">← drag · decide · drag →</div>
+        </article>
+      </div>
+      <div class="choices">
+        <button class="choice" id="btnLeft"><small>Decree</small><span id="labelLeft"></span></button>
+        <button class="choice" id="btnRight"><small>Decree</small><span id="labelRight"></span></button>
+      </div>
+      <div class="toolbar">
+        <button class="tool" id="btnSound">Sound: on</button>
+        <button class="tool" id="btnRestart">Abdicate &amp; restart</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>Bugs are free !!! · BUGAPP-070 · No queens were deposed in the making of this app</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" id="modal"></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+"use strict";
+/* ---------- bug portraits (hand-drawn SVG variants) ---------- */
+function bugSVG(type, c1, c2, mood){
+  mood = mood || "happy";
+  var mouth = mood==="worried"
+    ? '<path d="M92 118 q8 -6 16 0" stroke="#33241a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    : '<path d="M91 114 q9 8 18 0" stroke="#33241a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  var eyes = '<circle cx="88" cy="100" r="5" fill="#33241a"/><circle cx="112" cy="100" r="5" fill="#33241a"/>'
+    + '<circle cx="90" cy="98" r="1.8" fill="#fff"/><circle cx="114" cy="98" r="1.8" fill="#fff"/>';
+  var cheeks = '<circle cx="76" cy="112" r="6" fill="#f2a0a0" opacity=".65"/><circle cx="124" cy="112" r="6" fill="#f2a0a0" opacity=".65"/>';
+  var antennae = '<path d="M88 74 q-12 -22 -26 -26" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M112 74 q12 -22 26 -26" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="60" cy="47" r="6" fill="'+c2+'"/><circle cx="140" cy="47" r="6" fill="'+c2+'"/>';
+  var head = '<circle cx="100" cy="100" r="30" fill="'+c1+'"/>' + eyes + cheeks + mouth;
+  var s = "";
+  if(type==="ladybird"){
+    s = antennae
+      + '<path d="M38 168 a62 62 0 0 1 124 0 z" fill="'+c1+'"/>'
+      + '<path d="M100 106 v62" stroke="#33241a" stroke-width="4"/>'
+      + '<circle cx="70" cy="132" r="8" fill="#33241a"/><circle cx="130" cy="132" r="8" fill="#33241a"/>'
+      + '<circle cx="82" cy="154" r="6" fill="#33241a"/><circle cx="118" cy="154" r="6" fill="#33241a"/>'
+      + head;
+  } else if(type==="snail"){
+    s = '<path d="M30 172 q70 -16 140 0 q6 10 -8 12 h-124 q-14 -2 -8 -12" fill="'+c2+'"/>'
+      + '<circle cx="82" cy="118" r="52" fill="'+c1+'"/><circle cx="82" cy="118" r="36" fill="none" stroke="'+c2+'" stroke-width="7"/>'
+      + '<circle cx="82" cy="118" r="19" fill="none" stroke="'+c2+'" stroke-width="6"/><circle cx="82" cy="118" r="6" fill="'+c2+'"/>'
+      + '<path d="M140 150 q6 -34 2 -52 M156 152 q12 -30 22 -44" stroke="'+c2+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="142" cy="94" r="8" fill="#fff"/><circle cx="180" cy="104" r="8" fill="#fff"/>'
+      + '<circle cx="144" cy="94" r="3.6" fill="#33241a"/><circle cx="182" cy="104" r="3.6" fill="#33241a"/>'
+      + '<path d="M146 160 q10 7 20 0" stroke="#33241a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  } else if(type==="butterfly" || type==="moth"){
+    s = antennae
+      + '<ellipse cx="52" cy="92" rx="42" ry="30" fill="'+c1+'" transform="rotate(-28 52 92)"/>'
+      + '<ellipse cx="148" cy="92" rx="42" ry="30" fill="'+c1+'" transform="rotate(28 148 92)"/>'
+      + '<ellipse cx="58" cy="142" rx="34" ry="24" fill="'+c2+'" transform="rotate(24 58 142)"/>'
+      + '<ellipse cx="142" cy="142" rx="34" ry="24" fill="'+c2+'" transform="rotate(-24 142 142)"/>'
+      + '<circle cx="50" cy="88" r="9" fill="#fff" opacity=".8"/><circle cx="150" cy="88" r="9" fill="#fff" opacity=".8"/>'
+      + '<ellipse cx="100" cy="138" rx="17" ry="40" fill="#4a3428"/>' + head;
+  } else if(type==="spider"){
+    var legs="";
+    for(var i=0;i<4;i++){
+      var y=104+i*18;
+      legs += '<path d="M72 '+y+' q-38 -14 -52 '+(i<2?-18:22)+'" stroke="#33241a" stroke-width="5" fill="none" stroke-linecap="round"/>';
+      legs += '<path d="M128 '+y+' q38 -14 52 '+(i<2?-18:22)+'" stroke="#33241a" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    }
+    s = legs + '<ellipse cx="100" cy="140" rx="42" ry="38" fill="'+c1+'"/>'
+      + '<circle cx="100" cy="140" r="12" fill="'+c2+'" opacity=".8"/>' + head
+      + '<circle cx="80" cy="90" r="3" fill="#33241a"/><circle cx="120" cy="90" r="3" fill="#33241a"/>';
+  } else if(type==="caterpillar"){
+    s = '<circle cx="42" cy="150" r="24" fill="'+c1+'"/><circle cx="76" cy="158" r="26" fill="'+c2+'"/>'
+      + '<circle cx="112" cy="158" r="26" fill="'+c1+'"/><circle cx="146" cy="148" r="25" fill="'+c2+'"/>'
+      + '<circle cx="42" cy="140" r="5" fill="#fff" opacity=".7"/><circle cx="112" cy="148" r="5" fill="#fff" opacity=".7"/>'
+      + '<path d="M146 124 q-4 -20 -16 -28 M158 126 q4 -20 16 -28" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="128" cy="94" r="6" fill="'+c1+'"/><circle cx="176" cy="96" r="6" fill="'+c1+'"/>'
+      + '<circle cx="138" cy="146" r="4.6" fill="#33241a"/><circle cx="156" cy="146" r="4.6" fill="#33241a"/>'
+      + '<path d="M139 158 q8 7 16 0" stroke="#33241a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="128" cy="156" r="5.5" fill="#f2a0a0" opacity=".7"/><circle cx="166" cy="156" r="5.5" fill="#f2a0a0" opacity=".7"/>';
+  } else if(type==="ant"){
+    s = '<path d="M84 150 l-18 26 M100 154 v28 M116 150 l18 26" stroke="#33241a" stroke-width="5" stroke-linecap="round"/>'
+      + '<ellipse cx="100" cy="164" rx="30" ry="24" fill="'+c1+'"/>'
+      + '<ellipse cx="100" cy="128" rx="18" ry="20" fill="'+c2+'"/>' + antennae + head;
+  } else if(type==="dragonfly"){
+    s = '<ellipse cx="46" cy="92" rx="46" ry="13" fill="#bfe3f2" opacity=".85" transform="rotate(-16 46 92)"/>'
+      + '<ellipse cx="154" cy="92" rx="46" ry="13" fill="#bfe3f2" opacity=".85" transform="rotate(16 154 92)"/>'
+      + '<ellipse cx="54" cy="122" rx="38" ry="11" fill="#bfe3f2" opacity=".65" transform="rotate(10 54 122)"/>'
+      + '<ellipse cx="146" cy="122" rx="38" ry="11" fill="#bfe3f2" opacity=".65" transform="rotate(-10 146 122)"/>'
+      + '<path d="M100 118 q3 40 -2 66" stroke="'+c1+'" stroke-width="13" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="84" cy="98" r="15" fill="'+c2+'"/><circle cx="116" cy="98" r="15" fill="'+c2+'"/>'
+      + '<circle cx="84" cy="96" r="5" fill="#fff" opacity=".85"/><circle cx="116" cy="96" r="5" fill="#fff" opacity=".85"/>'
+      + mouth.replace('114','120');
+  } else if(type==="grasshopper"){
+    s = '<path d="M88 76 q-26 -34 -48 -40 M112 76 q26 -34 48 -40" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M66 150 q-30 6 -40 30 M134 150 q30 6 40 30" stroke="'+c2+'" stroke-width="9" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="100" cy="146" rx="34" ry="34" fill="'+c1+'"/>'
+      + '<path d="M78 128 q22 12 44 0 M76 148 q24 12 48 0" stroke="'+c2+'" stroke-width="5" fill="none"/>' + head;
+  } else if(type==="woodlouse"){
+    s = '<path d="M34 172 a66 58 0 0 1 132 0 z" fill="'+c1+'"/>'
+      + '<path d="M52 132 q48 -20 96 0 M44 152 q56 -20 112 0" stroke="'+c2+'" stroke-width="6" fill="none"/>'
+      + '<path d="M84 118 q-14 -18 -30 -20 M116 118 q14 -18 30 -20" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>' + head;
+  } else { /* bee / wasp / beetle / fly */
+    var stripes = (type==="bee"||type==="wasp")
+      ? '<path d="M62 140 q38 14 76 0 M66 162 q34 12 68 0" stroke="#33241a" stroke-width="11" fill="none"/>'
+      : '<path d="M100 118 v58" stroke="'+c2+'" stroke-width="5"/><circle cx="80" cy="146" r="6" fill="'+c2+'"/><circle cx="120" cy="146" r="6" fill="'+c2+'"/>';
+    s = '<ellipse cx="52" cy="104" rx="30" ry="16" fill="#dceef7" opacity=".9" transform="rotate(-32 52 104)"/>'
+      + '<ellipse cx="148" cy="104" rx="30" ry="16" fill="#dceef7" opacity=".9" transform="rotate(32 148 104)"/>'
+      + '<ellipse cx="100" cy="148" rx="42" ry="36" fill="'+c1+'"/>' + stripes + antennae + head;
+  }
+  return '<svg viewBox="0 0 200 200" role="img" aria-label="Petitioner portrait">'+s+'</svg>';
+}
+function queenSVG(mood){
+  return '<svg viewBox="0 0 200 200" role="img" aria-label="Queen Bombus the bumblebee">'
+    + '<ellipse cx="46" cy="100" rx="34" ry="17" fill="#dceef7" opacity=".92" transform="rotate(-34 46 100)"/>'
+    + '<ellipse cx="154" cy="100" rx="34" ry="17" fill="#dceef7" opacity=".92" transform="rotate(34 154 100)"/>'
+    + '<ellipse cx="100" cy="150" rx="48" ry="40" fill="#f2b83e"/>'
+    + '<path d="M58 140 q42 16 84 0 M62 164 q38 14 76 0" stroke="#33241a" stroke-width="13" fill="none"/>'
+    + '<path d="M64 128 q36 14 72 0" stroke="#7a4fa3" stroke-width="10" fill="none"/>'
+    + '<circle cx="100" cy="96" r="34" fill="#f7c65c"/>'
+    + '<circle cx="86" cy="94" r="5.5" fill="#33241a"/><circle cx="114" cy="94" r="5.5" fill="#33241a"/>'
+    + '<circle cx="88" cy="92" r="2" fill="#fff"/><circle cx="116" cy="92" r="2" fill="#fff"/>'
+    + '<circle cx="72" cy="106" r="7" fill="#f2a0a0" opacity=".7"/><circle cx="128" cy="106" r="7" fill="#f2a0a0" opacity=".7"/>'
+    + (mood==="worried"
+        ? '<path d="M91 114 q9 -7 18 0" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        : '<path d="M90 110 q10 9 20 0" stroke="#33241a" stroke-width="4" fill="none" stroke-linecap="round"/>')
+    + '<path d="M70 66 l6 -26 14 16 10 -24 10 24 14 -16 6 26 z" fill="#e9b83a" stroke="#a87b12" stroke-width="3" stroke-linejoin="round"/>'
+    + '<circle cx="100" cy="52" r="5" fill="#c94f6d"/><circle cx="80" cy="58" r="4" fill="#5b8dd9"/><circle cx="120" cy="58" r="4" fill="#5fc98a"/>'
+    + '</svg>';
+}
+
+/* ---------- the petition deck ---------- */
+/* effects keys: t=Treasury a=Adoration g=Guard h=Hedgerow */
+var DECK = [
+ ["Sir Stingalot","Wasp general of Bramble Gate","wasp","#f2b83e","#33241a",
+  "Your Majesty, the wasp garrison at Bramble Gate is down to three spears and a toothpick. Fund a proper guard?",
+  "Fund the garrison",{t:-8,g:9},"Three spears suffice",{g:-7,a:4},
+  "The wasps polish their new spears until they gleam like tiny suns.",
+  "The wasps grumble, but the village throws a small parade with the savings."],
+ ["Mabel Earthworm","Keeper of the Royal Treasury","caterpillar","#c98a6b","#a86a4e",
+  "The honey vaults are positively sticky with surplus, Majesty. Shall we lower the nectar tax?",
+  "Lower the tax",{t:-7,a:9},"Keep every drop",{t:7,a:-5},
+  "Bees dance the waggle of joy in every lane of the hedgerow.",
+  "The vaults groan pleasantly. The taxpayers groan less pleasantly."],
+ ["Professor Pillbug","Head of the Rolling Academy","woodlouse","#8d99ae","#5d6b82",
+  "Majesty, woodlice roll downhill with no training whatsoever. Fund my academy of safe rolling?",
+  "Fund the academy",{t:-6,a:6,h:3},"Rolling is natural",{a:-5,t:3},
+  "Graduates roll down Dandelion Hill in perfect formation. Magnificent.",
+  "A woodlouse rolls through the palace pond. He is fine. Mostly."],
+ ["Dottie","Ladybird, Royal Gardener","ladybird","#d94343","#33241a",
+  "Aphids are munching the royal rose beds, Majesty. Shall I release the ladybird squadron?",
+  "Release the squadron",{h:9,a:-3},"Negotiate with aphids",{h:-6,a:5},
+  "The roses are saved. The aphid families write a strongly worded leaf.",
+  "The aphids agree to eat only on Tuesdays. The roses disagree."],
+ ["Baron von Click","Click beetle, Minister of Monuments","beetle","#5d4a75","#33241a",
+  "Majesty, I propose a statue of you, seventy feet tall, visible from the next county.",
+  "Build it grand",{t:-10,a:7},"A modest plaque",{t:-2,a:2,h:3},
+  "Pigeons move in immediately. The hedgerow glows with pride anyway.",
+  "The plaque is lovely. Baron von Click clicks with disappointment."],
+ ["Cleo Cricket","Choirmaster of the Dusk Chorus","grasshopper","#5f9e4d","#3c6e30",
+  "The dusk chorus begs funding for tiny violins, Majesty. We currently hum. Badly.",
+  "Buy the violins",{t:-5,a:8},"Keep humming",{a:-6,t:3},
+  "That evening, the whole hedgerow weeps at the beauty of it.",
+  "The humming continues. A mole files a noise complaint."],
+ ["Sid Snail","Postmaster General","snail","#e08e45","#b06530",
+  "Mail takes a fortnight, Majesty, and that's the express service. Hire dragonfly couriers?",
+  "Hire dragonflies",{t:-8,a:7},"Snail pace is tradition",{a:-6,t:4},
+  "Letters arrive before they've even been written. Almost.",
+  "A birthday card arrives three birthdays late. It is treasured anyway."],
+ ["Madame Moth","Royal Astronomer","moth","#b8a6d9","#7a68a6",
+  "Majesty, the moon is clearly a giant lamp. My moths wish to fly to it. Tonight.",
+  "Fund the expedition",{t:-9,a:5,h:-3},"Forbid moon-flights",{a:-6,g:4},
+  "They reach the church spire and declare it 'near enough'. Heroes all.",
+  "The moths sulk around a porch light instead. Safer, dimmer."],
+ ["Major Formica","Commander of the Ant Legions","ant","#8a4b2f","#5d2f1a",
+  "Majesty, ten thousand ants request permission to march across the palace lawn. In formation.",
+  "Permit the march",{a:5,h:-6},"Deny. Use the path",{a:-5,g:5},
+  "The lawn is striped like a tiny motorway, but what a spectacle.",
+  "The ants march round. It takes until Thursday."],
+ ["Gertie Gooseberry","Caterpillar, Headmistress","caterpillar","#7fbf5a","#4d8a38",
+  "The caterpillar school needs bigger leaves for lunch, Majesty. The current ones are nibbled to lace.",
+  "Bigger leaves for all",{t:-5,h:6,a:4},"Lace is nutritious",{a:-6,h:3},
+  "Lunchtime becomes the happiest hour in the hedgerow.",
+  "The pupils eat the lace, then the timetable, then a desk."],
+ ["Old Man Woodlouse","Village elder, age unknown","woodlouse","#7a7f8a","#4e535e",
+  "In my day, Majesty, we had a festival every solstice. The young ones have forgotten how to party.",
+  "Revive the festival",{t:-7,a:9},"Quiet years are fine",{a:-5,t:4},
+  "Fireflies light the lanes until dawn. Even the slugs dance.",
+  "The solstice passes quietly. Old Man Woodlouse shakes his head."],
+ ["Pippa Aphid","Spokesbug for the Rose Beds","beetle","#9ccc65","#5d8a3c",
+  "Majesty, the ladybirds keep eating my cousins. Could the palace plant a sacrificial cabbage?",
+  "Plant the cabbage",{h:5,a:5,t:-3},"Ladybirds must eat",{a:-5,h:4},
+  "The cabbage is enormous. The aphids name it after you.",
+  "Pippa faints dramatically onto a petal. The roses thrive."],
+ ["Captain Dart","Dragonfly of the Pond Patrol","dragonfly","#3e9db8","#256b80",
+  "Majesty, frogs are eyeing the pond nursery. The patrol needs faster wings and louder buzzing.",
+  "Upgrade the patrol",{t:-7,g:8},"Buzz louder, free",{g:-5,a:3},
+  "The frogs retreat to the far bank, pretending they never cared.",
+  "The buzzing is deafening. The frogs are merely annoyed."],
+ ["Widow Weaver","Spider, Royal Seamstress","spider","#6b4a8a","#45305e",
+  "Majesty, I can weave a tapestry of your reign — seventy panels, one for each year. Silk isn't cheap.",
+  "Commission the tapestry",{t:-9,a:6},"A hanky will do",{a:-4,t:3},
+  "Panel one is breathtaking. The court queues to see it.",
+  "The hanky is also breathtaking, to be fair."],
+ ["Bertie Beetle","Driver of the Hedgerow Bus","beetle","#3c6e91","#26455e",
+  "The bus route needs a new stop at Moon Daisy Green, Majesty, but the road is mostly puddle.",
+  "Pave the puddle road",{t:-8,a:6,h:-3},"Puddles build character",{a:-5,h:4},
+  "Passengers arrive dry for the first time in living memory.",
+  "Bertie issues tiny wellingtons. Morale holds, barely."],
+ ["Fern the Moth","Librarian of the Leaf Archive","moth","#d9c9a3","#a68f5e",
+  "Majesty, the archive leaves are crumbling. May we press them between petals for posterity?",
+  "Preserve the archive",{t:-6,a:5,h:3},"Let leaves be leaves",{a:-5,h:3},
+  "Future bugs will read of your reign and gasp appropriately.",
+  "A poem about soup is lost forever. A tragedy in one act."],
+ ["Sergeant Stag","Stag beetle, Captain of the Guard","beetle","#6e3b2a","#452216",
+  "Majesty, my guards have grown soft eating palace jam. A month of marching and cold dew?",
+  "March them hard",{g:9,a:-5},"Jam builds morale",{g:-7,a:5},
+  "The guard returns lean, gleaming, and only slightly resentful.",
+  "The guard is happy, round, and slow to answer the bell."],
+ ["Lulu Ladybird","Editor of the Hedgerow Gazette","ladybird","#e05252","#33241a",
+  "Majesty, the Gazette wishes to print your portrait on every front page. Forever.",
+  "Print away",{a:8,t:-4},"Once a year is plenty",{a:-4,g:3},
+  "Your face smiles from every leaf. The hedgerow smiles back.",
+  "Lulu prints a tasteful silhouette instead. Mysterious."],
+ ["Thaddeus Thorn","Earwig, Minister of Hedges","beetle","#7a5c2e","#4e3a1a",
+  "The great hedge has gaps, Majesty. Badgers peer through. Shall we plant hawthorn thickets?",
+  "Plant the thickets",{t:-6,h:8,g:4},"Badgers are neighbours",{h:-5,a:4},
+  "The hedge grows mighty. The badgers peer from further away.",
+  "A badger waves through the gap. Everyone waves back, nervously."],
+ ["Princess Petal","Butterfly, Ambassador of the Meadow","butterfly","#e88bb0","#b85c85",
+  "Majesty, the meadow butterflies propose a nectar trade treaty and a joint flower show.",
+  "Sign the treaty",{t:7,a:5,h:-3},"Hedgerow first",{t:-3,a:-4,g:4},
+  "Nectar flows, rosettes are won, everyone smells wonderful.",
+  "The butterflies flutter off in a huff of pollen."],
+ ["Granny Grasshopper","Keeper of the Winter Stores","grasshopper","#8aa653","#5d7334",
+  "Winter is coming, Majesty. Shall we fill the stores to bursting, or trust the mild forecast?",
+  "Fill the stores",{t:-8,a:5,h:3},"Trust the forecast",{t:6,a:-3},
+  "Snow falls for a month. The hedgerow eats like royalty.",
+  "It snows anyway. Granny says 'told you so' in four languages."],
+ ["Felix Fly","Royal Jester","fly","#7f8c8d","#4e5a5b",
+  "Majesty! I have a joke about a dung beetle. Shall I tell it at the state banquet?",
+  "Tell the joke",{a:7,g:-3},"Absolutely not",{a:-4,g:3},
+  "The banquet roars. A wasp laughs so hard he salutes.",
+  "Felix tells it to the guards instead. Discipline wobbles."],
+ ["Doctor Dewdrop","Woodlouse, Royal Physician","woodlouse","#a3b18a","#6b7d54",
+  "Majesty, a dewdrop tonic for every bug each morning would keep the whole hedgerow sprightly.",
+  "Tonic for everyone",{t:-7,a:6,h:4},"Sprightly enough",{a:-5,t:3},
+  "The hedgerow bounces. Even Sid Snail bounces, slowly.",
+  "The hedgerow remains at its usual dignified shuffle."],
+ ["Cousin Bumble","Your cousin, twice removed","bee","#f2b83e","#33241a",
+  "Cousin! Lend me a pot of honey for my start-up: artisanal buzzing lessons. Can't fail.",
+  "Lend the honey",{t:-6,a:4},"Family is family, no",{a:-4,t:3},
+  "The buzzing lessons are a sensation. He repays double.",
+  "Cousin Bumble buzzes sadly away. The court approves."],
+ ["Mother Midge","Matron of the Pond Nursery","fly","#95a5a6","#5d6b6c",
+  "Majesty, the tadpole— er, the young midges need a bigger nursery pond before spring.",
+  "Dig the nursery pond",{t:-7,h:7,a:4},"The puddle suffices",{a:-6,h:2},
+  "The nursery sparkles. A thousand tiny wings take flight.",
+  "The puddle is cosy. Too cosy. Complaints are filed."],
+ ["Sir Hopsalot","Grasshopper knight","grasshopper","#4d8a5a","#2f5c3a",
+  "Majesty, I seek a quest! Point me at a dragon, a giant, or at least a very rude crow.",
+  "Quest granted",{g:6,a:5,t:-4},"Guard the gate instead",{g:4,a:-4},
+  "He returns with a crow feather and enormous stories.",
+  "He guards the gate heroically. Nothing happens, heroically."],
+ ["Agnes Ant","Treasurer of the Ant Bank","ant","#a0522d","#6e3517",
+  "Majesty, the Ant Bank offers interest on the royal honey. Generous interest. Sign here.",
+  "Invest the honey",{t:9,a:-3},"Honey stays in vaults",{t:-3,a:3},
+  "The honey multiplies. Agnes smiles with all six legs.",
+  "The vaults stay sticky and safe. Agnes shrugs, professionally."],
+ ["Basil Beetle","Captain of Hedgerow Cricket","beetle","#2e6e4e","#1a4530",
+  "Majesty, the cricket pitch is a molehill with ambitions. Flatten it for the summer final?",
+  "Flatten the pitch",{t:-5,a:7,h:-3},"Molehills add spice",{a:-5,h:4},
+  "The final is a classic. Basil scores fifty, not out.",
+  "The ball bounces off the molehill into legend. And a pond."],
+ ["Nana Nettle","Hedgehog— no, harvestman, herbalist","spider","#8a6d3b","#5c4722",
+  "Majesty, the nettles sting the school run. Shall I brew a soothing dock-leaf salve station?",
+  "Build the salve station",{t:-4,a:6,h:3},"Stings build character",{a:-6,h:3},
+  "Not one tear on the school run all term. A miracle.",
+  "The school run becomes an obstacle course. Spirits dip."],
+ ["Lord Longhorn","Longhorn beetle, landowner","beetle","#4a3728","#2c1f16",
+  "Majesty, I wish to fence the common meadow for my private aphid ranch.",
+  "Refuse the fence",{a:8,t:-3},"Allow the ranch",{t:8,a:-7,h:-4},
+  "The common stays common. The hedgerow cheers your name.",
+  "The ranch prospers. The cheering is noticeably thinner."],
+ ["Ivy the Inchworm","Royal Surveyor","caterpillar","#6ab04c","#43702e",
+  "Majesty, I have measured the hedgerow: it is exactly one hedgerow long. Shall I map it properly?",
+  "Commission the map",{t:-5,g:5,a:3},"One hedgerow suffices",{a:-3,t:3},
+  "The map reveals a shortcut and three forgotten orchards.",
+  "Travellers keep getting lost picturesquely."],
+ ["Colonel Click","Retired click beetle","beetle","#5d6b82","#39435a",
+  "Majesty, in my day the guard clicked at dawn. Restore the dawn click, I say!",
+  "Restore the click",{g:6,a:-4},"Let bugs sleep",{a:5,g:-4},
+  "Dawn clicks echo like tiny castanets. The guard stands taller.",
+  "The hedgerow sleeps in. Colonel Click clicks alone, pointedly."],
+ ["Rosie Rosechafer","Organiser of the Flower Show","beetle","#3f9e6e","#256b47",
+  "Majesty, this year's flower show could be the biggest ever — if the palace sponsors the marquee.",
+  "Sponsor the marquee",{t:-7,a:8,h:3},"A modest show",{a:-5,t:3},
+  "Roses the size of dinner plates. Rosie weeps with joy.",
+  "The show is small but heartfelt. The marquee is a leaf."],
+ ["Timothy Termite","Architect, slightly nervous","ant","#d9c9a3","#a68f5e",
+  "Majesty, the palace beams are, er, delicious. I mean, structurally concerning. Renovate?",
+  "Renovate the palace",{t:-10,g:4,a:3},"Beams will hold",{t:4,g:-6},
+  "The palace stands proud for another seventy years.",
+  "A beam creaks ominously during dinner. Everyone pretends not to hear."],
+ ["Vera Vole— Vera the Velvet Mite","Spy-mistress, very small","beetle","#c0392b","#7b241a",
+  "Majesty, the wasps across the lane are plotting something. Fund my tiny spy network?",
+  "Fund the spies",{t:-6,g:8,a:-3},"Wasps are harmless",{g:-6,a:3},
+  "The plot was a surprise birthday party. For you. Awkward, lovely.",
+  "The wasps' surprise party succeeds completely. You are startled."],
+ ["Humphrey Hoverfly","Mimic, professional wasp impersonator","fly","#e9c46a","#b8933a",
+  "Majesty, I can impersonate a wasp general and confuse the enemy. Or do birthday parties.",
+  "Confuse the enemy",{g:7,a:-3},"Birthday parties",{a:7,g:-3},
+  "The enemy salutes Humphrey and marches home. Genius.",
+  "Humphrey is booked solid until Michaelmas."],
+ ["Elder Eglantine","Oldest rose in the hedgerow","butterfly","#d977a6","#a34a72",
+  "Majesty, the old roses are tired. Plant young roses among us, and we shall teach them manners.",
+  "Plant young roses",{h:9,t:-5,a:3},"Old roses forever",{h:-6,a:3},
+  "New blooms open like small pink trumpets. Elder Eglantine approves.",
+  "The old roses soldier on, magnificent and exhausted."],
+ ["Pete Pillbug","Champion roller, undefeated","woodlouse","#6c7a89","#45525e",
+  "Majesty, sponsor my attempt to roll the entire length of the hedgerow. For charity.",
+  "Sponsor the roll",{t:-4,a:7},"Too dangerous",{a:-4,g:3},
+  "He rolls it in a day and a half. The crowd goes mildly wild.",
+  "Pete rolls to the gate and back, sadly, for practice."],
+ ["Sister Sorrel","Bee, Keeper of the Shrine","bee","#e8a33d","#33241a",
+  "Majesty, the shrine candles have burned low. Restock them for the solstice vigil?",
+  "Restock the candles",{t:-4,a:6,h:2},"One candle is enough",{a:-5,t:2},
+  "Three candles glow before the shrine. The hedgerow feels held.",
+  "The vigil is dim. Sister Sorrel says nothing, which says plenty."],
+ ["Gus Grasshopper","Fiddler, busker of Bramble Corner","grasshopper","#7fae4c","#51702c",
+  "Majesty, a royal licence to busk at Bramble Corner, and I'll fiddle your reign into song.",
+  "Grant the licence",{a:8,t:-3},"Silence at the corner",{a:-6,g:3},
+  "The ballad of Queen Bombus has forty verses. All catchy.",
+  "Bramble Corner is quiet. Too quiet. Gus fiddles anyway, softly."],
+ ["Maud Moth","Milliner to the court","moth","#c9b8e0","#8a76b0",
+  "Majesty, tiny hats are all the rage. A royal hat parade would lift every spirit in the lane.",
+  "Hat parade!",{t:-6,a:9},"Hats are frivolous",{a:-6,t:3},
+  "A ladybird in a top hat wins best in show. Spirits soar.",
+  "The hats are worn in private. Spirits remain earthbound."],
+ ["Rex Roach","Ambassador from the Compost Heap","beetle","#6e5136","#453222",
+  "Majesty, the compost heap proposes an alliance: we take your peelings, you take our warmth.",
+  "Sign the alliance",{h:7,t:4,a:-3},"Keep our peelings",{a:3,h:-5},
+  "The hedgerow grows lush on compost warmth. Rex bows deeply.",
+  "The peelings pile up. The roses turn up their noses."],
+ ["Tilly Tortoiseshell","Butterfly, weather prophet","butterfly","#e07b39","#a3541f",
+  "Majesty, my wings say a long hot summer. Fill the dew ponds now, while we can.",
+  "Fill the dew ponds",{t:-6,h:8,a:3},"Wings can be wrong",{h:-7,t:4},
+  "The summer scorches. The ponds save the hedgerow.",
+  "The summer scorches. Tilly says 'wings' and shrugs."],
+ ["Brother Bramble","Blackberry monk, very round","beetle","#4a2a5e","#2c1838",
+  "Majesty, the blackberries are ripe beyond reason. A harvest feast for the whole hedgerow?",
+  "Feast for everyone",{t:-6,a:9,h:-3},"Store them all",{t:7,a:-6},
+  "Purple faces everywhere. The feast enters legend by pudding.",
+  "The stores bulge. The hedgerow dreams of blackberries."],
+ ["Captain Caddis","Caddis fly, bridge builder","moth","#8a9a5b","#5c6b3a",
+  "Majesty, the stream crossing is a leaf and a prayer. A proper twig bridge, I beg you.",
+  "Build the bridge",{t:-8,a:6,g:3},"Leaf and prayer",{a:-6,t:3},
+  "The bridge is opened with a ribbon of spider silk. Splendid.",
+  "The leaf holds. The prayer is doing most of the work."],
+ ["Nora Newt— Nora the Nematode","Too small to see, somehow petitioning","caterpillar","#d9d9d9","#a3a3a3",
+  "Majesty, the soil itself asks for a rest year: no digging, no fussing, just worms being worms.",
+  "Rest the soil",{h:9,t:-5},"Dig as usual",{h:-6,t:5},
+  "The soil sighs with relief. Next year's growth is glorious.",
+  "The digging continues. The worms file a tiny complaint."],
+ ["Prince Pupa","Heir presumptive, currently a chrysalis","caterpillar","#b8d977","#7fae4c",
+  "The chrysalis does not speak, Majesty, but the court wonders: name him heir, or keep them guessing?",
+  "Name him heir",{a:6,g:4},"Keep them guessing",{a:-4,g:-3,t:3},
+  "The court relaxes. The chrysalis wiggles, regally.",
+  "The court whispers. The chrysalis wiggles, ambiguously."],
+ ["Wanda Wasp","Wasp, reformed, runs a jam stall","wasp","#e9b83a","#33241a",
+  "Majesty, my jam stall needs a licence, and the bees keep buzzing my customers away.",
+  "Licence the stall",{t:5,a:4,g:-3},"Bees only, sorry",{a:-5,g:4},
+  "Wanda's plum jam wins over the whole lane, bees included.",
+  "Wanda sells jam from a hedge, defiantly. It is excellent."],
+ ["Old Father Fennel","Herb elder, smells amazing","grasshopper","#5a8a72","#38604c",
+  "Majesty, plant fennel along the lane and the caterpillars will feast while the roses rest.",
+  "Plant the fennel",{h:8,t:-4,a:3},"Roses can cope",{h:-5,a:2},
+  "The lane smells like a summer kitchen. Caterpillars rejoice.",
+  "The roses cope, heroically, with nibbles."],
+ ["Duchess Dewberry","Ladybird of the old school","ladybird","#b83a48","#33241a",
+  "Majesty, standards are slipping. The young bugs say 'buzz' instead of 'good morning'. Etiquette lessons?",
+  "Etiquette for all",{a:-5,g:5,t:-3},"Buzz is fine",{a:7,g:-3},
+  "The hedgerow becomes exquisitely polite. Slightly stiff, but polite.",
+  "'Buzz,' says the hedgerow, happily, at dawn."],
+ ["Sammy Slug","Slowest petitioner on record","snail","#a8b56b","#72803f",
+  "Majesty... I set out... three years ago... to ask... for a bench... at Bramble Corner...",
+  "Build Sammy's bench",{t:-3,a:7,h:2},"Benches encourage loitering",{a:-6,t:2},
+  "Sammy reaches the bench by spring. He weeps with joy. Slowly.",
+  "Sammy begins the journey home. See you in three years."],
+ ["Queen's Own Bees","The royal hive, in chorus","bee","#f2b83e","#33241a",
+  "Majesty, we have made too much honey and not enough room. Build a second royal hive?",
+  "Build the hive",{t:-9,a:5,h:4},"Make less honey",{a:-6,t:5},
+  "The new hive hums like a contented kettle. Room for all.",
+  "The bees make less honey and more opinions about it."],
+ ["Mister Mole Cricket","Underground engineer","grasshopper","#8a6a4a","#5c452c",
+  "Majesty, I can tunnel a royal shortcut under the lane. Slight risk of the lane falling in.",
+  "Dig the shortcut",{t:-7,g:5,h:-4},"No tunnelling",{a:-3,h:4},
+  "The shortcut works. The lane mostly stays where it was.",
+  "The lane remains un-tunnelled and reassuringly solid."],
+ ["Larkspur Lane Council","Seven beetles in a trench coat","beetle","#546e7a","#33454e",
+  "Majesty, the lane council requests a bigger council, with sashes. The sashes are the main thing.",
+  "Sashes for the council",{t:-5,a:5},"No sashes",{a:-5,t:3},
+  "The sashes are magnificent. Council attendance triples.",
+  "The council meets sashless, in mourning for the sashes."],
+ ["Fifi Firefly","Keeper of the Night Lights","beetle","#e9d44d","#a68f1f",
+  "Majesty, the fireflies will light the palace garden every night — for a modest nectar wage.",
+  "Hire the fireflies",{t:-6,a:8,g:3},"Darkness is free",{a:-5,g:-4},
+  "The garden glows like a jar of stars. Romance blooms.",
+  "The garden is dark. The slugs hold a rave instead."],
+ ["Grandad Grasshopper","Oldest legs in the hedgerow","grasshopper","#9aa653","#67702f",
+  "Majesty, I've hopped this lane for sixty years. A pension of clover would see me right.",
+  "Clover pension",{t:-5,a:8},"Hop on, Grandad",{a:-7,t:3},
+  "Grandad hops a victory lap. The lane applauds for a week.",
+  "Grandad hops on, slower. The lane feels a bit ashamed."],
+ ["The Puddle Parliament","Frogs' neighbours, mostly midges","fly","#7a9e9f","#4a6b6c",
+  "Majesty, the great puddle needs a name and a plaque. Puddles have feelings too.",
+  "Name the puddle",{a:6,t:-2,h:3},"It's a puddle",{a:-4,t:2},
+  "'Lake Bombus' is unveiled. The midges are beside themselves.",
+  "The puddle remains anonymous. It reflects on this."],
+ ["Sister Clover","Bee, hospital matron","bee","#e8a33d","#33241a",
+  "Majesty, the hedgerow hospital needs bandages of spider silk and a quiet ward for moths.",
+  "Fund the hospital",{t:-8,a:7,h:2},"Moths can rest at home",{a:-6,t:3},
+  "The ward is quiet, the silk is soft, recovery is swift.",
+  "The moths rest at home, near lamps. It goes as expected."],
+ ["Baroness Bramble","Spider, spymaster emerita","spider","#7a4a6e","#4e2c45",
+  "Majesty, a web across the lane would catch news, gossip, and the occasional careless fly.",
+  "Spin the web",{g:8,a:-4,t:-3},"No webs over lanes",{a:4,g:-5},
+  "News arrives hourly. The gossip is first-rate.",
+  "The lane stays open. The gossip travels by snail instead."],
+ ["Tommy Tortoise Beetle","Slow, golden, unbothered","beetle","#d9a51f","#8a6a12",
+  "Majesty, I have brought you a golden dewdrop. It took all year. No petition. Just this.",
+  "Accept graciously",{a:6,t:3},"Accept, and feast him",{a:8,t:-4},
+  "The dewdrop catches the light. The court sighs happily.",
+  "Tommy eats three courses and glows. A good day."],
+ ["The Winter Wren's Envoy","A feather, delivered formally","moth","#a67c52","#6e5136",
+  "Majesty, the wren offers peace: no hunting in the hedge, in exchange for the fallen apples.",
+  "Accept the peace",{g:7,h:4,a:3},"Apples are ours",{g:-7,t:5},
+  "The hedge is safe, the apples are shared, the wren sings.",
+  "The wren hunts on. The guard doubles its patrols."],
+ ["Polly Pollen","Bee, chief pollinator","bee","#f0b84a","#33241a",
+  "Majesty, the orchard blossom is early this year. Every bee on pollination duty, or keep some home?",
+  "Every bee out",{h:9,a:-4,t:4},"Keep some home",{h:-6,a:4},
+  "The orchard sets fruit beyond counting. Bees nap for a week.",
+  "The blossom fades half-pollinated. The apples are fewer."],
+ ["Judge Juniper","Stag beetle, Lord Chief Justice","beetle","#4e342e","#2c1c18",
+  "Majesty, the court of the hedgerow needs a proper gavel. Currently we bang a conker.",
+  "A proper gavel",{t:-3,g:5,a:3},"Conker justice stands",{a:-3,g:-3},
+  "Order! The gavel echoes through the hedge. Justice gleams.",
+  "The conker splits. Court adjourns in confusion."]
+];
+
+var STATS = [
+ {key:"t", name:"Treasury",  color:"#d9a51f",
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#a87b12" stroke-width="2"><path d="M6 8h12l-1.5 11a2 2 0 0 1-2 1.8h-5A2 2 0 0 1 7.5 19L6 8Z"/><path d="M5 8c0-2 3-3 7-3s7 1 7 3c0 1.6-3 2.6-7 2.6S5 9.6 5 8Z" fill="#f2cd5e"/></svg>'},
+ {key:"a", name:"Adoration", color:"#c94f6d",
+  icon:'<svg viewBox="0 0 24 24" fill="#c94f6d"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11Z"/></svg>'},
+ {key:"g", name:"The Guard", color:"#5b8dd9",
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b8dd9" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" fill="#bcd4f5"/></svg>'},
+ {key:"h", name:"Hedgerow",  color:"#4d9e5f",
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#3c7d4a" stroke-width="2"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15Z" fill="#a8d8ae"/><path d="M5 19c3-6 7-10 12-12"/></svg>'}
+];
+
+var MILESTONES = [
+ {year:25, name:"Silver Jubilee", text:"Twenty-five years a queen. The hedgerow hangs silver dewdrops from every thorn, and Sid Snail delivers a card that was posted in year three."},
+ {year:40, name:"Ruby Jubilee", text:"Forty years. Ladybirds polish their shells until the whole lane glows red at dusk in your honour."},
+ {year:50, name:"Golden Jubilee", text:"Fifty years a queen! The hive presents a honeycomb carved with your portrait. It is, frankly, delicious-looking."},
+ {year:60, name:"Diamond Jubilee", text:"Sixty years. The fireflies spell your name over the garden, and even the wasps stand to attention."},
+ {year:70, name:"Platinum Jubilee", text:"Seventy years. Three score years and ten. The whole hedgerow — bee, beetle, snail and spider — bows as one."}
+];
+
+var ENDINGS = {
+ t_low:["The Empty Vaults","The honey ran out, and so did the patience of the court. Queen Bombus abdicates to a cottage in the clover, where she keeps bees. Badly, but happily."],
+ t_high:["The Hoard of Bombus","The vaults burst with honey no bug was allowed to taste. The hedgerow rises, sticky and furious, and rolls the palace into the pond."],
+ a_low:["Deposed by Dawn","The hedgerow simply stops bowing. By breakfast there is a republic, and by lunch, a very small guillotine made of a thorn."],
+ a_high:["The Living Statue","Adoration curdles into worship. The court encases the Queen in amber 'for her own glory'. She looks marvellous. She cannot move."],
+ g_low:["The Wasp Invasion","With the guard gone, the wasps of the next lane move in by Tuesday. The Queen escapes on Sid Snail. It takes a fortnight."],
+ g_high:["The Coup of the Guard","The guard, mightier than the throne, declares Sergeant Stag king. He immediately bans jam. The hedgerow regrets everything."],
+ h_low:["The Withered Hedge","The hedgerow dies back to twigs and dust. A queen of nothing reigns over nothing, beautifully, briefly."],
+ h_high:["Swallowed by Green","The hedge grows so wild and mighty that it swallows the palace whole. Somewhere inside, a queen still reigns, unseen, among the blackberries."]
+};
+
+var QUIPS = [
+ "Another year, another petitioner. Onwards.",
+ "Seventy years is nothing. I once queued for nectar longer.",
+ "Mind the meters, mind the meters…",
+ "A queen decides. A queen does not dither. Much.",
+ "The hedgerow watches. Smile, Bombus, smile.",
+ "Tea first. Then decrees. Then more tea.",
+ "I have worn this crown so long it has opinions.",
+ "Steady now. Platinum is a long way off, but so was breakfast."
+];
+
+/* ---------- state ---------- */
+var state, deckOrder, deckPos, current, locked=false, soundOn=true, audioCtx=null;
+var $ = function(id){ return document.getElementById(id); };
+
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function buildStats(){
+  $("stats").innerHTML = STATS.map(function(s){
+    return '<div class="stat" id="stat-'+s.key+'">'
+      + '<div class="ic">'+s.icon+'</div>'
+      + '<div><label>'+s.name+'<span class="delta" id="delta-'+s.key+'"></span></label>'
+      + '<div class="bar"><i id="bar-'+s.key+'" style="background:'+s.color+'"></i></div></div>'
+      + '<div class="num" id="num-'+s.key+'">50</div></div>';
+  }).join("");
+}
+function buildTimeline(){
+  var track=$("tlTrack"), labels=$("tlLabels");
+  MILESTONES.forEach(function(m){
+    var pct=(m.year/70*100);
+    var gem=document.createElement("div"); gem.className="tl-gem"; gem.id="gem-"+m.year;
+    gem.style.left=pct+"%"; gem.title=m.name+" — year "+m.year; track.appendChild(gem);
+    var lab=document.createElement("span"); lab.style.left=pct+"%";
+    lab.innerHTML='<span class="tl-name">'+m.name.split(" ")[0]+' </span>'+m.year; if(m.year===70) lab.style.transform="translateX(-88%)"; labels.appendChild(lab);
+  });
+}
+function renderStats(preview){
+  STATS.forEach(function(s){
+    var v=state[s.key];
+    $("bar-"+s.key).style.width=Math.max(0,Math.min(100,v))+"%";
+    $("num-"+s.key).textContent=Math.round(v);
+    $("stat-"+s.key).classList.toggle("danger", v<=15||v>=85);
+    var d=$("delta-"+s.key);
+    if(preview && preview[s.key]){
+      var n=preview[s.key];
+      d.textContent=(n>0?"▲":"▼").repeat(Math.min(3,Math.ceil(Math.abs(n)/4)));
+      d.className="delta "+(n>0?"up":"down");
+    } else { d.textContent=""; d.className="delta"; }
+  });
+  var worried = STATS.some(function(s){ return state[s.key]<=18||state[s.key]>=82; });
+  $("queenArt").innerHTML = queenSVG(worried?"worried":"happy");
+}
+function renderTimeline(){
+  var done = state.year-1;
+  $("yearNow").textContent = Math.min(state.year,70);
+  $("tlFill").style.width = (done/70*100)+"%";
+  MILESTONES.forEach(function(m){
+    $("gem-"+m.year).classList.toggle("hit", done>=m.year);
+  });
+  var next = MILESTONES.filter(function(m){ return done<m.year; })[0];
+  $("tlNext").textContent = next
+    ? next.name+" in "+(next.year-done)+(next.year-done===1?" year":" years")+" (year "+next.year+")"
+    : "Platinum achieved";
+}
+
+function nextCard(){
+  if(deckPos>=deckOrder.length){
+    var last=deckOrder[deckOrder.length-1];
+    deckOrder=shuffle(DECK.map(function(_,i){return i;}));
+    if(deckOrder[0]===last){ var t=deckOrder[0]; deckOrder[0]=deckOrder[1]; deckOrder[1]=t; }
+    deckPos=0;
+  }
+  current = DECK[deckOrder[deckPos++]];
+  $("petYear").textContent = "Year "+state.year+" · The Petition";
+  $("portrait").innerHTML = bugSVG(current[2], current[3], current[4]);
+  $("petName").textContent = current[0];
+  $("petRole").textContent = current[1];
+  $("petText").textContent = "“"+current[5]+"”";
+  $("labelLeft").textContent = current[6];
+  $("labelRight").textContent = current[8];
+  $("bannerLeft").textContent = current[6];
+  $("bannerRight").textContent = current[8];
+  var card=$("card");
+  card.className="card enter";
+  card.style.transform="";
+  renderStats(null); renderTimeline();
+}
+
+function tone(freq, t0, dur, type, vol){
+  if(!soundOn || !audioCtx) return;
+  var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.08, audioCtx.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+t0+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(audioCtx.currentTime+t0); o.stop(audioCtx.currentTime+t0+dur+0.05);
+}
+function chime(good){
+  if(good){ tone(659,0,.25); tone(880,.09,.35); }
+  else { tone(392,0,.25); tone(311,.09,.35); }
+}
+function fanfare(){ [523,659,784,1047,784,1047].forEach(function(f,i){ tone(f,i*.13,.4,"triangle",.1); }); }
+
+function choose(side){ /* side: 0 left, 1 right */
+  if(locked || !current) return;
+  locked=true;
+  var effects = side===0 ? current[7] : current[9];
+  var outcome = side===0 ? current[10] : current[11];
+  var card=$("card");
+  card.classList.remove("enter");
+  card.classList.add(side===0?"fly-left":"fly-right");
+  hideBanners(); renderStats(null);
+  chime(side===1);
+  setTimeout(function(){
+    STATS.forEach(function(s){
+      if(effects[s.key]) state[s.key]+=effects[s.key];
+      /* gentle drift back toward the middle in extreme years */
+      if(state[s.key]>75) state[s.key]-=1;
+      if(state[s.key]<25) state[s.key]+=1;
+    });
+    $("outcome").textContent = outcome;
+    var yearsDone = state.year;
+    state.year++;
+    renderStats(null); renderTimeline();
+
+    var dead = null;
+    STATS.forEach(function(s){
+      if(state[s.key]<=0) dead=s.key+"_low";
+      if(state[s.key]>=100) dead=s.key+"_high";
+    });
+    if(dead){ locked=false; showEnding(dead, yearsDone); return; }
+
+    var mile = MILESTONES.filter(function(m){ return m.year===yearsDone; })[0];
+    if(mile){
+      fanfare();
+      if(mile.year===70){ locked=false; showPlatinum(); return; }
+      /* jubilee gifts shore up the weakest meter */
+      var weakest = STATS.slice().sort(function(x,y){
+        return Math.min(state[x.key],100-state[x.key]) - Math.min(state[y.key],100-state[y.key]);
+      })[0];
+      var gift = state[weakest.key]<50 ? 6 : -6;
+      state[weakest.key]+=gift;
+      renderStats(null);
+      showMilestone(mile, weakest, gift);
+      locked=false;
+      nextCard();
+      return;
+    }
+    if(Math.random()<0.3) $("speech").textContent = QUIPS[Math.floor(Math.random()*QUIPS.length)];
+    locked=false;
+    nextCard();
+  }, 400);
+}
+
+/* ---------- overlays ---------- */
+function openModal(html){ $("modal").innerHTML=html; $("overlay").classList.add("open"); }
+function closeModal(){ $("overlay").classList.remove("open"); }
+function bunting(){ return '<div class="bunting" aria-hidden="true">'+Array(11).join("<i></i>")+'<i></i></div>'; }
+function finalStatsHTML(){
+  return '<div class="final-stats">'+STATS.map(function(s){
+    return '<div><span>'+Math.max(0,Math.min(100,Math.round(state[s.key])))+'</span>'+s.name+'</div>';
+  }).join("")+'</div>';
+}
+function showStart(){
+  openModal(
+    '<div class="kicker">Bugapp-070 presents</div>'
+    + '<div class="big-queen">'+queenSVG("happy")+'</div>'
+    + '<h2>Seventy Years a Queen</h2>'
+    + '<p>Her Majesty <b>Queen Bombus</b> the bumblebee has just been crowned Queen of the Hedgerow. '
+    + 'Rule for <b>seventy years</b> — one petition per year — and reach the <b>Platinum Jubilee</b>.</p>'
+    + '<div class="rules">'
+    + '<div><b>Decide:</b> drag each petition card left or right, tap a decree, or use the arrow keys.</div>'
+    + '<div><b>Balance:</b> Treasury, Adoration, the Guard and the Hedgerow must never empty — or overflow.</div>'
+    + '<div><b>Jubilees:</b> Silver at 25, Ruby at 40, Golden at 50, Diamond at 60… Platinum at 70.</div>'
+    + '</div>'
+    + '<button class="cta" id="btnBegin">Begin the reign</button>'
+  );
+  $("btnBegin").addEventListener("click", function(){
+    ensureAudio(); closeModal(); chime(true);
+  });
+}
+function showMilestone(m, weakest, gift){
+  openModal(
+    bunting()
+    + '<div class="kicker">Year '+m.year+' of 70</div>'
+    + '<h2>The '+m.name+'</h2>'
+    + '<p>'+m.text+'</p>'
+    + '<p>Jubilee gifts shore up the realm: <b>'+weakest.name+' '+(gift>0?"+":"")+gift+'</b>.</p>'
+    + '<button class="cta" id="btnOnward">Onward, Majesty</button>'
+  );
+  $("btnOnward").addEventListener("click", function(){ ensureAudio(); closeModal(); });
+}
+function showEnding(key, years){
+  var e=ENDINGS[key];
+  tone(392,0,.5,"triangle",.09); tone(330,.25,.5,"triangle",.09); tone(262,.5,.9,"triangle",.09);
+  openModal(
+    '<div class="kicker">The reign ends in year '+years+'</div>'
+    + '<div class="big-queen">'+queenSVG("worried")+'</div>'
+    + '<h2>'+e[0]+'</h2><p>'+e[1]+'</p>'
+    + finalStatsHTML()
+    + '<p>'+(70-years)+' years short of platinum. The hedgerow will remember Queen Bombus — mostly fondly.</p>'
+    + '<button class="cta" id="btnAgain">Reign again</button>'
+  );
+  $("btnAgain").addEventListener("click", function(){ ensureAudio(); closeModal(); reset(); });
+}
+function showPlatinum(){
+  var m=MILESTONES[4];
+  openModal(
+    bunting()
+    + '<div class="kicker">Year 70 of 70</div>'
+    + '<div class="big-queen">'+queenSVG("happy")+'</div>'
+    + '<h2>The Platinum Jubilee!</h2>'
+    + '<p>'+m.text+'</p>'
+    + '<p>Seventy petitions heard, seventy decrees given, and the hedgerow still standing. '
+    + 'Long live Queen Bombus — <b>bugs are free !!!</b></p>'
+    + finalStatsHTML()
+    + '<button class="cta" id="btnAgain">Reign another seventy</button>'
+  );
+  $("btnAgain").addEventListener("click", function(){ ensureAudio(); closeModal(); reset(); });
+  confettiBurst();
+}
+
+/* ---------- confetti ---------- */
+function confettiBurst(){
+  var cv=$("confetti"), ctx=cv.getContext("2d");
+  cv.width=innerWidth; cv.height=innerHeight; cv.style.display="block";
+  var colors=["#e9b83a","#c94f6d","#8e5bb5","#5fc98a","#5b8dd9","#f2cd5e"];
+  var parts=[];
+  for(var i=0;i<220;i++) parts.push({
+    x:Math.random()*cv.width, y:-30-Math.random()*cv.height*0.5,
+    w:6+Math.random()*7, h:8+Math.random()*9,
+    vy:2.2+Math.random()*3.2, vx:-1.4+Math.random()*2.8,
+    rot:Math.random()*Math.PI, vr:-0.12+Math.random()*0.24,
+    c:colors[i%colors.length]
+  });
+  var start=performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    if(now-start<5200) requestAnimationFrame(frame);
+    else { ctx.clearRect(0,0,cv.width,cv.height); cv.style.display="none"; }
+  })(start);
+}
+
+/* ---------- interaction ---------- */
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+}
+function hideBanners(){
+  $("bannerLeft").classList.remove("show");
+  $("bannerRight").classList.remove("show");
+}
+function preview(side){
+  if(!current) return;
+  renderStats(side===0?current[7]:current[9]);
+  $("bannerLeft").classList.toggle("show", side===0);
+  $("bannerRight").classList.toggle("show", side===1);
+}
+function clearPreview(){ renderStats(null); hideBanners(); }
+
+var drag=null;
+var cardEl=$("card");
+cardEl.addEventListener("pointerdown", function(e){
+  if(locked) return;
+  ensureAudio();
+  drag={x0:e.clientX, dx:0};
+  cardEl.setPointerCapture(e.pointerId);
+  cardEl.style.transition="none";
+});
+cardEl.addEventListener("pointermove", function(e){
+  if(!drag) return;
+  drag.dx=e.clientX-drag.x0;
+  cardEl.style.transform="translateX("+drag.dx+"px) rotate("+(drag.dx/16)+"deg)";
+  if(drag.dx<-24) preview(0);
+  else if(drag.dx>24) preview(1);
+  else clearPreview();
+});
+function endDrag(){
+  if(!drag) return;
+  var dx=drag.dx; drag=null;
+  cardEl.style.transition="transform .25s ease";
+  if(dx<-90){ choose(0); }
+  else if(dx>90){ choose(1); }
+  else { cardEl.style.transform=""; clearPreview(); }
+}
+cardEl.addEventListener("pointerup", endDrag);
+cardEl.addEventListener("pointercancel", endDrag);
+
+$("btnLeft").addEventListener("click", function(){ ensureAudio(); choose(0); });
+$("btnRight").addEventListener("click", function(){ ensureAudio(); choose(1); });
+[["btnLeft",0],["btnRight",1]].forEach(function(pair){
+  var b=$(pair[0]);
+  b.addEventListener("mouseenter", function(){ if(!locked) preview(pair[1]); });
+  b.addEventListener("mouseleave", clearPreview);
+  b.addEventListener("focus", function(){ if(!locked) preview(pair[1]); });
+  b.addEventListener("blur", clearPreview);
+});
+document.addEventListener("keydown", function(e){
+  if($("overlay").classList.contains("open")) return;
+  if(e.key==="ArrowLeft"){ ensureAudio(); choose(0); }
+  if(e.key==="ArrowRight"){ ensureAudio(); choose(1); }
+});
+$("btnSound").addEventListener("click", function(){
+  soundOn=!soundOn;
+  this.textContent="Sound: "+(soundOn?"on":"off");
+  if(soundOn){ ensureAudio(); chime(true); }
+});
+$("btnRestart").addEventListener("click", function(){
+  ensureAudio(); reset();
+  $("speech").textContent="A fresh crown, a fresh seventy years. Bring me the first petitioner.";
+});
+
+function reset(){
+  state={year:1, t:50, a:50, g:50, h:50};
+  deckOrder=shuffle(DECK.map(function(_,i){return i;}));
+  deckPos=0; locked=false;
+  $("outcome").textContent="";
+  nextCard();
+}
+
+/* ---------- boot ---------- */
+buildStats();
+buildTimeline();
+reset();
+showStart();
+</script>
+</body>
+</html>

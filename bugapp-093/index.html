@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-093 — 93 Million Miles to the Sun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dceef7; --bg2:#f4ecd2; --card:#fffdf4; --ink:#1d2b33; --muted:#4c626d;
+  --line:#b9d2dc; --accent:#d96c00; --accent-ink:#fff; --green:#2e7d46; --green-bg:#e2f2df;
+  --gold:#f2a007; --gold-bg:#fff0cd; --silver:#7d99a8; --silver-bg:#e6eff3;
+  --scene-top:#8fc9e8; --scene-bottom:#f7dc9a; --star:rgba(255,255,255,.0);
+  --shadow:0 10px 28px rgba(29,64,84,.16); --radius:22px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1428; --bg2:#13203c; --card:#16233f; --ink:#f2ecd9; --muted:#b9c4d6;
+    --line:#2e4166; --accent:#f28c13; --accent-ink:#221300; --green:#7ed491; --green-bg:#17351f;
+    --gold:#ffc233; --gold-bg:#3a2c05; --silver:#a9c3d4; --silver-bg:#22344d;
+    --scene-top:#081226; --scene-bottom:#27355e; --star:rgba(255,255,255,.9);
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#dceef7; --bg2:#f4ecd2; --card:#fffdf4; --ink:#1d2b33; --muted:#4c626d;
+  --line:#b9d2dc; --accent:#d96c00; --accent-ink:#fff; --green:#2e7d46; --green-bg:#e2f2df;
+  --gold:#f2a007; --gold-bg:#fff0cd; --silver:#7d99a8; --silver-bg:#e6eff3;
+  --scene-top:#8fc9e8; --scene-bottom:#f7dc9a; --star:rgba(255,255,255,0);
+  --shadow:0 10px 28px rgba(29,64,84,.16);
+}
+:root[data-theme="dark"]{
+  --bg:#0a1428; --bg2:#13203c; --card:#16233f; --ink:#f2ecd9; --muted:#b9c4d6;
+  --line:#2e4166; --accent:#f28c13; --accent-ink:#221300; --green:#7ed491; --green-bg:#17351f;
+  --gold:#ffc233; --gold-bg:#3a2c05; --silver:#a9c3d4; --silver-bg:#22344d;
+  --scene-top:#081226; --scene-bottom:#27355e; --star:rgba(255,255,255,.9);
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+  font-size:19px; line-height:1.5;
+  background:linear-gradient(180deg,var(--bg),var(--bg2) 70%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+main{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+button{font:inherit;cursor:pointer;min-height:56px;border-radius:16px}
+button:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chip{display:inline-block;background:var(--ink);color:var(--bg);font-weight:700;letter-spacing:.06em;
+  padding:8px 16px;border-radius:999px;font-size:16px}
+.motto{font-family:"Baloo 2",cursive;font-weight:800;font-size:22px;color:var(--accent)}
+.theme-btn{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 18px;font-weight:700}
+h1{font-family:"Baloo 2",cursive;font-size:clamp(40px,8vw,68px);line-height:1.02;margin:18px 0 6px}
+h1 .num{color:var(--accent)}
+.lede{font-size:clamp(20px,3.4vw,25px);max-width:44em;margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;margin:18px 0}
+h2{font-family:"Baloo 2",cursive;font-size:clamp(28px,5vw,38px);margin:0 0 10px;line-height:1.1}
+h3{font-family:"Baloo 2",cursive;font-size:24px;margin:0 0 6px}
+
+/* ---------- voyage scene ---------- */
+.scene{position:relative;height:300px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--scene-top),var(--scene-bottom));border:2px solid var(--line)}
+.stars{position:absolute;inset:0;
+  background-image:
+    radial-gradient(2px 2px at 12% 22%,var(--star) 50%,transparent 51%),
+    radial-gradient(2px 2px at 30% 12%,var(--star) 50%,transparent 51%),
+    radial-gradient(3px 3px at 48% 30%,var(--star) 50%,transparent 51%),
+    radial-gradient(2px 2px at 64% 16%,var(--star) 50%,transparent 51%),
+    radial-gradient(2px 2px at 78% 34%,var(--star) 50%,transparent 51%),
+    radial-gradient(3px 3px at 22% 44%,var(--star) 50%,transparent 51%),
+    radial-gradient(2px 2px at 56% 52%,var(--star) 50%,transparent 51%),
+    radial-gradient(2px 2px at 88% 12%,var(--star) 50%,transparent 51%)}
+.track{position:absolute;left:4%;right:9%;top:58%;border-top:4px dashed rgba(255,255,255,.75)}
+.stop-dot{position:absolute;top:58%;width:16px;height:16px;border-radius:50%;background:#fff;
+  border:3px solid var(--accent);transform:translate(-50%,-50%);z-index:2}
+.stop-dot.done{background:var(--gold)}
+.stop-label{position:absolute;top:calc(58% + 16px);transform:translateX(-50%);z-index:2;
+  font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65);white-space:nowrap}
+.stop-label.edge-l{left:8px;transform:none}
+.stop-label.edge-r{right:10px;left:auto;transform:none}
+.stop-label.above{top:calc(58% - 40px)}
+.planet{position:absolute;border-radius:50%;transform:translate(-50%,-50%);z-index:1}
+.planet.earth{left:4%;top:58%;width:64px;height:64px;
+  background:radial-gradient(circle at 34% 32%,#9fe3a8 0 22%,transparent 23%),
+             radial-gradient(circle at 66% 62%,#7ed491 0 18%,transparent 19%),
+             radial-gradient(circle at 40% 38%,#6fc3e8,#2266aa 78%)}
+.planet.venus{left:28.1%;top:44%;width:46px;height:46px;
+  background:radial-gradient(circle at 38% 36%,#ffe9b0,#e8a33d 75%)}
+.planet.mercury{left:57.2%;top:46%;width:30px;height:30px;
+  background:radial-gradient(circle at 40% 38%,#d8cfc2,#8a7d6b 78%)}
+.sun{position:absolute;right:-70px;top:50%;width:230px;height:230px;border-radius:50%;
+  transform:translateY(-50%);z-index:1;
+  background:radial-gradient(circle at 42% 42%,#fff7c4,#ffd23d 45%,#f28c13 78%,#d96c00);
+  box-shadow:0 0 60px 26px rgba(255,190,40,.55)}
+.hedge{position:absolute;left:0;bottom:0;width:46%;height:74px;z-index:2}
+.moth{position:absolute;z-index:3;width:74px;height:60px;transform:translate(-50%,-50%);
+  transition:left .65s ease,bottom .65s ease;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.moth .wing{transform-origin:50% 55%;animation:flap .5s ease-in-out infinite alternate}
+.moth .wing.r{animation-delay:.06s}
+@keyframes flap{from{transform:rotate(-7deg) scaleY(.92)}to{transform:rotate(9deg) scaleY(1.05)}}
+@media (prefers-reduced-motion:reduce){
+  .moth .wing{animation:none}
+  .moth{transition:none}
+  html{scroll-behavior:auto}
+}
+.scene-caption{margin:12px 2px 0;font-size:17px;color:var(--muted)}
+
+/* ---------- HUD + controls ---------- */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;text-align:center}
+.stat .v{font-family:"Baloo 2",cursive;font-size:clamp(22px,4.6vw,32px);font-weight:800;line-height:1.1}
+.stat .k{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.progress{height:26px;border-radius:999px;background:var(--silver-bg);border:2px solid var(--line);overflow:hidden}
+.progress>div{height:100%;width:0%;border-radius:999px;transition:width .65s ease;
+  background:linear-gradient(90deg,var(--green),var(--gold),var(--accent))}
+.meter-wrap{margin-top:20px}
+.meter{position:relative;height:54px;border-radius:16px;border:2px solid var(--line);overflow:hidden;display:flex}
+.meter .zone{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;text-align:center;padding:2px}
+.zone.wobble{flex:32;background:var(--silver-bg);color:var(--muted)}
+.zone.good{flex:12;background:var(--green-bg);color:var(--green)}
+.zone.perfect{flex:12;background:var(--gold-bg);color:var(--accent)}
+.needle{position:absolute;top:-2px;bottom:-2px;width:8px;border-radius:4px;background:var(--ink);
+  box-shadow:0 0 0 2px var(--card);transform:translateX(-50%)}
+.meter-note{font-size:17px;color:var(--muted);margin:8px 2px 0}
+.controls{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.flap-btn{flex:1 1 260px;font-family:"Baloo 2",cursive;font-size:32px;font-weight:800;
+  background:var(--accent);color:var(--accent-ink);border:none;padding:16px 22px;min-height:84px;
+  box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.flap-btn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.flap-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.side-btns{display:flex;flex-direction:column;gap:10px;flex:1 1 200px}
+.side-btn{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700;padding:10px 16px}
+.side-btn:disabled{opacity:.45;cursor:not-allowed}
+.speech{margin-top:18px;background:var(--green-bg);border-radius:18px;padding:16px 18px;font-size:20px}
+.speech strong{font-family:"Baloo 2",cursive}
+
+/* ---------- stop / event / finish panels ---------- */
+.panel{display:none;margin-top:18px;border:3px solid var(--gold);border-radius:var(--radius);
+  background:var(--gold-bg);padding:20px}
+.panel.open{display:block}
+.panel .tag{font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:15px;color:var(--accent)}
+.choices{display:grid;gap:12px;margin-top:14px}
+.choice{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;
+  padding:14px 18px;font-size:20px;font-weight:700;width:100%}
+.choice:hover{border-color:var(--accent)}
+.choice.right{border-color:var(--green);background:var(--green-bg)}
+.choice.wrong{border-color:#c0392b;opacity:.75}
+.choice:disabled{cursor:default}
+.feedback{font-size:20px;margin-top:14px;display:none}
+.feedback.show{display:block}
+.big-btn{background:var(--green);color:#fff;border:none;font-family:"Baloo 2",cursive;
+  font-size:24px;font-weight:800;padding:14px 26px;margin-top:14px;display:none}
+.big-btn.show{display:inline-block}
+@media (prefers-color-scheme:dark){.big-btn{color:#0c2412}}
+:root[data-theme="dark"] .big-btn{color:#0c2412}
+:root[data-theme="light"] .big-btn{color:#fff}
+
+/* ---------- scale explorer + postcards ---------- */
+.scale-btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.scale-btn{background:var(--card);color:var(--ink);border:2px solid var(--line);
+  font-weight:700;padding:10px 18px;font-size:19px}
+.scale-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scale-bar{height:34px;border-radius:10px;background:var(--silver-bg);border:2px solid var(--line);overflow:hidden;margin:10px 0}
+.scale-bar>div{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .5s ease}
+.scale-out{font-size:21px}
+.postcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin-top:14px}
+.postcard{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--card)}
+.postcard .ball{width:58px;height:58px;border-radius:50%;margin-bottom:10px}
+.ball.earth{background:radial-gradient(circle at 38% 36%,#6fc3e8,#2266aa 78%)}
+.ball.venus{background:radial-gradient(circle at 38% 36%,#ffe9b0,#e8a33d 78%)}
+.ball.mercury{background:radial-gradient(circle at 38% 36%,#d8cfc2,#8a7d6b 78%)}
+.ball.sunb{background:radial-gradient(circle at 40% 40%,#fff7c4,#ffd23d 50%,#f28c13);
+  box-shadow:0 0 26px 8px rgba(255,190,40,.5)}
+.postcard p{margin:6px 0 0;font-size:18px}
+.postcard .fact{font-weight:700;color:var(--accent)}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:700;font-size:20px;padding:12px 0;min-height:48px}
+kbd{background:var(--silver-bg);border:2px solid var(--line);border-bottom-width:4px;
+  border-radius:8px;padding:1px 10px;font-family:inherit;font-weight:700}
+footer{margin-top:30px;border-top:2px solid var(--line);padding-top:18px;font-size:17px;color:var(--muted)}
+footer .motto{font-size:26px}
+footer a{color:var(--accent);font-weight:700;padding:6px 2px;display:inline-block}
+@media (max-width:640px){
+  body{font-size:18px}
+  .hud{grid-template-columns:repeat(2,1fr)}
+  .scene{height:250px}
+  .sun{width:170px;height:170px;right:-58px}
+  .planet.earth{width:48px;height:48px}
+  .planet.venus{width:36px;height:36px}
+  .stop-label.half{display:none}
+  .stop-label.venus-label{top:calc(58% - 42px)}
+  .stop-label{font-size:13px}
+  .moth{width:58px;height:47px}
+  .zone{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <span class="chip">BUGAPP-093</span>
+    <span class="motto">Bugs are free !!!</span>
+    <button class="theme-btn" id="themeBtn" type="button">Dark / light</button>
+  </div>
+
+  <h1><span class="num">93</span> Million Miles<br>to the Sun</h1>
+  <p class="lede">Mavis the moth has seen the biggest porch light in the sky, and she is
+  <strong>going to it</strong>. The Sun sits about <strong>93 million miles</strong> from our hedgerow —
+  one whole astronomical unit. Time her flaps, sip nectar, stop at the planets, and get her
+  to the Sun's front porch (not <em>into</em> it — Mavis has read the safety leaflet).</p>
+
+  <section class="card" aria-label="The voyage">
+    <div class="scene" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="sun"></div>
+      <div class="planet earth"></div>
+      <div class="planet venus"></div>
+      <div class="planet mercury"></div>
+      <div class="track"></div>
+      <div class="stop-dot" data-stop="0" style="left:4.3%"></div>
+      <div class="stop-dot" data-stop="1" style="left:28.1%"></div>
+      <div class="stop-dot" data-stop="2" style="left:50%"></div>
+      <div class="stop-dot" data-stop="3" style="left:57.2%"></div>
+      <div class="stop-label edge-l">Hedgerow</div>
+      <div class="stop-label venus-label" style="left:28.1%">Venus</div>
+      <div class="stop-label half above" style="left:50%">Halfway</div>
+      <div class="stop-label" style="left:57.2%">Mercury</div>
+      <div class="stop-label edge-r">Sun's porch</div>
+      <svg class="hedge" viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,74 L0,44 Q30,18 62,38 Q92,10 128,34 Q164,8 198,36 Q236,14 268,40 Q290,28 300,42 L300,74 Z" fill="#2e7d46"/>
+        <circle cx="52" cy="40" r="6" fill="#f2a007"/><circle cx="140" cy="34" r="6" fill="#e86a92"/>
+        <circle cx="226" cy="40" r="6" fill="#fff3b0"/>
+      </svg>
+      <svg class="moth" id="moth" viewBox="0 0 100 80" aria-hidden="true">
+        <g class="wing"><ellipse cx="30" cy="30" rx="27" ry="19" fill="#e8c98a" transform="rotate(-24 30 30)"/>
+        <circle cx="24" cy="28" r="6" fill="#b5762a"/></g>
+        <g class="wing r"><ellipse cx="70" cy="30" rx="27" ry="19" fill="#f2d9a4" transform="rotate(24 70 30)"/>
+        <circle cx="76" cy="28" r="6" fill="#b5762a"/></g>
+        <ellipse cx="50" cy="46" rx="10" ry="22" fill="#8a5a2b"/>
+        <circle cx="50" cy="22" r="10" fill="#a06a33"/>
+        <path d="M44,14 Q34,2 26,4 M56,14 Q66,2 74,4" stroke="#8a5a2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="46" cy="21" r="2.4" fill="#1d2b33"/><circle cx="54" cy="21" r="2.4" fill="#1d2b33"/>
+      </svg>
+    </div>
+    <p class="scene-caption">The map is squashed so Mavis fits on your screen — the real gaps are
+    measured out below. The Moon gets a wave on the way past: at only 239,000 miles away, it barely
+    leaves the hedgerow on a 93-million-mile map.</p>
+
+    <div class="hud" role="status" aria-label="Voyage numbers">
+      <div class="stat"><div class="v" id="milesFlown">0</div><div class="k">miles flown</div></div>
+      <div class="stat"><div class="v" id="milesLeft">93.0M</div><div class="k">miles to go</div></div>
+      <div class="stat"><div class="v" id="nectar">14</div><div class="k">nectar sips</div></div>
+      <div class="stat"><div class="v" id="flaps">0</div><div class="k">flaps</div></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+
+    <div class="meter-wrap">
+      <div class="meter" aria-hidden="true">
+        <div class="zone wobble">wobbly<br>+1.86M</div>
+        <div class="zone good">good<br>+3.72M</div>
+        <div class="zone perfect">PERFECT<br>+5.58M</div>
+        <div class="zone good">good<br>+3.72M</div>
+        <div class="zone wobble">wobbly<br>+1.86M</div>
+        <div class="needle" id="needle" style="left:0%"></div>
+      </div>
+      <p class="meter-note">The needle sweeps back and forth. Flap when it crosses the
+      <strong>golden middle</strong> for a perfect 5.58-million-mile flap. Every flap costs 1 nectar sip.
+      The needle hurries up as Mavis nears the Sun — she is getting excited.</p>
+    </div>
+
+    <div class="controls">
+      <button class="flap-btn" id="flapBtn" type="button">FLAP!</button>
+      <div class="side-btns">
+        <button class="side-btn" id="restBtn" type="button">Rest &amp; sip nectar (+3)</button>
+        <button class="side-btn" id="calmBtn" type="button" aria-pressed="false">Slow the needle: off</button>
+      </div>
+    </div>
+
+    <div class="speech" id="speech" aria-live="polite">
+      <strong>Mavis says:</strong> “Ninety-three million miles? Pah. That's just a lot of little flaps
+      holding hands. Press FLAP when the needle is in the gold, love.”
+    </div>
+
+    <div class="panel" id="panel" role="dialog" aria-labelledby="panelTitle">
+      <div class="tag" id="panelTag">Planet stop</div>
+      <h3 id="panelTitle"></h3>
+      <p id="panelText" style="font-size:20px;margin:6px 0 0"></p>
+      <div class="choices" id="choices"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <button class="big-btn" id="panelBtn" type="button">Flap on!</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="How far is far">
+    <h2>How far is far?</h2>
+    <p>Tap a destination. The bar is squeezed with a clever scale (each step is a
+    <em>multiplication</em>, not an addition) or the Moon's bar would be thinner than a moth's whisker.
+    Moth-time assumes Mavis cruises at a steady 3 miles per hour and never stops for a biscuit.</p>
+    <div class="scale-btns" id="scaleBtns"></div>
+    <div class="scale-bar" aria-hidden="true"><div id="scaleFill"></div></div>
+    <p class="scale-out" id="scaleOut" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-label="Planet postcards">
+    <h2>Postcards from the road</h2>
+    <div class="postcards">
+      <article class="postcard"><div class="ball earth"></div><h3>Earth — home</h3>
+        <p class="fact">7,918 miles across</p>
+        <p>Our hedgerow, our moon, our starting line. The Sun is 109 Earths wide — line us up
+        shoulder to shoulder and we'd only just reach across it.</p></article>
+      <article class="postcard"><div class="ball venus"></div><h3>Venus — the hot one</h3>
+        <p class="fact">About 464°C, day and night</p>
+        <p>Venus spins backwards, so slowly that its day lasts longer than its year. A thick
+        blanket of cloud keeps the heat in. Mavis packs sunglasses and does not land.</p></article>
+      <article class="postcard"><div class="ball mercury"></div><h3>Mercury — the speedy one</h3>
+        <p class="fact">A year lasts 88 Earth days</p>
+        <p>The smallest planet, covered in craters, whizzing round the Sun four times for every
+        one of ours. Mavis waves; Mercury is already gone.</p></article>
+      <article class="postcard"><div class="ball sunb"></div><h3>The Sun — the porch light</h3>
+        <p class="fact">About 865,000 miles across</p>
+        <p>Its surface is near 5,500°C and its middle about 15 million °C. About 1.3 million Earths
+        would fit inside. Its light takes 8 minutes 20 seconds to reach the hedgerow — so the
+        sunshine on your face left home eight minutes ago.</p></article>
+    </div>
+    <details>
+      <summary>How to play, and the keys</summary>
+      <p><strong>FLAP!</strong> (or press <kbd>Space</kbd> or <kbd>→</kbd>) when the needle crosses the
+      golden middle. Perfect flap: 5.58 million miles. Good: 3.72 million. Wobbly: 1.86 million.
+      Every flap costs 1 nectar sip.</p>
+      <p>At the Moon lookout, Venus, halfway and Mercury, Mavis stops for a question — answer it
+      (tap, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>) to top up her nectar. Now and then a solar
+      wind or a comet offers a choice. Running low? <strong>Rest &amp; sip</strong> (or <kbd>R</kbd>)
+      refills 3 sips, but naps count against your final rating. There is no way to lose — Mavis
+      always gets there. The question is how gracefully.</p>
+      <p>The numbers are real, rounded kindly: Earth to Sun averages 92.96 million miles (we call it
+      93, because Mavis likes round numbers and so does astronomy). Venus's orbit passes about
+      25.7 million miles inside ours, Mercury's about 57 million.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-093 · From the hedgerow. Source code is free under the
+    Apache-2.0 licence in
+    <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps on GitHub</a> —
+    download the app, download the source, pass it on.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 93;            // million miles
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* theme toggle (in-memory only) */
+  $("themeBtn").addEventListener("click", function(){
+    var root = document.documentElement;
+    var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var cur = root.getAttribute("data-theme") || (dark ? "dark" : "light");
+    root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+
+  var stops = [
+    { at:0.239, name:"The Moon Lookout", tag:"First stop · 239,000 miles out",
+      text:"Mavis pops up to wave at the Moon — a mere 239,000 miles from the hedgerow. " +
+           "On the whole 93-million-mile trip, that is the first quarter of one percent. " +
+           "She has barely left the garden.",
+      q:"Sunlight takes 8 minutes 20 seconds to reach Earth. How long does moonlight take?",
+      options:["About 1.3 seconds","About 1 hour","About 8 minutes too"], right:0,
+      explain:"Right — about 1.3 seconds. The Moon is practically next door; the Sun is 390 times farther away." },
+    { at:25.7, name:"Venus, the Hot One", tag:"Planet stop · 25.7 million miles out",
+      text:"Venus glows like a pearl, but under those creamy clouds it is about 464°C — " +
+           "hotter than Mercury, even though Mercury is nearer the Sun. Mavis admires it from a safe, shady distance.",
+      q:"Why is Venus so very hot?",
+      options:["It is the closest planet to the Sun",
+               "Its thick cloudy blanket traps the heat",
+               "Moths keep leaving the heating on"], right:1,
+      explain:"Exactly — a thick carbon-dioxide atmosphere traps heat like a duvet. Mercury, closer in, has almost no air to hold warmth." },
+    { at:46.5, name:"Halfway House", tag:"Milestone · 46.5 million miles out",
+      text:"Halfway! 46.5 million miles behind, 46.5 million ahead. There is a small sign here, " +
+           "left by a very organised ladybird: “You are now closer to the Sun than to your own hedge.”",
+      q:"The sunshine warming Mavis right now left the Sun how long ago?",
+      options:["Instantly — light is magic",
+               "About 8 minutes 20 seconds ago",
+               "About 4 minutes ago"], right:2,
+      explain:"Spot on — about 4 minutes. Light needs 8 minutes 20 seconds for the whole 93 million miles, and Mavis is halfway there." },
+    { at:57.0, name:"Mercury, the Speedy One", tag:"Planet stop · 57 million miles out",
+      text:"Mercury whizzes past, cratered and in a terrible hurry. It is the smallest planet — " +
+           "only a bit bigger than our Moon — and the Sun is now looming enormous ahead.",
+      q:"How long is one year on Mercury?",
+      options:["88 Earth days","365 Earth days, same as ours","12 Earth years"], right:0,
+      explain:"88 days! Mercury races round the Sun four times a year. Mavis, sensibly, does not try to keep up." }
+  ];
+  var events = [
+    { name:"A Solar Wind Gust!", tag:"Weather report from the Sun",
+      text:"A gust of solar wind — real particles streaming off the Sun at a million miles an hour — " +
+           "catches Mavis's wings. Ride it, or duck?",
+      options:[
+        { label:"Ride the gust! (+3.72M miles, −2 nectar)", miles:3.72, nectar:-2,
+          say:"Wheeeee! Mavis surfs the solar wind, scarf streaming. The Sun sends its regards." },
+        { label:"Duck behind a comet (+2 nectar)", miles:0, nectar:2,
+          say:"Mavis shelters behind a passing comet and finds a nectar crumb in its tail. Sensible moth." } ] },
+    { name:"Comet Taxi!", tag:"A lift, of sorts",
+      text:"A comet swings by on its long loop round the Sun, tail sparkling. The driver — a very old " +
+           "ice-beetle — offers Mavis a lift on the tail.",
+      options:[
+        { label:"Hop on the tail! (+3.72M miles, −1 nectar)", miles:3.72, nectar:-1,
+          say:"The comet taxi rattles and sparkles. Mavis pays one nectar sip and leaves a five-star review." },
+        { label:"Wave it past, flap her own way (+2 nectar)", miles:0, nectar:2,
+          say:"“No thank you, I am enjoying the view.” The ice-beetle tips his hat and leaves her a nectar drop." } ] },
+    { name:"Asteroid Crumb Field", tag:"Mind the crumbs",
+      text:"A drift of asteroid crumbs blocks the path — leftovers from when the planets were built, " +
+           "4.6 billion years ago and still not tidied up.",
+      options:[
+        { label:"Thread through the crumbs (+1.86M miles, −1 nectar)", miles:1.86, nectar:-1,
+          say:"Left, right, loop-the-loop! Mavis threads the crumbs like she was born in a bakery." },
+        { label:"Go the long way round (+3 nectar from a space flower)", miles:0, nectar:3,
+          say:"The long way round passes a drifting space flower. Mavis sips deeply. Worth it." } ] }
+  ];
+
+  var miles, nectar, flaps, naps, stopIdx, eventIdx, busy, finished, calm;
+  var needlePos = 0, needleDir = 1, lastT = null;
+
+  function fmtM(m){
+    if (m <= 0) return "0";
+    if (m < 1) return Math.round(m * 1000000).toLocaleString("en-GB");
+    return m.toFixed(2).replace(/\.?0+$/,"") + "M";
+  }
+  function say(html){ $("speech").innerHTML = "<strong>Mavis says:</strong> " + html; }
+
+  function render(){
+    $("milesFlown").textContent = fmtM(miles);
+    $("milesLeft").textContent = fmtM(Math.max(0, TOTAL - miles));
+    $("nectar").textContent = nectar;
+    $("flaps").textContent = flaps;
+    var pct = Math.min(100, miles / TOTAL * 100);
+    $("progressFill").style.width = pct + "%";
+    var moth = $("moth");
+    moth.style.left = (4 + pct * 0.86) + "%";
+    moth.style.bottom = (34 + Math.sin(pct / 100 * Math.PI) * 34) + "%";
+    var dots = document.querySelectorAll(".stop-dot");
+    for (var i = 0; i < dots.length; i++){
+      var at = [0.239, 25.7, 46.5, 57.0][i];
+      dots[i].classList.toggle("done", miles >= at);
+    }
+    $("flapBtn").disabled = busy || finished || nectar <= 0;
+    $("restBtn").disabled = busy || finished;
+  }
+
+  function reset(){
+    miles = 0; nectar = 14; flaps = 0; naps = 0;
+    stopIdx = 0; eventIdx = 0; busy = false; finished = false;
+    $("panel").classList.remove("open");
+    say("“Ninety-three million miles? Pah. That's just a lot of little flaps holding hands. " +
+        "Press FLAP when the needle is in the gold, love.”");
+    render();
+  }
+
+  /* needle animation */
+  function tick(t){
+    if (lastT === null) lastT = t;
+    var dt = Math.min(50, t - lastT); lastT = t;
+    if (!busy && !finished){
+      var speed = (calm ? 0.028 : 0.055) + (miles / TOTAL) * (calm ? 0.012 : 0.03); // %/ms
+      needlePos += needleDir * speed * dt;
+      if (needlePos >= 100){ needlePos = 100; needleDir = -1; }
+      if (needlePos <= 0){ needlePos = 0; needleDir = 1; }
+      $("needle").style.left = needlePos + "%";
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function openPanel(tag, title, text){
+    busy = true;
+    $("panelTag").textContent = tag;
+    $("panelTitle").textContent = title;
+    $("panelText").textContent = text;
+    $("choices").innerHTML = "";
+    $("feedback").className = "feedback";
+    $("feedback").textContent = "";
+    $("panelBtn").className = "big-btn";
+    $("panel").classList.add("open");
+    render();
+    $("panel").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function closePanel(){
+    $("panel").classList.remove("open");
+    busy = false;
+    render();
+  }
+  function addChoice(label, fn){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice"; b.textContent = label;
+    b.addEventListener("click", function(){ fn(b); });
+    $("choices").appendChild(b);
+    return b;
+  }
+  function showContinue(label, fn){
+    var btn = $("panelBtn");
+    btn.textContent = label;
+    btn.className = "big-btn show";
+    btn.onclick = function(){ closePanel(); if (fn) fn(); afterMove(); };
+    btn.focus();
+  }
+
+  function showStop(stop){
+    openPanel(stop.tag, stop.name, stop.text + "  " + stop.q);
+    stop.options.forEach(function(opt, i){
+      addChoice((i + 1) + ".  " + opt, function(btn){
+        var btns = $("choices").querySelectorAll(".choice");
+        btns.forEach(function(b, j){
+          b.disabled = true;
+          if (j === stop.right) b.classList.add("right");
+        });
+        var fb = $("feedback");
+        if (i === stop.right){
+          nectar += 6;
+          fb.textContent = "✓ " + stop.explain + " (+6 nectar sips — the planet café is generous.)";
+        } else {
+          btn.classList.add("wrong");
+          nectar += 3;
+          fb.textContent = "Not quite — " + stop.explain + " (+3 nectar sips anyway. Mavis learns by doing.)";
+        }
+        fb.className = "feedback show";
+        render();
+        showContinue("Flap on!");
+      });
+    });
+    var first = $("choices").querySelector(".choice");
+    if (first) first.focus();
+  }
+
+  function showEvent(ev){
+    openPanel(ev.tag, ev.name, ev.text);
+    ev.options.forEach(function(opt, i){
+      addChoice((i + 1) + ".  " + opt.label, function(){
+        miles = Math.min(TOTAL, miles + opt.miles);
+        nectar = Math.max(0, nectar + opt.nectar);
+        say("“" + opt.say + "”");
+        closePanel();
+        afterMove();
+      });
+    });
+    var first = $("choices").querySelector(".choice");
+    if (first) first.focus();
+  }
+
+  function finish(){
+    finished = true; miles = TOTAL;
+    var rating, note;
+    var score = flaps + naps * 3;
+    if (score <= 24){ rating = "Golden Wings"; note = "Textbook flying. The ladybird at Halfway House is taking notes."; }
+    else if (score <= 32){ rating = "Sunbeam Surfer"; note = "A fine, stylish crossing with only a little wobbling."; }
+    else if (score <= 42){ rating = "Hedgerow Hero"; note = "She took the scenic route and enjoyed every mile of it."; }
+    else { rating = "Champion Napper"; note = "Many rests were taken. All of them were excellent rests."; }
+    openPanel("Journey's end · 93 million miles", "The Sun's Front Porch!",
+      "Mavis lands on the Sun's porch rail — a safe 93 million miles from the hedge, close enough " +
+      "to feel the warmth, far enough to keep her eyebrows. The biggest porch light in the sky, " +
+      "and she flew to it flap by flap.\n\n" +
+      "Flaps: " + flaps + " · Naps: " + naps + " · Nectar left: " + nectar + "\n" +
+      "Rating: " + rating + " — " + note + "\n\n" +
+      "And remember: the light that warmed her on arrival left the Sun 8 minutes 20 seconds ago. " +
+      "At a steady moth-cruise of 3 mph with no naps at all, the trip would have taken about " +
+      "3,500 years. Mavis did it before tea.");
+    $("panelText").style.whiteSpace = "pre-line";
+    showContinue("Fly it again!", function(){ reset(); });
+    say("“I made it. Ninety-three million miles, and the light is <em>lovely</em>. Bugs are free !!!”");
+    render();
+  }
+
+  function afterMove(){
+    if (finished) return;
+    if (miles >= TOTAL){ finish(); return; }
+    if (stopIdx < stops.length && miles >= stops[stopIdx].at){
+      var s = stops[stopIdx]; stopIdx++;
+      showStop(s);
+      return;
+    }
+    render();
+  }
+
+  function flap(){
+    if (busy || finished) return;
+    if (nectar <= 0){
+      say("“Out of nectar, love. A quick rest and sip, then we flap on.”");
+      return;
+    }
+    nectar--; flaps++;
+    var d = Math.abs(needlePos - 50);
+    var gain, word;
+    if (d <= 6){ gain = 5.58; word = "PERFECT flap!"; }
+    else if (d <= 18){ gain = 3.72; word = "A good, strong flap."; }
+    else { gain = 1.86; word = "A wobbly flap — but forward is forward."; }
+    miles = Math.min(TOTAL, miles + gain);
+    var left = TOTAL - miles;
+    say("“" + word + " +" + gain.toFixed(2) + " million miles. " +
+        (left > 0 ? fmtM(left) + " to go — I can feel the warmth already.”"
+                  : "The porch! THE PORCH!”"));
+    render();
+    if (miles >= TOTAL || (stopIdx < stops.length && miles >= stops[stopIdx].at)){
+      afterMove();
+    } else if (flaps % 6 === 0){
+      var ev = events[eventIdx % events.length]; eventIdx++;
+      showEvent(ev);
+    }
+  }
+
+  function rest(){
+    if (busy || finished) return;
+    naps++; nectar += 3;
+    say("“A little nap on a drifting petal and three sips of nectar. Even astronauts nap, probably.” " +
+        "(Naps so far: " + naps + ")");
+    render();
+  }
+
+  $("flapBtn").addEventListener("click", flap);
+  $("restBtn").addEventListener("click", rest);
+  $("calmBtn").addEventListener("click", function(){
+    calm = !calm;
+    this.textContent = "Slow the needle: " + (calm ? "on" : "off");
+    this.setAttribute("aria-pressed", calm ? "true" : "false");
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.repeat) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (busy){
+      if (e.key >= "1" && e.key <= "3"){
+        var btns = $("choices").querySelectorAll(".choice:not(:disabled)");
+        var idx = parseInt(e.key, 10) - 1;
+        if (btns[idx]){ e.preventDefault(); btns[idx].click(); }
+      }
+      return;
+    }
+    if (e.key === " " || e.key === "ArrowRight"){
+      if (tag !== "BUTTON" || e.target === $("flapBtn") || e.target === document.body){
+        e.preventDefault(); flap();
+      }
+    } else if (e.key === "r" || e.key === "R"){
+      rest();
+    }
+  });
+
+  /* ---------- scale explorer ---------- */
+  var places = [
+    { name:"The Moon", miles:238855, note:"our nearest neighbour — practically the garden gate" },
+    { name:"Venus (closest)", miles:25700000, note:"the next orbit in towards the Sun" },
+    { name:"Mercury (closest)", miles:57000000, note:"the innermost planet" },
+    { name:"The Sun", miles:93000000, note:"one astronomical unit — Mavis's whole journey" },
+    { name:"Jupiter (closest)", miles:390000000, note:"the giant, out beyond Mars" },
+    { name:"Neptune (closest)", miles:2700000000, note:"the far edge of the planets" }
+  ];
+  var maxLog = Math.log10(places[places.length - 1].miles);
+  var minLog = Math.log10(places[0].miles);
+  function mothYears(miles){ return miles / 3 / 24 / 365.25; }
+  function showPlace(p, btn){
+    var btns = $("scaleBtns").querySelectorAll(".scale-btn");
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    var frac = (Math.log10(p.miles) - minLog) / (maxLog - minLog);
+    $("scaleFill").style.width = (6 + frac * 94) + "%";
+    var yrs = mothYears(p.miles);
+    var yrsTxt = yrs < 100 ? yrs.toFixed(1) : Math.round(yrs).toLocaleString("en-GB");
+    var lightSec = p.miles / 186282;
+    var lightTxt = lightSec < 90 ? lightSec.toFixed(1) + " seconds"
+      : lightSec < 5400 ? (lightSec / 60).toFixed(1) + " minutes"
+      : (lightSec / 3600).toFixed(1) + " hours";
+    $("scaleOut").innerHTML = "<strong>" + p.name + "</strong> — " +
+      p.miles.toLocaleString("en-GB") + " miles (" + p.note + ").<br>" +
+      "Mavis at 3 mph, never stopping: about <strong>" + yrsTxt + " years</strong>. " +
+      "Light itself: about <strong>" + lightTxt + "</strong>.";
+  }
+  places.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "scale-btn"; b.textContent = p.name;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ showPlace(p, b); });
+    $("scaleBtns").appendChild(b);
+    if (p.name === "The Sun") showPlace(p, b);
+  });
+
+  calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm){
+    $("calmBtn").textContent = "Slow the needle: on";
+    $("calmBtn").setAttribute("aria-pressed", "true");
+  }
+  reset();
+})();
+</script>
+</body>
+</html>

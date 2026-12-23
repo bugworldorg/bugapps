@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-094 — Hedgerow World Cup ’94</title>
+<style>
+  :root{
+    --bg:#eaf4df; --panel:#fffdf4; --ink:#1d2b16; --muted:#52634a;
+    --grass:#3e9b3a; --grass2:#2f7d2e; --sky1:#bfe7ff; --sky2:#eaf9ff;
+    --accent:#d7263d; --accent2:#ffb703; --blue:#1458a6; --line:#c9d8ba;
+    --btn:#1d2b16; --btn-ink:#fffdf4; --shadow:0 10px 28px rgba(29,43,22,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101a0e; --panel:#1a2817; --ink:#f2f7e8; --muted:#b9c9a9;
+      --grass:#2c6e2b; --grass2:#1f5420; --sky1:#12263f; --sky2:#1d3a2a;
+      --accent:#ff5a6e; --accent2:#ffc53d; --blue:#7db8ff; --line:#38502f;
+      --btn:#f2f7e8; --btn-ink:#16220f; --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:19px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Trebuchet MS",Verdana,system-ui,sans-serif; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:980px;margin:0 auto;padding:18px 16px 34px}
+  .kicker{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--accent);margin:4px 0 2px}
+  h1{
+    font-family:"Arial Black","Trebuchet MS",Verdana,sans-serif;
+    font-size:clamp(2rem,6.5vw,3.6rem);line-height:1.02;margin:0 0 6px;text-wrap:balance;
+  }
+  h1 .yr{color:var(--accent)}
+  .sub{font-size:1.12rem;color:var(--muted);margin:0 0 16px;max-width:62ch}
+  .scorebar{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+    background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:12px 16px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .team{font-weight:900;font-size:1.05rem}
+  .team small{display:block;font-weight:700;color:var(--muted);font-size:.8rem}
+  .team.right{text-align:right}
+  .bigscore{font-family:"Arial Black",Verdana,sans-serif;font-size:2.2rem;line-height:1;text-align:center;white-space:nowrap}
+  @media (max-width:560px){
+    .scorebar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:12px 10px;gap:6px}
+    .team{font-size:.92rem;overflow-wrap:break-word}
+    .bigscore{font-size:1.7rem}
+    .pip{width:16px;height:16px}
+    button{padding:12px 14px}
+  }
+  .bigscore small{display:block;font-family:inherit;font-size:.72rem;letter-spacing:.12em;color:var(--muted);font-weight:800}
+  .pips{display:flex;gap:5px;margin-top:6px}
+  .team.right .pips{justify-content:flex-end}
+  .pip{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:transparent;display:inline-block}
+  .pip.goal{background:var(--grass);border-color:var(--grass2)}
+  .pip.miss{background:var(--accent);border-color:var(--accent)}
+  .pip.next{border-style:dashed;animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.18)}}
+
+  /* ---------- Stadium scene ---------- */
+  .stadium{
+    position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+    border:3px solid var(--line);aspect-ratio:4/3;max-height:560px;width:100%;
+    background:linear-gradient(var(--sky1),var(--sky2) 42%,var(--grass) 42.2%,var(--grass2));
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  }
+  @media (max-width:560px){.stadium{aspect-ratio:1/1.02}}
+  .flood{position:absolute;top:3%;width:9%;text-align:center;font-size:clamp(18px,4vw,30px);filter:drop-shadow(0 0 8px var(--accent2))}
+  .flood.l{left:2%}.flood.r{right:2%}
+  .banner{
+    position:absolute;top:4.5%;left:50%;transform:translateX(-50%) rotate(-1.2deg);
+    background:var(--accent2);color:#231a00;font-weight:900;white-space:nowrap;
+    padding:.28em .9em;border-radius:6px;font-size:clamp(.72rem,2.6vw,1.05rem);
+    box-shadow:0 4px 0 rgba(0,0,0,.25);letter-spacing:.04em;z-index:3;
+  }
+  .crowd{position:absolute;left:0;right:0;top:13%;height:27%;z-index:1}
+  .fan{position:absolute;border-radius:50% 50% 45% 45%;animation:bob .9s ease-in-out infinite alternate}
+  .fan::before,.fan::after{content:"";position:absolute;top:-38%;width:2px;height:42%;background:currentColor;border-radius:2px}
+  .fan::before{left:22%;transform:rotate(-18deg)}
+  .fan::after{right:22%;transform:rotate(18deg)}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+  .stadium.wild .fan{animation-duration:.32s}
+  .hedge{position:absolute;left:-2%;right:-2%;top:38.5%;height:7%;z-index:2;
+    background:radial-gradient(circle at 8% 60%,#2e6b27 0 26px,transparent 27px),
+               radial-gradient(circle at 24% 40%,#387a2f 0 30px,transparent 31px),
+               radial-gradient(circle at 42% 62%,#2e6b27 0 28px,transparent 29px),
+               radial-gradient(circle at 60% 38%,#3f8a35 0 32px,transparent 33px),
+               radial-gradient(circle at 78% 60%,#2e6b27 0 28px,transparent 29px),
+               radial-gradient(circle at 93% 42%,#387a2f 0 30px,transparent 31px);}
+  .goal{
+    position:absolute;left:17%;width:66%;top:20%;height:47%;z-index:4;cursor:crosshair;
+    border:6px solid #fff;border-bottom:none;border-radius:4px 4px 0 0;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 2px,transparent 2px 26px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 2px,transparent 2px 26px),
+      rgba(10,30,10,.16);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);
+  }
+  .spot{position:absolute;left:50%;top:86%;width:16px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);z-index:4;opacity:.9}
+  .boxline{position:absolute;left:8%;width:84%;top:67%;height:24%;border:4px solid rgba(255,255,255,.75);border-top:none;z-index:3;pointer-events:none}
+  .bug{position:absolute;z-index:6;transform:translate(-50%,-50%);text-align:center;pointer-events:none;
+    transition:left .55s cubic-bezier(.2,.9,.3,1.2),top .55s cubic-bezier(.2,.9,.3,1.2),transform .55s}
+  .bug .body{margin:0 auto;border-radius:50%;position:relative;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+  .bug .body::before,.bug .body::after{content:"";position:absolute;top:-46%;width:3px;height:52%;background:#222;border-radius:3px}
+  .bug .body::before{left:26%;transform:rotate(-22deg)}
+  .bug .body::after{right:26%;transform:rotate(22deg)}
+  .bug .eyes{position:absolute;top:22%;left:0;right:0;font-size:11px;letter-spacing:5px;color:#111;font-weight:900}
+  .bug .label{font-size:.68rem;font-weight:900;background:rgba(255,255,255,.88);color:#16220f;
+    border-radius:999px;padding:1px 8px;display:inline-block;margin-top:3px;white-space:nowrap}
+  #keeper{left:50%;top:56%}
+  #keeper .body{width:clamp(52px,11vw,84px);height:clamp(46px,9.5vw,72px);
+    background:radial-gradient(circle at 30% 30%,#ffd166 0 14%,transparent 15%),
+               radial-gradient(circle at 70% 62%,#ffd166 0 12%,transparent 13%),#7b2d8b}
+  #keeper .gloves{font-size:clamp(20px,4.5vw,32px);line-height:.6}
+  #shooter{left:38%;top:83%}
+  #shooter .body{width:clamp(46px,10vw,74px);height:clamp(42px,9vw,66px);
+    background:radial-gradient(circle at 32% 34%,#222 0 13%,transparent 14%),
+               radial-gradient(circle at 68% 30%,#222 0 11%,transparent 12%),
+               radial-gradient(circle at 52% 68%,#222 0 12%,transparent 13%),#d7263d}
+  #shooter.away .body{background:repeating-linear-gradient(90deg,#1458a6 0 14px,#fff 14px 28px)}
+  #ball{
+    position:absolute;left:50%;top:84%;width:clamp(30px,6.5vw,46px);height:clamp(30px,6.5vw,46px);
+    border-radius:50%;z-index:7;transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,#222 0 22%,transparent 23%),
+               radial-gradient(circle at 18% 22%,#222 0 14%,transparent 15%),
+               radial-gradient(circle at 84% 26%,#222 0 14%,transparent 15%),
+               radial-gradient(circle at 24% 84%,#222 0 14%,transparent 15%),
+               radial-gradient(circle at 80% 82%,#222 0 14%,transparent 15%),#fff;
+    box-shadow:0 5px 10px rgba(0,0,0,.4);
+    transition:left .5s cubic-bezier(.3,.7,.4,1),top .5s cubic-bezier(.3,.7,.4,1),width .5s,height .5s,transform .5s;
+  }
+  #reticle{
+    position:absolute;z-index:8;width:44px;height:44px;transform:translate(-50%,-50%);
+    border:4px solid var(--accent2);border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 3px rgba(0,0,0,.35),inset 0 0 0 2px rgba(0,0,0,.2);
+  }
+  #reticle::before,#reticle::after{content:"";position:absolute;background:var(--accent2)}
+  #reticle::before{left:50%;top:-12px;width:4px;height:60px;transform:translateX(-50%)}
+  #reticle::after{top:50%;left:-12px;height:4px;width:60px;transform:translateY(-50%)}
+  .flash{
+    position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+    font-family:"Arial Black",Verdana,sans-serif;font-size:clamp(2.2rem,9vw,4.6rem);
+    color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 34px rgba(0,0,0,.35);
+    opacity:0;pointer-events:none;transform:scale(.7) rotate(-4deg);transition:opacity .18s,transform .18s;text-align:center;padding:0 10px;
+  }
+  .flash.show{opacity:1;transform:scale(1) rotate(-3deg)}
+  .leaf{position:absolute;z-index:10;font-size:22px;pointer-events:none;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}
+
+  /* ---------- Controls ---------- */
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-top:14px}
+  #commentary{font-size:1.22rem;font-weight:800;margin:0 0 4px;min-height:1.5em}
+  #hint{color:var(--muted);margin:0 0 14px;font-size:1rem}
+  .powerwrap{margin:6px 0 16px}
+  .powerlabel{display:flex;justify-content:space-between;font-weight:900;font-size:.92rem;margin-bottom:5px}
+  .powerbar{position:relative;height:34px;border-radius:999px;border:3px solid var(--ink);overflow:hidden;
+    background:linear-gradient(90deg,#57b84c 0 52%,#ffb703 52% 86%,#d7263d 86% 100%)}
+  #powerfill{position:absolute;inset:0;background:rgba(0,0,0,.45);transform-origin:right;transform:scaleX(1)}
+  #powerneedle{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border:2px solid #111;left:0}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px}
+  button{
+    font:inherit;font-weight:900;cursor:pointer;border-radius:14px;border:3px solid var(--ink);
+    background:var(--panel);color:var(--ink);min-height:58px;padding:12px 20px;font-size:1.08rem;
+  }
+  button:active{transform:translateY(2px)}
+  button:focus-visible{outline:4px solid var(--accent2);outline-offset:2px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;flex:1 1 220px;font-size:1.3rem;min-height:68px}
+  button.go{background:var(--grass);border-color:var(--grass2);color:#fff}
+  button[hidden]{display:none}
+  .aimpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:4px auto 14px}
+  .aimpad button{min-height:58px;font-size:1.4rem;padding:6px}
+  .aimpad .spacer{visibility:hidden}
+  .divegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+  .divegrid[hidden]{display:none}
+  .divegrid button{min-height:72px;font-size:1.15rem;padding:10px 6px;min-width:0}
+  .keys{color:var(--muted);font-size:.92rem;margin:12px 0 0}
+  kbd{background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:7px;padding:0 7px;font-family:inherit;font-weight:800}
+  .chant{margin-top:14px;background:var(--blue);color:#fff;border-radius:14px;padding:12px 16px;font-weight:800;overflow:hidden;white-space:nowrap}
+  .chant span{display:inline-block;animation:scroll 22s linear infinite}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){
+    .fan,.chant span,.pip.next{animation:none}
+    #ball,.bug,.flash{transition:none}
+  }
+  footer{margin-top:22px;color:var(--muted);font-size:.95rem;text-align:center}
+  footer .motto{font-family:"Arial Black",Verdana,sans-serif;color:var(--accent);font-size:1.25rem;margin:0 0 4px}
+  footer a{color:var(--blue);font-weight:800;padding:6px 2px;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BUGAPP-094 · Hedgerow Stadium · Est. ’94</p>
+  <h1>The Hedgerow World Cup <span class="yr">’94</span></h1>
+  <p class="sub">Thirty-two summers of bragging rights come down to this: a penalty shootout
+  between the <strong>Hedgerow Rovers</strong> (you) and the mighty <strong>Bramble United</strong>.
+  Best of five each — then sudden death, and somebody has to tell the blackbird.</p>
+
+  <section class="scorebar" aria-label="Shootout score">
+    <div class="team">🐞 Hedgerow Rovers<small>You · ladybirds &amp; friends</small>
+      <span class="pips" id="pipsHome" aria-label="Your penalties"></span></div>
+    <div class="bigscore"><span id="scoreHome">0</span>–<span id="scoreAway">0</span>
+      <small id="roundLabel">ROUND 1 OF 5</small></div>
+    <div class="team right">Bramble United 🪲<small>Beetles in blue stripes</small>
+      <span class="pips" id="pipsAway" aria-label="Bramble penalties"></span></div>
+  </section>
+
+  <section class="stadium" id="stadium" aria-label="Penalty area. Tap the goal to aim.">
+    <div class="flood l">💡</div><div class="flood r">💡</div>
+    <div class="banner">🏆 HEDGEROW WORLD CUP ’94 🏆</div>
+    <div class="crowd" id="crowd" aria-hidden="true"></div>
+    <div class="hedge" aria-hidden="true"></div>
+    <div class="goal" id="goal" role="button" tabindex="0" aria-label="Goal — tap or use arrow keys to aim"></div>
+    <div class="boxline" aria-hidden="true"></div>
+    <div class="spot" aria-hidden="true"></div>
+    <div class="bug" id="keeper">
+      <div class="gloves">🧤&nbsp;&nbsp;&nbsp;&nbsp;🧤</div>
+      <div class="body"><span class="eyes">● ●</span></div>
+      <span class="label" id="keeperLabel">Barry the Beetle</span>
+    </div>
+    <div class="bug" id="shooter">
+      <div class="body"><span class="eyes">● ●</span></div>
+      <span class="label" id="shooterLabel">Lola Ladybird</span>
+    </div>
+    <div id="ball" aria-hidden="true"></div>
+    <div id="reticle" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <p id="commentary">Welcome to Hedgerow Stadium! Lola Ladybird places the acorn-ball on the spot…</p>
+    <p id="hint">Aim with the arrows, the pad below, or tap the goal. Corners beat Barry — but flirt with the post.</p>
+
+    <div class="aimpad" id="aimpad" aria-label="Aim controls">
+      <span class="spacer"></span>
+      <button type="button" data-aim="0,-9" aria-label="Aim up">▲</button>
+      <span class="spacer"></span>
+      <button type="button" data-aim="-9,0" aria-label="Aim left">◀</button>
+      <button type="button" data-aim="0,9" aria-label="Aim down">▼</button>
+      <button type="button" data-aim="9,0" aria-label="Aim right">▶</button>
+    </div>
+
+    <div class="powerwrap" id="powerwrap">
+      <div class="powerlabel"><span>⚡ KICK POWER</span><span id="powerword">steady…</span></div>
+      <div class="powerbar"><div id="powerfill"></div><div id="powerneedle"></div></div>
+    </div>
+
+    <div class="divegrid" id="divegrid" hidden>
+      <button type="button" data-dive="0">🧤 Dive LEFT</button>
+      <button type="button" data-dive="1">🧤 Stay CENTRE</button>
+      <button type="button" data-dive="2">🧤 Dive RIGHT</button>
+    </div>
+
+    <div class="btnrow">
+      <button type="button" class="primary" id="mainBtn">▶ Start the run-up!</button>
+      <button type="button" id="soundBtn" aria-pressed="true">🔊 Sound on</button>
+      <button type="button" id="restartBtn">↺ New shootout</button>
+    </div>
+    <p class="keys">Keyboard: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> aim ·
+    <kbd>Space</kbd> run-up &amp; kick · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> dive left / centre / right</p>
+  </section>
+
+  <div class="chant" aria-hidden="true"><span id="chantText"></span></div>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-094 · Source code available under the Apache-2.0 licence in
+    <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps</a> on GitHub —
+    download the app, download the source, remix the Rovers.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var stadium=$("stadium"), goal=$("goal"), ball=$("ball"), keeper=$("keeper"),
+      shooter=$("shooter"), reticle=$("reticle"), flash=$("flash"),
+      commentary=$("commentary"), hint=$("hint"), mainBtn=$("mainBtn"),
+      aimpad=$("aimpad"), divegrid=$("divegrid"), powerwrap=$("powerwrap"),
+      powerfill=$("powerfill"), powerneedle=$("powerneedle"), powerword=$("powerword");
+
+  var HOME_NAMES=["Lola Ladybird","Wally Woodlouse","Pippa Pillbug","Annie Ant","Gertie Grasshopper",
+                  "Sidney Slug","Mabel Moth","Percy Earwig","Dora Dragonfly","Hector Hoverfly"];
+  var AWAY_NAMES=["Bruno Beetle","Stag Stan","Weevil Wayne","Chafer Chad","Longhorn Len",
+                  "Groundie Gus","Clicky Clint","Rove Rover","Scarab Sam","Tansy Tan"];
+  var GOAL_CRIES=["GOAL! The hedge is shaking!","IN IT GOES! The crowd goes absolutely feral (politely)!",
+    "BURIED IT! Somewhere, a blackbird faints!","TOP BIN! The net is made of spider silk and dreams!"];
+  var SAVE_CRIES=["SAVED! What a dive — six legs, all of them heroic!","KEPT OUT! The keeper read it like a leaflet!",
+    "DENIED! Gloves the size of dinner plates!"];
+  var MISS_CRIES=["WIDE! It’s in the next garden!","OVER THE BAR! That acorn has achieved orbit!",
+    "OFF TARGET! The worms in row Z are ducking!"];
+
+  var state;
+  function freshState(){
+    return { phase:"aim", round:0, home:0, away:0,
+             homeShots:[], awayShots:[], aimX:78, aimY:28,
+             power:0, powerDir:1, powerTimer:null, busy:false };
+  }
+
+  /* Crowd of little bugs */
+  (function buildCrowd(){
+    var crowd=$("crowd"), cols=["#d7263d","#ffb703","#3e9b3a","#1458a6","#7b2d8b","#ff7b54","#2a9d8f"];
+    for(var i=0;i<150;i++){
+      var f=document.createElement("span"); f.className="fan";
+      var s=9+Math.random()*13;
+      f.style.width=s+"px"; f.style.height=(s*0.92)+"px";
+      f.style.left=(Math.random()*97)+"%";
+      f.style.top=(Math.random()*82)+"%";
+      f.style.background=cols[i%cols.length]; f.style.color=cols[i%cols.length];
+      f.style.animationDelay=(Math.random()*0.9)+"s";
+      crowd.appendChild(f);
+    }
+    var chant="🎺 COME ON YOU ROVERS! · 🐞 LOLA! LOLA! LOLA! · 🌿 THE HEDGE IS OURS! · ⚽ ONE ACORN, ONE DREAM! · ";
+    $("chantText").textContent=chant+chant;
+  })();
+
+  /* Sound (tiny synth, starts on first tap) */
+  var audioCtx=null, soundOn=true;
+  function beep(freq,dur,type,vol,when){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime+(when||0), o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||"sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+    }catch(e){}
+  }
+  function whistle(){ beep(2200,.16,"square",.05); beep(2200,.28,"square",.05,.2); }
+  function cheer(){ [523,659,784,1046].forEach(function(f,i){ beep(f,.32,"triangle",.14,i*.11); }); }
+  function groan(){ beep(196,.4,"sawtooth",.06); beep(147,.5,"sawtooth",.06,.16); }
+  function thump(){ beep(90,.18,"sine",.3); }
+
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent=soundOn?"🔊 Sound on":"🔇 Sound off";
+    this.setAttribute("aria-pressed",String(soundOn));
+    if(soundOn) whistle();
+  });
+
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+  /* Goal geometry: left 17%, width 66%, top 20%, height 47% of stadium */
+  function aimToScene(x,y){ return { left:17+0.66*x, top:20+0.47*y }; }
+  function placeReticle(){
+    var p=aimToScene(state.aimX,state.aimY);
+    reticle.style.left=p.left+"%"; reticle.style.top=p.top+"%";
+  }
+  function resetBall(){
+    ball.style.transition="none";
+    ball.style.left="50%"; ball.style.top="84%";
+    ball.style.width=""; ball.style.height="";
+    void ball.offsetWidth;
+    ball.style.transition="";
+  }
+  function resetKeeper(homeKeeping){
+    keeper.style.transform="translate(-50%,-50%)";
+    keeper.style.left="50%"; keeper.style.top="56%";
+    $("keeperLabel").textContent=homeKeeping?"You — Gertie Grasshopper 🧤":"Barry the Beetle";
+    shooter.className="bug"+(homeKeeping?" away":"");
+    shooter.style.left="38%"; shooter.style.top="83%";
+    $("shooterLabel").textContent=homeKeeping
+      ? AWAY_NAMES[state.round%AWAY_NAMES.length]
+      : HOME_NAMES[state.round%HOME_NAMES.length];
+  }
+  function renderScore(){
+    $("scoreHome").textContent=state.home;
+    $("scoreAway").textContent=state.away;
+    var sudden=state.round>=5;
+    $("roundLabel").textContent=sudden?"SUDDEN DEATH":"ROUND "+Math.min(state.round+1,5)+" OF 5";
+    renderPips($("pipsHome"),state.homeShots,state.phase==="aim"||state.phase==="power");
+    renderPips($("pipsAway"),state.awayShots,state.phase==="dive");
+  }
+  function renderPips(el,shots,isNext){
+    el.innerHTML="";
+    var total=Math.max(5,shots.length+(isNext?1:0));
+    for(var i=0;i<total;i++){
+      var p=document.createElement("span"); p.className="pip";
+      if(i<shots.length) p.className+=" "+(shots[i]?"goal":"miss");
+      else if(i===shots.length&&isNext) p.className+=" next";
+      el.appendChild(p);
+    }
+  }
+  function say(text,hintText){
+    commentary.textContent=text;
+    if(hintText!==undefined) hint.textContent=hintText;
+  }
+  function showFlash(text){
+    flash.textContent=text; flash.classList.add("show");
+    setTimeout(function(){ flash.classList.remove("show"); },1500);
+  }
+  function leafConfetti(){
+    stadium.classList.add("wild");
+    for(var i=0;i<26;i++){
+      var l=document.createElement("span"); l.className="leaf";
+      l.textContent=pick(["🍃","🌿","🍂","✨","🌼"]);
+      l.style.left=(Math.random()*94)+"%"; l.style.top="-4%";
+      l.style.animationDelay=(Math.random()*0.5)+"s";
+      stadium.appendChild(l);
+      (function(el){ setTimeout(function(){ el.remove(); },2400); })(l);
+    }
+    setTimeout(function(){ stadium.classList.remove("wild"); },2200);
+  }
+
+  function setPhaseUI(){
+    var shooting=(state.phase==="aim"||state.phase==="power");
+    aimpad.style.display=shooting?"grid":"none";
+    powerwrap.style.display=shooting?"block":"none";
+    reticle.style.display=shooting?"block":"none";
+    divegrid.hidden=state.phase!=="dive";
+    mainBtn.hidden=!(shooting||state.phase==="over");
+    if(state.phase==="aim") mainBtn.textContent="▶ Start the run-up!";
+    if(state.phase==="power") mainBtn.textContent="⚽ KICK IT!";
+    if(state.phase==="over") mainBtn.textContent="🏆 Play another shootout";
+    renderScore();
+  }
+
+  function startMatch(){
+    if(state&&state.powerTimer) clearInterval(state.powerTimer);
+    state=freshState();
+    resetBall(); resetKeeper(false); placeReticle(); setPower(0);
+    say("Welcome to Hedgerow Stadium! "+HOME_NAMES[0]+" places the acorn-ball on the spot…",
+        "Aim with the arrows, the pad below, or tap the goal. Corners beat Barry — but flirt with the post.");
+    setPhaseUI();
+  }
+
+  function setPower(p){
+    state.power=p;
+    powerfill.style.transform="scaleX("+(1-p/100)+")";
+    powerneedle.style.left="calc("+p+"% - 3px)";
+    powerword.textContent=p<35?"too gentle…":p<55?"warming up":p<=86?"SWEET SPOT! ★":p<=93?"risky!":"SKY IT?! 🚀";
+  }
+  function startPower(){
+    state.phase="power"; state.power=0; state.powerDir=1; setPower(0);
+    say(HOME_NAMES[state.round%HOME_NAMES.length]+" begins the run-up… tiny legs, enormous occasion!",
+        "Press KICK IT (or Space) in the golden sweet spot. Too much welly and it’s over the hedge.");
+    whistle(); setPhaseUI();
+    state.powerTimer=setInterval(function(){
+      var p=state.power+state.powerDir*2.4;
+      if(p>=100){p=100;state.powerDir=-1;}
+      if(p<=0){p=0;state.powerDir=1;}
+      setPower(p);
+    },28);
+  }
+
+  function moveAim(dx,dy){
+    if(state.phase!=="aim") return;
+    state.aimX=clamp(state.aimX+dx,2,98);
+    state.aimY=clamp(state.aimY+dy,4,96);
+    placeReticle(); beep(660,.05,"sine",.04);
+  }
+  aimpad.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-aim]"); if(!b) return;
+    var d=b.getAttribute("data-aim").split(",");
+    moveAim(+d[0],+d[1]);
+  });
+  goal.addEventListener("pointerdown",function(e){
+    if(state.phase!=="aim") return;
+    var r=goal.getBoundingClientRect();
+    state.aimX=clamp((e.clientX-r.left)/r.width*100,2,98);
+    state.aimY=clamp((e.clientY-r.top)/r.height*100,4,96);
+    placeReticle(); beep(660,.05,"sine",.04);
+  });
+
+  function zoneOf(x,y){ return { col:x<34?0:x<67?1:2, row:y<50?0:1 }; }
+
+  function animateShot(targetX,targetY,keeperCol,keeperRow,done){
+    thump();
+    shooter.style.left="45%";
+    var p=aimToScene(targetX,targetY);
+    ball.style.left=p.left+"%"; ball.style.top=p.top+"%";
+    ball.style.width="26px"; ball.style.height="26px";
+    var kLeft=[30,50,70][keeperCol], kTop=keeperRow===0?36:56;
+    keeper.style.left=kLeft+"%"; keeper.style.top=kTop+"%";
+    var tilt=keeperCol===0?-52:keeperCol===2?52:0;
+    keeper.style.transform="translate(-50%,-50%) rotate("+tilt+"deg)";
+    setTimeout(done,620);
+  }
+
+  function takeShot(){
+    clearInterval(state.powerTimer);
+    state.phase="busy"; setPhaseUI();
+    var x=state.aimX, y=state.aimY, power=state.power;
+    /* Wobble grows with power; corners are risky */
+    var wobble=Math.max(0,(power-70))*0.55;
+    var tx=x+(Math.random()*2-1)*wobble;
+    var ty=y+(Math.random()*2-1)*wobble*0.8-(power>93?(power-93)*4:0);
+    var offTarget=tx<1||tx>99||ty<1||ty>99||power>96;
+    var shotZone=zoneOf(clamp(tx,0,100),clamp(ty,0,100));
+    var keeperCol=Math.floor(Math.random()*3), keeperRow=Math.random()<0.45?0:1;
+    /* Barry sometimes reads a central shot */
+    if(shotZone.col===1&&Math.random()<0.45) keeperCol=1;
+
+    var scored=false, saved=false;
+    if(!offTarget){
+      var cornerness=Math.abs(x-50)/50; /* 0 centre, 1 corner */
+      if(keeperCol===shotZone.col&&keeperRow===shotZone.row){
+        var saveChance=0.82-cornerness*0.34-(power>=55&&power<=86?0.16:0)+(power<40?0.15:0);
+        saved=Math.random()<clamp(saveChance,0.12,0.95);
+      }else if(keeperCol===shotZone.col||keeperRow===shotZone.row){
+        saved=Math.random()<0.10;
+      }
+      scored=!saved;
+    }
+    var name=HOME_NAMES[state.round%HOME_NAMES.length];
+    animateShot(clamp(tx,-6,106),clamp(ty,-14,106),keeperCol,keeperRow,function(){
+      state.homeShots.push(scored);
+      if(scored){ state.home++; showFlash("GOAL! ⚽"); cheer(); leafConfetti();
+        say(name+" scores! "+pick(GOAL_CRIES)); }
+      else if(saved){ showFlash("SAVED! 🧤"); groan(); say(pick(SAVE_CRIES)+" Barry the Beetle puffs out his wing-cases."); }
+      else{ showFlash("MISSED! 🌿"); groan(); say(pick(MISS_CRIES)+" "+name+" holds her antennae in despair."); }
+      renderScore();
+      setTimeout(function(){ afterShot(true); },1500);
+    });
+  }
+
+  function oppShot(diveCol){
+    if(state.phase!=="dive"||state.busy) return;
+    state.busy=true; state.phase="busy"; setPhaseUI();
+    /* Bramble aim: mostly corners, sometimes skies it */
+    var cols=[12,50,88], col=Math.random()<0.42?0:Math.random()<0.72?2:1;
+    var tx=cols[col]+(Math.random()*16-8), ty=Math.random()<0.5?18+Math.random()*20:58+Math.random()*30;
+    var skies=Math.random()<0.10;
+    if(skies) ty=-12;
+    var keeperRow=ty<50?0:1;
+    var name=AWAY_NAMES[state.round%AWAY_NAMES.length];
+    say(name+" runs up for Bramble… you launch yourself "+["LEFT!","CENTRE!","RIGHT!"][diveCol]);
+    animateShot(tx,ty,diveCol,keeperRow,function(){
+      var saved=!skies&&diveCol===col&&Math.random()<0.78;
+      var scored=!skies&&!saved;
+      state.awayShots.push(scored);
+      if(scored){ state.away++; showFlash("BRAMBLE SCORE"); groan();
+        say(name+" finds the corner. The beetle end bounces. Rude, frankly."); }
+      else if(saved){ showFlash("YOU SAVED IT! 🧤"); cheer(); leafConfetti();
+        say("WHAT A SAVE! Gertie Grasshopper springs like she’s got springs for legs. (She does.)"); }
+      else{ showFlash("OVER THE BAR!"); cheer();
+        say(name+" skies it clean over the hedge! A pigeon is reportedly furious."); }
+      renderScore();
+      setTimeout(function(){ state.busy=false; afterShot(false); },1500);
+    });
+  }
+  divegrid.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-dive]"); if(!b) return;
+    oppShot(+b.getAttribute("data-dive"));
+  });
+
+  function decided(){
+    var hTaken=state.homeShots.length, aTaken=state.awayShots.length;
+    if(state.round>=5||hTaken>5||aTaken>5){
+      /* Sudden death: decided only after both have shot this round */
+      if(hTaken===aTaken&&state.home!==state.away) return true;
+      return false;
+    }
+    var hLeft=5-hTaken, aLeft=5-aTaken;
+    if(state.home>state.away+aLeft) return true;
+    if(state.away>state.home+hLeft) return true;
+    if(hTaken===5&&aTaken===5&&state.home!==state.away) return true;
+    return false;
+  }
+
+  function afterShot(wasHome){
+    if(decided()) return endMatch();
+    if(wasHome){
+      state.phase="dive";
+      resetBall(); resetKeeper(true);
+      say("Now Bramble step up — and YOU are in goal, Gertie Grasshopper!",
+          "Pick a dive: LEFT, CENTRE or RIGHT (keys 1, 2, 3). Beetles love a corner… usually.");
+      whistle(); setPhaseUI();
+    }else{
+      state.round++;
+      state.phase="aim";
+      state.aimX=22+Math.random()*56; state.aimY=20+Math.random()*45;
+      resetBall(); resetKeeper(false); placeReticle(); setPower(0);
+      var name=HOME_NAMES[state.round%HOME_NAMES.length];
+      if(state.round>=5)
+        say("SUDDEN DEATH! "+name+" must score to keep the dream alive…",
+            "Score, then save theirs, and the cup is coming home to the hedge.");
+      else
+        say(name+" steps up for the Rovers. Round "+(state.round+1)+" of 5 — the hedge holds its breath.",
+            "Aim for a corner, stop the power in the gold, and mind Barry’s gloves.");
+      setPhaseUI();
+    }
+  }
+
+  function endMatch(){
+    state.phase="over"; setPhaseUI();
+    var won=state.home>state.away;
+    resetBall(); resetKeeper(false);
+    if(won){
+      showFlash("🏆 ROVERS WIN "+state.home+"–"+state.away+"!");
+      cheer(); setTimeout(cheer,450); leafConfetti(); setTimeout(leafConfetti,700);
+      say("THE HEDGEROW ROVERS WIN THE WORLD CUP ’94, "+state.home+"–"+state.away+"! Lola lifts the Golden Acorn above her head (it takes all six legs).",
+          "Open-top snail parade down the garden path at dawn. Bugs are free !!!");
+    }else{
+      showFlash("BRAMBLE WIN "+state.away+"–"+state.home);
+      groan();
+      say("Bramble United take it "+state.away+"–"+state.home+". Barry the Beetle is carried shoulder-high by a very tired woodlouse.",
+          "So near. The Rovers will be back — there’s always the Hedgerow World Cup ’98.");
+    }
+  }
+
+  mainBtn.addEventListener("click",function(){
+    if(state.phase==="aim") startPower();
+    else if(state.phase==="power") takeShot();
+    else if(state.phase==="over") startMatch();
+  });
+  $("restartBtn").addEventListener("click",startMatch);
+
+  document.addEventListener("keydown",function(e){
+    if(e.key===" "||e.key==="Enter"){
+      if(document.activeElement&&document.activeElement.tagName==="BUTTON"&&e.key==="Enter") return;
+      e.preventDefault();
+      if(state.phase==="aim") startPower();
+      else if(state.phase==="power") takeShot();
+      else if(state.phase==="over") startMatch();
+    }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); moveAim(-7,0); }
+    else if(e.key==="ArrowRight"){ e.preventDefault(); moveAim(7,0); }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); moveAim(0,-7); }
+    else if(e.key==="ArrowDown"){ e.preventDefault(); moveAim(0,7); }
+    else if(e.key==="1") oppShot(0);
+    else if(e.key==="2") oppShot(1);
+    else if(e.key==="3") oppShot(2);
+  });
+
+  startMatch();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-062 — Route 62: The Hedgerow Bus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dcefe4; --panel:#fffdf4; --panel2:#f3ecd7; --ink:#17301f; --muted:#4c6653;
+    --red:#c1272d; --red-dark:#8f1a20; --green:#1e7a46; --green-dark:#145c33;
+    --amber:#e9a13b; --line:#b9d2bf; --shadow:0 10px 30px rgba(23,48,31,.16);
+    --chip:#e7f2e4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e2016; --panel:#16281c; --panel2:#1c3324; --ink:#eef6e9; --muted:#a9c2ab;
+      --line:#2e4a36; --shadow:0 10px 30px rgba(0,0,0,.45); --chip:#1e3828;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; min-height:2.75rem; cursor:pointer}
+  button:disabled{cursor:not-allowed; opacity:.45}
+  .wrap{max-width:1180px; margin:0 auto; padding:18px 16px 8px}
+  header.intro{display:flex; flex-wrap:wrap; gap:14px 26px; align-items:flex-end; justify-content:space-between; margin-bottom:14px}
+  .kicker{font-weight:800; letter-spacing:.14em; font-size:.78rem; color:var(--red); text-transform:uppercase; margin:0 0 4px}
+  @media (prefers-color-scheme: dark){.kicker{color:#ff8f94}}
+  h1{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(2rem,5.4vw,3.4rem); line-height:.98; margin:0; font-weight:800}
+  h1 .route{background:var(--red); color:#fff; border-radius:.28em; padding:.02em .22em; display:inline-block; transform:rotate(-1.5deg); box-shadow:0 4px 0 var(--red-dark)}
+  .lede{max-width:34rem; margin:0; color:var(--muted); font-size:1.02rem; line-height:1.5}
+  .lede strong{color:var(--ink)}
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow)}
+  .game-card{overflow:hidden}
+  .hud{display:flex; flex-wrap:wrap; gap:8px; padding:12px 14px 10px; align-items:stretch}
+  .stat{background:var(--chip); border:1px solid var(--line); border-radius:14px; padding:7px 12px; min-width:104px; flex:1 1 104px}
+  .stat .label{font-size:.68rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+  .stat .value{font-family:"Bricolage Grotesque",sans-serif; font-size:1.45rem; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums}
+  .stat .value small{font-size:.85rem; color:var(--muted); font-weight:700}
+  .stat.next{flex:2 1 180px}
+  .stat.next .value{font-size:1.12rem; padding-top:4px}
+  .route-strip{padding:2px 18px 12px}
+  .strip-track{position:relative; height:34px}
+  .strip-line{position:absolute; left:0; right:0; top:13px; height:5px; border-radius:3px; background:var(--line)}
+  .strip-fill{position:absolute; left:0; top:13px; height:5px; border-radius:3px; background:var(--green); width:0%}
+  .strip-dot{position:absolute; top:6px; width:19px; height:19px; margin-left:-9px; border-radius:50%; background:var(--panel); border:3px solid var(--muted); z-index:2}
+  .strip-dot.done{background:var(--green); border-color:var(--green-dark)}
+  .strip-dot.current{border-color:var(--red); animation:pulse 1s infinite alternate}
+  .strip-dot.terminus{border-radius:5px}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.22)}}
+  @media (prefers-reduced-motion: reduce){.strip-dot.current{animation:none} html{scroll-behavior:auto}}
+  .strip-bus{position:absolute; top:-4px; margin-left:-13px; z-index:3; transition:left .12s linear; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .stage{position:relative; background:#bfe3f2}
+  canvas{display:block; width:100%; height:auto; aspect-ratio:16/8.2; touch-action:none}
+  @media (max-width:640px){
+    canvas{aspect-ratio:16/9.6}
+    .wrap{padding-top:12px}
+    header.intro{margin-bottom:10px}
+    .lede{font-size:.95rem; line-height:1.42}
+    .hud{gap:6px; padding:10px 10px 8px}
+    .stat{min-width:82px; flex-basis:82px; padding:5px 9px}
+    .stat.next{flex-basis:150px}
+    .stat .value{font-size:1.18rem}
+    .stat.next .value{font-size:1rem}
+    .route-strip{padding:0 14px 8px}
+    .status{padding:8px 12px; min-height:42px; font-size:.95rem}
+    .controls{gap:8px; padding-left:10px; padding-right:10px}
+    .pedal{min-height:62px; font-size:1rem}
+    .stat .label{font-size:.6rem; letter-spacing:.06em; white-space:nowrap}
+    .overlay{padding:10px}
+    .overlay-box{padding:14px 16px}
+    .overlay-box h2{font-size:1.3rem; margin-bottom:5px}
+    .overlay-box p{font-size:.92rem; line-height:1.4; margin-bottom:10px}
+    .big-btn{padding:10px 20px; min-height:46px; font-size:1rem}
+  }
+  .speedo{
+    position:absolute; right:12px; bottom:12px; width:118px; height:118px; border-radius:50%;
+    background:radial-gradient(circle at 50% 42%, #fffdf4 0 62%, #e8dfc4 100%);
+    border:5px solid #23301f; box-shadow:0 6px 18px rgba(0,0,0,.3); color:#17301f;
+  }
+  @media (max-width:640px){.speedo{width:92px;height:92px;right:8px;bottom:8px;border-width:4px}}
+  .speedo .needle{position:absolute; left:50%; bottom:50%; width:4px; height:38%; margin-left:-2px; background:var(--red); border-radius:2px; transform-origin:50% 100%; transform:rotate(-120deg)}
+  .speedo .hub{position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px; border-radius:50%; background:#23301f}
+  .speedo .mph{position:absolute; left:0; right:0; bottom:13%; text-align:center; font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.35rem; line-height:1; font-variant-numeric:tabular-nums}
+  .speedo .unit{position:absolute; left:0; right:0; bottom:4%; text-align:center; font-size:.58rem; font-weight:800; letter-spacing:.14em; color:#5a6b52}
+  .speedo .tick{position:absolute; font-size:.6rem; font-weight:800; color:#3c4c38}
+  .speedo .t0{left:13%; bottom:24%}.speedo .t31{left:46%; top:5%}.speedo .t62{right:10%; bottom:24%; color:var(--red)}
+  .overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:18px;
+    background:linear-gradient(180deg, rgba(14,32,22,.18), rgba(14,32,22,.45));
+  }
+  .overlay[hidden]{display:none}
+  .overlay-box{background:var(--panel); color:var(--ink); border-radius:18px; padding:20px 22px; max-width:430px; text-align:center; box-shadow:var(--shadow); border:1px solid var(--line)}
+  .overlay-box h2{font-family:"Bricolage Grotesque",sans-serif; margin:0 0 8px; font-size:1.6rem}
+  .overlay-box p{margin:0 0 14px; color:var(--muted); line-height:1.5}
+  .big-btn{
+    border:0; border-radius:14px; padding:13px 24px; font-size:1.05rem; font-weight:800; color:#fff;
+    background:var(--green); box-shadow:0 5px 0 var(--green-dark); min-height:52px;
+  }
+  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 var(--green-dark)}
+  .status{
+    padding:11px 16px; font-weight:700; font-size:1rem; min-height:48px; display:flex; align-items:center; gap:10px;
+    border-top:1px solid var(--line); background:var(--panel2);
+  }
+  .status .dot{flex:0 0 auto; width:12px; height:12px; border-radius:50%; background:var(--amber)}
+  .status.warn{color:var(--red-dark)} @media (prefers-color-scheme: dark){.status.warn{color:#ff9aa0}}
+  .status.warn .dot{background:var(--red); animation:pulse .35s infinite alternate}
+  .status.good .dot{background:var(--green)}
+  .controls{
+    position:sticky; bottom:0; z-index:5; display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:10px;
+    padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel); border-top:1px solid var(--line);
+  }
+  .pedal{
+    border:0; border-radius:16px; padding:12px 8px; color:#fff; font-weight:800; font-size:1.08rem;
+    display:flex; flex-direction:column; align-items:center; gap:2px; min-height:68px; touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .pedal small{font-weight:600; font-size:.72rem; opacity:.88}
+  .pedal.brake{background:var(--red); box-shadow:0 6px 0 var(--red-dark)}
+  .pedal.gas{background:var(--green); box-shadow:0 6px 0 var(--green-dark)}
+  .pedal.doors{background:var(--amber); color:#3a2703; box-shadow:0 6px 0 #b5761f}
+  .pedal.held,.pedal:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .pedal.doors.ready{animation:doorGlow .6s infinite alternate}
+  @keyframes doorGlow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
+  @media (prefers-reduced-motion: reduce){.pedal.doors.ready{animation:none}}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; padding:0 14px 14px}
+  .tool-btn{border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:999px; padding:8px 16px; font-weight:700; min-height:40px}
+  aside .card{padding:16px 18px; margin-bottom:16px}
+  aside h2{font-family:"Bricolage Grotesque",sans-serif; font-size:1.25rem; margin:0 0 10px}
+  .stop-list{list-style:none; margin:0; padding:0}
+  .stop-list li{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line)}
+  .stop-list li:last-child{border-bottom:0}
+  .stop-list .badge{flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:.85rem; background:var(--chip); border:2px solid var(--line); font-variant-numeric:tabular-nums}
+  .stop-list li.current .badge{border-color:var(--red); color:var(--red)}
+  .stop-list li.done{color:var(--muted)}
+  .stop-list li.done .badge{background:var(--green); border-color:var(--green-dark); color:#fff}
+  .stop-list .who{margin-left:auto; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .stop-list .who small{color:var(--muted); font-weight:600}
+  .how{margin:0; padding-left:1.25rem; line-height:1.55; color:var(--muted)}
+  .how strong{color:var(--ink)}
+  .how li{margin-bottom:7px}
+  kbd{background:var(--chip); border:1px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 6px; font-family:inherit; font-size:.85em; font-weight:700; color:var(--ink)}
+  .motto{text-align:center; font-family:"Bricolage Grotesque",sans-serif; font-weight:800; letter-spacing:.06em; color:var(--muted); padding:16px 0 22px; margin:0}
+  .motto span{color:var(--red)} @media (prefers-color-scheme: dark){.motto span{color:#ff8f94}}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <p class="kicker">BUGAPP-062</p>
+      <h1><span class="route">62</span> The Hedgerow Bus</h1>
+    </div>
+    <p class="lede">Bertie Beetle drives the Route 62, and <strong>sixty-two bugs</strong> are waiting at eight stops along the lane. Floor it if you like — the old bus tops out at exactly <strong>62&nbsp;mph</strong> — but stop sweetly in the yellow bay, mind the puddles, and get everyone to Honeysuckle Depot. Fares? There are none.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card game-card" aria-label="Route 62 bus driving game">
+      <div class="hud">
+        <div class="stat"><div class="label">Passengers</div><div class="value"><span id="hudAboard">0</span><small> / 62</small></div></div>
+        <div class="stat next"><div class="label">Next stop</div><div class="value" id="hudNext">Bramble Corner</div></div>
+        <div class="stat"><div class="label">Distance</div><div class="value"><span id="hudDist">180</span><small> m</small></div></div>
+        <div class="stat"><div class="label">Score</div><div class="value" id="hudScore">0</div></div>
+        <div class="stat"><div class="label">Shift time</div><div class="value" id="hudTime">0:00</div></div>
+      </div>
+
+      <div class="route-strip" aria-hidden="true">
+        <div class="strip-track" id="stripTrack">
+          <div class="strip-line"></div>
+          <div class="strip-fill" id="stripFill"></div>
+          <svg class="strip-bus" id="stripBus" width="26" height="20" viewBox="0 0 26 20" style="left:0%">
+            <rect x="1" y="2" width="24" height="13" rx="3" fill="#c1272d"/>
+            <rect x="4" y="5" width="5" height="5" rx="1" fill="#cfeaf5"/><rect x="11" y="5" width="5" height="5" rx="1" fill="#cfeaf5"/><rect x="18" y="5" width="4" height="5" rx="1" fill="#cfeaf5"/>
+            <circle cx="7" cy="16" r="3" fill="#23301f"/><circle cx="19" cy="16" r="3" fill="#23301f"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="960" height="492" aria-label="Side view of the Route 62 bus driving along a hedgerow lane"></canvas>
+        <div class="speedo" aria-hidden="true">
+          <span class="tick t0">0</span><span class="tick t31">31</span><span class="tick t62">62</span>
+          <div class="needle" id="needle"></div><div class="hub"></div>
+          <div class="mph" id="mphReadout">0</div><div class="unit">MPH</div>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="overlay-box">
+            <h2 id="overlayTitle">All aboard the 62?</h2>
+            <p id="overlayText">Sixty-two passengers, eight stops, one very patient beetle at the wheel. Hold GAS to pull away, BRAKE to stop in the yellow bay, then open the DOORS.</p>
+            <button class="big-btn" id="startBtn" type="button">Start your shift</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status" id="statusBar"><span class="dot"></span><span id="statusText">Bertie is warming up the engine at the depot.</span></div>
+      <p class="sr-only" aria-live="polite" id="liveRegion"></p>
+
+      <div class="controls">
+        <button class="pedal brake" id="brakeBtn" type="button" disabled>BRAKE<small>hold · reverse at a standstill</small></button>
+        <button class="pedal doors" id="doorsBtn" type="button" disabled>DOORS<small id="doorsHint">stop in the yellow bay first</small></button>
+        <button class="pedal gas" id="gasBtn" type="button" disabled>GAS<small>hold to drive · max 62 mph</small></button>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" id="pauseBtn" type="button" disabled>Pause</button>
+        <button class="tool-btn" id="restartBtn" type="button">Restart shift</button>
+        <button class="tool-btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>The route</h2>
+        <ol class="stop-list" id="stopList"></ol>
+      </div>
+      <div class="card">
+        <h2>Driving the 62</h2>
+        <ol class="how">
+          <li><strong>Hold GAS</strong> to pull away. She'll do 62&nbsp;mph flat out, and not a whisker more.</li>
+          <li><strong>BRAKE</strong> early and stop inside the <strong>yellow bay</strong> — the nearer the middle, the more points. Overshoot? Hold BRAKE at a standstill to reverse.</li>
+          <li>Press <strong>DOORS</strong> and let them scramble aboard. Then it's on to the next stop.</li>
+          <li><strong>Puddles:</strong> cross them under 22&nbsp;mph or you'll soak the queue and lose 25 points.</li>
+          <li>Keys work too: <kbd>→</kbd> gas, <kbd>←</kbd> brake, <kbd>Space</kbd> doors, <kbd>P</kbd> pause.</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+
+  <p class="motto">BUGS ARE FREE <span>!!!</span></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MPH = 2.23694, MAX_SPEED = 62 / MPH; // m/s, capped at exactly 62 mph
+  var STOPS = [
+    {name:"Bramble Corner",   x:180,  n:9},
+    {name:"Toadstool Terrace",x:370,  n:7},
+    {name:"Honey Lane",       x:560,  n:11},
+    {name:"The Old Oak",      x:750,  n:6},
+    {name:"Puddleford",       x:940,  n:8},
+    {name:"Clover Market",    x:1130, n:10},
+    {name:"Fern Hollow",      x:1320, n:5},
+    {name:"Moon Daisy Green", x:1510, n:6}
+  ];
+  var TERMINUS = {name:"Honeysuckle Depot", x:1700, n:0};
+  var BAY_HALF = 13; // metres either side of the stop sign
+  var PUDDLES = [275, 465, 655, 845, 1035, 1225, 1415, 1605].map(function(x){return {x:x, splashed:false};});
+  var BUG_COLOURS = ["#c1272d","#e9a13b","#2e7d5b","#3b6ea5","#7a4f9d","#d96c8a","#4a4a42","#b5761f"];
+
+  var canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  var els = {};
+  ["hudAboard","hudNext","hudDist","hudScore","hudTime","needle","mphReadout","statusBar","statusText",
+   "liveRegion","overlay","overlayTitle","overlayText","startBtn","gasBtn","brakeBtn","doorsBtn","doorsHint",
+   "pauseBtn","restartBtn","soundBtn","stopList","stripTrack","stripFill","stripBus"].forEach(function(id){ els[id]=document.getElementById(id); });
+
+  var state, raf = null, lastTs = 0;
+  function freshState(){
+    return {
+      phase:"ready", // ready | driving | boarding | paused | finished
+      pos:0, speed:0, aboard:0, score:0, time:0, started:false,
+      nextIdx:0, gas:false, brake:false, shake:0, splashMsg:0,
+      boarding:{left:0, timer:0, isTerminus:false},
+      waiting: STOPS.map(function(s){return s.n;}),
+      puddles: PUDDLES.map(function(p){return {x:p.x, splashed:false};}),
+      leaves:[], lastStatus:""
+    };
+  }
+  state = freshState();
+
+  /* ---------- route list + strip ---------- */
+  var stopItems = [], stopWho = [];
+  STOPS.concat([TERMINUS]).forEach(function(s, i){
+    var li = document.createElement("li");
+    var badge = document.createElement("span"); badge.className = "badge";
+    badge.textContent = i < STOPS.length ? String(i+1) : "★";
+    var name = document.createElement("span"); name.textContent = s.name;
+    var who = document.createElement("span"); who.className = "who";
+    who.innerHTML = i < STOPS.length ? s.n + " <small>waiting</small>" : "<small>terminus</small>";
+    li.appendChild(badge); li.appendChild(name); li.appendChild(who);
+    els.stopList.appendChild(li); stopItems.push(li); stopWho.push(who);
+
+    var dot = document.createElement("div");
+    dot.className = "strip-dot" + (i === STOPS.length ? " terminus" : "");
+    dot.style.left = (s.x / TERMINUS.x * 100) + "%";
+    dot.id = "stripDot" + i;
+    els.stripTrack.appendChild(dot);
+  });
+
+  function target(){ return state.nextIdx < STOPS.length ? STOPS[state.nextIdx] : TERMINUS; }
+  function inBay(){ return Math.abs(state.pos - target().x) <= BAY_HALF; }
+  function stopped(){ return Math.abs(state.speed) < 0.06; }
+
+  function setStatus(text, kind){
+    if (state.lastStatus === text) return;
+    state.lastStatus = text;
+    els.statusText.textContent = text;
+    els.liveRegion.textContent = text;
+    els.statusBar.className = "status" + (kind ? " " + kind : "");
+  }
+
+  /* ---------- sound ---------- */
+  var audio = null, engineOsc = null, engineGain = null, soundOn = true;
+  function ensureAudio(){
+    if (audio || !window.AudioContext) return;
+    try{
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      engineOsc = audio.createOscillator(); engineOsc.type = "sawtooth"; engineOsc.frequency.value = 42;
+      var filter = audio.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 320;
+      engineGain = audio.createGain(); engineGain.gain.value = 0;
+      engineOsc.connect(filter); filter.connect(engineGain); engineGain.connect(audio.destination);
+      engineOsc.start();
+    }catch(e){ audio = null; }
+  }
+  function ding(){
+    if (!audio || !soundOn) return;
+    [880, 1318].forEach(function(f, i){
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.14;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.45);
+    });
+  }
+  function noiseBurst(dur, freq, vol){
+    if (!audio || !soundOn) return;
+    var len = Math.floor(audio.sampleRate * dur), buf = audio.createBuffer(1, len, audio.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audio.createBufferSource(); src.buffer = buf;
+    var f = audio.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq;
+    var g = audio.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(audio.destination); src.start();
+  }
+
+  /* ---------- game flow ---------- */
+  function reset(){
+    state = freshState();
+    els.overlay.hidden = false;
+    els.overlayTitle.textContent = "All aboard the 62?";
+    els.overlayText.textContent = "Sixty-two passengers, eight stops, one very patient beetle at the wheel. Hold GAS to pull away, BRAKE to stop in the yellow bay, then open the DOORS.";
+    els.startBtn.textContent = "Start your shift";
+    setControls(); syncHud(); draw();
+    setStatus("Bertie is warming up the engine at the depot.", "");
+  }
+  function start(){
+    ensureAudio();
+    if (audio && audio.state === "suspended") audio.resume();
+    if (state.phase === "finished" || state.phase === "ready" && state.started) { /* restart handled below */ }
+    if (state.phase === "finished") state = freshState();
+    state.phase = "driving";
+    els.overlay.hidden = true;
+    setControls();
+    setStatus("Away we go — first stop, Bramble Corner. Hold GAS!", "good");
+  }
+  function setControls(){
+    var driving = state.phase === "driving";
+    els.gasBtn.disabled = !driving;
+    els.brakeBtn.disabled = !driving;
+    els.pauseBtn.disabled = !(driving || state.phase === "paused");
+    els.pauseBtn.textContent = state.phase === "paused" ? "Resume" : "Pause";
+    if (!driving) { els.doorsBtn.disabled = true; els.doorsBtn.classList.remove("ready"); }
+  }
+  function openDoors(){
+    if (state.phase !== "driving" || !stopped() || !inBay()) return;
+    var t = target(), isTerminus = state.nextIdx >= STOPS.length;
+    noiseBurst(0.35, 2400, 0.06); // door hiss
+    state.phase = "boarding";
+    state.boarding = { left: isTerminus ? state.aboard : state.waiting[state.nextIdx], timer: 0, isTerminus: isTerminus };
+    var centre = Math.max(0, 1 - Math.abs(state.pos - t.x) / BAY_HALF);
+    var pts = 100 + Math.round(100 * centre);
+    state.score += pts;
+    setControls();
+    if (isTerminus){
+      setStatus("Honeysuckle Depot — everybody off! (+" + pts + " for the stop)", "good");
+    } else {
+      setStatus(t.name + " — doors open, " + state.boarding.left + " to board. (+" + pts + " for the stop)", "good");
+    }
+    syncHud();
+  }
+  function finishBoarding(){
+    ding();
+    if (state.boarding.isTerminus){
+      state.phase = "finished";
+      for (var i = 0; i < 90; i++){
+        state.leaves.push({x: state.pos + (Math.random()*40-20), y: Math.random()*-6, vy: 1.2+Math.random()*1.6,
+          sway: Math.random()*Math.PI*2, c: BUG_COLOURS[i % BUG_COLOURS.length], r: Math.random()*Math.PI});
+      }
+      var mins = Math.floor(state.time/60), secs = Math.floor(state.time%60);
+      var rating = state.score >= 1550 ? "Route Master of the Hedgerow" :
+                   state.score >= 1250 ? "First-Class Conductor" :
+                   state.score >= 900  ? "Steady Hand on the Wheel" : "Got There in the End";
+      els.overlayTitle.textContent = "All 62 delivered!";
+      els.overlayText.textContent = "Every last bug home safe in " + mins + ":" + (secs<10?"0":"") + secs +
+        ". Final score " + state.score + " — Bertie pins on your badge: " + rating + ".";
+      els.startBtn.textContent = "Drive the 62 again";
+      els.overlay.hidden = false;
+      setStatus("Shift complete. Sixty-two passengers, zero fares, one legend.", "good");
+    } else {
+      state.nextIdx++;
+      state.phase = "driving";
+      setStatus("Doors closed. Next stop: " + target().name + ".", "good");
+    }
+    setControls(); syncHud();
+  }
+
+  /* ---------- simulation ---------- */
+  function step(dt){
+    if (state.phase === "boarding"){
+      state.boarding.timer += dt;
+      var per = state.boarding.isTerminus ? 0.045 : 0.16;
+      while (state.boarding.timer >= per && state.boarding.left > 0){
+        state.boarding.timer -= per; state.boarding.left--;
+        if (state.boarding.isTerminus) state.aboard--;
+        else { state.waiting[state.nextIdx]--; state.aboard++; }
+      }
+      if (state.boarding.left <= 0) finishBoarding();
+      syncHud();
+      return;
+    }
+    if (state.phase !== "driving") return;
+
+    if (state.gas && !state.started) state.started = true;
+    if (state.started) state.time += dt;
+
+    var prevPos = state.pos;
+    if (state.gas){
+      var taper = Math.max(0.12, 1 - state.speed / MAX_SPEED);
+      state.speed += 6.2 * taper * dt;
+    }
+    if (state.brake){
+      if (state.speed > 0.1) state.speed -= 9.5 * dt;
+      else state.speed -= 3.2 * dt; // reverse
+    }
+    if (!state.gas && !state.brake){
+      var drag = 0.55 + Math.abs(state.speed) * 0.035;
+      if (state.speed > 0) state.speed = Math.max(0, state.speed - drag * dt);
+      else if (state.speed < 0) state.speed = Math.min(0, state.speed + drag * dt);
+    }
+    if (state.speed > MAX_SPEED) state.speed = MAX_SPEED;
+    if (state.speed < -3.4) state.speed = -3.4;
+    if (state.brake && state.speed < 0 && prevPos <= 0) state.speed = 0;
+    state.pos += state.speed * dt;
+    if (state.pos < 0){ state.pos = 0; state.speed = Math.max(0, state.speed); }
+    if (state.pos > TERMINUS.x + 60){ state.pos = TERMINUS.x + 60; state.speed = Math.min(0, state.speed); }
+
+    // puddles
+    state.puddles.forEach(function(p){
+      if (!p.splashed && prevPos < p.x && state.pos >= p.x){
+        p.splashed = true;
+        if (state.speed * MPH > 22){
+          state.score = Math.max(0, state.score - 25);
+          state.shake = 1; state.splashMsg = 2.2;
+          noiseBurst(0.4, 900, 0.16);
+          setStatus("SPLASH! Straight through a puddle at " + Math.round(state.speed*MPH) + " mph — minus 25.", "warn");
+        } else {
+          setStatus("Gently through the puddle. The queue stays dry.", "good");
+        }
+      }
+    });
+    if (state.splashMsg > 0) state.splashMsg -= dt;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.2);
+
+    updateStatusLine();
+    syncHud();
+  }
+
+  function updateStatusLine(){
+    if (state.splashMsg > 0) return;
+    var t = target(), d = t.x - state.pos, mph = state.speed * MPH;
+    if (inBay() && stopped()){
+      setStatus("In the bay at " + t.name + ". Press DOORS!", "good");
+    } else if (inBay() && mph > 0 && mph < 9){
+      setStatus("That's the bay — ease to a stop…", "good");
+    } else if (d < -BAY_HALF){
+      setStatus("You've sailed past " + t.name + "! Stop, then hold BRAKE to reverse back.", "warn");
+    } else if (d > 0 && state.speed > 3){
+      var need = (state.speed * state.speed) / (2 * Math.max(d - 2, 1));
+      if (need > 7.5) setStatus("BRAKE NOW — " + t.name + " is coming up fast!", "warn");
+      else if (need > 4.2) setStatus("Start braking for " + t.name + "…", "");
+      else setStatus("Cruising toward " + t.name + " — " + Math.round(d) + " m to go.", "");
+    } else if (stopped() && state.started){
+      setStatus("Stopped. " + t.name + " is " + Math.abs(Math.round(d)) + " m " + (d >= 0 ? "ahead" : "behind") + ".", "");
+    }
+  }
+
+  function syncHud(){
+    els.hudAboard.textContent = state.aboard;
+    var t = target();
+    els.hudNext.textContent = t.name;
+    els.hudDist.textContent = Math.max(0, Math.round(t.x - state.pos));
+    els.hudScore.textContent = state.score;
+    var mins = Math.floor(state.time/60), secs = Math.floor(state.time%60);
+    els.hudTime.textContent = mins + ":" + (secs<10?"0":"") + secs;
+    var mph = Math.max(0, state.speed * MPH);
+    els.mphReadout.textContent = Math.round(mph);
+    els.needle.style.transform = "rotate(" + (-120 + (mph/62)*240) + "deg)";
+
+    var pct = Math.min(100, state.pos / TERMINUS.x * 100);
+    els.stripFill.style.width = pct + "%";
+    els.stripBus.style.left = pct + "%";
+    stopItems.forEach(function(li, i){
+      li.className = i < state.nextIdx ? "done" : (i === state.nextIdx ? "current" : "");
+      if (i < STOPS.length){
+        var whoHtml = i < state.nextIdx ? "✓ <small>aboard</small>"
+          : state.waiting[i] + " <small>waiting</small>";
+        if (stopWho[i].dataset.html !== whoHtml){ stopWho[i].dataset.html = whoHtml; stopWho[i].innerHTML = whoHtml; }
+      }
+      var dot = document.getElementById("stripDot" + i);
+      if (dot) dot.className = "strip-dot" + (i === STOPS.length ? " terminus" : "") +
+        (i < state.nextIdx ? " done" : (i === state.nextIdx ? " current" : ""));
+    });
+
+    var canOpen = state.phase === "driving" && stopped() && inBay();
+    els.doorsBtn.disabled = !canOpen;
+    els.doorsBtn.classList.toggle("ready", canOpen);
+    els.doorsHint.textContent = canOpen
+      ? (state.nextIdx >= STOPS.length ? "everybody off!" : "let them aboard!")
+      : "stop in the yellow bay first";
+
+    if (engineGain && audio){
+      var on = soundOn && state.phase === "driving";
+      engineGain.gain.setTargetAtTime(on ? 0.018 + Math.abs(state.speed)/MAX_SPEED * 0.03 : 0, audio.currentTime, 0.08);
+      engineOsc.frequency.setTargetAtTime(42 + Math.abs(state.speed) * 3.4, audio.currentTime, 0.08);
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function hash(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function resize(){
+    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+  }
+  window.addEventListener("resize", function(){ resize(); draw(); });
+
+  function drawBug(x, y, s, colour, phase, t){
+    var bob = Math.sin(t * 3 + phase) * 1.6 * s;
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(s, s);
+    ctx.strokeStyle = "#2b2b26"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-3,-12); ctx.quadraticCurveTo(-7,-20,-10,-21); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3,-12); ctx.quadraticCurveTo(7,-20,10,-21); ctx.stroke();
+    ctx.fillStyle = colour;
+    ctx.beginPath(); ctx.ellipse(0, 0, 8, 10, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#2b2b26";
+    ctx.beginPath(); ctx.arc(0, -11, 5.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(-2, -12.5, 1.4, 0, Math.PI*2); ctx.arc(2, -12.5, 1.4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(){
+    var W = canvas.width, H = canvas.height;
+    if (!W) return;
+    var scale = W / 960; // design units
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    var vw = 960, vh = H / scale;
+    var pxPerM = vw / 105; // ~105 m visible
+    var camX = state.pos - 34; // bus sits left-of-centre, road ahead visible
+    if (camX < -16) camX = -16;
+    var groundY = vh * 0.78;
+    var t = performance.now() / 1000;
+    function X(worldX){ return (worldX - camX) * pxPerM; }
+
+    // sky
+    var sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, "#8fd0ee"); sky.addColorStop(0.65, "#cdeef7"); sky.addColorStop(1, "#fdf3d8");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, vw, vh);
+    // sun
+    ctx.fillStyle = "#ffd94d"; ctx.beginPath(); ctx.arc(vw - 110, 78, 36, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(255,217,77,.35)"; ctx.beginPath(); ctx.arc(vw - 110, 78, 52, 0, Math.PI*2); ctx.fill();
+    // clouds (parallax)
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    for (var c = 0; c < 7; c++){
+      var cx = ((c * 260 + hash(c) * 120 - camX * pxPerM * 0.18) % (vw + 320) + vw + 320) % (vw + 320) - 160;
+      var cy = 42 + hash(c + 40) * 90, cs = 0.7 + hash(c + 80) * 0.7;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 46*cs, 17*cs, 0, 0, Math.PI*2);
+      ctx.ellipse(cx - 30*cs, cy + 6*cs, 30*cs, 13*cs, 0, 0, Math.PI*2);
+      ctx.ellipse(cx + 32*cs, cy + 6*cs, 32*cs, 14*cs, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    // distant hills (parallax)
+    ctx.fillStyle = "#9ccb8e";
+    ctx.beginPath(); ctx.moveTo(0, groundY);
+    for (var hx = 0; hx <= vw; hx += 24){
+      var wy = groundY - 66 - Math.sin((hx + camX * pxPerM * 0.35) * 0.006) * 34 - Math.sin((hx + camX * pxPerM * 0.35) * 0.017) * 12;
+      ctx.lineTo(hx, wy);
+    }
+    ctx.lineTo(vw, groundY); ctx.closePath(); ctx.fill();
+
+    // hedgerow
+    var hedgeBase = groundY - 6;
+    var firstBush = Math.floor(camX / 4) - 2, lastBush = firstBush + Math.ceil(105 / 4) + 5;
+    for (var b = firstBush; b <= lastBush; b++){
+      var bx = X(b * 4), br = 30 + hash(b) * 26;
+      ctx.fillStyle = b % 3 === 0 ? "#2e7d46" : (b % 3 === 1 ? "#359452" : "#27703d");
+      ctx.beginPath(); ctx.arc(bx, hedgeBase - br * 0.45, br, 0, Math.PI*2); ctx.fill();
+      // berries / blossom
+      for (var f = 0; f < 4; f++){
+        var fx = bx + (hash(b * 10 + f) - 0.5) * br * 1.5;
+        var fy = hedgeBase - br * 0.45 + (hash(b * 20 + f) - 0.5) * br * 1.2;
+        ctx.fillStyle = f % 2 ? "#f6c9d8" : "#e9a13b";
+        ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    // grass verge + road
+    ctx.fillStyle = "#5da85f"; ctx.fillRect(0, groundY - 8, vw, 16);
+    ctx.fillStyle = "#4b4f55"; ctx.fillRect(0, groundY + 8, vw, vh - groundY - 8);
+    ctx.fillStyle = "#f7f3df"; ctx.fillRect(0, groundY + 8, vw, 4);
+    // centre dashes
+    ctx.fillStyle = "#f2d06b";
+    var dashY = groundY + (vh - groundY) * 0.52;
+    var firstDash = Math.floor(camX / 6) - 1;
+    for (var dsh = firstDash; dsh < firstDash + 22; dsh++){
+      ctx.fillRect(X(dsh * 6), dashY, 3 * pxPerM, 5);
+    }
+    // distance posts every 100 m
+    ctx.font = "700 11px 'Public Sans',sans-serif"; ctx.textAlign = "center";
+    for (var m = 0; m <= TERMINUS.x; m += 100){
+      var mx = X(m); if (mx < -30 || mx > vw + 30) continue;
+      ctx.fillStyle = "#fffdf4"; ctx.fillRect(mx - 2, groundY - 26, 4, 20);
+      ctx.fillStyle = "#17301f"; ctx.fillText(String(m), mx, groundY - 30);
+    }
+
+    // puddles
+    state.puddles.forEach(function(p){
+      var px = X(p.x); if (px < -80 || px > vw + 80) return;
+      ctx.fillStyle = "rgba(90,160,210,.75)";
+      ctx.beginPath(); ctx.ellipse(px, groundY + 34, 34, 8, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.beginPath(); ctx.ellipse(px - 10, groundY + 31, 13, 3, 0, 0, Math.PI*2); ctx.fill();
+    });
+
+    // stops + terminus
+    STOPS.concat([TERMINUS]).forEach(function(s, i){
+      var sx = X(s.x); if (sx < -260 || sx > vw + 260) return;
+      var isTerminus = i === STOPS.length, isNext = i === state.nextIdx, done = i < state.nextIdx;
+      // yellow bay
+      if (isNext){
+        ctx.fillStyle = inBay() && stopped() ? "rgba(46,204,113,.55)" : "rgba(242,208,107,.6)";
+        ctx.fillRect(X(s.x - BAY_HALF), groundY + 10, BAY_HALF * 2 * pxPerM, vh - groundY - 16);
+        ctx.strokeStyle = "#e9a13b"; ctx.lineWidth = 3; ctx.setLineDash([10, 7]);
+        ctx.strokeRect(X(s.x - BAY_HALF), groundY + 10, BAY_HALF * 2 * pxPerM, vh - groundY - 16);
+        ctx.setLineDash([]);
+        // centre marker
+        ctx.fillStyle = "#c1272d";
+        ctx.beginPath(); ctx.moveTo(sx, groundY + 16); ctx.lineTo(sx - 8, groundY + 4); ctx.lineTo(sx + 8, groundY + 4); ctx.closePath(); ctx.fill();
+      }
+      if (isTerminus){
+        // depot building
+        ctx.fillStyle = "#8a5a3b"; ctx.fillRect(sx - 30, groundY - 118, 230, 112);
+        ctx.fillStyle = "#6e452a";
+        ctx.beginPath(); ctx.moveTo(sx - 44, groundY - 118); ctx.lineTo(sx + 85, groundY - 168); ctx.lineTo(sx + 214, groundY - 118); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#3c2a1a"; ctx.fillRect(sx + 22, groundY - 84, 96, 78);
+        ctx.fillStyle = "#fffdf4"; ctx.font = "800 19px 'Bricolage Grotesque',sans-serif";
+        ctx.fillText("HONEYSUCKLE DEPOT", sx + 85, groundY - 128);
+        ctx.font = "700 12px 'Public Sans',sans-serif"; ctx.fillStyle = "#f2d06b";
+        ctx.fillText("ROUTE 62 TERMINUS", sx + 85, groundY - 94);
+      } else {
+        // shelter
+        ctx.fillStyle = "rgba(160,210,235,.5)"; ctx.fillRect(sx - 74, groundY - 74, 96, 68);
+        ctx.strokeStyle = "#2e7d46"; ctx.lineWidth = 4;
+        ctx.strokeRect(sx - 74, groundY - 74, 96, 68);
+        ctx.fillStyle = "#c1272d"; ctx.fillRect(sx - 82, groundY - 86, 112, 12);
+        // waiting bugs
+        var waiting = done ? 0 : state.waiting[i];
+        for (var w = 0; w < waiting; w++){
+          var wx = sx - 58 + (w % 6) * 19, wy = groundY - 16 - Math.floor(w / 6) * 26;
+          var hop = (isNext && inBay()) ? Math.abs(Math.sin(t * 6 + w)) * 5 : 0;
+          drawBug(wx, wy - hop, 0.82, BUG_COLOURS[(i * 3 + w) % BUG_COLOURS.length], w * 1.3, t);
+        }
+      }
+      // stop sign
+      ctx.fillStyle = "#5a4632"; ctx.fillRect(sx + 34, groundY - 96, 5, 90);
+      ctx.fillStyle = done ? "#2e7d46" : "#c1272d";
+      ctx.beginPath(); ctx.arc(sx + 36, groundY - 108, 21, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 15px 'Bricolage Grotesque',sans-serif";
+      ctx.fillText(done ? "✓" : "62", sx + 36, groundY - 102);
+      // name board
+      ctx.font = "700 13px 'Public Sans',sans-serif";
+      var label = s.name, tw = ctx.measureText(label).width + 18;
+      ctx.fillStyle = "rgba(255,253,244,.94)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sx - tw/2, groundY - 148, tw, 24, 7); else ctx.rect(sx - tw/2, groundY - 148, tw, 24);
+      ctx.fill();
+      ctx.strokeStyle = "#b9d2bf"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#17301f"; ctx.fillText(label, sx, groundY - 132);
+    });
+
+    /* ---- the bus ---- */
+    var busX = X(state.pos), busW = 218, busH = 104;
+    var bounce = Math.abs(state.speed) > 0.5 ? Math.sin(t * 22) * Math.min(2.2, Math.abs(state.speed) * 0.09) : 0;
+    var shakeY = state.shake > 0 ? Math.sin(t * 60) * 5 * state.shake : 0;
+    var busY = groundY + 26 - busH + bounce + shakeY; // wheels sit on the road
+    ctx.save();
+    ctx.translate(busX, busY);
+    ctx.rotate(state.gas && state.speed < MAX_SPEED ? -0.006 : (state.brake && state.speed > 1 ? 0.008 : 0));
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.beginPath(); ctx.ellipse(0, busH + 8, busW * 0.52, 10, 0, 0, Math.PI*2); ctx.fill();
+    // body
+    var bodyGrad = ctx.createLinearGradient(0, 0, 0, busH);
+    bodyGrad.addColorStop(0, "#d63a40"); bodyGrad.addColorStop(0.55, "#c1272d"); bodyGrad.addColorStop(1, "#9c1e24");
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-busW/2, 0, busW, busH, 16); else ctx.rect(-busW/2, 0, busW, busH);
+    ctx.fill();
+    ctx.fillStyle = "#fff3d6"; ctx.fillRect(-busW/2, busH * 0.52, busW, 9); // cream band
+    // destination blind
+    ctx.fillStyle = "#221d16";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(busW/2 - 118, 8, 106, 24, 5); else ctx.rect(busW/2 - 118, 8, 106, 24);
+    ctx.fill();
+    ctx.fillStyle = "#ffd94d"; ctx.font = "800 14px 'Public Sans',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("62 HONEYSUCKLE", busW/2 - 65, 25);
+    // windows with passenger heads
+    var winCount = 5;
+    for (var wi = 0; wi < winCount; wi++){
+      var wx2 = -busW/2 + 14 + wi * 36;
+      if (wi === winCount - 1) wx2 = busW/2 - 34; // cab window
+      ctx.fillStyle = "#cfeaf5";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(wx2, 38, 30, 30, 5); else ctx.rect(wx2, 38, 30, 30);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 2; ctx.stroke();
+      if (wi === winCount - 1){
+        drawBug(wx2 + 15, 58, 0.95, "#3b6ea5", 0, t * 0.4); // Bertie at the wheel
+      } else {
+        var headsHere = Math.max(0, Math.min(3, Math.ceil((state.aboard - wi * 3) / 1)));
+        for (var hd = 0; hd < Math.min(headsHere, 3) && (wi * 3 + hd) < state.aboard; hd++){
+          ctx.fillStyle = BUG_COLOURS[(wi * 3 + hd) % BUG_COLOURS.length];
+          ctx.beginPath(); ctx.arc(wx2 + 8 + hd * 8, 60, 4.6, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = "#2b2b26"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(wx2 + 8 + hd * 8, 56); ctx.lineTo(wx2 + 5 + hd * 8, 50); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(wx2 + 8 + hd * 8, 56); ctx.lineTo(wx2 + 11 + hd * 8, 50); ctx.stroke();
+        }
+      }
+    }
+    // doors (open while boarding)
+    var doorX = busW/2 - 66, doorOpen = state.phase === "boarding";
+    ctx.fillStyle = doorOpen ? "#3c2a1a" : "#a8232a";
+    ctx.fillRect(doorX, 40, 26, busH - 46);
+    ctx.strokeStyle = "rgba(255,243,214,.8)"; ctx.lineWidth = 2;
+    if (doorOpen){ ctx.strokeRect(doorX - 7, 40, 7, busH - 46); ctx.strokeRect(doorX + 26, 40, 7, busH - 46); }
+    else { ctx.beginPath(); ctx.moveTo(doorX + 13, 40); ctx.lineTo(doorX + 13, busH - 6); ctx.stroke(); }
+    // side lettering
+    ctx.fillStyle = "#fff3d6"; ctx.font = "800 15px 'Bricolage Grotesque',sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("BUGS ARE FREE !!!", -busW/2 + 14, busH - 16);
+    ctx.font = "700 10px 'Public Sans',sans-serif";
+    ctx.fillText(state.aboard + " aboard", -busW/2 + 14, busH - 30);
+    // headlight + bumper
+    ctx.fillStyle = "#ffd94d"; ctx.beginPath(); ctx.arc(busW/2 - 4, busH - 26, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#333"; ctx.fillRect(busW/2 - 6, busH - 12, 10, 8); ctx.fillRect(-busW/2 - 4, busH - 12, 10, 8);
+    // wheels
+    [-busW/2 + 42, busW/2 - 42].forEach(function(wheelX){
+      ctx.save(); ctx.translate(wheelX, busH + 2); ctx.rotate(state.pos * 2.4);
+      ctx.fillStyle = "#22252a"; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#cfd4d8"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#7c848c"; ctx.lineWidth = 3;
+      for (var sp = 0; sp < 3; sp++){
+        var a = sp * Math.PI / 3;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * -8, Math.sin(a) * -8); ctx.lineTo(Math.cos(a) * 8, Math.sin(a) * 8); ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // exhaust puffs
+    if (state.gas && state.phase === "driving"){
+      ctx.fillStyle = "rgba(255,255,255,.65)";
+      for (var p = 0; p < 3; p++){
+        var puff = ((t * 2.4 + p / 3) % 1);
+        ctx.beginPath(); ctx.arc(-busW/2 - 12 - puff * 34, busH - 8 - puff * 12, 4 + puff * 8, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // speed lines
+    if (state.speed * MPH > 44){
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (var sl = 0; sl < 6; sl++){
+        var sly = groundY - 130 + hash(sl + Math.floor(t * 8)) * 120;
+        var slx = (hash(sl * 7 + Math.floor(t * 8)) * vw);
+        ctx.beginPath(); ctx.moveTo(slx, sly); ctx.lineTo(slx + 46, sly); ctx.stroke();
+      }
+    }
+    // falling leaves on finish
+    if (state.leaves.length){
+      state.leaves.forEach(function(lf){
+        lf.y += lf.vy * 0.016 * 8; lf.sway += 0.03; lf.r += 0.02;
+        var lx = X(lf.x) + Math.sin(lf.sway) * 22, ly = lf.y * 14;
+        if (ly > vh + 20) { lf.y = -2; }
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(lf.r);
+        ctx.fillStyle = lf.c; ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      });
+    }
+  }
+
+  function frame(ts){
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    step(dt);
+    draw();
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- input ---------- */
+  function hold(btn, key){
+    function on(e){ e.preventDefault(); if (!btn.disabled){ state[key] = true; btn.classList.add("held"); } }
+    function off(){ state[key] = false; btn.classList.remove("held"); }
+    btn.addEventListener("pointerdown", on);
+    btn.addEventListener("pointerup", off);
+    btn.addEventListener("pointerleave", off);
+    btn.addEventListener("pointercancel", off);
+    btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  }
+  hold(els.gasBtn, "gas");
+  hold(els.brakeBtn, "brake");
+  els.doorsBtn.addEventListener("click", openDoors);
+  els.startBtn.addEventListener("click", start);
+  els.restartBtn.addEventListener("click", reset);
+  els.pauseBtn.addEventListener("click", togglePause);
+  els.soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    els.soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    els.soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) ensureAudio();
+    syncHud();
+  });
+  function togglePause(){
+    if (state.phase === "driving"){ state.phase = "paused"; state.gas = state.brake = false;
+      els.gasBtn.classList.remove("held"); els.brakeBtn.classList.remove("held");
+      setStatus("Paused — Bertie's having a sip of nettle tea.", ""); }
+    else if (state.phase === "paused"){ state.phase = "driving"; setStatus("Back on the road.", "good"); }
+    setControls(); syncHud();
+  }
+  document.addEventListener("keydown", function(e){
+    if (e.repeat) return;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ state.gas = true; els.gasBtn.classList.add("held"); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ state.brake = true; els.brakeBtn.classList.add("held"); e.preventDefault(); }
+    else if (e.key === " "){ e.preventDefault(); if (state.phase === "ready" || state.phase === "finished") start(); else openDoors(); }
+    else if (e.key === "p" || e.key === "P") togglePause();
+  });
+  document.addEventListener("keyup", function(e){
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ state.gas = false; els.gasBtn.classList.remove("held"); }
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ state.brake = false; els.brakeBtn.classList.remove("held"); }
+  });
+
+  resize();
+  reset();
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

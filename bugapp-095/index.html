@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-095 — Hedgerow 95</title>
+<style>
+:root{
+  --page:#d8e6cf; --ink:#17251a; --muted:#435544;
+  --desk:#1f7a6d; --desk2:#2a9d7f; --grass:#14532d;
+  --win:#e8e4d8; --win2:#f4f1e6; --title:#1b4f9c; --title2:#2f7fc4;
+  --btn:#e8e4d8; --btn-ink:#17251a; --field:#ffffff; --field-ink:#17251a;
+  --accent:#b7791f; --good:#1e7a34; --bad:#b3261e; --focus:#ffbf47;
+  --shadow:rgba(10,30,20,.45);
+}
+html[data-theme="dark"]{
+  --page:#101a13; --ink:#eef5e9; --muted:#b9c9b4;
+  --desk:#0d3b34; --desk2:#14524a; --grass:#081f16;
+  --win:#2b332c; --win2:#343e35; --title:#123a6e; --title2:#1d5c9e;
+  --btn:#39443a; --btn-ink:#f2f6ee; --field:#17211a; --field-ink:#eef5e9;
+  --accent:#e0a83c; --good:#6fce84; --bad:#ff9d94; --focus:#ffd166;
+  --shadow:rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:Tahoma,Verdana,"Trebuchet MS",system-ui,sans-serif;
+  line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 28px}
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:2.1rem;line-height:1.05;margin:0;letter-spacing:.2px}
+h1 .yr{color:var(--accent)}
+.sub{margin:4px 0 0;color:var(--muted);font-size:1.02rem;max-width:34rem}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.retro-btn{
+  background:var(--btn);color:var(--btn-ink);border:2px solid;
+  border-color:#fff #555 #555 #fff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(0,0,0,.25);
+  padding:10px 16px;font-weight:700;border-radius:2px;min-height:48px;
+}
+html[data-theme="dark"] .retro-btn{border-color:#7b8a7c #101510 #101510 #7b8a7c}
+.retro-btn:active{border-color:#555 #fff #fff #555;transform:translate(1px,1px)}
+.retro-btn[aria-pressed="true"]{background:var(--accent);color:#1c1405}
+.meterbox{background:var(--win);color:var(--ink);border:2px solid;border-color:#fff #555 #555 #fff;padding:8px 12px;min-width:230px}
+html[data-theme="dark"] .meterbox{border-color:#7b8a7c #101510 #101510 #7b8a7c}
+.meterbox .lab{font-weight:700;display:flex;justify-content:space-between;gap:12px}
+.meter{height:18px;background:var(--field);border:2px inset #999;margin-top:5px;overflow:hidden}
+.meter>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#2f9e44 0 14px,#57cc6a 14px 18px);transition:width .5s ease}
+.howto{margin:0 0 12px;color:var(--muted)}
+kbd{background:var(--win);border:1px solid var(--muted);border-bottom-width:3px;padding:0 7px;border-radius:4px;font-family:inherit;font-weight:700;color:var(--ink)}
+
+/* ---------- desktop ---------- */
+.monitor{
+  background:#20241f;padding:10px;border-radius:14px;box-shadow:0 18px 40px var(--shadow);
+}
+.desktop{
+  position:relative;overflow:hidden;border-radius:6px;min-height:780px;
+  background:
+    radial-gradient(circle at 82% 12%,rgba(255,244,180,.9) 0 34px,rgba(255,244,180,0) 90px),
+    linear-gradient(180deg,var(--desk2) 0%,var(--desk) 62%,var(--grass) 62.2%,var(--grass) 100%);
+}
+.desktop::before{ /* hedgerow silhouette */
+  content:"";position:absolute;left:0;right:0;bottom:56px;height:120px;pointer-events:none;opacity:.9;
+  background:
+    radial-gradient(circle at 6% 78%,var(--grass) 0 52px,transparent 53px),
+    radial-gradient(circle at 18% 62%,var(--grass) 0 66px,transparent 67px),
+    radial-gradient(circle at 34% 80%,var(--grass) 0 48px,transparent 49px),
+    radial-gradient(circle at 52% 60%,var(--grass) 0 72px,transparent 73px),
+    radial-gradient(circle at 70% 78%,var(--grass) 0 54px,transparent 55px),
+    radial-gradient(circle at 86% 62%,var(--grass) 0 68px,transparent 69px),
+    radial-gradient(circle at 98% 80%,var(--grass) 0 50px,transparent 51px);
+}
+.icons{
+  position:absolute;top:14px;left:12px;z-index:2;display:grid;gap:6px;width:118px;
+}
+.icon{
+  background:transparent;border:2px solid transparent;color:#fff;text-shadow:1px 1px 2px rgba(0,0,0,.8);
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:.92rem;font-weight:700;line-height:1.15;border-radius:4px;min-height:86px;
+}
+.icon:hover,.icon:focus-visible{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}
+.icon svg{width:44px;height:44px;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.45))}
+.icon .key{font-size:.72rem;font-weight:400;opacity:.9}
+
+/* ---------- windows ---------- */
+.window{
+  position:absolute;z-index:5;width:min(560px,calc(100% - 16px));
+  background:var(--win);color:var(--ink);border:2px solid;
+  border-color:#fff #444 #444 #fff;box-shadow:6px 6px 0 rgba(0,0,0,.35);
+  display:none;flex-direction:column;max-height:calc(100% - 76px);
+}
+html[data-theme="dark"] .window{border-color:#8a9a8b #0c100d #0c100d #8a9a8b}
+.window.open{display:flex}
+.titlebar{
+  background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;
+  display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;
+  font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.titlebar:active{cursor:grabbing}
+.titlebar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-btn{
+  width:44px;height:44px;min-height:44px;flex:0 0 44px;font-size:1.15rem;font-weight:900;line-height:1;
+  background:var(--btn);color:var(--btn-ink);border:2px solid;border-color:#fff #555 #555 #fff;border-radius:2px;
+}
+.win-body{padding:16px;overflow:auto}
+.win-body h2{margin:0 0 8px;font-size:1.35rem}
+.win-body p{margin:0 0 12px}
+.statusline{font-weight:700;margin:10px 0;min-height:1.5em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.field{background:var(--field);color:var(--field-ink);border:2px inset #999;padding:12px}
+textarea.field{width:100%;min-height:170px;resize:vertical;font-size:1.05rem}
+
+/* explorer */
+.files{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.file-btn{text-align:left;display:flex;gap:10px;align-items:center}
+.file-btn svg{width:30px;height:30px;flex:0 0 30px}
+
+/* sweeper */
+.sweep-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:380px}
+.cell{
+  aspect-ratio:1;min-height:48px;font-size:1.25rem;font-weight:900;padding:0;border-radius:2px;
+  background:var(--btn);color:var(--btn-ink);border:3px solid;border-color:#fff #555 #555 #fff;
+}
+html[data-theme="dark"] .cell{border-color:#7b8a7c #101510 #101510 #7b8a7c}
+.cell.revealed{background:var(--field);border:1px solid #999;color:var(--field-ink)}
+.cell.boom{background:var(--bad);color:#fff}
+.cell .n1{color:#1b4f9c}.cell .n2{color:#1e7a34}.cell .n3{color:#b3261e}.cell .n4{color:#5b2a86}
+html[data-theme="dark"] .cell .n1{color:#7db8ff}html[data-theme="dark"] .cell .n2{color:#6fce84}
+html[data-theme="dark"] .cell .n3{color:#ff9d94}html[data-theme="dark"] .cell .n4{color:#c9a6ff}
+
+/* paint */
+canvas.paint{width:100%;height:auto;display:block;background:#fffdf4;border:2px inset #999;touch-action:none;cursor:crosshair}
+.swatch{width:48px;height:48px;min-height:48px;border:3px solid #555;border-radius:2px;padding:0}
+.swatch[aria-pressed="true"]{outline:3px solid var(--focus);outline-offset:2px}
+
+/* modem */
+.progress{height:26px;background:var(--field);border:2px inset #999;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--title) 0 16px,var(--title2) 16px 20px);transition:width .35s ease}
+.mailbox{white-space:pre-line}
+
+/* bin game */
+.bin-stage{position:relative;height:230px;background:linear-gradient(180deg,#bfe3f2 0 70%,#7fae5a 70%);border:2px inset #999;overflow:hidden}
+html[data-theme="dark"] .bin-stage{background:linear-gradient(180deg,#1c3448 0 70%,#2c4a26 70%)}
+.falling-leaf{position:absolute;top:12px;width:44px;height:44px;transform:translateX(-50%);transition:top .45s ease-in}
+.bin{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:96px;text-align:center;font-weight:900;color:#20301f}
+.bin svg{width:80px;height:80px;display:block;margin:0 auto}
+.bin .binlab{background:rgba(255,255,255,.85);padding:1px 6px;border-radius:3px}
+
+/* ---------- taskbar & start ---------- */
+.taskbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:60;min-height:62px;
+  background:var(--win);border-top:2px solid #fff;
+  display:flex;align-items:center;gap:8px;padding:7px 8px;
+}
+html[data-theme="dark"] .taskbar{border-top-color:#8a9a8b}
+.start-btn{font-size:1.1rem;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.start-btn svg{width:28px;height:28px}
+.task-btns{display:flex;gap:8px;flex:1;min-width:0;overflow:hidden;padding:2px}
+.task-btn{white-space:nowrap;max-width:190px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.task-btn.active{background:var(--accent);color:#1c1405}
+.clock{
+  flex:0 0 auto;background:var(--field);color:var(--field-ink);border:2px inset #999;
+  padding:8px 12px;font-weight:700;text-align:center;line-height:1.2;
+}
+.clock small{display:block;font-size:.72rem;font-weight:400}
+.start-menu{
+  position:absolute;left:8px;bottom:68px;z-index:70;width:min(340px,calc(100% - 16px));
+  background:var(--win);color:var(--ink);border:2px solid;border-color:#fff #444 #444 #fff;
+  box-shadow:6px 6px 0 rgba(0,0,0,.35);display:none;
+}
+html[data-theme="dark"] .start-menu{border-color:#8a9a8b #0c100d #0c100d #8a9a8b}
+.start-menu.open{display:block}
+.start-menu .banner{
+  background:linear-gradient(180deg,var(--title2),var(--title));color:#fff;font-weight:900;
+  padding:12px 14px;font-size:1.15rem;
+}
+.start-menu button{
+  display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;border:0;
+  color:var(--ink);padding:12px 14px;font-weight:700;min-height:54px;
+}
+.start-menu button:hover,.start-menu button:focus-visible{background:var(--title);color:#fff}
+.start-menu svg{width:32px;height:32px;flex:0 0 32px}
+.start-menu hr{border:0;border-top:2px groove #999;margin:4px 10px}
+
+.toast{
+  position:absolute;right:12px;bottom:74px;z-index:58;max-width:min(340px,calc(100% - 24px));
+  background:var(--win2);color:var(--ink);border:2px solid;border-color:#fff #444 #444 #fff;
+  box-shadow:5px 5px 0 rgba(0,0,0,.35);padding:12px 14px;font-weight:700;display:none;
+}
+.toast.show{display:block}
+.shutdown{
+  position:absolute;inset:0;z-index:90;background:#0b0f0c;color:#f5b942;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+}
+.shutdown.show{display:flex}
+.shutdown p{font-size:1.5rem;font-weight:700;margin:0;max-width:30rem}
+.leaf-fall{position:absolute;top:-50px;z-index:65;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(880px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){
+  .leaf-fall{display:none}
+  .meter>i,.progress>i,.falling-leaf{transition:none}
+}
+footer{margin-top:18px;color:var(--muted);text-align:center}
+footer .motto{font-size:1.3rem;font-weight:900;color:var(--ink);margin:0 0 6px}
+footer p{margin:4px 0}
+footer a{color:inherit;font-weight:700;display:inline-block;padding:8px 4px}
+@media (max-width:640px){
+  html{font-size:17px}
+  h1{font-size:1.8rem}
+  .desktop{min-height:980px}
+  .icons{grid-template-columns:repeat(3,1fr);width:auto;right:12px;gap:2px}
+  .icon{min-height:80px;font-size:.86rem}
+  .icon svg{width:38px;height:38px}
+  .window{width:calc(100% - 12px);max-height:calc(100% - 336px)}
+  .clock{display:none}
+  .start-btn{font-size:1rem;padding:10px 8px;gap:5px}
+  .start-btn svg{width:22px;height:22px}
+  .task-btn{max-width:150px;padding:10px}
+  .meterbox{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>Hedgerow <span class="yr">95</span></h1>
+      <p class="sub">BUGAPP-095 — the hedgerow's very own 1995 desktop computer. Open the bug windows, play with the desk toys, and collect <strong>95 dewdrops</strong>.</p>
+    </div>
+    <div class="controls">
+      <div class="meterbox" aria-label="Dewdrop progress">
+        <div class="lab"><span>Dewdrops</span><span id="dropCount">0 / 95</span></div>
+        <div class="meter"><i id="dropBar"></i></div>
+      </div>
+      <button class="retro-btn" id="themeBtn" type="button">Night hedge</button>
+      <button class="retro-btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+    </div>
+  </div>
+
+  <p class="howto">Tap an icon (or press <kbd>1</kbd>–<kbd>6</kbd>) to open a window. Drag windows by their blue title bars. <kbd>Esc</kbd> closes the Start Burrow menu.</p>
+
+  <div class="monitor">
+    <div class="desktop" id="desktop">
+
+      <nav class="icons" aria-label="Desktop icons">
+        <button class="icon" type="button" data-open="burrow">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14a4 4 0 0 1 4-4h12l5 6h15a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f2c14e" stroke="#7a5410" stroke-width="2"/><path d="M4 20h40v18a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#ffd970" stroke="#7a5410" stroke-width="2"/><ellipse cx="24" cy="31" rx="7" ry="5" fill="#5b3a1e"/></svg>
+          My Burrow <span class="key">key 1</span>
+        </button>
+        <button class="icon" type="button" data-open="sweeper">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#f6a8c1" stroke="#a34a6d" stroke-width="2"><circle cx="24" cy="12" r="8"/><circle cx="36" cy="22" r="8"/><circle cx="31" cy="35" r="8"/><circle cx="17" cy="35" r="8"/><circle cx="12" cy="22" r="8"/></g><circle cx="24" cy="24" r="7" fill="#f2c14e" stroke="#7a5410" stroke-width="2"/></svg>
+          Petal Sweeper <span class="key">key 2</span>
+        </button>
+        <button class="icon" type="button" data-open="paint">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a19 19 0 1 0 0 38c3 0 4-2 4-4s-1-3 1-5 5-1 8-3a10 10 0 0 0 6-9C43 13 35 5 24 5z" fill="#e8e4d8" stroke="#555" stroke-width="2"/><circle cx="15" cy="16" r="4" fill="#d64541"/><circle cx="27" cy="12" r="4" fill="#2f7fc4"/><circle cx="36" cy="21" r="4" fill="#2f9e44"/><circle cx="14" cy="29" r="4" fill="#f2c14e"/></svg>
+          Leaf Paint <span class="key">key 3</span>
+        </button>
+        <button class="icon" type="button" data-open="modem">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="24" width="36" height="14" rx="3" fill="#cfc9b8" stroke="#555" stroke-width="2"/><circle cx="14" cy="31" r="3" fill="#2f9e44"/><circle cx="24" cy="31" r="3" fill="#f2c14e"/><circle cx="34" cy="31" r="3" fill="#d64541"/><path d="M12 24c2-8 8-13 16-14M20 24c1-5 4-8 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+          Dial-Up Pond <span class="key">key 4</span>
+        </button>
+        <button class="icon" type="button" data-open="pad">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 4h20l8 9v31H12z" fill="#fffdf4" stroke="#555" stroke-width="2"/><path d="M32 4v9h8" fill="#e8e4d8" stroke="#555" stroke-width="2"/><path d="M17 20h18M17 27h18M17 34h12" stroke="#2f7fc4" stroke-width="3" stroke-linecap="round"/></svg>
+          Leaf Pad <span class="key">key 5</span>
+        </button>
+        <button class="icon" type="button" data-open="bin">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14h24l-3 28H15z" fill="#9db8c9" stroke="#3d5a6b" stroke-width="2"/><path d="M8 14h32M19 14v-4h10v4" stroke="#3d5a6b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 21v14M24 21v14M29 21v14" stroke="#3d5a6b" stroke-width="2.5" stroke-linecap="round"/></svg>
+          Bug Bin <span class="key">key 6</span>
+        </button>
+      </nav>
+
+      <!-- My Burrow -->
+      <section class="window" id="win-burrow" data-title="My Burrow" aria-label="My Burrow window" style="left:150px;top:26px">
+        <div class="titlebar"><span class="t">My Burrow</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise My Burrow">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close My Burrow">×</button></div>
+        <div class="win-body">
+          <h2>Inside the burrow</h2>
+          <p>Six whole megabytes of hedgerow storage. Open three files to earn dewdrops. <span id="filesOpened">(0 of 3 opened)</span></p>
+          <div class="files" id="fileList"></div>
+          <div class="field" id="filePreview" aria-live="polite">Pick a file above to peek inside.</div>
+        </div>
+      </section>
+
+      <!-- Petal Sweeper -->
+      <section class="window" id="win-sweeper" data-title="Petal Sweeper" aria-label="Petal Sweeper window" style="left:190px;top:60px">
+        <div class="titlebar"><span class="t">Petal Sweeper</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise Petal Sweeper">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close Petal Sweeper">×</button></div>
+        <div class="win-body">
+          <h2>Find the aphids — gently</h2>
+          <p>Six aphids are hiding under the petals. Numbers tell you how many aphids touch that square. Your first tap is always safe.</p>
+          <div class="row">
+            <button class="retro-btn" id="sweepNew" type="button">New flowerbed</button>
+            <button class="retro-btn" id="flagBtn" type="button" aria-pressed="false">Flag mode: off</button>
+          </div>
+          <div class="sweep-grid" id="sweepGrid" role="group" aria-label="Petal Sweeper board"></div>
+          <p class="statusline" id="sweepStatus" aria-live="polite">Tap a petal to begin.</p>
+        </div>
+      </section>
+
+      <!-- Leaf Paint -->
+      <section class="window" id="win-paint" data-title="Leaf Paint" aria-label="Leaf Paint window" style="left:150px;top:40px">
+        <div class="titlebar"><span class="t">Leaf Paint</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise Leaf Paint">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close Leaf Paint">×</button></div>
+        <div class="win-body">
+          <h2>Paint a masterpiece</h2>
+          <p>Draw with finger, mouse or stylus. Or switch to the beetle stamp and plop beetles everywhere.</p>
+          <div class="row" id="swatches" role="group" aria-label="Paint colours"></div>
+          <div class="row">
+            <button class="retro-btn" id="brushBtn" type="button" aria-pressed="true">Brush</button>
+            <button class="retro-btn" id="stampBtn" type="button" aria-pressed="false">Beetle stamp</button>
+            <button class="retro-btn" id="paintClear" type="button">Fresh leaf</button>
+          </div>
+          <canvas class="paint" id="paintCanvas" width="640" height="360" aria-label="Painting canvas"></canvas>
+          <div class="row">
+            <button class="retro-btn" id="paintHang" type="button">Hang it in the gallery</button>
+            <a class="retro-btn" id="paintSave" href="#" download="hedgerow95-painting.png" style="text-decoration:none;display:inline-flex;align-items:center">Save picture</a>
+          </div>
+          <p class="statusline" id="paintStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Dial-Up Pond -->
+      <section class="window" id="win-modem" data-title="Dial-Up Pond" aria-label="Dial-Up Pond window" style="left:210px;top:90px">
+        <div class="titlebar"><span class="t">Dial-Up Pond</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise Dial-Up Pond">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close Dial-Up Pond">×</button></div>
+        <div class="win-body">
+          <h2>Connect to the Pond</h2>
+          <p>Please ask the household before dialling. Nobody may use the telephone, the tin-can string, or the hollow log while you are online.</p>
+          <div class="row">
+            <button class="retro-btn" id="dialBtn" type="button">Dial the pond</button>
+            <button class="retro-btn" id="hangBtn" type="button" disabled>Hang up</button>
+          </div>
+          <div class="progress" aria-hidden="true"><i id="dialBar"></i></div>
+          <p class="statusline" id="dialStatus" aria-live="polite">Modem asleep. A frog is using it as a pillow.</p>
+          <div class="field mailbox" id="mailbox" hidden></div>
+        </div>
+      </section>
+
+      <!-- Leaf Pad -->
+      <section class="window" id="win-pad" data-title="Leaf Pad" aria-label="Leaf Pad window" style="left:170px;top:70px">
+        <div class="titlebar"><span class="t">Leaf Pad</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise Leaf Pad">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close Leaf Pad">×</button></div>
+        <div class="win-body">
+          <h2>Write on a leaf</h2>
+          <p>Write <strong>95 characters</strong> — a poem, a shopping list, a note to a snail — to earn dewdrops.</p>
+          <label for="padText" style="font-weight:700">Your leaf</label>
+          <textarea class="field" id="padText" placeholder="Dear hedgerow, today I saw…"></textarea>
+          <p class="statusline" id="padCount" aria-live="polite">0 of 95 characters · 0 words</p>
+          <div class="row">
+            <button class="retro-btn" id="padMotto" type="button">Add the motto</button>
+            <button class="retro-btn" id="padSave" type="button">Download my leaf</button>
+            <button class="retro-btn" id="padClear" type="button">Crumple it up</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bug Bin -->
+      <section class="window" id="win-bin" data-title="Bug Bin" aria-label="Bug Bin window" style="left:190px;top:50px">
+        <div class="titlebar"><span class="t">Bug Bin</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise Bug Bin">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close Bug Bin">×</button></div>
+        <div class="win-body">
+          <h2>Tidy the hedgerow</h2>
+          <p>The crumpled leaf slides back and forth. Press <strong>Drop the leaf</strong> when it is over the bin. It gets faster with every tidy catch.</p>
+          <div class="bin-stage" id="binStage">
+            <svg class="falling-leaf" id="fallingLeaf" viewBox="0 0 48 48" aria-hidden="true"><path d="M40 6C22 8 10 18 8 38c20-2 30-14 32-32z" fill="#57a639" stroke="#2c5a1e" stroke-width="2"/><path d="M12 36C20 26 28 18 36 12" stroke="#2c5a1e" stroke-width="2" fill="none"/></svg>
+            <div class="bin">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14h24l-3 28H15z" fill="#9db8c9" stroke="#3d5a6b" stroke-width="2"/><path d="M8 14h32M19 14v-4h10v4" stroke="#3d5a6b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 21v14M24 21v14M29 21v14" stroke="#3d5a6b" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="binlab">BUG BIN</span>
+            </div>
+          </div>
+          <div class="row">
+            <button class="retro-btn" id="dropBtn" type="button">Drop the leaf</button>
+            <span class="statusline" id="binScore" style="margin:0">Caught: 0 · Missed: 0</span>
+          </div>
+          <p class="statusline" id="binStatus" aria-live="polite">Ready when you are.</p>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="window" id="win-about" data-title="About Hedgerow 95" aria-label="About window" style="left:200px;top:110px">
+        <div class="titlebar"><span class="t">About Hedgerow 95</span>
+          <button class="win-btn" type="button" data-min aria-label="Minimise About">_</button>
+          <button class="win-btn" type="button" data-close aria-label="Close About">×</button></div>
+        <div class="win-body">
+          <h2>Hedgerow 95</h2>
+          <p>Version 95.0, running on one acorn of memory and a very determined beetle turning a crank.</p>
+          <p>Registered to: the whole hedgerow. Licence: free, like all bugs. No bugs were charged for this computer — several volunteered as the mouse.</p>
+          <p>Collect 95 dewdrops from the desk toys and the hedgerow will throw a tiny parade.</p>
+          <button class="retro-btn" type="button" data-close>OK</button>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="shutdown" id="shutdown">
+        <p>It is now safe to turn off your hedgerow.</p>
+        <button class="retro-btn" id="restartBtn" type="button">Switch the hedgerow back on</button>
+      </div>
+
+      <div class="start-menu" id="startMenu" aria-label="Start Burrow menu">
+        <div class="banner">Hedgerow 95</div>
+        <div id="startList"></div>
+        <hr>
+        <button type="button" id="aboutBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#2f7fc4" stroke="#123a6e" stroke-width="2"/><text x="24" y="34" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff">?</text></svg>
+          About Hedgerow 95
+        </button>
+        <button type="button" id="shutdownBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#d64541" stroke="#7a1f1c" stroke-width="2"/><path d="M24 13v13" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M15 18a13 13 0 1 0 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+          Shut down the hedgerow…
+        </button>
+      </div>
+
+      <div class="taskbar">
+        <button class="retro-btn start-btn" id="startBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40c0-14 6-24 16-30 8 6 14 16 16 30z" fill="#57a639" stroke="#2c5a1e" stroke-width="2"/><ellipse cx="24" cy="38" rx="9" ry="5" fill="#5b3a1e"/></svg>
+          Start Burrow
+        </button>
+        <div class="task-btns" id="taskBtns"></div>
+        <div class="clock"><span id="clockTime">--:--</span><small>1995 forever</small></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-095 · Hedgerow 95 · Source available under the Apache-2.0 licence in
+      <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps on GitHub</a>.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- theme ---------- */
+var themeBtn=$("#themeBtn");
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  themeBtn.textContent = t==="dark" ? "Day hedge" : "Night hedge";
+}
+setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.addEventListener("click",function(){
+  setTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
+  beep(660,.07);
+});
+
+/* ---------- sound ---------- */
+var soundOn=true, audioCtx=null;
+var soundBtn=$("#soundBtn");
+soundBtn.addEventListener("click",function(){
+  soundOn=!soundOn;
+  soundBtn.textContent="Sound: "+(soundOn?"on":"off");
+  soundBtn.setAttribute("aria-pressed",String(soundOn));
+  if(soundOn) beep(880,.08);
+});
+function beep(freq,dur,type){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"square"; o.frequency.value=freq;
+    g.gain.setValueAtTime(.06,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+(dur||.09));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+(dur||.09));
+  }catch(e){}
+}
+function jingle(notes){ notes.forEach(function(n,i){ setTimeout(function(){beep(n,.12,"triangle")},i*110); }); }
+
+/* ---------- dewdrops ---------- */
+var drops=0, earned={}, celebrated=false;
+var toast=$("#toast"), toastTimer=null;
+function showToast(msg){
+  toast.textContent=msg; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toast.classList.remove("show")},4200);
+}
+function award(id,amount,label){
+  if(earned[id]) return;
+  earned[id]=true;
+  drops=Math.min(95,drops+amount);
+  $("#dropCount").textContent=drops+" / 95";
+  $("#dropBar").style.width=(drops/95*100)+"%";
+  showToast("+"+amount+" dewdrops — "+label+" ("+drops+" of 95)");
+  jingle([784,988,1175]);
+  if(drops>=95 && !celebrated){ celebrated=true; setTimeout(parade,500); }
+}
+function parade(){
+  showToast("95 dewdrops! The hedgerow throws you a tiny parade. Bugs are free !!!");
+  jingle([523,659,784,1047,784,1047]);
+  var desk=$("#desktop");
+  for(var i=0;i<36;i++){
+    var s=document.createElement("span");
+    s.className="leaf-fall";
+    s.innerHTML='<svg width="30" height="30" viewBox="0 0 48 48"><path d="M40 6C22 8 10 18 8 38c20-2 30-14 32-32z" fill="'+["#57a639","#f2c14e","#f6a8c1","#7db8ff"][i%4]+'"/></svg>';
+    s.style.left=(Math.random()*96)+"%";
+    s.style.animationDuration=(2.4+Math.random()*2.2)+"s";
+    s.style.animationDelay=(Math.random()*.9)+"s";
+    desk.appendChild(s);
+    (function(el){ setTimeout(function(){el.remove()},6500); })(s);
+  }
+}
+
+/* ---------- windows ---------- */
+var desktop=$("#desktop"), zTop=10, openSet={};
+var appNames={burrow:"My Burrow",sweeper:"Petal Sweeper",paint:"Leaf Paint",modem:"Dial-Up Pond",pad:"Leaf Pad",bin:"Bug Bin",about:"About Hedgerow 95"};
+function winEl(id){ return $("#win-"+id); }
+function focusWin(id){
+  if(zTop>=45){ $$(".window").forEach(function(w){ w.style.zIndex=5; }); zTop=10; }
+  $$(".window").forEach(function(w){ w.style.zIndex = (w.id==="win-"+id) ? ++zTop : w.style.zIndex; });
+  $$(".task-btn").forEach(function(b){ b.classList.toggle("active",b.dataset.app===id); });
+}
+function placeWindow(w){
+  /* keep inside the desktop; on phones sit below the icon rows so icons stay tappable */
+  var maxLeft=Math.max(4,desktop.clientWidth-w.offsetWidth-4);
+  if(w.offsetLeft>maxLeft) w.style.left=maxLeft+"px";
+  if(desktop.clientWidth<640){ if(w.offsetTop<252) w.style.top="252px"; }
+  else if(w.offsetTop<4) w.style.top="8px";
+}
+function openWindow(id){
+  var w=winEl(id); if(!w) return;
+  var wasOpen=w.classList.contains("open");
+  w.classList.add("open"); openSet[id]=true;
+  placeWindow(w);
+  focusWin(id); renderTaskbar();
+  if(!wasOpen){ beep(520,.06); award("first-window",5,"you opened your first bug window"); }
+  closeStart();
+}
+function closeWindow(id){
+  winEl(id).classList.remove("open"); delete openSet[id]; renderTaskbar(); beep(330,.06);
+}
+function minimiseWindow(id){
+  winEl(id).classList.remove("open"); renderTaskbar(); beep(440,.05);
+  showToast(appNames[id]+" is tucked into the taskbar. Tap its name to bring it back.");
+}
+function renderTaskbar(){
+  var box=$("#taskBtns"); box.innerHTML="";
+  Object.keys(openSet).forEach(function(id){
+    var b=document.createElement("button");
+    b.type="button"; b.className="retro-btn task-btn"; b.dataset.app=id;
+    b.textContent=appNames[id];
+    if(winEl(id).classList.contains("open") && Number(winEl(id).style.zIndex)===zTop) b.classList.add("active");
+    b.addEventListener("click",function(){
+      if(winEl(id).classList.contains("open")) minimiseWindow(id);
+      else openWindow(id);
+    });
+    box.appendChild(b);
+  });
+}
+$$("[data-open]").forEach(function(b){
+  b.addEventListener("click",function(){ openWindow(b.dataset.open); });
+});
+$$(".window").forEach(function(w){
+  var id=w.id.replace("win-","");
+  w.addEventListener("pointerdown",function(){ focusWin(id); renderTaskbar(); });
+  $$("[data-close]",w).forEach(function(b){ b.addEventListener("click",function(){ closeWindow(id); }); });
+  $$("[data-min]",w).forEach(function(b){ b.addEventListener("click",function(){ minimiseWindow(id); }); });
+  /* dragging */
+  var bar=$(".titlebar",w), drag=null;
+  bar.addEventListener("pointerdown",function(e){
+    if(e.target.closest("button")) return;
+    drag={dx:e.clientX-w.offsetLeft,dy:e.clientY-w.offsetTop};
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove",function(e){
+    if(!drag) return;
+    var x=e.clientX-drag.dx, y=e.clientY-drag.dy;
+    x=Math.max(-w.offsetWidth+90,Math.min(x,desktop.clientWidth-70));
+    y=Math.max(0,Math.min(y,desktop.clientHeight-120));
+    w.style.left=x+"px"; w.style.top=y+"px";
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    bar.addEventListener(ev,function(){ drag=null; });
+  });
+});
+
+/* ---------- start menu ---------- */
+var startMenu=$("#startMenu"), startBtn=$("#startBtn");
+var startList=$("#startList");
+["burrow","sweeper","paint","modem","pad","bin"].forEach(function(id){
+  var b=document.createElement("button"); b.type="button";
+  b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 6C22 8 10 18 8 38c20-2 30-14 32-32z" fill="#57a639" stroke="#2c5a1e" stroke-width="2"/></svg>'+appNames[id];
+  b.addEventListener("click",function(){ openWindow(id); });
+  startList.appendChild(b);
+});
+function closeStart(){ startMenu.classList.remove("open"); startBtn.setAttribute("aria-expanded","false"); }
+startBtn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var open=startMenu.classList.toggle("open");
+  startBtn.setAttribute("aria-expanded",String(open));
+  beep(open?700:500,.06);
+});
+document.addEventListener("click",function(e){
+  if(!startMenu.contains(e.target) && e.target!==startBtn) closeStart();
+});
+$("#aboutBtn").addEventListener("click",function(){ openWindow("about"); });
+$("#shutdownBtn").addEventListener("click",function(){
+  closeStart(); $("#shutdown").classList.add("show"); jingle([392,330,262]);
+});
+$("#restartBtn").addEventListener("click",function(){
+  $("#shutdown").classList.remove("show"); jingle([523,659,784]);
+  showToast("Welcome back to Hedgerow 95. The beetle kept your seat warm.");
+});
+
+/* keyboard shortcuts */
+var keyMap={"1":"burrow","2":"sweeper","3":"paint","4":"modem","5":"pad","6":"bin"};
+document.addEventListener("keydown",function(e){
+  var tag=(e.target.tagName||"").toLowerCase();
+  if(e.key==="Escape"){ closeStart(); return; }
+  if(tag==="textarea"||tag==="input"||e.metaKey||e.ctrlKey||e.altKey) return;
+  if(keyMap[e.key]) openWindow(keyMap[e.key]);
+});
+
+/* clock */
+function tickClock(){
+  var d=new Date(), h=d.getHours(), m=d.getMinutes();
+  $("#clockTime").textContent=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+}
+tickClock(); setInterval(tickClock,15000);
+
+/* ---------- My Burrow files ---------- */
+var files=[
+  {name:"dewdrop-ledger.txt",body:"DEWDROP LEDGER, 1995\nMonday: 4 dewdrops. Tuesday: the slug drank them.\nBalance carried forward: one very shiny leaf."},
+  {name:"snail-mail-inbox",body:"From: Gerald the Snail\nSubject: Re: Re: Re: your letter of 1993\n\"Dear friend, I am writing as fast as I can. Expect me by Thursday. Which Thursday is between me and the weather.\""},
+  {name:"hedgerow-map.bmp",body:"A map of the hedgerow, drawn from memory by a beetle who has only ever seen one twig. The twig is labelled, in large letters: THE WHOLE WORLD."},
+  {name:"do-not-open-honey",body:"You opened the honey. The bees have been notified. They are sending a strongly worded waggle dance."},
+  {name:"autumn-leaves.zip",body:"Contains 4,096 leaves, compressed. Unzipping is scheduled for October, when they will be released all at once, everywhere, as is tradition."}
+];
+var openedFiles={};
+var fileList=$("#fileList");
+files.forEach(function(f,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="retro-btn file-btn";
+  b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 4h20l8 9v31H12z" fill="#fffdf4" stroke="#555" stroke-width="2"/><path d="M32 4v9h8" fill="#e8e4d8" stroke="#555" stroke-width="2"/></svg>'+f.name;
+  b.addEventListener("click",function(){
+    $("#filePreview").textContent=f.body;
+    $("#filePreview").style.whiteSpace="pre-line";
+    beep(600+i*60,.06);
+    if(!openedFiles[i]){
+      openedFiles[i]=true;
+      var n=Object.keys(openedFiles).length;
+      $("#filesOpened").textContent="("+Math.min(n,3)+" of 3 opened)";
+      if(n>=3) award("files",10,"you explored the burrow");
+    }
+  });
+  fileList.appendChild(b);
+});
+
+/* ---------- Petal Sweeper ---------- */
+var SW=6, MINES=6, board=[], sweepOver=false, flagMode=false, revealedCount=0;
+var sweepGrid=$("#sweepGrid"), sweepStatus=$("#sweepStatus");
+function neighbours(i){
+  var x=i%SW,y=Math.floor(i/SW),out=[];
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;
+    var nx=x+dx,ny=y+dy;
+    if(nx>=0&&nx<SW&&ny>=0&&ny<SW)out.push(ny*SW+nx);
+  }
+  return out;
+}
+function newSweep(){
+  board=[]; sweepOver=false; revealedCount=0;
+  for(var i=0;i<SW*SW;i++) board.push({mine:false,revealed:false,flag:false,placed:false});
+  sweepGrid.innerHTML="";
+  board.forEach(function(cell,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="cell"; b.textContent="✿";
+    b.setAttribute("aria-label","Petal square "+(i+1));
+    b.addEventListener("click",function(){ sweepTap(i); });
+    b.addEventListener("contextmenu",function(e){ e.preventDefault(); toggleFlag(i); });
+    cell.el=b; sweepGrid.appendChild(b);
+  });
+  sweepStatus.textContent="Tap a petal to begin. Six aphids are hiding.";
+}
+function placeMines(safe){
+  var spots=[];
+  for(var i=0;i<SW*SW;i++) if(i!==safe && neighbours(safe).indexOf(i)<0) spots.push(i);
+  for(var m=0;m<MINES;m++){
+    var j=Math.floor(Math.random()*spots.length);
+    board[spots.splice(j,1)[0]].mine=true;
+  }
+  board.forEach(function(c){ c.placed=true; });
+}
+function toggleFlag(i){
+  if(sweepOver||board[i].revealed) return;
+  board[i].flag=!board[i].flag;
+  board[i].el.textContent=board[i].flag?"⚑":"✿";
+  beep(board[i].flag?900:500,.05);
+}
+function reveal(i){
+  var c=board[i];
+  if(c.revealed||c.flag) return;
+  c.revealed=true; revealedCount++;
+  var n=neighbours(i).filter(function(j){return board[j].mine}).length;
+  c.el.classList.add("revealed");
+  c.el.innerHTML=n?('<span class="n'+Math.min(n,4)+'">'+n+"</span>"):"·";
+  c.el.setAttribute("aria-label","Square "+(i+1)+(n?", "+n+" aphids nearby":", clear"));
+  if(n===0) neighbours(i).forEach(reveal);
+}
+function sweepTap(i){
+  if(sweepOver) return;
+  if(flagMode){ toggleFlag(i); return; }
+  if(!board[0].placed) placeMines(i);
+  var c=board[i];
+  if(c.flag||c.revealed) return;
+  if(c.mine){
+    sweepOver=true;
+    board.forEach(function(cell){
+      if(cell.mine){ cell.el.classList.add("revealed","boom"); cell.el.textContent="⬤"; }
+    });
+    sweepStatus.textContent="Oh! An aphid party under that petal. They apologise and offer you a crumb. Try a new flowerbed.";
+    jingle([300,240,180]);
+    return;
+  }
+  reveal(i); beep(700+revealedCount*8,.05);
+  if(revealedCount===SW*SW-MINES){
+    sweepOver=true;
+    sweepStatus.textContent="Flowerbed clear! Every aphid politely relocated to a nettle. Splendid sweeping.";
+    award("sweeper",25,"you cleared the flowerbed");
+  }else{
+    sweepStatus.textContent=(SW*SW-MINES-revealedCount)+" safe petals still to uncover.";
+  }
+}
+$("#sweepNew").addEventListener("click",function(){ newSweep(); beep(600,.06); });
+$("#flagBtn").addEventListener("click",function(){
+  flagMode=!flagMode;
+  this.textContent="Flag mode: "+(flagMode?"on":"off");
+  this.setAttribute("aria-pressed",String(flagMode));
+});
+newSweep();
+
+/* ---------- Leaf Paint ---------- */
+var canvas=$("#paintCanvas"), ctx=canvas.getContext("2d");
+var paintColour="#2c5a1e", paintMode="brush", hasPainted=false, painting=false, lastPt=null;
+function freshLeaf(){
+  ctx.fillStyle="#fffdf4"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle="rgba(87,166,57,.35)"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(20,340); ctx.quadraticCurveTo(320,180,620,30); ctx.stroke();
+  hasPainted=false; updateSave();
+}
+function updateSave(){ try{ $("#paintSave").href=canvas.toDataURL("image/png"); }catch(e){} }
+var colours=[["#2c5a1e","Hedge green"],["#d64541","Ladybird red"],["#2f7fc4","Pond blue"],["#f2c14e","Pollen yellow"],["#5b2a86","Blackberry purple"],["#3a2a1a","Bark brown"]];
+colours.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="swatch"; b.style.background=c[0];
+  b.setAttribute("aria-label",c[1]); b.setAttribute("aria-pressed",String(i===0));
+  b.addEventListener("click",function(){
+    paintColour=c[0];
+    $$(".swatch").forEach(function(s){s.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true"); beep(800,.05);
+  });
+  $("#swatches").appendChild(b);
+});
+function setPaintMode(m){
+  paintMode=m;
+  $("#brushBtn").setAttribute("aria-pressed",String(m==="brush"));
+  $("#stampBtn").setAttribute("aria-pressed",String(m==="stamp"));
+}
+$("#brushBtn").addEventListener("click",function(){ setPaintMode("brush"); });
+$("#stampBtn").addEventListener("click",function(){ setPaintMode("stamp"); });
+function canvasPt(e){
+  var r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*canvas.width/r.width, y:(e.clientY-r.top)*canvas.height/r.height};
+}
+function stampBeetle(p){
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate((Math.random()-.5)*.8);
+  ctx.strokeStyle="#222"; ctx.lineWidth=4; ctx.lineCap="round";
+  [[-22,-14,-38,-26],[-26,2,-44,2],[-22,18,-38,30],[22,-14,38,-26],[26,2,44,2],[22,18,38,30]].forEach(function(l){
+    ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]); ctx.stroke();
+  });
+  ctx.fillStyle=paintColour;
+  ctx.beginPath(); ctx.ellipse(0,0,28,34,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,-34); ctx.lineTo(0,34); ctx.stroke();
+  ctx.fillStyle="#222";
+  ctx.beginPath(); ctx.arc(0,-38,13,0,Math.PI*2); ctx.fill();
+  [[-13,-12],[13,-4],[-11,14],[12,20]].forEach(function(s){
+    ctx.beginPath(); ctx.arc(s[0],s[1],5,0,Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+}
+canvas.addEventListener("pointerdown",function(e){
+  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  var p=canvasPt(e); hasPainted=true;
+  if(paintMode==="stamp"){ stampBeetle(p); beep(500,.07,"triangle"); updateSave(); }
+  else{
+    painting=true; lastPt=p;
+    ctx.fillStyle=paintColour;
+    ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fill();
+  }
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!painting) return;
+  var p=canvasPt(e);
+  ctx.strokeStyle=paintColour; ctx.lineWidth=14; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.beginPath(); ctx.moveTo(lastPt.x,lastPt.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+  lastPt=p;
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  canvas.addEventListener(ev,function(){ painting=false; updateSave(); });
+});
+$("#paintClear").addEventListener("click",function(){
+  freshLeaf(); $("#paintStatus").textContent="A fresh leaf, full of possibility."; beep(450,.06);
+});
+$("#paintHang").addEventListener("click",function(){
+  if(!hasPainted){
+    $("#paintStatus").textContent="The gallery curator (a woodlouse) asks for at least one brushstroke or beetle first.";
+    beep(300,.08); return;
+  }
+  $("#paintStatus").textContent="Hung in the gallery, between a dewdrop portrait and a very serious twig.";
+  award("paint",15,"your painting joined the gallery");
+});
+freshLeaf();
+
+/* ---------- Dial-Up Pond ---------- */
+var dialSteps=[
+  "Picking up the hollow log…",
+  "Dialling 0-800-POND… beep boop beep…",
+  "A frog answers. Negotiating…",
+  "Screeeech — kshhh — bong bong (the song of the modem)",
+  "Verifying username: bug95 · password: ••••••••",
+  "Connected at 28,800 leaves per second!"
+];
+var dialTimer=null, connected=false;
+$("#dialBtn").addEventListener("click",function(){
+  if(dialTimer||connected) return;
+  this.disabled=true;
+  var step=0, bar=$("#dialBar"), status=$("#dialStatus");
+  $("#mailbox").hidden=true;
+  function next(){
+    if(step<dialSteps.length){
+      status.textContent=dialSteps[step];
+      bar.style.width=((step+1)/dialSteps.length*100)+"%";
+      beep(400+step*180,.14,step===3?"sawtooth":"square");
+      step++; dialTimer=setTimeout(next,750);
+    }else{
+      dialTimer=null; connected=true;
+      $("#hangBtn").disabled=false;
+      var mail=$("#mailbox"); mail.hidden=false;
+      mail.textContent="POND MAIL — 1 new message\n\nFrom: Professor Antenna\nSubject: You are online!!\n\n\"Splendid. The whole pond can see your little green light. Mind you log off before the heron bills us by the minute.\"\n\nBugs are free !!!";
+      award("modem",20,"you reached the Dial-Up Pond");
+    }
+  }
+  next();
+});
+$("#hangBtn").addEventListener("click",function(){
+  connected=false; this.disabled=true;
+  $("#dialBtn").disabled=false;
+  $("#dialBar").style.width="0";
+  $("#dialStatus").textContent="Hung up. The telephone log is free again. Someone's gran immediately rings it.";
+  $("#mailbox").hidden=true;
+  jingle([700,520,380]);
+});
+
+/* ---------- Leaf Pad ---------- */
+var pad=$("#padText");
+function padUpdate(){
+  var text=pad.value, words=text.trim()?text.trim().split(/\s+/).length:0;
+  $("#padCount").textContent=text.length+" of 95 characters · "+words+(words===1?" word":" words");
+  if(text.length>=95) award("pad",15,"you wrote 95 characters on a leaf");
+}
+pad.addEventListener("input",padUpdate);
+$("#padMotto").addEventListener("click",function(){
+  pad.value+=(pad.value&&!/\s$/.test(pad.value)?" ":"")+"Bugs are free !!!";
+  pad.focus(); padUpdate(); beep(760,.06);
+});
+$("#padClear").addEventListener("click",function(){
+  pad.value=""; padUpdate(); pad.focus(); beep(320,.07);
+});
+$("#padSave").addEventListener("click",function(){
+  var blob=new Blob([pad.value||"(a blank leaf)"],{type:"text/plain"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="leaf-pad.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  showToast("Your leaf has been downloaded.");
+});
+padUpdate();
+
+/* ---------- Bug Bin ---------- */
+var leaf=$("#fallingLeaf"), binPos=50, binDir=1, binSpeed=0.55, binMoving=true;
+var caught=0, missed=0, dropping=false;
+setInterval(function(){
+  if(!binMoving||dropping) return;
+  binPos+=binDir*binSpeed;
+  if(binPos>92){binPos=92;binDir=-1}
+  if(binPos<8){binPos=8;binDir=1}
+  leaf.style.left=binPos+"%";
+},30);
+leaf.style.left="50%";
+$("#dropBtn").addEventListener("click",function(){
+  if(dropping) return;
+  dropping=true;
+  leaf.style.top="128px";
+  beep(900,.08,"triangle");
+  setTimeout(function(){
+    var hit=Math.abs(binPos-50)<=11;
+    if(hit){
+      caught++; binSpeed=Math.min(2.4,binSpeed+0.28);
+      $("#binStatus").textContent=["In the bin! The hedgerow applauds with all its leaves.",
+        "Perfect drop. A woodlouse gives it ten out of ten.",
+        "Tidy! Somewhere, a recycling beetle sheds a proud tear."][caught%3];
+      jingle([660,880]);
+      if(caught>=3) award("bin",15,"you tidied three leaves into the Bug Bin");
+    }else{
+      missed++;
+      $("#binStatus").textContent="It fluttered onto the grass. The grass says thank you, but try again.";
+      beep(260,.12);
+    }
+    $("#binScore").textContent="Caught: "+caught+" · Missed: "+missed;
+    setTimeout(function(){
+      leaf.style.top="12px"; dropping=false;
+    },420);
+  },480);
+});
+
+/* welcome: pre-open My Burrow without spending the first-window award */
+var w0=winEl("burrow");
+w0.classList.add("open"); openSet.burrow=true;
+placeWindow(w0);
+focusWin("burrow"); renderTaskbar();
+showToast("Welcome to Hedgerow 95. Tap an icon to play — collect 95 dewdrops!");
+})();
+</script>
+</body>
+</html>

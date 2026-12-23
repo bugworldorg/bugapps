@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-075 — Seventy-Five! Hedgerow Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.25rem; font: inherit; cursor: pointer; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+
+  :root{
+    --bg:#0d2b33; --bg2:#123a44; --panel:#16424e; --panel2:#1b4c59;
+    --ink:#fdf6e3; --ink-dim:#b9d6d2; --line:#2a6271;
+    --coral:#ff6b5e; --gold:#ffc93c; --mint:#5ee0b8; --sky:#5ec8e6; --grape:#c39bff;
+    --ticket:#fff8e7; --ticket-ink:#263238; --ticket-line:#d8c9a3;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --b:#3d9be9; --i:#ff6b5e; --n:#37b873; --g:#f0a818; --o:#9b6dd6;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#d9efe9; --bg2:#c4e6dd; --panel:#ffffff; --panel2:#eef8f4;
+      --ink:#123a44; --ink-dim:#4a6f76; --line:#a9cfc6;
+      --shadow:0 10px 26px rgba(18,58,68,.16);
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -80px, rgba(255,201,60,.20), transparent 60%),
+      radial-gradient(800px 520px at -10% 30%, rgba(94,224,184,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    min-height:100vh;
+  }
+  .wrap{ max-width:1120px; margin:0 auto; padding:18px 16px 56px; }
+
+  /* ---------- marquee header ---------- */
+  .marquee{
+    position:relative; text-align:center; padding:26px 18px 22px;
+    border:3px solid var(--gold); border-radius:22px;
+    background:linear-gradient(180deg, rgba(255,201,60,.14), rgba(255,107,94,.10));
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .bulbs{ position:absolute; left:10px; right:10px; height:12px; pointer-events:none;
+    background-image:radial-gradient(circle at 6px 6px, var(--gold) 4px, rgba(255,201,60,.25) 5.5px, transparent 7px);
+    background-size:34px 12px; background-repeat:repeat-x;
+    animation:chase 1s steps(2) infinite; }
+  .bulbs.top{ top:7px; } .bulbs.bottom{ bottom:7px; animation-delay:.5s; }
+  @keyframes chase{ 50%{ opacity:.35; } }
+  .appno{ font-weight:900; letter-spacing:.22em; font-size:.72rem; color:var(--ink-dim); text-transform:uppercase; }
+  h1{ font-family:"Righteous",cursive; font-weight:400; margin:4px 0 2px;
+      font-size:clamp(2.1rem,6.5vw,3.6rem); line-height:1.02; }
+  h1 .num{ color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .tagline{ margin:6px auto 0; max-width:640px; color:var(--ink-dim); font-weight:700; font-size:1rem; }
+  .tagline b{ color:var(--ink); }
+
+  /* ---------- layout ---------- */
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; align-items:start; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:20px;
+          padding:18px; box-shadow:var(--shadow); }
+  .panel h2{ font-family:"Righteous",cursive; font-weight:400; font-size:1.25rem; margin:0 0 10px; }
+
+  /* ---------- stage ---------- */
+  .stage{ display:flex; gap:16px; align-items:flex-end; }
+  .caller{ flex:1 1 auto; min-width:0; }
+  .bubble{ position:relative; background:var(--ticket); color:var(--ticket-ink);
+    border-radius:16px; padding:12px 14px; font-weight:800; font-size:1.02rem; line-height:1.35;
+    min-height:76px; display:flex; align-items:center; }
+  .bubble::after{ content:""; position:absolute; left:38px; bottom:-10px;
+    border:11px solid transparent; border-top-color:var(--ticket); border-bottom:0; }
+  .caller-fig{ display:flex; align-items:center; gap:10px; margin-top:16px; }
+  .caller-fig .who{ font-weight:900; }
+  .caller-fig .who span{ display:block; font-size:.82rem; color:var(--ink-dim); font-weight:700; }
+
+  .machine{ flex:0 0 auto; text-align:center; }
+  .dome{ position:relative; width:148px; height:148px; border-radius:50%;
+    border:4px solid var(--sky);
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.35), rgba(94,200,230,.10) 55%, rgba(94,200,230,.22));
+    overflow:hidden; margin:0 auto; }
+  .mini-ball{ position:absolute; width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.68rem; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4);
+    box-shadow:inset -3px -4px 6px rgba(0,0,0,.28), inset 3px 4px 6px rgba(255,255,255,.35);
+    animation:tumble 1.6s ease-in-out infinite alternate; }
+  @keyframes tumble{ from{ transform:translateY(0) rotate(-14deg);} to{ transform:translateY(-16px) rotate(16deg);} }
+  .machine-base{ width:120px; height:20px; margin:-6px auto 0; border-radius:6px 6px 12px 12px;
+    background:linear-gradient(180deg,var(--coral),#d84a3f); box-shadow:var(--shadow); }
+  .machine .cap{ font-size:.78rem; font-weight:800; color:var(--ink-dim); margin-top:6px; }
+  @media (max-width:430px){ .dome{ width:116px; height:116px; } .stage{ gap:10px; } }
+
+  .current-row{ display:flex; align-items:center; gap:16px; margin-top:18px; flex-wrap:wrap; }
+  .big-ball{ width:104px; height:104px; border-radius:50%; flex:0 0 auto;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff; background:var(--b);
+    box-shadow:inset -10px -14px 24px rgba(0,0,0,.30), inset 10px 12px 20px rgba(255,255,255,.35), var(--shadow);
+    border:4px solid rgba(255,255,255,.65); }
+  .big-ball .L{ font-family:"Righteous",cursive; font-size:1.05rem; letter-spacing:.3em; margin-left:.3em; line-height:1; }
+  .big-ball .N{ font-family:"Righteous",cursive; font-size:2.7rem; line-height:1.05; }
+  .big-ball.pop{ animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop{ 0%{ transform:scale(.4) translateY(26px);} 100%{ transform:scale(1) translateY(0);} }
+  .big-ball.idle{ background:var(--panel2); color:var(--ink-dim); border-color:var(--line); }
+  .recent{ flex:1 1 180px; min-width:160px; }
+  .recent .lbl{ font-size:.78rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
+  .recent-balls{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; min-height:44px; }
+  .rball{ width:44px; height:44px; border-radius:50%; color:#fff; font-weight:900; font-size:.92rem;
+    display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,.6);
+    box-shadow:inset -4px -6px 10px rgba(0,0,0,.3), inset 4px 5px 8px rgba(255,255,255,.3); }
+  .rball small{ font-size:.6rem; margin-right:1px; opacity:.9; }
+  .recent .none{ color:var(--ink-dim); font-weight:700; align-self:center; }
+
+  .timerbar{ height:10px; border-radius:99px; background:var(--panel2); border:1px solid var(--line);
+    margin-top:16px; overflow:hidden; }
+  .timerbar i{ display:block; height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,var(--mint),var(--gold),var(--coral)); transition:width .12s linear; }
+  .timer-note{ font-size:.82rem; color:var(--ink-dim); font-weight:700; margin-top:6px; }
+
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .btn{ border:0; border-radius:14px; padding:12px 18px; font-weight:900; font-size:1rem;
+    background:var(--panel2); color:var(--ink); border:2px solid var(--line);
+    transition:transform .08s ease, filter .15s ease; }
+  .btn:active{ transform:scale(.96); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn.primary{ background:linear-gradient(180deg,#ffd95e,var(--gold)); color:#4a3200; border-color:#d99a00;
+    box-shadow:0 5px 0 #b57e00; }
+  .btn.primary:active{ box-shadow:0 1px 0 #b57e00; transform:translateY(4px); }
+  .btn.shout{ flex:1 1 180px; font-family:"Righteous",cursive; font-weight:400; font-size:1.5rem;
+    letter-spacing:.06em; padding:14px 18px; color:#fff;
+    background:linear-gradient(180deg,#ff8577,var(--coral)); border-color:#c93a2e; box-shadow:0 6px 0 #a52c21; }
+  .btn.shout:active{ box-shadow:0 1px 0 #a52c21; transform:translateY(5px); }
+  .btn.shout.ready{ animation:shoutPulse .7s ease-in-out infinite alternate; }
+  @keyframes shoutPulse{ from{ filter:brightness(1); transform:scale(1);} to{ filter:brightness(1.22); transform:scale(1.035);} }
+  .btn.shout.jammed{ filter:grayscale(.7); }
+
+  /* ---------- setup chips ---------- */
+  .setup{ margin-top:18px; }
+  .setup .row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .setup .row .lbl{ font-size:.8rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ink-dim); width:86px; flex:0 0 auto; }
+  .chip{ border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+    border-radius:99px; padding:8px 14px; font-weight:900; font-size:.92rem; }
+  .chip[aria-pressed="true"]{ background:var(--gold); border-color:#d99a00; color:#4a3200; }
+  .pattern-preview{ display:inline-grid; grid-template-columns:repeat(5,13px); gap:3px; vertical-align:middle; margin-left:6px; }
+  .pattern-preview i{ width:13px; height:13px; border-radius:3px; background:var(--panel2); border:1px solid var(--line); }
+  .pattern-preview i.on{ background:var(--coral); border-color:var(--coral); }
+  .pattern-preview i.free{ background:var(--gold); border-color:var(--gold); }
+
+  /* ---------- ticket ---------- */
+  .ticket{ background:var(--ticket); color:var(--ticket-ink); border-radius:14px; padding:14px 14px 16px;
+    box-shadow:var(--shadow); position:relative;
+    background-image:radial-gradient(circle at 0 50%, transparent 9px, var(--ticket) 10px),
+                     radial-gradient(circle at 100% 50%, transparent 9px, var(--ticket) 10px); }
+  .ticket-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    border-bottom:2px dashed var(--ticket-line); padding-bottom:8px; margin-bottom:10px; }
+  .ticket-head .t{ font-family:"Righteous",cursive; font-size:1.05rem; letter-spacing:.04em; }
+  .ticket-head .serial{ font-size:.78rem; font-weight:800; color:#8a7a52; letter-spacing:.08em; }
+  .bingo-letters{ display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-bottom:7px; }
+  .bingo-letters span{ text-align:center; font-family:"Righteous",cursive; font-size:1.5rem; color:#fff;
+    border-radius:10px; padding:3px 0 5px; text-shadow:0 2px 0 rgba(0,0,0,.22); }
+  .card{ display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
+  .cell{ position:relative; aspect-ratio:1/1; min-height:52px; border:2px solid var(--ticket-line);
+    background:#fffdf4; border-radius:11px; font-size:1.28rem; font-weight:900; color:var(--ticket-ink);
+    display:flex; align-items:center; justify-content:center; padding:0; overflow:hidden;
+    transition:transform .08s ease; }
+  .cell:active{ transform:scale(.94); }
+  .cell.free{ background:#ffe9a8; font-size:.72rem; letter-spacing:.04em; color:#7a5b00; text-align:center; line-height:1.15; }
+  .cell .ink{ position:absolute; inset:7%; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 38% 34%, rgba(255,107,94,.55), rgba(217,48,37,.78) 70%);
+    transform:scale(0) rotate(var(--rot,0deg)); }
+  .cell.daubed .ink{ animation:daub .28s cubic-bezier(.2,1.8,.4,1) forwards; }
+  @keyframes daub{ to{ transform:scale(1) rotate(var(--rot,0deg)); } }
+  .cell.daubed{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.45); border-color:#d93025; }
+  .cell.daubed span.num{ position:relative; z-index:1; }
+  .cell.waiting{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,201,60,.55); animation:waitPulse 1s ease-in-out infinite alternate; }
+  @keyframes waitPulse{ from{ box-shadow:0 0 0 2px rgba(255,201,60,.35);} to{ box-shadow:0 0 0 5px rgba(255,201,60,.75);} }
+  .cell.shake{ animation:shake .32s ease; }
+  @keyframes shake{ 20%{transform:translateX(-4px);} 45%{transform:translateX(4px);} 70%{transform:translateX(-3px);} }
+  .cell.win-line{ outline:3px solid var(--mint); outline-offset:1px; }
+  .ticket-foot{ margin-top:10px; font-size:.85rem; font-weight:800; color:#8a7a52; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+
+  /* ---------- stats & rivals ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
+  @media (max-width:480px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+  .stat{ background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; text-align:center; }
+  .stat .v{ font-family:"Righteous",cursive; font-size:1.45rem; line-height:1.1; }
+  .stat .k{ font-size:.72rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim); }
+
+  .rivals{ margin-top:18px; }
+  .rival{ display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px dashed var(--line); }
+  .rival:first-of-type{ border-top:0; }
+  .rival .face{ flex:0 0 auto; width:48px; height:48px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; background:var(--panel2); border:2px solid var(--line); }
+  .rival .meta{ flex:1 1 auto; min-width:0; }
+  .rival .name{ font-weight:900; }
+  .rival .need{ font-size:.84rem; color:var(--ink-dim); font-weight:700; }
+  .pips{ display:flex; gap:4px; margin-top:5px; flex-wrap:wrap; }
+  .pips i{ width:15px; height:15px; border-radius:50%; border:2px solid var(--line); background:transparent; }
+  .pips i.on{ background:var(--mint); border-color:var(--mint); }
+  .rival.danger .need{ color:var(--coral); }
+  .rival.danger .pips i.on{ background:var(--coral); border-color:var(--coral); }
+  .rival .shouted{ font-family:"Righteous",cursive; color:var(--coral); font-size:1.05rem; }
+
+  /* ---------- called board ---------- */
+  .board{ margin-top:18px; }
+  .board-row{ display:grid; grid-template-columns:34px repeat(15,1fr); gap:4px; align-items:center; margin-top:5px; }
+  .board-row .bl{ font-family:"Righteous",cursive; text-align:center; color:#fff; border-radius:8px;
+    padding:4px 0; font-size:1rem; text-shadow:0 1px 0 rgba(0,0,0,.25); }
+  .bnum{ text-align:center; font-weight:800; font-size:.8rem; padding:5px 0; border-radius:7px;
+    background:var(--panel2); color:var(--ink-dim); border:1px solid var(--line); }
+  .bnum.called{ color:#fff; border-color:transparent; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .bnum.last{ outline:3px solid var(--gold); outline-offset:0; }
+  @media (max-width:560px){
+    .board-row{ grid-template-columns:26px repeat(15,1fr); gap:2.5px; }
+    .bnum{ font-size:.66rem; padding:4px 0; border-radius:5px; }
+    .board-row .bl{ font-size:.85rem; }
+  }
+
+  .howto{ margin-top:18px; color:var(--ink-dim); font-weight:700; line-height:1.55; }
+  .howto b{ color:var(--ink); }
+  .howto ol{ margin:8px 0 0; padding-left:1.3em; }
+  .howto li{ margin:4px 0; }
+  footer{ text-align:center; margin-top:26px; color:var(--ink-dim); font-weight:800; font-size:.9rem; }
+  footer .motto{ font-family:"Righteous",cursive; color:var(--gold); letter-spacing:.04em; }
+
+  /* ---------- result overlay ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(6,24,30,.72); display:none;
+    align-items:center; justify-content:center; padding:18px; z-index:50;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)); }
+  .overlay.show{ display:flex; }
+  .result{ background:var(--panel); border:3px solid var(--gold); border-radius:24px;
+    max-width:480px; width:100%; padding:28px 24px; text-align:center; box-shadow:var(--shadow);
+    animation:pop .4s cubic-bezier(.2,1.5,.4,1); max-height:92vh; overflow:auto; }
+  .result .big{ font-family:"Righteous",cursive; font-size:clamp(2rem,8vw,3rem); line-height:1.05; margin:6px 0; }
+  .result p{ color:var(--ink-dim); font-weight:700; line-height:1.5; margin:8px 0; }
+  .result .prize{ font-size:1.05rem; color:var(--ink); font-weight:900; }
+  .result .controls{ justify-content:center; }
+  .confetti{ position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; display:none; }
+  .confetti.show{ display:block; }
+  .confetti i{ position:absolute; top:-24px; width:12px; height:16px; border-radius:3px;
+    animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(110vh) rotate(720deg); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .bulbs,.mini-ball,.btn.shout.ready,.cell.waiting{ animation:none !important; }
+    .big-ball.pop,.result{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="marquee">
+    <div class="bulbs top"></div><div class="bulbs bottom"></div>
+    <div class="appno">BUGAPP-075 · Hedgerow Amusements</div>
+    <h1><span class="num">Seventy-Five!</span><br>The Hedgerow Bingo Hall</h1>
+    <p class="tagline">Seventy-five balls in the machine, one ticket in your paws, and three rival bugs
+      daubing furiously beside you. <b>Eyes down — first to the pattern shouts BINGO!</b></p>
+  </header>
+
+  <div class="grid">
+    <!-- ======== STAGE ======== -->
+    <section class="panel" aria-label="Bingo stage">
+      <div class="stage">
+        <div class="caller">
+          <div class="bubble" id="bubble" aria-live="polite">Welcome in, love. Pick your pattern, grab a dauber, and I'll warm up the machine…</div>
+          <div class="caller-fig">
+            <svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true">
+              <ellipse cx="32" cy="28" rx="27" ry="15" fill="#8d9db6"/>
+              <path d="M14 18 Q32 8 50 18 M10 26 Q32 15 54 26 M12 35 Q32 25 52 35" stroke="#5f7089" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="52" cy="24" r="8" fill="#a7b8cf"/>
+              <circle cx="55" cy="22" r="1.8" fill="#22303f"/>
+              <path d="M58 16 Q63 10 62 5 M54 15 Q57 8 54 3" stroke="#5f7089" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <circle cx="62" cy="5" r="2.6" fill="#ffc93c"/><circle cx="54" cy="3" r="2.6" fill="#ff6b5e"/>
+              <path d="M16 41 l-3 4 M28 43 l-2 3 M42 42 l1 4" stroke="#5f7089" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <div class="who">Pearl the Woodlouse<span>Caller, compère &amp; keeper of the balls</span></div>
+          </div>
+        </div>
+        <div class="machine" aria-hidden="true">
+          <div class="dome" id="dome"></div>
+          <div class="machine-base"></div>
+          <div class="cap">75 balls · freshly polished</div>
+        </div>
+      </div>
+
+      <div class="current-row">
+        <div class="big-ball idle" id="bigBall"><span class="L" id="bigLetter">?</span><span class="N" id="bigNumber">–</span></div>
+        <div class="recent">
+          <div class="lbl">Last balls called</div>
+          <div class="recent-balls" id="recent"><span class="none">None yet — eyes down!</span></div>
+        </div>
+      </div>
+
+      <div class="timerbar" aria-hidden="true"><i id="timerFill"></i></div>
+      <div class="timer-note" id="timerNote">The bar shows how long until Pearl calls the next ball.</div>
+
+      <div class="controls">
+        <button class="btn primary" id="startBtn">▶ Eyes down — start!</button>
+        <button class="btn" id="pauseBtn" disabled>⏸ Pause</button>
+        <button class="btn" id="nextBtn" disabled>Call next now</button>
+        <button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound on</button>
+      </div>
+      <div class="controls">
+        <button class="btn shout" id="shoutBtn" disabled>BINGO!</button>
+      </div>
+
+      <div class="setup" aria-label="Game settings">
+        <div class="row"><span class="lbl">Pattern</span><span id="patternChips"></span>
+          <span class="pattern-preview" id="patternPreview" aria-hidden="true"></span></div>
+        <div class="row"><span class="lbl">Pace</span><span id="speedChips"></span></div>
+      </div>
+    </section>
+
+    <!-- ======== TICKET + RIVALS ======== -->
+    <section aria-label="Your ticket">
+      <div class="ticket">
+        <div class="ticket-head">
+          <span class="t">★ Your ticket ★</span>
+          <span class="serial" id="serial">No. 075-000</span>
+        </div>
+        <div class="bingo-letters" id="bingoLetters"></div>
+        <div class="card" id="card"></div>
+        <div class="ticket-foot">
+          <span id="patternNote">Pattern: One line</span>
+          <span id="daubNote">Daubed 0 of 24</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="v" id="stScore">0</div><div class="k">Score</div></div>
+        <div class="stat"><div class="v" id="stBalls">0 / 75</div><div class="k">Balls called</div></div>
+        <div class="stat"><div class="v" id="stStreak">0</div><div class="k">Quick-daub streak</div></div>
+        <div class="stat"><div class="v" id="stWins">0</div><div class="k">Rounds won</div></div>
+      </div>
+
+      <div class="panel rivals">
+        <h2>The competition</h2>
+        <div id="rivalList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======== BOARD ======== -->
+  <section class="panel board" aria-label="Called numbers board">
+    <h2>The big board — all seventy-five</h2>
+    <div id="board"></div>
+  </section>
+
+  <section class="panel howto">
+    <h2 style="font-family:'Righteous',cursive;font-weight:400;color:var(--ink);margin:0;">How to play</h2>
+    <ol>
+      <li>Choose a <b>pattern</b> and a <b>pace</b>, then press <b>Eyes down</b>. Pearl calls balls from 1 to 75 — B is 1–15, I is 16–30, N is 31–45, G is 46–60 and O is 61–75.</li>
+      <li>When a called number is on your ticket, <b>tap it to daub it</b>. Daub before the next ball for a quick-daub bonus and to build your streak. Missed one? A golden glow will point it out, and you can still daub it late.</li>
+      <li>Doris, Cyril and Mavis are playing the same pattern on their own tickets. Watch their pips — when a rival is one away, things get tense.</li>
+      <li>The moment your pattern is complete, smash the big <b>BINGO!</b> button before a rival beats you to it. Shout too early and Pearl fines you 25 points and jams your dauber.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    BUGAPP-075 · No real acorns were wagered in this hall.
+  </footer>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="result">
+    <div class="appno" id="resultKicker">Round over</div>
+    <div class="big" id="resultTitle">BINGO!</div>
+    <p id="resultText"></p>
+    <p class="prize" id="resultPrize"></p>
+    <div class="controls">
+      <button class="btn primary" id="againBtn">Play another round</button>
+      <button class="btn" id="closeBtn">Admire my ticket</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LETTERS = ["B","I","N","G","O"];
+  var COLORS  = {B:"#3d9be9", I:"#ff6b5e", N:"#37b873", G:"#f0a818", O:"#9b6dd6"};
+  function letterOf(n){ return LETTERS[Math.floor((n-1)/15)]; }
+
+  var CALLS = [
+    "Kelly's eye — one shiny beetle eye!","One little duck, paddling past the reeds",
+    "Cup of tea — three sugars for the ants","Knock at the door… who's that? A moth!",
+    "Man alive — five bees in the hive","Half a dozen snails, still arriving",
+    "Lucky seven — ladybird spots","Garden gate, mind the aphids",
+    "Doctor's orders — nine drops of dew","Ten green bottles on the potting-shed wall",
+    "Legs eleven — grasshopper legs!","One dozen acorns in a row",
+    "Unlucky for some — thirteen black ants","Valentine's Day — fourteen roses",
+    "Young and keen — fifteen green shoots","Sweet sixteen strawberries",
+    "Dancing queen bee, take the floor","Coming of age — eighteen new wings",
+    "Goodbye teens, hello hedgerow","One score of woodlice, all present",
+    "Key of the door to the burrow","Two little ducks, quacking in the pond",
+    "Thee and me, under the apple tree","Two dozen daisies, fresh picked",
+    "Duck and dive, twenty-five","Pick and mix for the picnic ants",
+    "Gateway to heaven — mind the spiderweb","In a state — twenty-eight slugs running late",
+    "Rise and shine, twenty-nine","Dirty Gertie, the garden worm",
+    "Get up and run, thirty-one","Buckle my shoe, sighed the centipede — again",
+    "All the threes — bees in the trees","Ask for more honey, thirty-four",
+    "Jump and jive, thirty-five","Three dozen daisies in the vase",
+    "More than eleven — the whole cricket team","Christmas cake for the hedgehog",
+    "All the steps up the toadstool","Life begins at forty — ask the tortoise beetle",
+    "Time for fun, forty-one","Winnie the Pooh — honey for two",
+    "Down on your knees, searching for aphids","Droopy drawers on the scarecrow",
+    "Halfway there — forty-five!","Up to tricks, forty-six",
+    "Four and seven — moths round the lamp","Four dozen — the full ant choir",
+    "PC forty-nine, patrolling the patio","Half a century of hedgerow summers",
+    "Tweak of the thumb, fifty-one","Deck of cards in the potting shed",
+    "Stuck in a tree — the cat's up there too","Clean the floor of the burrow",
+    "All the fives — grass snakes alive!","Was she worth it? Fifty-six",
+    "Fifty-seven spots on the toadstool","Make them wait — snails at the gate",
+    "The Brighton line — last train to the seaside","Three score woodlice in a row",
+    "Baker's bun, fresh from the oven","Turn the screw, said the earwig",
+    "Tickle me, giggled the feather-moth","Red raw — sixty-four sunburnt ants",
+    "Old age pension for the garden gnome","Clickety-click — cricket legs",
+    "Made in heaven — sixty-seven stars","Saving grace, sixty-eight",
+    "Either way up, it's still sixty-nine","Three score and ten — rings on the old oak",
+    "Bang on the drum, seventy-one","Six dozen — the whole ant orchestra",
+    "Queen bee on her throne","Candy store for caterpillars",
+    "Strive and strive — seventy-five, top of the shop!"
+  ];
+
+  var PATTERNS = {
+    line:    { name:"One line",     note:"Any row, column or diagonal" },
+    corners: { name:"Four corners", note:"All four corner squares" },
+    x:       { name:"The big X",    note:"Both diagonals together" },
+    full:    { name:"Full house",   note:"Every square on the ticket — the marathon!" }
+  };
+  var SPEEDS = {
+    chill:  { name:"Chill · 6s",   ms:6000 },
+    brisk:  { name:"Brisk · 4s",   ms:4000 },
+    frantic:{ name:"Frantic · 2.8s", ms:2800 }
+  };
+  var RIVAL_DEFS = [
+    { name:"Doris the Earwig",  colour:"#c97b4a", quip:"Doris has brought her own cushion and means business." },
+    { name:"Cyril the Cricket", colour:"#5da85f", quip:"Cyril chirps every time he daubs. Every. Single. Time." },
+    { name:"Mavis the Moth",    colour:"#9b6dd6", quip:"Mavis keeps drifting towards the marquee lights." }
+  ];
+
+  /* ---------- dom ---------- */
+  function $(id){ return document.getElementById(id); }
+  var bubble=$("bubble"), bigBall=$("bigBall"), bigLetter=$("bigLetter"), bigNumber=$("bigNumber"),
+      recentEl=$("recent"), timerFill=$("timerFill"), timerNote=$("timerNote"),
+      startBtn=$("startBtn"), pauseBtn=$("pauseBtn"), nextBtn=$("nextBtn"),
+      soundBtn=$("soundBtn"), shoutBtn=$("shoutBtn"), cardEl=$("card"),
+      boardEl=$("board"), rivalList=$("rivalList"), overlay=$("overlay");
+
+  /* ---------- audio ---------- */
+  var audioCtx=null, soundOn=true;
+  function beep(freq,dur,type,vol,when){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime+(when||0);
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||"sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||0.12,t);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+dur+0.02);
+    }catch(e){}
+  }
+  function sndBall(){ beep(660,.12,"triangle",.10); beep(990,.16,"triangle",.08,.07); }
+  function sndDaub(quick){ beep(quick?520:380,.14,"sine",.16); if(quick) beep(780,.12,"sine",.10,.05); }
+  function sndError(){ beep(160,.22,"sawtooth",.07); }
+  function sndWin(){ [523,659,784,1047,1319].forEach(function(f,i){ beep(f,.34,"triangle",.13,i*.13); }); }
+  function sndLose(){ [392,330,262].forEach(function(f,i){ beep(f,.3,"triangle",.11,i*.16); }); }
+
+  /* ---------- helpers ---------- */
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  function makeCard(){
+    var grid=[]; // grid[row][col], 0 = free centre
+    for(var r=0;r<5;r++) grid.push([0,0,0,0,0]);
+    for(var c=0;c<5;c++){
+      var pool=[]; for(var n=c*15+1;n<=c*15+15;n++) pool.push(n);
+      shuffle(pool);
+      for(var r2=0;r2<5;r2++) grid[r2][c]=pool[r2];
+    }
+    grid[2][2]=0;
+    return grid;
+  }
+  function emptyDaubs(){ var d=[]; for(var r=0;r<5;r++){ d.push([false,false,false,false,false]); } d[2][2]=true; return d; }
+
+  function lines(){
+    var L=[], r,c;
+    for(r=0;r<5;r++){ var row=[]; for(c=0;c<5;c++) row.push([r,c]); L.push(row); }
+    for(c=0;c<5;c++){ var col=[]; for(r=0;r<5;r++) col.push([r,c]); L.push(col); }
+    L.push([[0,0],[1,1],[2,2],[3,3],[4,4]]);
+    L.push([[0,4],[1,3],[2,2],[3,1],[4,0]]);
+    return L;
+  }
+  var LINES=lines();
+
+  function patternCells(pat){
+    if(pat==="corners") return [[0,0],[0,4],[4,0],[4,4]];
+    if(pat==="x") return [[0,0],[1,1],[2,2],[3,3],[4,4],[0,4],[1,3],[3,1],[4,0]];
+    if(pat==="full"){ var a=[]; for(var r=0;r<5;r++)for(var c=0;c<5;c++) if(!(r===2&&c===2)) a.push([r,c]); return a; }
+    return null; // line is special
+  }
+  function progressOf(daubs, pat){
+    if(pat==="line"){
+      var best=0, bestLine=null;
+      LINES.forEach(function(L){
+        var n=0; L.forEach(function(rc){ if(daubs[rc[0]][rc[1]]) n++; });
+        if(n>best){ best=n; bestLine=L; }
+      });
+      return { have:best, need:5, cells:bestLine };
+    }
+    var cells=patternCells(pat), have=0;
+    cells.forEach(function(rc){ if(daubs[rc[0]][rc[1]]) have++; });
+    return { have:have, need:cells.length, cells:cells };
+  }
+  function isComplete(daubs, pat){ var p=progressOf(daubs,pat); return p.have>=p.need; }
+
+  /* ---------- state ---------- */
+  var S=null;
+  var settings={ pattern:"line", speed:"brisk" };
+  var totalWins=0, totalScore=0;
+
+  function newState(){
+    return {
+      deck: shuffle(Array.from({length:75},function(_,i){return i+1;})),
+      called:{}, calledCount:0, current:null, recent:[],
+      card:makeCard(), daubs:emptyDaubs(),
+      rivals:RIVAL_DEFS.map(function(d){ return { def:d, card:makeCard(), daubs:emptyDaubs() }; }),
+      playing:false, paused:false, over:false,
+      score:0, streak:0, bestStreak:0, quickDaubs:0, daubedCount:0,
+      deadline:0, remaining:0, timerId:null, jamUntil:0, shoutedBy:null
+    };
+  }
+
+  /* ---------- build static bits ---------- */
+  (function buildDome(){
+    var dome=$("dome"), cols=["#3d9be9","#ff6b5e","#37b873","#f0a818","#9b6dd6"];
+    for(var i=0;i<16;i++){
+      var b=document.createElement("span"); b.className="mini-ball";
+      var ang=Math.random()*Math.PI*2, rad=Math.random()*38;
+      b.style.left=(50+Math.cos(ang)*rad-9)+"%";
+      b.style.top=(52+Math.sin(ang)*rad-9)+"%";
+      b.style.background=cols[i%5];
+      b.style.animationDelay=(Math.random()*1.4)+"s";
+      b.style.animationDuration=(1.1+Math.random()*1.1)+"s";
+      b.textContent=1+Math.floor(Math.random()*75);
+      dome.appendChild(b);
+    }
+  })();
+
+  (function buildLetters(){
+    var el=$("bingoLetters");
+    LETTERS.forEach(function(L){
+      var s=document.createElement("span"); s.textContent=L; s.style.background=COLORS[L];
+      el.appendChild(s);
+    });
+  })();
+
+  (function buildBoard(){
+    LETTERS.forEach(function(L,ci){
+      var row=document.createElement("div"); row.className="board-row";
+      var lab=document.createElement("span"); lab.className="bl"; lab.textContent=L;
+      lab.style.background=COLORS[L]; row.appendChild(lab);
+      for(var n=ci*15+1;n<=ci*15+15;n++){
+        var d=document.createElement("span"); d.className="bnum"; d.id="bnum-"+n; d.textContent=n;
+        row.appendChild(d);
+      }
+      boardEl.appendChild(row);
+    });
+  })();
+
+  function bugFace(colour){
+    return '<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">'+
+      '<path d="M14 10 Q8 2 4 3 M26 10 Q32 2 36 3" stroke="'+colour+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="4" cy="3" r="2.6" fill="'+colour+'"/><circle cx="36" cy="3" r="2.6" fill="'+colour+'"/>'+
+      '<ellipse cx="20" cy="24" rx="13" ry="12" fill="'+colour+'"/>'+
+      '<path d="M20 13 L20 35" stroke="rgba(0,0,0,.25)" stroke-width="2.4"/>'+
+      '<circle cx="14.5" cy="20" r="2.4" fill="#fff"/><circle cx="25.5" cy="20" r="2.4" fill="#fff"/>'+
+      '<circle cx="14.5" cy="20.5" r="1.2" fill="#22303f"/><circle cx="25.5" cy="20.5" r="1.2" fill="#22303f"/>'+
+      '<path d="M15 29 Q20 32.5 25 29" stroke="#22303f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  function buildRivals(){
+    rivalList.innerHTML="";
+    S.rivals.forEach(function(rv,i){
+      var div=document.createElement("div"); div.className="rival"; div.id="rival-"+i;
+      div.innerHTML='<div class="face">'+bugFace(rv.def.colour)+'</div>'+
+        '<div class="meta"><div class="name">'+rv.def.name+'</div>'+
+        '<div class="need"></div><div class="pips"></div></div>'+
+        '<div class="shouted" hidden>BINGO!</div>';
+      rivalList.appendChild(div);
+    });
+  }
+
+  /* ---------- chips ---------- */
+  function buildChips(){
+    var pc=$("patternChips"); pc.innerHTML="";
+    Object.keys(PATTERNS).forEach(function(k){
+      var b=document.createElement("button"); b.className="chip"; b.type="button";
+      b.textContent=PATTERNS[k].name;
+      b.setAttribute("aria-pressed", settings.pattern===k ? "true":"false");
+      b.addEventListener("click",function(){
+        if(S.playing && settings.pattern!==k){
+          say("No changing patterns mid-round, love — Pearl has seen that trick before! Finish this round or start a new ticket.");
+          return;
+        }
+        settings.pattern=k; buildChips(); updatePatternUI();
+        if(!S.playing) say("Pattern set: "+PATTERNS[k].name.toLowerCase()+". "+PATTERNS[k].note+".");
+        updateRivals(); updateStats();
+      });
+      pc.appendChild(b); pc.appendChild(document.createTextNode(" "));
+    });
+    var sc=$("speedChips"); sc.innerHTML="";
+    Object.keys(SPEEDS).forEach(function(k){
+      var b=document.createElement("button"); b.className="chip"; b.type="button";
+      b.textContent=SPEEDS[k].name;
+      b.setAttribute("aria-pressed", settings.speed===k ? "true":"false");
+      b.addEventListener("click",function(){
+        settings.speed=k; buildChips();
+        if(S.playing && !S.paused) armTimer(SPEEDS[k].ms);
+      });
+      sc.appendChild(b); sc.appendChild(document.createTextNode(" "));
+    });
+  }
+
+  function updatePatternUI(){
+    var pat=settings.pattern;
+    $("patternNote").textContent="Pattern: "+PATTERNS[pat].name+" — "+PATTERNS[pat].note;
+    var prev=$("patternPreview"); prev.innerHTML="";
+    var on={};
+    if(pat==="line"){ for(var c=0;c<5;c++) on["2,"+c]=true; }
+    else patternCells(pat).forEach(function(rc){ on[rc[0]+","+rc[1]]=true; });
+    for(var r=0;r<5;r++) for(var c2=0;c2<5;c2++){
+      var i=document.createElement("i");
+      if(r===2&&c2===2) i.className="free";
+      else if(on[r+","+c2]) i.className="on";
+      prev.appendChild(i);
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function say(msg){ bubble.textContent=msg; }
+
+  function renderCard(winCells){
+    cardEl.innerHTML="";
+    var winSet={};
+    (winCells||[]).forEach(function(rc){ winSet[rc[0]+","+rc[1]]=true; });
+    for(var r=0;r<5;r++) for(var c=0;c<5;c++){
+      (function(r,c){
+        var v=S.card[r][c];
+        var b=document.createElement("button"); b.type="button"; b.className="cell";
+        b.style.setProperty("--rot", ((r*7+c*13)%50-25)+"deg");
+        if(v===0){
+          b.classList.add("free","daubed");
+          b.innerHTML='<span class="num">FREE<br>★</span><span class="ink"></span>';
+          b.setAttribute("aria-label","Free centre square");
+        }else{
+          b.innerHTML='<span class="num">'+v+'</span><span class="ink"></span>';
+          b.setAttribute("aria-label", letterOf(v)+" "+v+(S.daubs[r][c]?", daubed":""));
+          if(S.daubs[r][c]) b.classList.add("daubed");
+          else if(S.playing && S.called[v] && v!==S.current) b.classList.add("waiting");
+        }
+        if(winSet[r+","+c]) b.classList.add("win-line");
+        b.addEventListener("click",function(){ tapCell(r,c,b); });
+        cardEl.appendChild(b);
+      })(r,c);
+    }
+    $("daubNote").textContent="Daubed "+S.daubedCount+" of 24";
+  }
+
+  function renderBoard(){
+    for(var n=1;n<=75;n++){
+      var el=$("bnum-"+n);
+      if(S.called[n]){
+        el.classList.add("called"); el.style.background=COLORS[letterOf(n)];
+        el.classList.toggle("last", n===S.current);
+      }else{
+        el.classList.remove("called","last"); el.style.background="";
+      }
+    }
+  }
+
+  function renderRecent(){
+    recentEl.innerHTML="";
+    if(!S.recent.length){ recentEl.innerHTML='<span class="none">None yet — eyes down!</span>'; return; }
+    S.recent.slice(-5).reverse().forEach(function(n){
+      var d=document.createElement("span"); d.className="rball";
+      d.style.background=COLORS[letterOf(n)];
+      d.innerHTML="<small>"+letterOf(n)+"</small>"+n;
+      recentEl.appendChild(d);
+    });
+  }
+
+  function updateStats(){
+    $("stScore").textContent=S.score;
+    $("stBalls").textContent=S.calledCount+" / 75";
+    $("stStreak").textContent=S.streak;
+    $("stWins").textContent=totalWins;
+  }
+
+  function updateRivals(){
+    S.rivals.forEach(function(rv,i){
+      var el=$("rival-"+i); if(!el) return;
+      var p=progressOf(rv.daubs, settings.pattern);
+      var left=p.need-p.have;
+      var needEl=el.querySelector(".need"), pips=el.querySelector(".pips");
+      if(S.shoutedBy===rv.def.name){
+        needEl.textContent="Shouted first — the jammy so-and-so.";
+        el.querySelector(".shouted").hidden=false;
+      }else if(left<=0){
+        needEl.textContent="Has the pattern… shout before she does!";
+      }else if(!S.playing && S.calledCount===0){
+        needEl.textContent=rv.def.quip;
+      }else{
+        needEl.textContent=left===1 ? "ONE away — dauber trembling!" :
+          left+" away from "+PATTERNS[settings.pattern].name.toLowerCase()+".";
+      }
+      el.classList.toggle("danger", S.playing && left===1);
+      pips.innerHTML="";
+      var show=Math.min(p.need,24);
+      for(var k=0;k<show;k++){
+        var pip=document.createElement("i");
+        if(k<p.have) pip.className="on";
+        pips.appendChild(pip);
+      }
+    });
+  }
+
+  function setControls(){
+    startBtn.textContent = S.playing ? "↻ New ticket, new round" : "▶ Eyes down — start!";
+    pauseBtn.disabled = !S.playing;
+    pauseBtn.textContent = S.paused ? "▶ Resume" : "⏸ Pause";
+    nextBtn.disabled = !S.playing || S.paused;
+    shoutBtn.disabled = !S.playing || S.paused;
+  }
+
+  /* ---------- timer ---------- */
+  function armTimer(ms){
+    clearInterval(S.timerId);
+    S.deadline=Date.now()+ms; S.remaining=ms;
+    S.timerId=setInterval(tick,100);
+    tick();
+  }
+  function tick(){
+    if(!S.playing || S.paused) return;
+    var left=S.deadline-Date.now();
+    var total=SPEEDS[settings.speed].ms;
+    var pct=Math.max(0,Math.min(100,(1-left/total)*100));
+    timerFill.style.width=pct+"%";
+    if(left<=0) callNext();
+  }
+  function stopTimer(){ clearInterval(S.timerId); timerFill.style.width="0%"; }
+
+  /* ---------- gameplay ---------- */
+  function startGame(){
+    stopTimer();
+    S=newState();
+    S.playing=true;
+    $("serial").textContent="No. 075-"+String(100+Math.floor(Math.random()*900));
+    bigBall.className="big-ball idle"; bigLetter.textContent="?"; bigNumber.textContent="–";
+    buildRivals(); renderCard(); renderBoard(); renderRecent();
+    updateStats(); updateRivals(); updatePatternUI(); setControls();
+    overlay.classList.remove("show");
+    say("Eyes down, dabbers ready! We're playing for "+PATTERNS[settings.pattern].name.toLowerCase()+
+        ". First ball coming up…");
+    timerNote.textContent="Daub your number before the bar fills for a quick-daub bonus.";
+    beep(523,.15,"triangle",.1); beep(784,.2,"triangle",.1,.12);
+    armTimer(1400);
+  }
+
+  function callNext(){
+    if(!S.playing || S.paused) return;
+    if(S.deck.length===0){ endRound(null); return; }
+    var n=S.deck.pop();
+    S.current=n; S.called[n]=true; S.calledCount++; S.recent.push(n);
+    sndBall();
+
+    bigBall.className="big-ball";
+    bigBall.style.background=COLORS[letterOf(n)];
+    bigLetter.textContent=letterOf(n); bigNumber.textContent=n;
+    void bigBall.offsetWidth; bigBall.classList.add("pop");
+    say(letterOf(n)+" "+n+"! "+CALLS[n-1]+".");
+
+    // rivals daub instantly
+    var rivalWinner=null;
+    S.rivals.forEach(function(rv){
+      for(var r=0;r<5;r++) for(var c=0;c<5;c++)
+        if(rv.card[r][c]===n) rv.daubs[r][c]=true;
+      if(!rivalWinner && isComplete(rv.daubs, settings.pattern)) rivalWinner=rv;
+    });
+
+    renderCard(); renderBoard(); renderRecent(); updateStats(); updateRivals();
+    checkPlayerReady();
+
+    var playerDone=isComplete(S.daubs, settings.pattern);
+    if(rivalWinner && !playerDone){
+      // brief beat so the player sees the ball, then the rival shouts
+      stopTimer();
+      setTimeout(function(){ if(S.playing) endRound(rivalWinner.def.name); }, 1100);
+      say(letterOf(n)+" "+n+"! "+CALLS[n-1]+"… and I think someone's about to shout…");
+      return;
+    }
+    if(rivalWinner && playerDone){
+      say("Photo finish! You AND "+rivalWinner.def.name+" have it — SHOUT, quick!");
+    }
+    if(S.deck.length===0){ endRound(null); return; }
+    armTimer(SPEEDS[settings.speed].ms);
+  }
+
+  function checkPlayerReady(){
+    var done=S.playing && isComplete(S.daubs, settings.pattern);
+    shoutBtn.classList.toggle("ready", !!done);
+    if(done) timerNote.textContent="You've got "+PATTERNS[settings.pattern].name.toLowerCase()+" — hit BINGO! before a rival does!";
+  }
+
+  function tapCell(r,c,el){
+    var v=S.card[r][c];
+    if(v===0){ say("That's your free square, love — Pearl's gift to you."); return; }
+    if(!S.playing){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+      say("Press Eyes down first, then daub away!"); return; }
+    if(S.paused){ say("We're paused — Pearl's having a sip of nettle tea."); return; }
+    if(S.daubs[r][c]) return;
+    if(!S.called[v]){
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+      sndError();
+      S.score=Math.max(0,S.score-5); S.streak=0; updateStats();
+      say(letterOf(v)+" "+v+" hasn't been called yet — steady that dauber! (−5)");
+      return;
+    }
+    S.daubs[r][c]=true; S.daubedCount++;
+    var quick=(v===S.current);
+    if(quick){
+      S.streak++; S.bestStreak=Math.max(S.bestStreak,S.streak); S.quickDaubs++;
+      var bonus=5+Math.min(20,(S.streak-1)*2);
+      S.score+=10+bonus;
+      say("Daubed "+letterOf(v)+" "+v+" in a flash! +"+(10+bonus)+(S.streak>=3?" — streak of "+S.streak+"!":""));
+    }else{
+      S.streak=0; S.score+=10;
+      say("Caught up on "+letterOf(v)+" "+v+". +10");
+    }
+    sndDaub(quick);
+    renderCard(); updateStats(); checkPlayerReady();
+    if(isComplete(S.daubs, settings.pattern))
+      say("That's "+PATTERNS[settings.pattern].name.toLowerCase()+"! SHOUT BINGO — don't let the rivals beat you!");
+  }
+
+  function shout(){
+    if(!S.playing || S.paused) return;
+    if(Date.now()<S.jamUntil){
+      say("Your dauber's still jammed from that false shout…"); sndError(); return;
+    }
+    if(isComplete(S.daubs, settings.pattern)){
+      endRound("you");
+    }else{
+      S.score=Math.max(0,S.score-25); S.streak=0;
+      S.jamUntil=Date.now()+3000;
+      shoutBtn.classList.add("jammed");
+      setTimeout(function(){ shoutBtn.classList.remove("jammed"); },3000);
+      sndError(); updateStats();
+      var p=progressOf(S.daubs, settings.pattern);
+      say("False shout! You're still "+(p.need-p.have)+" away. Pearl fines you 25 points and jams your dauber.");
+    }
+  }
+
+  var PRIZES=[
+    "Prize: a jar of hedgerow honey and the good cushion.",
+    "Prize: first pick of the seed cake and a round of applause.",
+    "Prize: the golden acorn trophy (slightly nibbled).",
+    "Prize: a year's supply of nettle tea and bragging rights."
+  ];
+
+  function endRound(winner){
+    S.playing=false; S.over=true; S.shoutedBy=winner;
+    stopTimer(); shoutBtn.classList.remove("ready");
+    var p=progressOf(S.daubs, settings.pattern);
+    var title=$("resultTitle"), text=$("resultText"), prize=$("resultPrize"), kicker=$("resultKicker");
+
+    if(winner==="you"){
+      var bonus=Math.max(0,(75-S.calledCount))*2;
+      S.score+=75+bonus; totalWins++;
+      kicker.textContent="Pearl confirms the ticket…";
+      title.textContent="🎉 BINGO!";
+      text.textContent="You completed "+PATTERNS[settings.pattern].name.toLowerCase()+" in "+S.calledCount+
+        " balls, with "+S.quickDaubs+" quick daubs and a best streak of "+S.bestStreak+
+        ". Pattern bonus +75, speed bonus +"+bonus+".";
+      prize.textContent=PRIZES[Math.floor(Math.random()*PRIZES.length)];
+      say("BINGO! And it's a good ticket — well played, love!");
+      sndWin(); confetti();
+      renderCard(p.cells);
+    }else if(winner){
+      kicker.textContent="So close…";
+      title.textContent=winner.split(" ")[0]+" shouts BINGO!";
+      text.textContent=winner+" completed "+PATTERNS[settings.pattern].name.toLowerCase()+" after "+
+        S.calledCount+" balls. You were "+(p.need-p.have)+" square"+(p.need-p.have===1?"":"s")+
+        " away with "+S.daubedCount+" daubs. The hall applauds politely; Cyril chirps smugly.";
+      prize.textContent="Consolation prize: a pat on the back and another ticket.";
+      say(winner+" takes it this time. Shuffle up, new ticket?");
+      sndLose();
+    }else{
+      kicker.textContent="All 75 balls called";
+      title.textContent="Nobody shouted!";
+      text.textContent="Every last ball came out of the machine and the pattern never landed. "+
+        "Pearl blames the moon. You daubed "+S.daubedCount+" squares along the way.";
+      prize.textContent="Prize: Pearl's respect, which is priceless.";
+      say("All seventy-five out and no winner — that's bingo, love.");
+      sndLose();
+    }
+    totalScore+=S.score;
+    updateStats(); updateRivals(); setControls();
+    timerNote.textContent="Round over — final score "+S.score+". Session total: "+totalScore+".";
+    setTimeout(function(){ overlay.classList.add("show"); $("againBtn").focus(); }, winner==="you"?650:350);
+  }
+
+  function confetti(){
+    var box=$("confetti"); box.innerHTML=""; box.classList.add("show");
+    var cols=["#ff6b5e","#ffc93c","#5ee0b8","#5ec8e6","#c39bff"];
+    for(var i=0;i<70;i++){
+      var p=document.createElement("i");
+      p.style.left=(Math.random()*100)+"vw";
+      p.style.background=cols[i%5];
+      p.style.animationDuration=(2.2+Math.random()*2)+"s";
+      p.style.animationDelay=(Math.random()*.7)+"s";
+      p.style.transform="rotate("+(Math.random()*360)+"deg)";
+      box.appendChild(p);
+    }
+    setTimeout(function(){ box.classList.remove("show"); box.innerHTML=""; },5200);
+  }
+
+  /* ---------- wire up ---------- */
+  startBtn.addEventListener("click",startGame);
+  $("againBtn").addEventListener("click",startGame);
+  $("closeBtn").addEventListener("click",function(){ overlay.classList.remove("show"); });
+  overlay.addEventListener("click",function(e){ if(e.target===overlay) overlay.classList.remove("show"); });
+  shoutBtn.addEventListener("click",shout);
+  nextBtn.addEventListener("click",function(){ if(S.playing&&!S.paused) callNext(); });
+  pauseBtn.addEventListener("click",function(){
+    if(!S.playing) return;
+    if(S.paused){
+      S.paused=false; say("And we're back — eyes down!");
+      armTimer(Math.max(400,S.remaining));
+    }else{
+      S.paused=true; S.remaining=Math.max(0,S.deadline-Date.now());
+      clearInterval(S.timerId);
+      say("Paused. Pearl's having a sip of nettle tea.");
+    }
+    setControls();
+  });
+  soundBtn.addEventListener("click",function(){
+    soundOn=!soundOn;
+    soundBtn.textContent=soundOn?"🔊 Sound on":"🔇 Sound off";
+    soundBtn.setAttribute("aria-pressed", soundOn?"true":"false");
+    if(soundOn) sndBall();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key===" " && S.playing && !overlay.classList.contains("show")){
+      e.preventDefault(); shout();
+    }
+  });
+
+  /* ---------- init ---------- */
+  S=newState();
+  buildChips(); updatePatternUI(); buildRivals();
+  renderCard(); renderBoard(); renderRecent(); updateStats(); updateRivals(); setControls();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-061 — Highway 61</title>
+<style>
+  :root{
+    --bg:#1d1430; --panel:#2a1d45; --panel2:#342457; --ink:#fff4dc; --muted:#cdbce8;
+    --amber:#ffb52e; --amber2:#ff8a3d; --pink:#ff5d8f; --teal:#39d6c0; --line:#55407f;
+    --btn:#3a2860; --btn-ink:#fff4dc; --shadow:0 18px 44px rgba(0,0,0,.42);
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6dfc2; --panel:#fff6e6; --panel2:#ffe9c9; --ink:#33204f; --muted:#6d557f;
+      --line:#e3c39a; --btn:#33204f; --btn-ink:#fff4dc; --shadow:0 18px 40px rgba(92,52,16,.22); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Georgia,"Times New Roman",serif; background:var(--bg); color:var(--ink);
+    min-height:100vh; padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    background-image:radial-gradient(900px 480px at 50% -120px, rgba(255,138,61,.34), transparent 65%);
+  }
+  button{font:inherit; min-height:44px; cursor:pointer}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 30px}
+  header{text-align:center;margin:4px 0 14px}
+  .kicker{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;font-size:12px;color:var(--amber2);text-transform:uppercase}
+  h1{margin:6px 0 4px;font-size:clamp(38px,8vw,64px);line-height:.95;font-style:italic;font-weight:900}
+  h1 .num{color:var(--amber);font-style:normal}
+  .sub{margin:0 auto;max-width:560px;color:var(--muted);font-size:16px;line-height:1.45}
+  .stage{
+    position:relative;max-width:520px;margin:16px auto 0;border-radius:22px;overflow:hidden;
+    box-shadow:var(--shadow);border:3px solid var(--line);background:#241739;
+  }
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .hud{
+    position:absolute;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;
+    padding:10px;pointer-events:none;
+  }
+  .pill{
+    background:rgba(24,13,44,.78);color:#fff4dc;border:1px solid rgba(255,213,140,.45);
+    border-radius:999px;padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:14px;font-weight:700;white-space:nowrap;backdrop-filter:blur(3px);
+  }
+  .pill b{color:var(--amber)}
+  .pill .hearts{color:var(--pink);letter-spacing:2px}
+  .progress{position:absolute;left:12px;right:12px;top:52px;height:10px;border-radius:99px;background:rgba(24,13,44,.65);border:1px solid rgba(255,213,140,.4);overflow:hidden}
+  .progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--amber2),var(--amber),var(--teal));border-radius:99px;transition:width .2s linear}
+  .toast{
+    position:absolute;left:50%;top:78px;transform:translate(-50%,-8px);max-width:88%;text-align:center;
+    background:rgba(24,13,44,.88);color:#fff4dc;border:1px solid var(--amber);border-radius:14px;
+    padding:9px 14px;font-size:15px;font-style:italic;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:26px;background:linear-gradient(180deg,rgba(29,16,54,.55),rgba(29,16,54,.88));color:#fff4dc;
+  }
+  .overlay[hidden]{display:none}
+  .overlay h2{margin:0 0 8px;font-size:clamp(28px,6.4vw,42px);font-style:italic;line-height:1.05}
+  .overlay p{margin:0 0 14px;max-width:400px;line-height:1.5;color:#ecdcff;font-size:16px}
+  .sign{
+    display:inline-block;background:#1c6b4a;color:#fff;border:3px solid #fff;border-radius:12px;
+    padding:8px 18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;letter-spacing:.08em;
+    margin-bottom:16px;box-shadow:0 8px 20px rgba(0,0,0,.4);transform:rotate(-2deg);
+  }
+  .sign small{display:block;font-size:11px;letter-spacing:.34em;font-weight:400}
+  .sign .big{font-size:34px;line-height:1}
+  .cta{
+    background:linear-gradient(180deg,var(--amber),var(--amber2));color:#3a1c00;border:none;border-radius:999px;
+    padding:14px 30px;font-size:19px;font-weight:900;font-family:Georgia,serif;font-style:italic;
+    box-shadow:0 10px 24px rgba(255,138,61,.4);min-height:54px;
+  }
+  .cta:active{transform:translateY(2px)}
+  .controls{max-width:520px;margin:14px auto 0;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+  .steer{
+    background:var(--btn);color:var(--btn-ink);border:2px solid var(--line);border-radius:18px;
+    font-size:30px;min-height:68px;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .steer:active,.steer.held{background:var(--amber);color:#3a1c00}
+  .mid{display:flex;flex-direction:column;gap:8px}
+  .small{
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;
+    padding:8px 14px;font-size:14px;font-weight:700;min-height:44px;white-space:nowrap;
+  }
+  .small[aria-pressed="true"]{background:var(--amber);color:#3a1c00;border-color:var(--amber)}
+  .legend{max-width:520px;margin:16px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+  .legend h3{margin:0 0 8px;font-size:17px;font-style:italic}
+  .legend ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.55;font-size:15px}
+  .legend b{color:var(--ink)}
+  .score-line{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;margin:0 0 16px;color:var(--amber)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;font-style:italic}
+  @media (max-width:420px){ .pill{font-size:12px;padding:5px 9px} .controls{gap:8px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Bugapp-061 · The Hedgerow Blues Run</div>
+    <h1>Highway <span class="num">61</span></h1>
+    <p class="sub">Bessie the beetle has a gig at the Moonlight Diner, <b>61 miles</b> down the hedgerow at dusk. Steer her leaf roadster past potholes, puddles and slow snails — and pocket every golden guitar pick on the way.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="480" height="600" aria-label="Highway 61 driving game"></canvas>
+    <div class="hud">
+      <span class="pill">MILE <b id="mile">0</b>/61</span>
+      <span class="pill">PICKS <b id="picks">0</b></span>
+      <span class="pill"><span class="hearts" id="hearts">♥♥♥</span></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <div class="overlay" id="startScreen">
+      <div class="sign"><small>HEDGEROW</small><span class="big">61</span><small>MOONLIGHT DINER · 61 MI</small></div>
+      <h2>Start your engines, Bessie</h2>
+      <p>Steer with the big buttons, the arrow keys, or by dragging on the road. Three bumps and the tow-snail takes you home. Reach mile 61 before the gig starts!</p>
+      <button class="cta" id="startBtn">Hit the road</button>
+    </div>
+
+    <div class="overlay" id="endScreen" hidden>
+      <div class="sign"><small id="endSignTop">MOONLIGHT DINER</small><span class="big" id="endSignBig">61</span><small id="endSignBot">YOU MADE THE GIG</small></div>
+      <h2 id="endTitle">You made the gig!</h2>
+      <p id="endText"></p>
+      <p class="score-line" id="endScore"></p>
+      <button class="cta" id="againBtn">Drive it again</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="steer" id="leftBtn" aria-label="Steer left">◀</button>
+    <div class="mid">
+      <button class="small" id="boostBtn" aria-pressed="false">Boost</button>
+      <button class="small" id="soundBtn" aria-pressed="true">Sound on</button>
+    </div>
+    <button class="steer" id="rightBtn" aria-label="Steer right">▶</button>
+  </div>
+
+  <section class="legend">
+    <h3>Rules of the road</h3>
+    <ul>
+      <li><b>Golden guitar picks</b> — worth 10 points each. A full pocket makes Bessie sing.</li>
+      <li><b>Potholes, branches &amp; snail traffic</b> — cost one heart per bump.</li>
+      <li><b>Puddles</b> — no damage, but they send the roadster skidding sideways.</li>
+      <li><b>Boost</b> — faster miles, double pick points, much scarier steering.</li>
+      <li>Roadside signs mark every ten miles of the blues run.</li>
+    </ul>
+  </section>
+
+  <footer>“Bugs are free !!!” — and so is the open hedgerow.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById('game'), ctx=cv.getContext('2d');
+  var W=480,H=600, ROAD_L=92, ROAD_R=388;
+  var mileEl=document.getElementById('mile'), picksEl=document.getElementById('picks'),
+      heartsEl=document.getElementById('hearts'), barEl=document.getElementById('bar'),
+      toastEl=document.getElementById('toast');
+  var MILE_LEN=620, TOTAL=61*MILE_LEN;
+
+  var state='idle'; // idle | playing | over
+  var car, ents, dist, speed, hearts, picks, score, invuln, skid, shake, spawnT, lastMile, boost, startTime, raf, lastTs;
+  var keys={left:false,right:false};
+  var milestones={10:'Mile 10 — the hedgerow hums a low blues.',20:'Mile 20 — fireflies light the verge.',30:'Mile 30 — halfway to the Moonlight Diner.',40:'Mile 40 — the moon is up, Bessie is flying.',50:'Mile 50 — eleven miles to the gig!',60:'Mile 60 — one last mile, hold on!'};
+
+  /* ---------- audio ---------- */
+  var AC=null, soundOn=true;
+  function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+  function tone(freq,dur,type,vol,when){
+    if(!soundOn) return; var ac=audio(); if(!ac) return;
+    var t=ac.currentTime+(when||0), o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+  }
+  var blues=[220,261.63,293.66,329.63,392,440,523.25,587.33];
+  function pickSound(){ tone(blues[picks%blues.length],0.28,'triangle',0.16); tone(blues[picks%blues.length]*2,0.18,'sine',0.05); }
+  function thud(){ tone(70,0.3,'sine',0.3); tone(52,0.4,'triangle',0.22); }
+  function splash(){ tone(500,0.2,'sine',0.08); tone(340,0.3,'sine',0.08,0.07); }
+  function winRiff(){ [220,261.63,329.63,440,523.25,440,659.25].forEach(function(f,i){ tone(f,0.42,'triangle',0.16,i*0.16); }); }
+  function loseRiff(){ [392,329.63,261.63,196].forEach(function(f,i){ tone(f,0.5,'triangle',0.14,i*0.24); }); }
+
+  /* ---------- helpers ---------- */
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  var toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove('show'); },2600);
+  }
+  function hud(){
+    var m=Math.min(61,Math.floor(dist/MILE_LEN));
+    mileEl.textContent=m; picksEl.textContent=picks;
+    heartsEl.textContent='♥'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,3-hearts));
+    barEl.style.width=(clamp(dist/TOTAL,0,1)*100)+'%';
+  }
+
+  /* ---------- game setup ---------- */
+  function reset(){
+    car={x:W/2,y:H-118,vx:0,tilt:0};
+    ents=[]; dist=0; hearts=3; picks=0; score=0; invuln=0; skid=0; shake=0;
+    spawnT=0.6; lastMile=0; boost=false;
+    document.getElementById('boostBtn').setAttribute('aria-pressed','false');
+    hud();
+  }
+  function start(){
+    audio(); reset(); state='playing'; startTime=performance.now();
+    document.getElementById('startScreen').hidden=true;
+    document.getElementById('endScreen').hidden=true;
+    toast('Mile 0 — Moonlight Diner, 61 miles. Go, Bessie!');
+    lastTs=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);
+  }
+  function end(won){
+    state='over';
+    var secs=Math.round((performance.now()-startTime)/1000);
+    var bonus=won?Math.max(0,240-secs)*2+hearts*50:0;
+    score+=bonus;
+    document.getElementById('endSignTop').textContent=won?'MOONLIGHT DINER':'TOW-SNAIL SERVICE';
+    document.getElementById('endSignBig').textContent=won?'61':'✕';
+    document.getElementById('endSignBot').textContent=won?'YOU MADE THE GIG':'BUMPER TROUBLE';
+    document.getElementById('endTitle').textContent=won?'You made the gig!':'Towed home at mile '+Math.floor(dist/MILE_LEN);
+    document.getElementById('endText').textContent=won
+      ? 'Bessie rolls up to the Moonlight Diner with '+picks+' golden picks in her pocket and the whole hedgerow applauding. The first song is for Lin Fang Mary.'
+      : 'Three bumps was one too many. The tow-snail winches the little roadster home under the fireflies — the diner will keep a seat for tomorrow night.';
+    document.getElementById('endScore').textContent='SCORE '+score+' · PICKS '+picks+' · TIME '+secs+'s'+(won?' · BONUS +'+bonus:'');
+    document.getElementById('endScreen').hidden=false;
+    if(won)winRiff(); else loseRiff();
+  }
+
+  /* ---------- spawning ---------- */
+  function spawn(){
+    var mile=dist/MILE_LEN, r=Math.random();
+    var x=rnd(ROAD_L+34,ROAD_R-34);
+    if(r<0.34){ ents.push({kind:'pick',x:x,y:-40,r:15,spin:rnd(0,6)}); }
+    else if(r<0.52){ ents.push({kind:'pothole',x:x,y:-40,r:rnd(20,27)}); }
+    else if(r<0.66){ ents.push({kind:'puddle',x:x,y:-40,r:rnd(24,32)}); }
+    else if(r<0.84){ ents.push({kind:'snail',x:x,y:-60,r:26,own:rnd(38,62),wob:rnd(0,6)}); }
+    else { ents.push({kind:'branch',x:x,y:-40,r:30,ang:rnd(-0.5,0.5)}); }
+    var gap=clamp(0.95-mile*0.008,0.42,0.95);
+    spawnT=gap*rnd(0.75,1.25)*(boost?1.25:1);
+  }
+
+  /* ---------- update ---------- */
+  function update(dt){
+    var mile=dist/MILE_LEN;
+    speed=(235+mile*2.6)*(boost?1.55:1);
+    dist+=speed*dt;
+    if(dist>=TOTAL){ dist=TOTAL; hud(); end(true); return; }
+    var m=Math.floor(dist/MILE_LEN);
+    if(m!==lastMile){ lastMile=m; if(milestones[m]){ toast(milestones[m]); tone(196,0.3,'triangle',0.1); tone(294,0.35,'triangle',0.1,0.12);} }
+
+    var steer=(keys.right?1:0)-(keys.left?1:0);
+    car.vx+=steer*1500*dt;
+    if(skid!==0){ car.vx+=skid*900*dt; skid*=Math.pow(0.25,dt); if(Math.abs(skid)<0.05)skid=0; }
+    car.vx*=Math.pow(0.0018,dt); // damping
+    car.x+=car.vx*dt;
+    if(car.x<ROAD_L+30){car.x=ROAD_L+30;car.vx=Math.max(0,car.vx);}
+    if(car.x>ROAD_R-30){car.x=ROAD_R-30;car.vx=Math.min(0,car.vx);}
+    car.tilt=clamp(car.vx/900,-0.32,0.32);
+
+    invuln=Math.max(0,invuln-dt); shake=Math.max(0,shake-dt*2.2);
+    spawnT-=dt; if(spawnT<=0)spawn();
+
+    for(var i=ents.length-1;i>=0;i--){
+      var e=ents[i];
+      e.y+=speed*dt-(e.kind==='snail'?e.own*dt:0);
+      if(e.kind==='snail')e.x+=Math.sin(performance.now()/700+e.wob)*14*dt;
+      if(e.kind==='pick')e.spin+=dt*4;
+      if(e.y>H+70){ ents.splice(i,1); continue; }
+      var dx=e.x-car.x, dy=e.y-car.y, rr=e.r+24;
+      if(dx*dx+dy*dy<rr*rr){
+        if(e.kind==='pick'){
+          picks++; score+=boost?20:10; pickSound(); ents.splice(i,1);
+          if(picks===61)toast('61 golden picks — a full pocket of blues!');
+        } else if(e.kind==='puddle'){
+          if(invuln<=0){ skid=(dx>0?-1:1)*rnd(0.8,1.2); splash(); toast('Puddle! The roadster skids…'); invuln=0.7; }
+          ents.splice(i,1);
+        } else if(invuln<=0){
+          hearts--; invuln=1.4; shake=1; thud(); ents.splice(i,1);
+          car.vx+=(dx>0?-260:260);
+          toast(hearts>0?('Bump! '+hearts+(hearts===1?' heart':' hearts')+' left.'):'That was the last bumper…');
+          if(hearts<=0){ hud(); end(false); return; }
+        }
+      }
+    }
+    hud();
+  }
+
+  /* ---------- drawing ---------- */
+  function pseudo(n){ var x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
+  function drawScenery(){
+    // dusk sky strip at top handled by road scene: hedgerow verges
+    ctx.fillStyle='#2e5d3a'; ctx.fillRect(0,0,W,H);
+    var seg=64, off=dist%seg, base=Math.floor(dist/seg);
+    for(var row=-1;row<H/seg+1;row++){
+      var idx=base+row, y=row*seg+off;
+      // verge shading bands
+      ctx.fillStyle=(idx%2===0)?'#2e5d3a':'#2a5534';
+      ctx.fillRect(0,y,ROAD_L,seg); ctx.fillRect(ROAD_R,y,W-ROAD_R,seg);
+      // flowers & tufts, deterministic per segment
+      for(var k=0;k<4;k++){
+        var fx=pseudo(idx*10+k)*(ROAD_L-22)+8, fy=y+pseudo(idx*20+k)*seg;
+        var gx=ROAD_R+10+pseudo(idx*30+k)*(W-ROAD_R-24), gy=y+pseudo(idx*40+k)*seg;
+        var cols=['#ff8fb5','#ffd166','#c39bff','#ffffff'];
+        ctx.fillStyle=cols[Math.floor(pseudo(idx+k)*4)];
+        ctx.beginPath();ctx.arc(fx,fy,3.2,0,7);ctx.fill();
+        ctx.beginPath();ctx.arc(gx,gy,3.2,0,7);ctx.fill();
+      }
+      // occasional round tree
+      if(pseudo(idx*7)>0.72){
+        var tx=pseudo(idx*11)>0.5?34:W-34, ty=y+seg/2;
+        ctx.fillStyle='#5b3a24';ctx.fillRect(tx-4,ty,8,20);
+        ctx.fillStyle='#1f4630';ctx.beginPath();ctx.arc(tx,ty-8,26,0,7);ctx.fill();
+        ctx.fillStyle='#27603e';ctx.beginPath();ctx.arc(tx-9,ty-16,17,0,7);ctx.fill();
+      }
+      // fireflies
+      if(pseudo(idx*13)>0.55){
+        var t=performance.now()/600;
+        ctx.fillStyle='rgba(255,240,160,'+(0.45+0.4*Math.sin(t+idx))+')';
+        ctx.beginPath();ctx.arc(14+pseudo(idx*17)*(W-28),y+pseudo(idx*19)*seg,2.4,0,7);ctx.fill();
+      }
+    }
+    // road
+    ctx.fillStyle='#3c3a4a'; ctx.fillRect(ROAD_L,0,ROAD_R-ROAD_L,H);
+    ctx.fillStyle='#454258'; ctx.fillRect(ROAD_L+8,0,ROAD_R-ROAD_L-16,H);
+    // edge lines
+    ctx.fillStyle='#f4e3bb'; ctx.fillRect(ROAD_L+4,0,5,H); ctx.fillRect(ROAD_R-9,0,5,H);
+    // centre dashes
+    ctx.fillStyle='#ffd166';
+    var dash=54, doff=dist%dash;
+    for(var y2=-dash+doff;y2<H;y2+=dash) ctx.fillRect(W/2-4,y2,8,30);
+    // mile marker signs on right verge
+    var m=Math.floor(dist/MILE_LEN);
+    for(var mm=m;mm<=m+1;mm++){
+      if(mm%10!==0||mm===0||mm>61)continue;
+      var sy=H-((mm*MILE_LEN-dist)% (MILE_LEN)) - 120;
+      if(sy<-80||sy>H+40)continue;
+      ctx.fillStyle='#6b4a2c';ctx.fillRect(ROAD_R+34,sy,6,44);
+      ctx.fillStyle='#1c6b4a';roundRect(ROAD_R+8,sy-40,58,44,7);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2.5;roundRect(ROAD_R+8,sy-40,58,44,7);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 19px ui-monospace,monospace';ctx.textAlign='center';
+      ctx.fillText(String(mm),ROAD_R+37,sy-19);
+      ctx.font='8px ui-monospace,monospace';ctx.fillText('MILES',ROAD_R+37,sy-7);
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function drawPick(e){
+    ctx.save();ctx.translate(e.x,e.y);
+    var s=1+0.14*Math.sin(e.spin*2);ctx.scale(s,s);ctx.rotate(Math.sin(e.spin)*0.35);
+    ctx.shadowColor='rgba(255,181,46,.9)';ctx.shadowBlur=14;
+    ctx.fillStyle='#ffb52e';
+    ctx.beginPath();ctx.moveTo(0,-16);ctx.quadraticCurveTo(15,-6,12,8);ctx.quadraticCurveTo(8,18,0,18);
+    ctx.quadraticCurveTo(-8,18,-12,8);ctx.quadraticCurveTo(-15,-6,0,-16);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#8a4d00';ctx.font='bold 13px Georgia';ctx.textAlign='center';
+    ctx.fillText('♪',0,7);
+    ctx.restore();
+  }
+  function drawEnt(e){
+    if(e.kind==='pick'){drawPick(e);return;}
+    ctx.save();ctx.translate(e.x,e.y);
+    if(e.kind==='pothole'){
+      ctx.fillStyle='#23212e';ctx.beginPath();ctx.ellipse(0,0,e.r,e.r*0.72,0.3,0,7);ctx.fill();
+      ctx.fillStyle='#17151f';ctx.beginPath();ctx.ellipse(-3,2,e.r*0.62,e.r*0.42,0.3,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(244,227,187,.35)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(0,0,e.r,e.r*0.72,0.3,Math.PI*1.05,Math.PI*1.7);ctx.stroke();
+    }else if(e.kind==='puddle'){
+      ctx.fillStyle='rgba(96,165,250,.75)';ctx.beginPath();ctx.ellipse(0,0,e.r,e.r*0.6,-0.2,0,7);ctx.fill();
+      ctx.fillStyle='rgba(219,234,254,.85)';ctx.beginPath();ctx.ellipse(-7,-4,e.r*0.42,e.r*0.2,-0.2,0,7);ctx.fill();
+    }else if(e.kind==='branch'){
+      ctx.rotate(e.ang);ctx.strokeStyle='#5b3a24';ctx.lineWidth=9;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-34,6);ctx.quadraticCurveTo(0,-6,34,4);ctx.stroke();
+      ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-20,-16);ctx.moveTo(12,0);ctx.lineTo(24,-14);ctx.stroke();
+      ctx.fillStyle='#3f7d4e';
+      [[-22,-18],[26,-16],[2,-12]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],8,0,7);ctx.fill();});
+    }else if(e.kind==='snail'){
+      // shell
+      ctx.fillStyle='#c96f4a';ctx.beginPath();ctx.arc(-4,6,21,0,7);ctx.fill();
+      ctx.strokeStyle='#8a4226';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(-4,6,13,0.4,5.6);ctx.stroke();
+      ctx.beginPath();ctx.arc(-4,6,6,0.4,5.6);ctx.stroke();
+      // body + head (facing up-road)
+      ctx.fillStyle='#e8c98f';ctx.beginPath();ctx.ellipse(12,10,17,9,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(24,-2,8,0,7);ctx.fill();
+      ctx.strokeStyle='#e8c98f';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(20,-8);ctx.lineTo(16,-20);ctx.moveTo(27,-8);ctx.lineTo(29,-21);ctx.stroke();
+      ctx.fillStyle='#33204f';
+      ctx.beginPath();ctx.arc(16,-21,3,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(29,-22,3,0,7);ctx.fill();
+      // little L plate
+      ctx.fillStyle='#fff';ctx.fillRect(-14,20,16,16);
+      ctx.fillStyle='#d33';ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillText('L',-6,33);
+    }
+    ctx.restore();
+  }
+  function drawCar(){
+    ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.tilt);
+    if(invuln>0&&state==='playing'&&Math.floor(performance.now()/110)%2===0)ctx.globalAlpha=0.45;
+    // headlight beams
+    var beam=ctx.createLinearGradient(0,-40,0,-190);
+    beam.addColorStop(0,'rgba(255,236,170,.34)');beam.addColorStop(1,'rgba(255,236,170,0)');
+    ctx.fillStyle=beam;
+    ctx.beginPath();ctx.moveTo(-20,-38);ctx.lineTo(-52,-190);ctx.lineTo(-4,-190);ctx.lineTo(-6,-38);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(20,-38);ctx.lineTo(52,-190);ctx.lineTo(4,-190);ctx.lineTo(6,-38);ctx.closePath();ctx.fill();
+    // shadow
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(3,42,34,12,0,0,7);ctx.fill();
+    // wheels
+    ctx.fillStyle='#1b1b22';
+    [[-31,-26],[23,-26],[-31,22],[23,22]].forEach(function(p){roundRect(p[0],p[1],11,22,4);ctx.fill();});
+    // leaf-green roadster body
+    var body=ctx.createLinearGradient(-30,0,30,0);
+    body.addColorStop(0,'#2f8f57');body.addColorStop(0.5,'#46c173');body.addColorStop(1,'#2f8f57');
+    ctx.fillStyle=body;roundRect(-29,-46,58,92,20);ctx.fill();
+    ctx.strokeStyle='#1e5c38';ctx.lineWidth=2.5;roundRect(-29,-46,58,92,20);ctx.stroke();
+    // bonnet stripe
+    ctx.fillStyle='#ffb52e';ctx.fillRect(-5,-46,10,34);
+    // cockpit
+    ctx.fillStyle='#4a2c14';roundRect(-21,-8,42,40,13);ctx.fill();
+    ctx.fillStyle='#6b4423';roundRect(-21,18,42,14,7);ctx.fill();
+    // Bessie the beetle driver
+    ctx.fillStyle='#33204f';ctx.beginPath();ctx.arc(0,8,14,0,7);ctx.fill(); // shell head
+    ctx.fillStyle='#ff5d8f';ctx.beginPath();ctx.arc(0,2,10,Math.PI,0);ctx.fill(); // headscarf
+    ctx.strokeStyle='#33204f';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(-6,-6);ctx.quadraticCurveTo(-14,-18,-18,-20);
+    ctx.moveTo(6,-6);ctx.quadraticCurveTo(14,-18,18,-20);ctx.stroke();
+    ctx.fillStyle='#ffb52e';
+    ctx.beginPath();ctx.arc(-18,-20,3,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(18,-20,3,0,7);ctx.fill();
+    // goggles
+    ctx.fillStyle='#ffe9b0';ctx.beginPath();ctx.arc(-5,9,4.4,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(5,9,4.4,0,7);ctx.fill();
+    // windscreen
+    ctx.fillStyle='rgba(190,230,255,.55)';roundRect(-20,-16,40,9,4);ctx.fill();
+    // headlights + grille
+    ctx.fillStyle='#ffe9a8';
+    ctx.beginPath();ctx.arc(-19,-42,6,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(19,-42,6,0,7);ctx.fill();
+    ctx.strokeStyle='#c98a1b';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(-19,-42,6,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(19,-42,6,0,7);ctx.stroke();
+    // number plate 61
+    ctx.fillStyle='#fff8e6';roundRect(-15,32,30,13,3);ctx.fill();
+    ctx.fillStyle='#33204f';ctx.font='bold 11px ui-monospace,monospace';ctx.textAlign='center';
+    ctx.fillText('BUG 61',0,42);
+    ctx.restore();
+  }
+  function draw(){
+    ctx.save();
+    if(shake>0)ctx.translate(rnd(-1,1)*shake*7,rnd(-1,1)*shake*5);
+    drawScenery();
+    // diner finish glow near the end
+    if(dist>TOTAL-MILE_LEN*1.6){
+      var a=clamp(1-(TOTAL-dist)/(MILE_LEN*1.6),0,1);
+      ctx.fillStyle='rgba(255,93,143,'+(0.16*a)+')';ctx.fillRect(0,0,W,90);
+      ctx.fillStyle='rgba(255,244,220,'+(0.9*a)+')';ctx.font='italic bold 24px Georgia';ctx.textAlign='center';
+      ctx.fillText('♪ Moonlight Diner ♪',W/2,44);
+    }
+    ents.forEach(drawEnt);
+    drawCar();
+    ctx.restore();
+  }
+  function frame(ts){
+    if(state!=='playing')return;
+    var dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+    update(dt);
+    if(state==='playing'){ draw(); raf=requestAnimationFrame(frame); }
+    else draw();
+  }
+
+  /* ---------- input ---------- */
+  function hold(btn,prop){
+    function on(e){ e.preventDefault(); keys[prop]=true; btn.classList.add('held'); audio(); }
+    function off(){ keys[prop]=false; btn.classList.remove('held'); }
+    btn.addEventListener('pointerdown',on);
+    btn.addEventListener('pointerup',off);
+    btn.addEventListener('pointerleave',off);
+    btn.addEventListener('pointercancel',off);
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+  }
+  hold(document.getElementById('leftBtn'),'left');
+  hold(document.getElementById('rightBtn'),'right');
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){keys.left=true;e.preventDefault();}
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keys.right=true;e.preventDefault();}
+    if(e.key===' '&&state!=='playing'){start();e.preventDefault();}
+  });
+  document.addEventListener('keyup',function(e){
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false;
+  });
+  var dragging=false;
+  function dragTo(e){
+    var r=cv.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width*W;
+    car.vx=clamp((x-car.x)*9,-620,620);
+  }
+  cv.addEventListener('pointerdown',function(e){ if(state==='playing'){dragging=true;dragTo(e);} });
+  cv.addEventListener('pointermove',function(e){ if(dragging&&state==='playing')dragTo(e); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    cv.addEventListener(ev,function(){dragging=false;});
+  });
+
+  document.getElementById('startBtn').addEventListener('click',start);
+  document.getElementById('againBtn').addEventListener('click',start);
+  var boostBtn=document.getElementById('boostBtn');
+  boostBtn.addEventListener('click',function(){
+    boost=!boost; boostBtn.setAttribute('aria-pressed',String(boost));
+    if(state==='playing')toast(boost?'Boost! Double pick points — hold on!':'Back to cruising speed.');
+    tone(boost?523:330,0.2,'triangle',0.1);
+  });
+  var soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click',function(){
+    soundOn=!soundOn;
+    soundBtn.textContent=soundOn?'Sound on':'Sound off';
+    soundBtn.setAttribute('aria-pressed',String(soundOn));
+    if(soundOn)tone(440,0.2,'triangle',0.12);
+  });
+
+  reset(); draw();
+})();
+</script>
+</body>
+</html>

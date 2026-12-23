@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-058 — Variety No. 58</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Public+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#173d2a; --bg2:#0f2c1e; --panel:#fdf6e3; --panel2:#f7ead0;
+    --ink:#2b2118; --ink-soft:#6b5a48; --line:#e2d2ae;
+    --red:#c0392b; --red-dark:#96281b; --mustard:#e9a13b; --green:#3e7c4f;
+    --sweet:#e56b8c; --tang:#a8c256; --heat:#e0522d; --savoury:#8a5a33;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+    --cream-text:#fdf6e3;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0c2418; --bg2:#07180f; --panel:#241c14; --panel2:#2e2418;
+      --ink:#f3e8d2; --ink-soft:#c4ae8d; --line:#4a3a26; --shadow:0 10px 28px rgba(0,0,0,.6); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Public Sans",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(233,161,59,.28), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(192,57,43,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--mustard); outline-offset:2px}
+  .wrap{max-width:1080px; margin:0 auto; padding:18px 16px 48px}
+
+  /* ---------- header ---------- */
+  header{display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin:6px 0 18px}
+  .title-block{flex:1 1 320px}
+  .bugapp{color:var(--mustard); font-weight:800; letter-spacing:.22em; font-size:.78rem; text-transform:uppercase}
+  h1{font-family:"Alfa Slab One",serif; font-weight:400; color:var(--cream-text);
+     font-size:clamp(2.1rem,6vw,3.4rem); line-height:1.02; margin:.15em 0 .1em;
+     text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  h1 .no{color:var(--mustard)}
+  .subtitle{color:#d9e8d2; margin:0; font-size:1.02rem; max-width:34em}
+  .head-btns{display:flex; gap:8px}
+  .ghost-btn{background:rgba(253,246,227,.12); color:var(--cream-text); border:1.5px solid rgba(253,246,227,.45);
+    border-radius:999px; padding:.5rem 1rem; font-weight:700; font-size:.9rem}
+  .ghost-btn:hover{background:rgba(253,246,227,.22)}
+
+  /* ---------- customer card ---------- */
+  .customer{background:var(--panel); border-radius:18px; box-shadow:var(--shadow);
+    padding:14px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+    border:2px solid var(--line)}
+  .customer .avatar{flex:0 0 auto; width:84px; height:84px}
+  .customer .who{flex:1 1 260px; min-width:0}
+  .round-tag{font-size:.75rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--red)}
+  .customer h2{margin:.1em 0 .15em; font-size:1.35rem}
+  .customer p{margin:0; color:var(--ink-soft); font-style:italic}
+  .queue{display:flex; gap:10px; align-items:center}
+  .queue .q{text-align:center; font-size:.68rem; font-weight:700; color:var(--ink-soft); width:52px}
+  .queue .q svg{width:44px; height:44px; display:block; margin:0 auto 2px; filter:grayscale(.85); opacity:.55; transition:.3s}
+  .queue .q.now svg{filter:none; opacity:1; transform:scale(1.12)}
+  .queue .q.done svg{filter:none; opacity:.9}
+  .queue .q .stars{color:var(--mustard); font-size:.72rem; letter-spacing:.1em; min-height:1em}
+
+  /* ---------- main grid ---------- */
+  .grid{display:grid; grid-template-columns:380px 1fr; gap:18px; margin-top:18px; align-items:start}
+  @media (max-width:820px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:2px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:18px}
+  .card h3{margin:0 0 4px; font-size:1.05rem}
+  .card .hint{margin:0 0 12px; color:var(--ink-soft); font-size:.88rem}
+
+  /* jar */
+  .jar-stage{position:relative; text-align:center; padding-top:6px}
+  .jar-svg{width:min(230px,62vw); height:auto}
+  .spoon{transform-origin:150px 40px}
+  .stirring .spoon{animation:stir .9s ease-in-out}
+  @keyframes stir{0%{transform:rotate(0)}25%{transform:rotate(-14deg) translateX(-8px)}
+    55%{transform:rotate(12deg) translateX(8px)}80%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+  .bubble{animation:rise 2.6s ease-in infinite}
+  @keyframes rise{0%{transform:translateY(0); opacity:0}25%{opacity:.75}100%{transform:translateY(-72px); opacity:0}}
+  @media (prefers-reduced-motion: reduce){
+    .bubble,.stirring .spoon{animation:none}
+  }
+  .jar-status{font-weight:700; font-size:.92rem; margin:6px 0 0; min-height:1.4em}
+  .jar-status .warn{color:var(--red)}
+
+  /* flavour meters */
+  .meters{margin-top:14px; display:grid; gap:10px}
+  .meter{display:grid; grid-template-columns:74px 1fr 64px; align-items:center; gap:10px; font-size:.9rem}
+  .meter .name{font-weight:800}
+  .meter .track{position:relative; height:16px; background:var(--panel2); border:1.5px solid var(--line); border-radius:999px; overflow:visible}
+  .meter .fill{position:absolute; inset:0 auto 0 0; width:0; border-radius:999px; transition:width .35s ease}
+  .meter .tick{position:absolute; top:-5px; bottom:-5px; width:4px; margin-left:-2px; background:var(--ink); border-radius:2px}
+  .meter .tick::after{content:""; position:absolute; left:50%; top:-7px; transform:translateX(-50%);
+    border:4px solid transparent; border-top-color:var(--ink)}
+  .meter .val{font-variant-numeric:tabular-nums; font-weight:700; text-align:right}
+  .meter .val .delta{font-size:.78rem; font-weight:800}
+  .delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.ok{color:var(--mustard)}
+  .total-row{display:flex; justify-content:space-between; gap:10px; margin-top:12px; padding-top:12px;
+    border-top:2px dashed var(--line); font-weight:800; font-size:.95rem; flex-wrap:wrap}
+  .total-row .big{font-family:"Alfa Slab One",serif; font-weight:400; font-size:1.15rem}
+  .total-row .big b{color:var(--red)}
+
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  .btn{border:none; border-radius:14px; padding:.75rem 1rem; font-weight:800; font-size:1rem;
+    background:var(--panel2); color:var(--ink); border:2px solid var(--line); transition:transform .08s}
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.primary{grid-column:1/-1; background:var(--red); border-color:var(--red-dark); color:#fff;
+    font-family:"Alfa Slab One",serif; font-weight:400; letter-spacing:.04em; font-size:1.1rem;
+    box-shadow:0 5px 0 var(--red-dark)}
+  .btn.primary:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 7px 0 var(--red-dark)}
+  .btn.primary:active:not(:disabled){transform:translateY(2px); box-shadow:0 2px 0 var(--red-dark)}
+  .message{margin-top:12px; background:var(--panel2); border:1.5px dashed var(--line); border-radius:12px;
+    padding:10px 14px; font-size:.95rem; min-height:3.2em; display:flex; align-items:center}
+  .message b{color:var(--red)}
+
+  /* ingredients */
+  .ingredients{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px}
+  @media (max-width:480px){ .ingredients{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))} }
+  .ing{background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:12px;
+    display:flex; flex-direction:column; gap:6px; transition:border-color .2s, transform .15s}
+  .ing.has{border-color:var(--mustard)}
+  .ing .icon{height:52px; display:flex; align-items:center; justify-content:center}
+  .ing .icon svg{height:52px; width:52px}
+  .ing .nm{font-weight:800; font-size:.95rem; line-height:1.2; text-align:center}
+  .ing .tags{display:flex; flex-wrap:wrap; gap:4px; justify-content:center}
+  .tag{font-size:.68rem; font-weight:800; padding:.14rem .45rem; border-radius:999px; color:#fff}
+  .tag.sweet{background:var(--sweet)} .tag.tang{background:var(--tang); color:#2c3a12}
+  .tag.heat{background:var(--heat)} .tag.savoury{background:var(--savoury)}
+  .stepper{display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:4px}
+  .step-btn{width:44px; height:44px; border-radius:50%; border:2px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:1.3rem; font-weight:800; line-height:1;
+    display:flex; align-items:center; justify-content:center}
+  .step-btn:hover:not(:disabled){border-color:var(--mustard)}
+  .step-btn:disabled{opacity:.35; cursor:not-allowed}
+  .step-btn.plus{background:var(--green); border-color:var(--green); color:#fff}
+  .count{font-family:"Alfa Slab One",serif; font-size:1.25rem; min-width:2ch; text-align:center}
+
+  /* result banner */
+  .result{margin-top:18px; background:var(--panel); border:3px solid var(--mustard); border-radius:18px;
+    box-shadow:var(--shadow); padding:18px; text-align:center; display:none}
+  .result.show{display:block; animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.96); opacity:0}to{transform:scale(1); opacity:1}}
+  .result .score{font-family:"Alfa Slab One",serif; font-size:2.4rem; color:var(--red); line-height:1}
+  .result .stars{font-size:1.6rem; color:var(--mustard); letter-spacing:.25em}
+  .result p{margin:.4em auto 1em; max-width:36em; color:var(--ink-soft)}
+  .result .btn{padding:.8rem 2rem}
+
+  /* finale label */
+  .finale{display:none; margin-top:18px}
+  .finale.show{display:block}
+  .label-card{max-width:520px; margin:0 auto; background:#fdf6e3; color:#2b2118; border-radius:14px;
+    border:3px solid var(--red); outline:3px dashed var(--mustard); outline-offset:-12px;
+    padding:34px 30px 28px; text-align:center; box-shadow:var(--shadow); position:relative}
+  .label-card .works{letter-spacing:.28em; font-size:.72rem; font-weight:800; color:var(--red); text-transform:uppercase}
+  .label-card .variety{font-family:"Alfa Slab One",serif; font-size:clamp(2rem,7vw,2.9rem); line-height:1.05; margin:.15em 0}
+  .label-card .variety span{color:var(--red)}
+  .label-card .sauce-name{font-size:1.3rem; font-weight:800; margin:.2em 0}
+  .label-card .notes{font-style:italic; color:#6b5a48; margin:.3em auto .8em; max-width:30em}
+  .label-card .swatch{width:74px; height:74px; border-radius:50%; margin:8px auto; border:4px solid #fff;
+    box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .label-card .rank{font-weight:800; color:var(--green)}
+  .label-card .fine{font-size:.75rem; color:#6b5a48; margin-top:10px}
+  .name-row{display:flex; gap:8px; max-width:520px; margin:16px auto 0; flex-wrap:wrap}
+  .name-row input{flex:1 1 220px; font:inherit; font-weight:700; padding:.7rem 1rem; border-radius:12px;
+    border:2px solid var(--line); background:var(--panel); color:var(--ink); min-height:2.75rem}
+  .finale .btn-row{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  .finale .btn{padding:.8rem 1.8rem}
+
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+  .confetti i{position:absolute; top:-24px; width:11px; height:11px; border-radius:50%;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(560deg); opacity:.85}}
+  footer{color:#b9cdb2; text-align:center; margin-top:30px; font-size:.88rem}
+  footer b{color:var(--mustard)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div class="bugapp">Bugapp-058</div>
+      <h1>Variety <span class="no">No. 58</span></h1>
+      <p class="subtitle">Fifty-seven varieties were famous. Briny the cucumber beetle is inventing the
+        fifty-eighth at the Hedgerow Sauce Works — and you're holding the spoon.</p>
+    </div>
+    <div class="head-btns">
+      <button class="ghost-btn" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="ghost-btn" id="restartBtn">Start over</button>
+    </div>
+  </header>
+
+  <section class="customer" aria-live="polite">
+    <div class="avatar" id="custAvatar"></div>
+    <div class="who">
+      <div class="round-tag" id="roundTag">Taster 1 of 3</div>
+      <h2 id="custName"></h2>
+      <p id="custQuote"></p>
+    </div>
+    <div class="queue" id="queue" aria-label="Tasters queue"></div>
+  </section>
+
+  <div class="grid">
+    <!-- jar + meters -->
+    <section class="card">
+      <h3>The mixing jar</h3>
+      <p class="hint">Each taster's dream sauce adds up to exactly <b>58 flavour points</b>.
+        The black ticks show where each flavour wants to land.</p>
+      <div class="jar-stage" id="jarStage">
+        <svg class="jar-svg" viewBox="0 0 300 340" role="img" aria-label="A glass mixing jar of sauce">
+          <defs>
+            <clipPath id="jarClip">
+              <path d="M78 78 L222 78 L232 120 Q240 300 205 318 Q150 332 95 318 Q60 300 68 120 Z"/>
+            </clipPath>
+          </defs>
+          <!-- spoon -->
+          <g class="spoon" id="spoon">
+            <rect x="196" y="6" width="11" height="150" rx="5.5" fill="#b07a3f" transform="rotate(16 201 80)"/>
+            <ellipse cx="172" cy="158" rx="17" ry="24" fill="#c98f4e" transform="rotate(16 172 158)"/>
+            <ellipse cx="172" cy="158" rx="11" ry="17" fill="#a96f33" transform="rotate(16 172 158)"/>
+          </g>
+          <!-- liquid -->
+          <g clip-path="url(#jarClip)">
+            <rect x="50" y="70" width="200" height="270" fill="rgba(120,140,120,.14)"/>
+            <g id="liquid"></g>
+            <g id="bubbles"></g>
+          </g>
+          <!-- glass -->
+          <path d="M78 78 L222 78 L232 120 Q240 300 205 318 Q150 332 95 318 Q60 300 68 120 Z"
+                fill="none" stroke="rgba(90,110,95,.75)" stroke-width="5"/>
+          <path d="M92 130 Q88 240 104 300" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="9" stroke-linecap="round"/>
+          <rect x="70" y="56" width="160" height="26" rx="8" fill="#8a5a33"/>
+          <rect x="70" y="56" width="160" height="9" rx="4.5" fill="#a96f33"/>
+          <!-- paper label -->
+          <g transform="rotate(-3 150 232)">
+            <rect x="98" y="202" width="104" height="60" rx="8" fill="#fdf6e3" stroke="#c0392b" stroke-width="2.5"/>
+            <text x="150" y="228" text-anchor="middle" font-family="'Alfa Slab One',serif" font-size="19" fill="#96281b">No. 58</text>
+            <text x="150" y="248" text-anchor="middle" font-family="'Public Sans',sans-serif" font-size="10.5" font-weight="700" fill="#6b5a48" id="jarLabel">in progress…</text>
+          </g>
+        </svg>
+        <p class="jar-status" id="jarStatus"></p>
+      </div>
+
+      <div class="meters" id="meters"></div>
+
+      <div class="total-row">
+        <span>Spoonfuls <span class="big" id="spoonCount">0</span> / 10</span>
+        <span>Flavour points <span class="big"><b id="totalPts">0</b></span> / 58</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="stirBtn">Stir it up</button>
+        <button class="btn" id="tasteBtn">Taste &amp; ask</button>
+        <button class="btn primary" id="bottleBtn">Bottle it!</button>
+      </div>
+      <div class="message" id="message" aria-live="polite"></div>
+    </section>
+
+    <!-- ingredients -->
+    <section class="card">
+      <h3>The pantry shelf</h3>
+      <p class="hint">Add spoonfuls to chase the ticks. Ten spoonfuls fill the jar —
+        take some out again if the balance goes wobbly. Nobody judges. Briny judges a little.</p>
+      <div class="ingredients" id="ingredients"></div>
+    </section>
+  </div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="stars" id="resultStars"></div>
+    <div class="score" id="resultScore"></div>
+    <p id="resultText"></p>
+    <button class="btn primary" id="nextBtn" style="grid-column:auto">Next taster</button>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="label-card">
+      <div class="works">The Hedgerow Sauce Works presents</div>
+      <div class="variety">Variety <span>No. 58</span></div>
+      <div class="swatch" id="finalSwatch"></div>
+      <div class="sauce-name" id="finalName"></div>
+      <p class="notes" id="finalNotes"></p>
+      <div class="rank" id="finalRank"></div>
+      <div class="fine">Bottled under the hedgerow by Briny the cucumber beetle · Bugs are free, sauce is 58 points</div>
+    </div>
+    <div class="name-row">
+      <input id="nameInput" maxlength="42" aria-label="Name your sauce" />
+      <button class="btn" id="genNameBtn">Surprise me</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="againBtn" style="grid-column:auto">Invent another batch</button>
+    </div>
+  </section>
+
+  <footer>BUGAPP-058 · Variety No. 58 · <b>Bugs are free !!!</b></footer>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var FLAVOURS = [
+    {key:"sweet",   name:"Sweet",   colour:"#e56b8c"},
+    {key:"tang",    name:"Tang",    colour:"#a8c256"},
+    {key:"heat",    name:"Heat",    colour:"#e0522d"},
+    {key:"savoury", name:"Savoury", colour:"#8a5a33"}
+  ];
+  var MAX_SPOONS = 10, MAX_AXIS = 26;
+
+  function icon(inner){ return '<svg viewBox="0 0 60 60" aria-hidden="true">'+inner+'</svg>'; }
+  var INGREDIENTS = [
+    {id:"tomato", name:"Tomato pulp", colour:"#d63c2a",
+     v:{sweet:3,tang:2,heat:0,savoury:2},
+     svg:icon('<circle cx="30" cy="36" r="19" fill="#d63c2a"/><path d="M30 18 q-3-8-12-8 q6 6 10 7 q-8-1-13 4 q9 3 15-1 q6 4 15 1 q-5-5-13-4 q4-1 10-7 q-9 0-12 8z" fill="#3e7c4f"/><ellipse cx="22" cy="29" rx="6" ry="4" fill="rgba(255,255,255,.45)" transform="rotate(-25 22 29)"/>')},
+    {id:"honey", name:"Hedgerow honey", colour:"#e9a13b",
+     v:{sweet:5,tang:0,heat:0,savoury:0},
+     svg:icon('<path d="M18 22 h24 l4 26 a4 4 0 0 1-4 5 H18 a4 4 0 0 1-4-5 z" fill="#e9a13b"/><path d="M14 32 q8 6 16 0 q8-6 16 0 v6 q-8 6-16 0 q-8-6-16 0z" fill="#c97e1d"/><rect x="16" y="13" width="28" height="9" rx="3" fill="#8a5a33"/><path d="M30 22 v8" stroke="#c97e1d" stroke-width="4" stroke-linecap="round"/>')},
+    {id:"vinegar", name:"Cider vinegar", colour:"#c9b458",
+     v:{sweet:0,tang:5,heat:0,savoury:1},
+     svg:icon('<path d="M26 8 h8 v12 l7 8 v22 a5 5 0 0 1-5 5 H24 a5 5 0 0 1-5-5 V28 l7-8z" fill="#d8c26a"/><path d="M19 38 h22 v12 a5 5 0 0 1-5 5 H24 a5 5 0 0 1-5-5z" fill="#b89b3e"/><rect x="24" y="4" width="12" height="7" rx="2" fill="#8a5a33"/><rect x="23" y="42" width="14" height="9" rx="2" fill="#fdf6e3"/>')},
+    {id:"lemon", name:"Lemon zest", colour:"#f2d13d",
+     v:{sweet:1,tang:4,heat:0,savoury:0},
+     svg:icon('<ellipse cx="30" cy="33" rx="21" ry="16" fill="#f2d13d" transform="rotate(-18 30 33)"/><ellipse cx="30" cy="33" rx="15" ry="10.5" fill="#f7e27a" transform="rotate(-18 30 33)"/><path d="M30 33 L44 24 M30 33 L45 36 M30 33 L16 42 M30 33 L15 30" stroke="#fdf6e3" stroke-width="2.5"/><path d="M44 14 q8-6 12-2 q-3 8-11 7z" fill="#3e7c4f"/>')},
+    {id:"chilli", name:"Chilli jam", colour:"#c0392b",
+     v:{sweet:2,tang:0,heat:5,savoury:0},
+     svg:icon('<path d="M38 12 q14 16 6 30 q-7 12-24 10 q14-3 16-16 q2-12-4-20z" fill="#c0392b"/><path d="M38 12 q-2-7 5-9 q1 6-2 10z" fill="#3e7c4f"/><path d="M36 20 q8 12 2 24" stroke="rgba(255,255,255,.5)" stroke-width="4" fill="none" stroke-linecap="round"/>')},
+    {id:"paprika", name:"Smoked paprika", colour:"#a0402a",
+     v:{sweet:1,tang:0,heat:3,savoury:3},
+     svg:icon('<path d="M14 34 h32 l-4 18 a4 4 0 0 1-4 3 H22 a4 4 0 0 1-4-3z" fill="#8a5a33"/><ellipse cx="30" cy="34" rx="16" ry="5" fill="#6e4525"/><path d="M16 34 q14-16 28 0 q-14 5-28 0z" fill="#a0402a"/><circle cx="24" cy="26" r="2" fill="#c0392b"/><circle cx="34" cy="23" r="2" fill="#c0392b"/><path d="M24 14 q3-4 0-8 M34 14 q3-4 0-8" stroke="#b9cdb2" stroke-width="2.5" fill="none" stroke-linecap="round"/>')},
+    {id:"mushroom", name:"Mushroom stock", colour:"#7a5c42",
+     v:{sweet:0,tang:1,heat:0,savoury:5},
+     svg:icon('<path d="M8 32 a22 16 0 0 1 44 0z" fill="#a9744f"/><circle cx="20" cy="24" r="3.5" fill="#fdf6e3"/><circle cx="36" cy="19" r="4.5" fill="#fdf6e3"/><circle cx="44" cy="27" r="2.5" fill="#fdf6e3"/><path d="M24 32 h12 l3 18 a3 3 0 0 1-3 4 H24 a3 3 0 0 1-3-4z" fill="#efe0c4"/>')},
+    {id:"garlic", name:"Garlic & herbs", colour:"#9db87c",
+     v:{sweet:0,tang:1,heat:1,savoury:4},
+     svg:icon('<path d="M30 10 q14 12 14 26 a14 14 0 0 1-28 0 q0-14 14-26z" fill="#f3ead6"/><path d="M30 16 q7 10 7 20 M30 16 q-7 10-7 20 M30 16 v34" stroke="#d8c9a8" stroke-width="2.5" fill="none"/><path d="M30 10 q-1-6 4-8 q2 5-1 9z" fill="#3e7c4f"/><path d="M14 48 q-6-2-8-8 q7 0 10 5z M46 48 q6-2 8-8 q-7 0-10 5z" fill="#5d9455"/>')},
+    {id:"mustard", name:"Mustard seed", colour:"#d9a521",
+     v:{sweet:0,tang:2,heat:3,savoury:1},
+     svg:icon('<circle cx="22" cy="38" r="7" fill="#d9a521"/><circle cx="36" cy="42" r="7" fill="#c1901a"/><circle cx="30" cy="30" r="7" fill="#e9bc45"/><circle cx="42" cy="30" r="5.5" fill="#d9a521"/><circle cx="17" cy="27" r="5" fill="#c1901a"/><path d="M30 22 q0-10 8-14 M38 8 q7-2 10 2 q-4 6-11 4z" fill="#3e7c4f"/>')},
+    {id:"apple", name:"Apple butter", colour:"#b85c38",
+     v:{sweet:4,tang:2,heat:0,savoury:0},
+     svg:icon('<path d="M30 20 q-14-9-20 5 q-5 13 7 25 q5 5 13 2 q8 3 13-2 q12-12 7-25 q-6-14-20-5z" fill="#b85c38"/><path d="M30 20 q0-8 5-12" stroke="#8a5a33" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M35 9 q9-4 13 1 q-4 8-13 5z" fill="#3e7c4f"/><ellipse cx="20" cy="30" rx="5" ry="8" fill="rgba(255,255,255,.35)" transform="rotate(-15 20 30)"/>')}
+  ];
+
+  var CUSTOMERS = [
+    {name:"Mabel the Mayfly", body:"#7fb069", wing:"#cfe8c0", acc:"bow",
+     quote:"“One glorious day to live, darling — make it sweet, make it zingy, and go easy on the fire.”",
+     target:{sweet:20,tang:18,heat:6,savoury:14},
+     praise:"Mabel does a loop-the-loop. “Worth every minute of the day!”",
+     meh:"Mabel smiles bravely. “A memorable day. Possibly for the wrong reasons.”"},
+    {name:"Sergeant Stag", body:"#8a5a33", wing:"#c9a06a", acc:"antlers",
+     quote:"“A sauce with backbone, recruit! Heat up front, savoury underneath, no nonsense.”",
+     target:{sweet:8,tang:12,heat:22,savoury:16},
+     praise:"Sergeant Stag salutes with both antlers. “THAT is a sauce with backbone!”",
+     meh:"The Sergeant chews thoughtfully. “I've marched through worse. Barely.”"},
+    {name:"Madame Moth, Grand Judge", body:"#9b7ec4", wing:"#d9c8f2", acc:"moon",
+     quote:"“For the official No. 58, I require balance. Every flavour present, none showing off.”",
+     target:{sweet:14,tang:14,heat:14,savoury:16},
+     praise:"Madame Moth's wings shimmer. “Balance. Harmony. This is the one.”",
+     meh:"Madame Moth tilts her head. “Interesting. The hedgerow will discuss it for weeks.”"}
+  ];
+
+  function bugSVG(c, size){
+    var acc = "";
+    if(c.acc==="bow") acc = '<path d="M50 16 L36 7 v16z M50 16 L64 7 v16z" fill="#e56b8c"/><circle cx="50" cy="15" r="4.5" fill="#c94f72"/>';
+    if(c.acc==="antlers") acc = '<path d="M38 22 q-14-4-16-20 M30 14 q-8-1-12-7 M62 22 q14-4 16-20 M70 14 q8-1 12-7" stroke="#5d3d1e" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+    if(c.acc==="moon") acc = '<path d="M64 4 a11 11 0 1 0 8 18 a13 13 0 1 1-8-18z" fill="#e9a13b"/>';
+    return '<svg viewBox="0 0 100 100" width="'+(size||84)+'" height="'+(size||84)+'" role="img" aria-label="'+c.name+'">'
+      + '<ellipse cx="24" cy="52" rx="17" ry="27" fill="'+c.wing+'" opacity=".8" transform="rotate(24 24 52)"/>'
+      + '<ellipse cx="76" cy="52" rx="17" ry="27" fill="'+c.wing+'" opacity=".8" transform="rotate(-24 76 52)"/>'
+      + '<ellipse cx="50" cy="60" rx="21" ry="27" fill="'+c.body+'"/>'
+      + '<path d="M50 36 v50" stroke="rgba(0,0,0,.25)" stroke-width="3"/>'
+      + '<circle cx="50" cy="30" r="15" fill="'+c.body+'"/>'
+      + '<path d="M42 18 q-8-10-16-11 M58 18 q8-10 16-11" stroke="'+c.body+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="26" cy="7" r="4" fill="'+c.body+'"/><circle cx="74" cy="7" r="4" fill="'+c.body+'"/>'
+      + '<circle cx="44" cy="29" r="3.4" fill="#221a12"/><circle cx="56" cy="29" r="3.4" fill="#221a12"/>'
+      + '<path d="M44 38 q6 5 12 0" stroke="#221a12" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="37" cy="36" r="3.6" fill="rgba(229,107,140,.55)"/><circle cx="63" cy="36" r="3.6" fill="rgba(229,107,140,.55)"/>'
+      + acc + '</svg>';
+  }
+
+  /* ---------- state ---------- */
+  var state;
+  function freshState(){
+    return { round:0, counts:{}, stirred:true, phase:"mixing",
+             scores:[], stars:[], finalColour:"#c0392b", finalProfile:null };
+  }
+  INGREDIENTS.forEach(function(i){ /* counts reset per round */ });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    avatar:$("custAvatar"), roundTag:$("roundTag"), custName:$("custName"), custQuote:$("custQuote"),
+    queue:$("queue"), liquid:$("liquid"), bubbles:$("bubbles"), jarStage:$("jarStage"),
+    jarStatus:$("jarStatus"), jarLabel:$("jarLabel"), meters:$("meters"),
+    spoonCount:$("spoonCount"), totalPts:$("totalPts"), message:$("message"),
+    ingredients:$("ingredients"), stir:$("stirBtn"), taste:$("tasteBtn"), bottle:$("bottleBtn"),
+    result:$("result"), resultStars:$("resultStars"), resultScore:$("resultScore"),
+    resultText:$("resultText"), next:$("nextBtn"), finale:$("finale"),
+    finalSwatch:$("finalSwatch"), finalName:$("finalName"), finalNotes:$("finalNotes"),
+    finalRank:$("finalRank"), nameInput:$("nameInput"), confetti:$("confetti")
+  };
+
+  /* ---------- sound ---------- */
+  var audioCtx=null, soundOn=true;
+  function beep(freq, dur, type, vol, when){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (when||0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol||.12, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+dur+.02);
+    }catch(e){}
+  }
+  function plip(up){ beep(up?520:340,.14,"sine",.1); beep(up?780:460,.18,"sine",.06,.05); }
+  function stirSound(){ [300,380,460,540].forEach(function(f,i){ beep(f,.16,"triangle",.07,i*.11); }); }
+  function corkPop(){ beep(180,.1,"square",.14); beep(660,.25,"sine",.12,.09); beep(880,.35,"sine",.1,.18); }
+  function fanfare(){ [523,659,784,1047].forEach(function(f,i){ beep(f,.4,"triangle",.13,i*.14); }); }
+
+  /* ---------- helpers ---------- */
+  function profile(){
+    var p={sweet:0,tang:0,heat:0,savoury:0};
+    INGREDIENTS.forEach(function(ing){
+      var n = state.counts[ing.id]||0;
+      FLAVOURS.forEach(function(f){ p[f.key]+= ing.v[f.key]*n; });
+    });
+    return p;
+  }
+  function spoonTotal(){
+    return INGREDIENTS.reduce(function(s,i){ return s+(state.counts[i.id]||0); },0);
+  }
+  function hexRGB(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+  function blendedColour(){
+    var r=0,g=0,b=0,n=0;
+    INGREDIENTS.forEach(function(ing){
+      var c=state.counts[ing.id]||0; if(!c) return;
+      var rgb=hexRGB(ing.colour); r+=rgb[0]*c; g+=rgb[1]*c; b+=rgb[2]*c; n+=c;
+    });
+    if(!n) return "#c0392b";
+    return "rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";
+  }
+  function setMessage(html){ els.message.innerHTML = "<span>"+html+"</span>"; }
+
+  /* ---------- build static bits ---------- */
+  function buildIngredients(){
+    els.ingredients.innerHTML = "";
+    INGREDIENTS.forEach(function(ing){
+      var tags = FLAVOURS.filter(function(f){ return ing.v[f.key]>0; })
+        .map(function(f){ return '<span class="tag '+f.key+'">'+f.name+" +"+ing.v[f.key]+'</span>'; }).join("");
+      var div=document.createElement("div");
+      div.className="ing"; div.id="ing-"+ing.id;
+      div.innerHTML = '<div class="icon">'+ing.svg+'</div>'
+        + '<div class="nm">'+ing.name+'</div>'
+        + '<div class="tags">'+tags+'</div>'
+        + '<div class="stepper">'
+        +   '<button class="step-btn minus" data-id="'+ing.id+'" data-d="-1" aria-label="Remove a spoonful of '+ing.name+'">−</button>'
+        +   '<span class="count" id="count-'+ing.id+'">0</span>'
+        +   '<button class="step-btn plus" data-id="'+ing.id+'" data-d="1" aria-label="Add a spoonful of '+ing.name+'">+</button>'
+        + '</div>';
+      els.ingredients.appendChild(div);
+    });
+    els.ingredients.addEventListener("click", function(e){
+      var btn=e.target.closest(".step-btn"); if(!btn || btn.disabled) return;
+      changeCount(btn.getAttribute("data-id"), parseInt(btn.getAttribute("data-d"),10));
+    });
+  }
+  function buildMeters(){
+    els.meters.innerHTML = FLAVOURS.map(function(f){
+      return '<div class="meter"><span class="name" style="color:'+f.colour+'">'+f.name+'</span>'
+        + '<span class="track"><span class="fill" id="fill-'+f.key+'" style="background:'+f.colour+'"></span>'
+        + '<span class="tick" id="tick-'+f.key+'"></span></span>'
+        + '<span class="val" id="val-'+f.key+'"></span></div>';
+    }).join("");
+  }
+  function buildQueue(){
+    els.queue.innerHTML = CUSTOMERS.map(function(c,i){
+      var cls = i<state.round ? "done" : (i===state.round && state.phase!=="finale" ? "now" : "");
+      var stars = state.stars[i] ? "★★★".slice(0,state.stars[i]) + "☆☆☆".slice(0,3-state.stars[i]) : "";
+      return '<div class="q '+cls+'">'+bugSVG(c,44)+'<div>'+c.name.split(" ")[0]+'</div>'
+        + '<div class="stars">'+stars+'</div></div>';
+    }).join("");
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var cust = CUSTOMERS[Math.min(state.round, CUSTOMERS.length-1)];
+    var p = profile(), spoons = spoonTotal();
+    var total = FLAVOURS.reduce(function(s,f){ return s+p[f.key]; },0);
+
+    els.avatar.innerHTML = bugSVG(cust,84);
+    els.roundTag.textContent = state.phase==="finale" ? "The official bottling"
+      : "Taster "+(state.round+1)+" of 3";
+    els.custName.textContent = cust.name;
+    els.custQuote.textContent = cust.quote;
+    buildQueue();
+
+    FLAVOURS.forEach(function(f){
+      var target=cust.target[f.key], val=p[f.key], diff=val-target;
+      $("fill-"+f.key).style.width = Math.min(100, val/MAX_AXIS*100)+"%";
+      $("tick-"+f.key).style.left = (target/MAX_AXIS*100)+"%";
+      var delta = diff===0 ? '<span class="delta ok">spot on</span>'
+        : diff<0 ? '<span class="delta up">▲ '+(-diff)+' to go</span>'
+        : '<span class="delta down">▼ '+diff+' over</span>';
+      $("val-"+f.key).innerHTML = val+" / "+target+"<br>"+delta;
+    });
+    els.spoonCount.textContent = spoons;
+    els.totalPts.textContent = total;
+
+    /* jar liquid: level by spoonfuls, layered until stirred */
+    var topY = 316 - (spoons/MAX_SPOONS)*196; /* 316 empty-ish .. 120 full */
+    var html="";
+    if(spoons>0){
+      if(state.stirred){
+        html = '<rect x="50" y="'+topY+'" width="200" height="'+(340-topY)+'" fill="'+blendedColour()+'"/>'
+             + '<ellipse cx="150" cy="'+topY+'" rx="82" ry="9" fill="rgba(255,255,255,.28)"/>';
+      }else{
+        var y=316, layerH=(316-topY)/spoons;
+        INGREDIENTS.forEach(function(ing){
+          var n=state.counts[ing.id]||0;
+          for(var i=0;i<n;i++){ y-=layerH;
+            html += '<rect x="50" y="'+y+'" width="200" height="'+(layerH+1)+'" fill="'+ing.colour+'"/>';
+          }
+        });
+        html += '<ellipse cx="150" cy="'+topY+'" rx="82" ry="9" fill="rgba(255,255,255,.22)"/>';
+      }
+    }
+    els.liquid.innerHTML = html;
+    var bub="";
+    if(spoons>0 && state.stirred){
+      [[105,300,6,0],[140,312,4.5,.7],[175,305,7,1.3],[122,290,3.5,1.9],[192,292,4,.4]].forEach(function(b){
+        bub += '<circle class="bubble" cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]
+             + '" fill="rgba(255,255,255,.65)" style="animation-delay:'+b[3]+'s"/>';
+      });
+    }
+    els.bubbles.innerHTML = bub;
+
+    els.jarStatus.innerHTML = spoons===0 ? "An empty jar, full of promise."
+      : !state.stirred ? '<span class="warn">Unstirred layers!</span> Give it a stir before tasting.'
+      : spoons<6 ? "Looking saucy. A few more spoonfuls?"
+      : "Smooth, glossy, and ready when you are.";
+    els.jarLabel.textContent = state.phase==="finale" ? "official!" : "in progress…";
+
+    INGREDIENTS.forEach(function(ing){
+      var n=state.counts[ing.id]||0;
+      $("count-"+ing.id).textContent=n;
+      $("ing-"+ing.id).classList.toggle("has", n>0);
+      var minus=document.querySelector('.step-btn.minus[data-id="'+ing.id+'"]');
+      var plus=document.querySelector('.step-btn.plus[data-id="'+ing.id+'"]');
+      minus.disabled = n===0 || state.phase!=="mixing";
+      plus.disabled = spoons>=MAX_SPOONS || state.phase!=="mixing";
+    });
+    els.stir.disabled = spoons===0 || state.stirred || state.phase!=="mixing";
+    els.taste.disabled = spoons===0 || state.phase!=="mixing";
+    els.bottle.disabled = spoons<6 || !state.stirred || state.phase!=="mixing";
+    els.bottle.textContent = spoons<6 ? "Bottle it! (needs 6+ spoonfuls)"
+      : !state.stirred ? "Bottle it! (stir first)" : "Bottle it!";
+  }
+
+  /* ---------- actions ---------- */
+  function changeCount(id, d){
+    if(state.phase!=="mixing") return;
+    var n=(state.counts[id]||0)+d;
+    if(n<0 || spoonTotal()+d>MAX_SPOONS) return;
+    state.counts[id]=n;
+    state.stirred=false;
+    plip(d>0);
+    var ing=INGREDIENTS.filter(function(i){return i.id===id;})[0];
+    setMessage(d>0 ? "A spoonful of <b>"+ing.name.toLowerCase()+"</b> plops in. Stir to blend it."
+                   : "One spoonful of <b>"+ing.name.toLowerCase()+"</b> scooped back out. Briny pretends not to notice.");
+    render();
+  }
+
+  els.stir.addEventListener("click", function(){
+    state.stirred=true; stirSound();
+    els.jarStage.classList.remove("stirring");
+    void els.jarStage.offsetWidth;
+    els.jarStage.classList.add("stirring");
+    setMessage("Round and round… the layers melt into one glossy sauce. <b>Now</b> it can be tasted properly.");
+    render();
+  });
+
+  els.taste.addEventListener("click", function(){
+    var cust=CUSTOMERS[state.round], p=profile();
+    beep(740,.15,"sine",.09); beep(990,.2,"sine",.07,.1);
+    if(!state.stirred){
+      setMessage(cust.name.split(" ")[0]+" winces. “All I can taste is the top layer — <b>stir it</b>, then ask me again.”");
+      return;
+    }
+    var diffs=FLAVOURS.map(function(f){ return {f:f, d:p[f.key]-cust.target[f.key]}; });
+    var dist=diffs.reduce(function(s,x){ return s+Math.abs(x.d); },0);
+    if(dist===0){
+      setMessage("A gasp from the tasting spoon. “<b>Exactly</b> 58 points of perfection. Bottle it before I faint.”");
+      return;
+    }
+    var needs=diffs.filter(function(x){return x.d<-1;}).sort(function(a,b){return a.d-b.d;});
+    var overs=diffs.filter(function(x){return x.d>1;}).sort(function(a,b){return b.d-a.d;});
+    var parts=[];
+    if(needs.length) parts.push("more <b>"+needs[0].f.name.toLowerCase()+"</b>");
+    if(overs.length) parts.push("a little less <b>"+overs[0].f.name.toLowerCase()+"</b>");
+    var verdict = dist<=6 ? "“Ooh, nearly there — "
+      : dist<=14 ? "“Getting somewhere — "
+      : "“Hmm. Bold. Perhaps ";
+    setMessage(verdict + (parts.length? parts.join(", and ") : "just a nudge here and there") + ".”");
+  });
+
+  els.bottle.addEventListener("click", function(){
+    var cust=CUSTOMERS[state.round], p=profile();
+    var dist=FLAVOURS.reduce(function(s,f){ return s+Math.abs(p[f.key]-cust.target[f.key]); },0);
+    var score=Math.max(0, 58-dist);
+    var stars= score>=52?3 : score>=42?2 : score>=30?1 : 0;
+    state.scores[state.round]=score;
+    state.stars[state.round]=stars;
+    state.phase="result";
+    if(state.round===CUSTOMERS.length-1){
+      state.finalColour=blendedColour();
+      state.finalProfile=p;
+    }
+    corkPop();
+    els.resultStars.textContent = "★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+    els.resultScore.textContent = score+" / 58";
+    els.resultText.textContent = (stars>=2 ? cust.praise : cust.meh)
+      + (dist===0 ? " A perfect 58 — the ticks never stood a chance." : "");
+    els.next.textContent = state.round===CUSTOMERS.length-1 ? "Print the official label" : "Next taster";
+    els.result.classList.add("show");
+    setMessage("Cork in, label on. <b>"+cust.name+"</b> has spoken.");
+    render();
+    els.result.scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  els.next.addEventListener("click", function(){
+    els.result.classList.remove("show");
+    if(state.round===CUSTOMERS.length-1){ showFinale(); return; }
+    state.round++; state.counts={}; state.stirred=true; state.phase="mixing";
+    beep(587,.2,"triangle",.1);
+    setMessage("Fresh jar, fresh spoon. <b>"+CUSTOMERS[state.round].name+"</b> steps up to the counter.");
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- finale ---------- */
+  var NAME_A=["Hedgerow","Midnight","Bramble","Dewdrop","Thistledown","Ember","Orchard","Velvet","Copper","Wild"];
+  var NAME_B=["Zing","Embrace","Whisper","Thunder","Sunshine","Tangle","Serenade","Mischief","Glow","Reverie"];
+  function randomName(){
+    return NAME_A[Math.floor(Math.random()*NAME_A.length)]+" "
+         + NAME_B[Math.floor(Math.random()*NAME_B.length)];
+  }
+  function tastingNotes(p){
+    var sorted=FLAVOURS.slice().sort(function(a,b){ return p[b.key]-p[a.key]; });
+    var lead={sweet:"a honeyed sweetness up front", tang:"a bright, lip-smacking tang",
+              heat:"a slow, warming fire", savoury:"deep hedgerow savouriness"};
+    var tail={sweet:"a soft sweet finish", tang:"a zingy little farewell",
+              heat:"a cheeky chilli wink at the end", savoury:"a rich, earthy depth underneath"};
+    return "Tasting notes: "+lead[sorted[0].key]+", with "+tail[sorted[1].key]
+         + ". Serve on everything. Twice.";
+  }
+  function showFinale(){
+    state.phase="finale";
+    var total=state.scores.reduce(function(s,x){return s+x;},0);
+    var max=58*3;
+    var rank = total>=156 ? "Grand Sauce-Maker of the Hedgerow — Briny is weeping into the vinegar."
+      : total>=126 ? "Master of the Mixing Jar — the fifty-eighth variety is in safe hands."
+      : total>=90  ? "Certified Sauce Inventor — the hedgerow approves, mostly."
+      : "Chaos Bottler, First Class — no two spoonfuls alike, and that's a promise.";
+    els.finalSwatch.style.background=state.finalColour;
+    els.nameInput.value=randomName();
+    els.finalName.textContent=els.nameInput.value;
+    els.finalNotes.textContent=tastingNotes(state.finalProfile);
+    els.finalRank.textContent="Total "+total+" / "+max+" · "+rank;
+    els.finale.classList.add("show");
+    setMessage("Three tasters, three bottles, one legend. <b>Variety No. 58</b> exists because of you.");
+    fanfare(); confetti();
+    render();
+    els.finale.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  els.nameInput.addEventListener("input", function(){
+    els.finalName.textContent = els.nameInput.value.trim() || "Untitled Sauce";
+  });
+  $("genNameBtn").addEventListener("click", function(){
+    els.nameInput.value=randomName();
+    els.finalName.textContent=els.nameInput.value;
+    plip(true);
+  });
+  function confetti(){
+    var colours=["#c0392b","#e9a13b","#a8c256","#e56b8c","#fdf6e3"];
+    els.confetti.innerHTML="";
+    for(var i=0;i<70;i++){
+      var piece=document.createElement("i");
+      piece.style.left=(Math.random()*100)+"vw";
+      piece.style.background=colours[i%colours.length];
+      piece.style.animationDuration=(2.2+Math.random()*2)+"s";
+      piece.style.animationDelay=(Math.random()*.7)+"s";
+      var s=7+Math.random()*8;
+      piece.style.width=s+"px"; piece.style.height=s+"px";
+      if(i%3===0) piece.style.borderRadius="3px";
+      els.confetti.appendChild(piece);
+    }
+    setTimeout(function(){ els.confetti.innerHTML=""; },5200);
+  }
+
+  /* ---------- chrome ---------- */
+  function reset(){
+    state=freshState();
+    els.result.classList.remove("show");
+    els.finale.classList.remove("show");
+    setMessage("Briny polishes a jar. “Right — <b>Mabel</b> first. Sweet and zingy, mind the ticks, and stir before you taste.”");
+    render();
+  }
+  $("restartBtn").addEventListener("click", function(){ reset(); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("againBtn").addEventListener("click", function(){ reset(); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("soundBtn").addEventListener("click", function(){
+    soundOn=!soundOn;
+    this.textContent = soundOn ? "Sound on" : "Sound off";
+    this.setAttribute("aria-pressed", String(soundOn));
+    if(soundOn) plip(true);
+  });
+
+  buildIngredients();
+  buildMeters();
+  reset();
+})();
+</script>
+</body>
+</html>

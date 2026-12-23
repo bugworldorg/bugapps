@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-059 · The Fifty-Nine Steps to the Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dfe7f5; --panel:#f7f9ff; --panel2:#e9eefb; --ink:#1d2440; --muted:#5a6486;
+    --line:#c4cdea; --accent:#c93b4a; --gold:#d99a16; --green:#2e8b57; --btn:#26315e; --btn-ink:#fff;
+    --shadow:0 18px 45px rgba(29,36,64,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b1026; --panel:#161d3d; --panel2:#1d2750; --ink:#eef1ff; --muted:#a7b0d6;
+      --line:#33407a; --accent:#ff7285; --gold:#ffc94d; --green:#5fd69a; --btn:#39498c; --shadow:0 18px 45px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Nunito Sans",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font:inherit;min-height:44px;cursor:pointer}
+  button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 34px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px;margin:4px 2px 16px}
+  .kicker{font-weight:900;letter-spacing:.14em;font-size:.72rem;color:var(--accent);text-transform:uppercase;margin:0}
+  h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.02;margin:2px 0 0}
+  .sub{color:var(--muted);max-width:56ch;margin:0 0 4px;font-size:1.02rem}
+  .layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .board-card{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+    background:linear-gradient(180deg,#131c44 0%,#1d2a63 55%,#2a3a7d 100%);border:1px solid rgba(255,255,255,.14)}
+  .board-card svg{display:block;width:100%;height:auto}
+  .stone-num{font-family:"Nunito Sans",sans-serif;font-weight:900;fill:#dbe3ff}
+  .token{transition:transform .3s ease}
+  .star{animation:tw 2.6s ease-in-out infinite alternate}
+  .fly{animation:drift 5s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.25}to{opacity:1}}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(14px,-18px)}}
+  @media (prefers-reduced-motion:reduce){.star,.fly{animation:none}.token{transition:none}}
+  .win{position:absolute;inset:0;display:none;place-items:center;background:rgba(8,12,34,.55);padding:18px}
+  .win.show{display:grid}
+  .win-box{background:var(--panel);color:var(--ink);border-radius:20px;padding:26px 28px;text-align:center;max-width:420px;box-shadow:var(--shadow)}
+  .win-box h2{font-family:"Baloo 2",sans-serif;font-size:2rem;margin:0 0 6px;line-height:1.05}
+  .win-box p{color:var(--muted);margin:0 0 16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .panel + .panel{margin-top:16px}
+  .turn{font-family:"Baloo 2",sans-serif;font-size:1.35rem;line-height:1.15;margin:0}
+  .turn small{display:block;font-family:"Nunito Sans",sans-serif;font-size:.9rem;color:var(--muted);font-weight:700;margin-top:3px}
+  .dice-row{display:flex;align-items:center;gap:14px;margin:16px 0}
+  .die{width:64px;height:64px;border-radius:15px;background:#fff8e6;border:3px solid #26315e;
+    display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:2rem;font-weight:800;color:#26315e;flex:none}
+  .die.rolling{animation:shake .12s linear infinite alternate}
+  @keyframes shake{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-2px)}}
+  @media (prefers-reduced-motion:reduce){.die.rolling{animation:none}}
+  .roll-note{color:var(--muted);font-weight:700;margin:0}
+  .actions{display:grid;gap:10px}
+  .act{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);
+    background:var(--panel2);color:var(--ink);border-radius:16px;padding:12px 14px;width:100%}
+  .act:hover:not(:disabled){border-color:var(--gold)}
+  .act:disabled{opacity:.45;cursor:not-allowed}
+  .act .glyph{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.05rem;color:#fff}
+  .act b{display:block;font-family:"Baloo 2",sans-serif;font-size:1.12rem;line-height:1.1}
+  .act span{color:var(--muted);font-size:.88rem;font-weight:700}
+  .g-hop{background:#2e8b57}.g-leap{background:#c93b4a}.g-rest{background:#5b6fd6}
+  .shield{margin-top:12px;font-weight:900;color:var(--muted);font-size:.92rem}
+  .shield.on{color:var(--green)}
+  h3{font-family:"Baloo 2",sans-serif;margin:0 0 10px;font-size:1.15rem}
+  .racer{margin:0 0 12px}
+  .racer .row{display:flex;justify-content:space-between;font-weight:900;font-size:.95rem}
+  .racer .row span:last-child{color:var(--muted)}
+  .bar{height:12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .45s ease}
+  .log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .log li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:.93rem;font-weight:700}
+  .log li:first-child{border-color:var(--gold)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:.9rem;font-weight:700;color:var(--muted)}
+  .legend b{color:var(--ink)}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid rgba(0,0,0,.25)}
+  .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .ghost{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:8px 18px;font-weight:900}
+  .ghost:hover{border-color:var(--gold)}
+  .primary{background:var(--btn);color:var(--btn-ink);border:0;border-radius:99px;padding:10px 26px;font-weight:900;font-family:"Baloo 2",sans-serif;font-size:1.05rem}
+  details{margin-top:14px;color:var(--muted);font-weight:700;font-size:.93rem}
+  summary{cursor:pointer;color:var(--ink);font-weight:900;min-height:36px;display:flex;align-items:center}
+  .confetti{position:absolute;width:9px;height:14px;border-radius:3px;pointer-events:none;animation:fall 2.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(620deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">BUGAPP-059</p>
+      <h1>The Fifty-Nine Steps<br>to the Moon</h1>
+    </div>
+    <p class="sub">Once a year the hedgerow staircase appears: fifty-nine stone steps winding up to the moon,
+      and three bugs racing to stand on the very top one. You are <b>Ruby the Ladybird</b>.
+      Sid the Snail is slow and smug. Cleo the Cricket has springs for knees and no patience at all.</p>
+  </header>
+
+  <div class="layout">
+    <section class="board-card" aria-label="The staircase board">
+      <svg id="board" viewBox="0 0 800 615" role="img" aria-label="Fifty-nine numbered stone steps switchbacking up to a full moon"></svg>
+      <div class="win" id="win">
+        <div class="win-box">
+          <h2 id="winTitle">Ruby reaches the moon!</h2>
+          <p id="winText"></p>
+          <button class="primary" id="againBtn" type="button">Race again</button>
+        </div>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel" aria-live="polite">
+        <p class="turn" id="turnLabel">Your turn, Ruby<small>Choose how to climb. Land on exactly 59 to win — overshoot and you bounce back down.</small></p>
+        <div class="dice-row">
+          <div class="die" id="die" aria-hidden="true">59</div>
+          <p class="roll-note" id="rollNote">The moon is waiting. The other two are pretending not to hurry.</p>
+        </div>
+        <div class="actions">
+          <button class="act" id="hopBtn" type="button">
+            <span class="glyph g-hop">1–6</span>
+            <span><b>Hop</b><span>Roll one steady die. No funny business.</span></span>
+          </button>
+          <button class="act" id="leapBtn" type="button">
+            <span class="glyph g-leap">1–10</span>
+            <span><b>Leap</b><span>Roll the big die — but a 1 or 2 and the night gust shoves you back 4.</span></span>
+          </button>
+          <button class="act" id="restBtn" type="button">
+            <span class="glyph g-rest">+1</span>
+            <span><b>Sip moondew</b><span>Creep up 1 step and gain a dew shield against the next slide or spiderweb.</span></span>
+          </button>
+        </div>
+        <p class="shield" id="shieldLabel">Dew shield: none</p>
+        <div class="foot">
+          <button class="ghost" id="restartBtn" type="button">Restart race</button>
+          <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+        </div>
+        <details>
+          <summary>How the staircase works</summary>
+          <p>Racers take turns in order: Ruby, Sid, Cleo. Special steps trigger when you land on them.
+             A spiderweb makes you miss your next turn; a cup of nettle tea earns an extra turn.
+             The dew shield cancels one slide or web. First bug to land on step 59 exactly
+             gets to sit on the moon and wave at the hedgerow.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h3>The climb so far</h3>
+        <div id="standings"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Staircase gossip</h3>
+        <ul class="log" id="log"></ul>
+      </section>
+
+      <section class="panel">
+        <h3>Special steps</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:#e4572e"></i><b>Mushroom</b> bounce +4</span>
+          <span><i class="dot" style="background:#4db6e2"></i><b>Dew slide</b> slip −5</span>
+          <span><i class="dot" style="background:#ffd166"></i><b>Firefly lift</b> rise +6</span>
+          <span><i class="dot" style="background:#b8c0e8"></i><b>Spiderweb</b> miss a turn</span>
+          <span><i class="dot" style="background:#7bc47f"></i><b>Nettle tea</b> extra turn</span>
+          <span><i class="dot" style="background:#f4c542"></i><b>Step 59</b> the moon itself</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOP = 59, COLS = 10;
+  var SPECIAL = {
+    7:{kind:"mushroom",delta:4}, 13:{kind:"dew",delta:-5}, 19:{kind:"tea"},
+    24:{kind:"web"}, 31:{kind:"mushroom",delta:4}, 36:{kind:"dew",delta:-5},
+    42:{kind:"firefly",delta:6}, 47:{kind:"web"}, 52:{kind:"mushroom",delta:4},
+    56:{kind:"dew",delta:-5}
+  };
+  var COLORS = {mushroom:"#e4572e",dew:"#4db6e2",tea:"#7bc47f",web:"#b8c0e8",firefly:"#ffd166"};
+  var racers = [
+    {name:"Ruby", full:"Ruby the Ladybird", color:"#e23b4e", pos:0, shield:false, skip:false, you:true,  off:[-14,-24]},
+    {name:"Sid",  full:"Sid the Snail",     color:"#f2a03d", pos:0, shield:false, skip:false, you:false, off:[0,-32]},
+    {name:"Cleo", full:"Cleo the Cricket",  color:"#57c46a", pos:0, shield:false, skip:false, you:false, off:[14,-24]}
+  ];
+  var turn = 0, busy = false, over = false, gen = 0, soundOn = true, stats = {rolls:0, bounces:0, leaps:0};
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var svg = document.getElementById("board");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function stepXY(i){
+    if (i === 0) return {x:44, y:578};
+    var row = Math.floor((i-1)/COLS), inRow = (i-1)%COLS;
+    var col = (row % 2 === 1) ? (COLS-1-inRow) : inRow;
+    return {x: 78 + col*72, y: 548 - row*86};
+  }
+  /* ---------- build the night ---------- */
+  var seed = 59;
+  function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
+  var i, p;
+  for (i=0;i<110;i++){
+    var s = el("circle",{cx:(rnd()*800).toFixed(1),cy:(rnd()*600).toFixed(1),r:(rnd()*1.6+0.6).toFixed(2),fill:"#eef2ff","class":"star"},svg);
+    s.style.animationDelay = (rnd()*2.6).toFixed(2)+"s";
+  }
+  // moon + halo
+  el("circle",{cx:64,cy:58,r:52,fill:"#fff3c4",opacity:0.16},svg);
+  el("circle",{cx:64,cy:58,r:36,fill:"#fff3c4"},svg);
+  el("circle",{cx:52,cy:48,r:7,fill:"#f0dfa8"},svg);
+  el("circle",{cx:76,cy:70,r:5,fill:"#f0dfa8"},svg);
+  el("circle",{cx:70,cy:42,r:4,fill:"#f0dfa8"},svg);
+  var moonLabel = el("text",{x:114,y:50,fill:"#ffe9a8","font-size":14,"font-weight":900,"font-family":"Baloo 2, sans-serif"},svg);
+  moonLabel.textContent = "STEP 59";
+  var moonLabel2 = el("text",{x:114,y:69,fill:"#ffe9a8","font-size":14,"font-weight":900,"font-family":"Baloo 2, sans-serif"},svg);
+  moonLabel2.textContent = "THE MOON";
+  // terrace ledges
+  for (var r=0;r<6;r++){
+    var y = 548 - r*86 + 17;
+    el("path",{d:"M28 "+y+" Q 400 "+(y+16)+" 772 "+y,stroke:"#46579e","stroke-width":7,fill:"none","stroke-linecap":"round",opacity:0.75},svg);
+  }
+  // ground
+  el("path",{d:"M0 615 L0 592 Q 200 572 420 590 Q 640 606 800 588 L800 615 Z",fill:"#1c3a2e"},svg);
+  // connecting stair line
+  var d = "";
+  for (i=1;i<=TOP;i++){ p = stepXY(i); d += (i===1?"M":"L") + p.x + " " + p.y + " "; }
+  el("path",{d:d,stroke:"#8fa3e8","stroke-width":3,fill:"none","stroke-dasharray":"2 7","stroke-linecap":"round",opacity:0.8},svg);
+  // start stone
+  p = stepXY(0);
+  el("ellipse",{cx:p.x,cy:p.y,rx:30,ry:13,fill:"#3d5a48",stroke:"#7bc47f","stroke-width":2},svg);
+  var st = el("text",{x:p.x,y:p.y+26,"text-anchor":"middle",fill:"#bfe8c9","font-size":11,"font-weight":900},svg);
+  st.textContent = "START";
+  // stones
+  for (i=1;i<=TOP;i++){
+    p = stepXY(i);
+    var sp = SPECIAL[i];
+    var fill = i===TOP ? "#f4c542" : (sp ? COLORS[sp.kind] : "#54639f");
+    el("ellipse",{cx:p.x,cy:p.y,rx:i===TOP?30:26,ry:i===TOP?15:13,fill:fill,
+      stroke:i===TOP?"#fff3c4":"rgba(255,255,255,.35)","stroke-width":i===TOP?3:1.5},svg);
+    var t = el("text",{x:p.x,y:p.y+4,"text-anchor":"middle","font-size":i===TOP?14:11,"class":"stone-num",
+      fill:i===TOP?"#5c4300":"#dbe3ff"},svg);
+    t.textContent = i;
+    if (sp) drawIcon(sp.kind, p.x, p.y-24);
+  }
+  function drawIcon(kind,x,y){
+    var g = el("g",{transform:"translate("+x+","+y+")"},svg);
+    if (kind==="mushroom"){
+      el("path",{d:"M-11 2 A11 9 0 0 1 11 2 Z",fill:"#e4572e",stroke:"#fff","stroke-width":1.4},g);
+      el("rect",{x:-3.5,y:2,width:7,height:7,rx:2,fill:"#fff1dd"},g);
+      el("circle",{cx:-5,cy:-3,r:2,fill:"#fff"},g); el("circle",{cx:4,cy:-5,r:1.6,fill:"#fff"},g);
+    } else if (kind==="dew"){
+      el("path",{d:"M0 -10 C 6 -2 8 2 8 5 A8 7 0 1 1 -8 5 C -8 2 -6 -2 0 -10Z",fill:"#4db6e2",stroke:"#dff4ff","stroke-width":1.4},g);
+    } else if (kind==="tea"){
+      el("path",{d:"M-9 -4 L9 -4 L7 7 L-7 7 Z",fill:"#fff8e6",stroke:"#7bc47f","stroke-width":2},g);
+      el("path",{d:"M9 -2 A5 4 0 0 1 9 4",fill:"none",stroke:"#7bc47f","stroke-width":2},g);
+      el("path",{d:"M-3 -8 q2 -3 0 -6 M3 -8 q2 -3 0 -6",stroke:"#cfe8d2","stroke-width":1.6,fill:"none","stroke-linecap":"round"},g);
+    } else if (kind==="web"){
+      for (var a=0;a<6;a++){ var ang=a*Math.PI/3;
+        el("line",{x1:0,y1:0,x2:(Math.cos(ang)*11).toFixed(1),y2:(Math.sin(ang)*11).toFixed(1),stroke:"#e6eaff","stroke-width":1.2},g); }
+      el("circle",{cx:0,cy:0,r:5,fill:"none",stroke:"#e6eaff","stroke-width":1.2},g);
+      el("circle",{cx:0,cy:0,r:9,fill:"none",stroke:"#e6eaff","stroke-width":1.2},g);
+    } else if (kind==="firefly"){
+      el("circle",{cx:0,cy:0,r:10,fill:"#ffd166",opacity:0.35},g);
+      el("ellipse",{cx:0,cy:1,rx:4.5,ry:6,fill:"#ffd166",stroke:"#fff3c4","stroke-width":1.2},g);
+      el("ellipse",{cx:-6,cy:-4,rx:5,ry:2.6,fill:"#ffffff",opacity:0.75,transform:"rotate(-30 -6 -4)"},g);
+      el("ellipse",{cx:6,cy:-4,rx:5,ry:2.6,fill:"#ffffff",opacity:0.75,transform:"rotate(30 6 -4)"},g);
+    }
+  }
+  // drifting fireflies
+  for (i=0;i<14;i++){
+    var f = el("circle",{cx:(40+rnd()*720).toFixed(0),cy:(80+rnd()*480).toFixed(0),r:2.6,fill:"#ffe27a","class":"fly",opacity:0.9},svg);
+    f.style.animationDelay = (rnd()*5).toFixed(2)+"s";
+  }
+  /* ---------- tokens ---------- */
+  function makeToken(idx){
+    var g = el("g",{"class":"token"},svg);
+    if (idx===0){ // ladybird
+      el("circle",{cx:0,cy:0,r:13,fill:"#e23b4e",stroke:"#fff","stroke-width":2.4},g);
+      el("line",{x1:0,y1:-13,x2:0,y2:13,stroke:"#5c1220","stroke-width":2},g);
+      el("circle",{cx:0,cy:-13,r:6,fill:"#2b2b3a",stroke:"#fff","stroke-width":1.6},g);
+      [[-6,-4],[6,-4],[-6,5],[6,5]].forEach(function(q){ el("circle",{cx:q[0],cy:q[1],r:2.6,fill:"#2b2b3a"},g); });
+    } else if (idx===1){ // snail
+      el("path",{d:"M-14 9 Q 12 12 15 4 Q 16 -2 10 -3 L -8 -1 Q -15 2 -14 9Z",fill:"#f6c98b",stroke:"#fff","stroke-width":2},g);
+      el("circle",{cx:-4,cy:-6,r:11,fill:"#f2a03d",stroke:"#fff","stroke-width":2.2},g);
+      el("path",{d:"M-4 -6 m-6 0 a6 6 0 1 1 6 6 a3.4 3.4 0 1 0 -3.4 -3.4",fill:"none",stroke:"#8a4d12","stroke-width":2},g);
+      el("line",{x1:12,y1:-3,x2:16,y2:-13,stroke:"#f6c98b","stroke-width":2.4,"stroke-linecap":"round"},g);
+      el("circle",{cx:16,cy:-14,r:2.6,fill:"#2b2b3a"},g);
+    } else { // cricket
+      el("ellipse",{cx:0,cy:2,rx:8,ry:12,fill:"#57c46a",stroke:"#fff","stroke-width":2.2},g);
+      el("circle",{cx:0,cy:-12,r:6,fill:"#3d9b50",stroke:"#fff","stroke-width":1.8},g);
+      el("path",{d:"M-4 -16 Q -14 -26 -18 -24 M4 -16 Q 14 -26 18 -24",stroke:"#bfe8c9","stroke-width":2,fill:"none","stroke-linecap":"round"},g);
+      el("path",{d:"M-7 6 L-16 14 M7 6 L16 14",stroke:"#3d9b50","stroke-width":3.4,"stroke-linecap":"round"},g);
+      el("circle",{cx:-2.4,cy:-13,r:1.5,fill:"#12331b"},g); el("circle",{cx:2.4,cy:-13,r:1.5,fill:"#12331b"},g);
+    }
+    return g;
+  }
+  var tokens = racers.map(function(_,idx){ return makeToken(idx); });
+  function place(idx){
+    var r = racers[idx], q = stepXY(r.pos);
+    tokens[idx].setAttribute("transform","translate("+(q.x+r.off[0])+","+(q.y+r.off[1])+")");
+  }
+  /* ---------- panel ---------- */
+  var turnLabel=document.getElementById("turnLabel"), rollNote=document.getElementById("rollNote"),
+      die=document.getElementById("die"), logEl=document.getElementById("log"),
+      shieldLabel=document.getElementById("shieldLabel"), standings=document.getElementById("standings");
+  var btns={hop:document.getElementById("hopBtn"),leap:document.getElementById("leapBtn"),rest:document.getElementById("restBtn")};
+  standings.innerHTML = racers.map(function(r,idx){
+    return '<div class="racer"><div class="row"><span style="color:'+r.color+'">'+r.full+(r.you?" (you)":"")+
+      '</span><span id="pos'+idx+'">step 0 of 59</span></div><div class="bar"><i id="bar'+idx+'" style="background:'+r.color+'"></i></div></div>';
+  }).join("");
+  function refresh(){
+    racers.forEach(function(r,idx){
+      document.getElementById("pos"+idx).textContent = "step "+r.pos+" of 59"+(r.shield?" · shielded":"")+(r.skip?" · tangled":"");
+      document.getElementById("bar"+idx).style.width = (r.pos/TOP*100)+"%";
+      place(idx);
+    });
+    shieldLabel.textContent = racers[0].shield ? "Dew shield: ready — the next slide or web will bounce off." : "Dew shield: none";
+    shieldLabel.className = "shield" + (racers[0].shield ? " on" : "");
+    var mine = !over && !busy && racers[turn].you;
+    btns.hop.disabled = btns.leap.disabled = btns.rest.disabled = !mine;
+  }
+  function log(msg){
+    var li=document.createElement("li"); li.textContent=msg;
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length>4) logEl.removeChild(logEl.lastChild);
+  }
+  /* ---------- sound ---------- */
+  var actx=null;
+  function tone(freq,dur,delay){
+    if(!soundOn) return;
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      if (actx.state==="suspended") actx.resume();
+      var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+(delay||0);
+      o.type="sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur);
+    }catch(e){}
+  }
+  /* ---------- game flow ---------- */
+  function wait(ms){ return new Promise(function(res){ setTimeout(res, reduced?Math.min(ms,60):ms); }); }
+  function rollDie(sides){
+    return new Promise(function(resolve){
+      var value = 1+Math.floor(Math.random()*sides), ticks=0;
+      die.classList.add("rolling");
+      var iv=setInterval(function(){
+        die.textContent = 1+Math.floor(Math.random()*sides);
+        if(++ticks>=7){ clearInterval(iv); die.classList.remove("rolling"); die.textContent=value; resolve(value); }
+      }, reduced?10:70);
+    });
+  }
+  function moveTo(idx,target){
+    var g=gen;
+    return new Promise(function(resolve){
+      var r=racers[idx];
+      (function step(){
+        if (g!==gen){ resolve(); return; }
+        if (r.pos===target){ refresh(); resolve(); return; }
+        r.pos += (target>r.pos)?1:-1;
+        tone(520+r.pos*6,0.09,0);
+        refresh();
+        setTimeout(step, reduced?15:210);
+      })();
+    });
+  }
+  var FLAVOUR={
+    mushroom:["boings off a mushroom","lands on a mushroom and bounces skyward"],
+    dew:["skids down a ribbon of dew","slides backwards in a most undignified fashion"],
+    firefly:["is carried up by a committee of fireflies","hitches a lift with the fireflies"],
+    web:["walks straight into a spiderweb","gets thoroughly tangled in silk"],
+    tea:["finds a cup of nettle tea, still warm","is handed nettle tea by a passing beetle"]
+  };
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  async function applySpecial(idx, depth){
+    var g=gen, r=racers[idx], sp=SPECIAL[r.pos];
+    if (g!==gen) return false;
+    if(!sp || depth>3) return false; // returns true if extra turn
+    if ((sp.kind==="dew"||sp.kind==="web") && r.shield){
+      r.shield=false;
+      log(r.name+"'s dew shield pops — the "+(sp.kind==="dew"?"slide":"spiderweb")+" can't touch "+(r.you?"you":"them")+".");
+      tone(880,0.18,0); refresh(); await wait(650); return false;
+    }
+    if (sp.kind==="web"){
+      r.skip=true; log(r.name+" "+pick(FLAVOUR.web)+" on step "+r.pos+". No move next turn.");
+      tone(220,0.3,0); refresh(); await wait(700); return false;
+    }
+    if (sp.kind==="tea"){
+      log(r.name+" "+pick(FLAVOUR.tea)+" on step "+r.pos+" — extra turn!");
+      tone(660,0.15,0); tone(880,0.2,0.14); refresh(); await wait(700); return true;
+    }
+    var dest=Math.max(0,Math.min(TOP,r.pos+sp.delta));
+    log(r.name+" "+pick(FLAVOUR[sp.kind])+" — step "+r.pos+" to step "+dest+".");
+    if (sp.delta>0){ tone(587,0.14,0); tone(880,0.2,0.13); } else tone(294,0.28,0);
+    await wait(450);
+    await moveTo(idx,dest);
+    if (dest===TOP) return false;
+    return applySpecial(idx, depth+1);
+  }
+
+  async function takeTurn(idx, action){
+    var g=gen, r=racers[idx], extra=false;
+    busy=true; refresh();
+    if (action==="rest"){
+      die.textContent="+1";
+      r.shield=true;
+      rollNote.textContent=r.name+" sips moondew, creeps up one step, and glistens protectively.";
+      log(r.name+" sips moondew and gains a dew shield.");
+      tone(740,0.2,0);
+      await moveTo(idx, Math.min(TOP, r.pos+1));
+    } else {
+      var sides = action==="leap"?10:6;
+      if (r.you){ stats.rolls++; if(action==="leap") stats.leaps++; }
+      var v=await rollDie(sides);
+      rollNote.textContent=r.name+(action==="leap"?" leaps — rolled ":" hops — rolled ")+v+".";
+      var dest=r.pos+v;
+      if (dest>TOP){
+        dest=TOP-(dest-TOP);
+        if (r.you) stats.bounces++;
+        log("Too far! "+r.name+" overshoots the moon and bounces back to step "+dest+".");
+        await moveTo(idx,TOP); await wait(350);
+      }
+      await moveTo(idx,dest);
+      if (action==="leap" && v<=2 && r.pos<TOP){
+        var back=Math.max(0,r.pos-4);
+        log("A gust of night wind catches "+r.name+" — blown back to step "+back+".");
+        tone(196,0.35,0); await wait(450);
+        await moveTo(idx,back);
+      }
+    }
+    if (g!==gen) return;
+    if (r.pos===TOP){ finish(idx); return; }
+    extra = await applySpecial(idx,0);
+    if (g!==gen) return;
+    if (r.pos===TOP){ finish(idx); return; }
+    busy=false;
+    if (extra){ announce(idx,true); if(!r.you) aiTurn(idx); else refresh(); }
+    else nextTurn();
+  }
+
+  function announce(idx, again){
+    var r=racers[idx];
+    turnLabel.innerHTML = (r.you ? (again?"Tea-fuelled bonus turn, Ruby":"Your turn, Ruby")
+                                 : r.full+(again?" goes again":" is climbing")) +
+      "<small>"+(r.you ? "Hop safely, leap boldly, or sip moondew for a shield."
+                       : (idx===1?"Sid has never hurried in his life and is not starting now."
+                                 :"Cleo is vibrating with competitive energy."))+"</small>";
+    refresh();
+  }
+  function nextTurn(){
+    if (over) return;
+    turn=(turn+1)%racers.length;
+    var r=racers[turn];
+    if (r.skip){
+      r.skip=false; busy=true;
+      log(r.name+" spends the turn untangling from the spiderweb, muttering.");
+      announce(turn,false); refresh();
+      var g=gen;
+      setTimeout(function(){ if(g===gen){ busy=false; nextTurn(); } }, reduced?80:1100);
+      return;
+    }
+    announce(turn,false);
+    if (!r.you){ var g2=gen, t=turn; setTimeout(function(){ if(g2===gen) aiTurn(t); }, reduced?80:850); }
+  }
+  function aiTurn(idx){
+    if (over || busy) return;
+    var r=racers[idx], action;
+    if (TOP-r.pos<=10) action="hop";
+    else if (idx===1) action = (!r.shield && Math.random()<0.22) ? "rest" : "hop";
+    else action = Math.random()<0.72 ? "leap" : "hop";
+    takeTurn(idx, action);
+  }
+  function finish(idx){
+    over=true; busy=false;
+    var r=racers[idx];
+    turnLabel.innerHTML = r.full+" is on the moon!<small>Step 59, exactly. The hedgerow below looks very small and very proud.</small>";
+    rollNote.textContent = r.you ? "You did it in "+stats.rolls+" rolls ("+stats.leaps+" leaps, "+stats.bounces+" moon-bounces)."
+                                 : r.name+" got there first this time. The staircase appears again tomorrow night.";
+    log(r.full+" stands on step 59 and waves at the hedgerow.");
+    document.getElementById("winTitle").textContent = r.you ? "Ruby reaches the moon!" : r.name+" reaches the moon!";
+    document.getElementById("winText").textContent = r.you
+      ? "Fifty-nine steps, exactly. Somewhere below, Sid is applauding very slowly and Cleo is demanding a rematch."
+      : r.full+" claimed step 59 this time. Ruby is already stretching for the rematch.";
+    document.getElementById("win").classList.add("show");
+    [523,659,784,1047].forEach(function(f,i){ tone(f,0.35,i*0.16); });
+    confetti(); refresh();
+  }
+  function confetti(){
+    if (reduced) return;
+    var card=document.querySelector(".board-card"), cols=["#e23b4e","#f4c542","#57c46a","#4db6e2","#ff9ecb"];
+    for (var k=0;k<70;k++){
+      var c=document.createElement("span"); c.className="confetti";
+      c.style.left=(Math.random()*98)+"%"; c.style.top="-20px";
+      c.style.background=cols[k%cols.length];
+      c.style.animationDelay=(Math.random()*0.7)+"s";
+      card.appendChild(c);
+      (function(node){ setTimeout(function(){ node.remove(); },3600); })(c);
+    }
+  }
+  function reset(){
+    gen++;
+    racers.forEach(function(r){ r.pos=0; r.shield=false; r.skip=false; });
+    turn=0; busy=false; over=false; stats={rolls:0,bounces:0,leaps:0};
+    die.textContent="59";
+    rollNote.textContent="The moon is waiting. The other two are pretending not to hurry.";
+    logEl.innerHTML="";
+    log("Three bugs, fifty-nine steps, one moon. Ruby goes first.");
+    document.getElementById("win").classList.remove("show");
+    announce(0,false); refresh();
+  }
+  btns.hop.addEventListener("click",function(){ if(!busy&&!over) takeTurn(0,"hop"); });
+  btns.leap.addEventListener("click",function(){ if(!busy&&!over) takeTurn(0,"leap"); });
+  btns.rest.addEventListener("click",function(){ if(!busy&&!over) takeTurn(0,"rest"); });
+  document.getElementById("restartBtn").addEventListener("click",reset);
+  document.getElementById("againBtn").addEventListener("click",reset);
+  var soundBtn=document.getElementById("soundBtn");
+  soundBtn.addEventListener("click",function(){
+    soundOn=!soundOn;
+    soundBtn.textContent="Sound: "+(soundOn?"on":"off");
+    soundBtn.setAttribute("aria-pressed",String(soundOn));
+  });
+  document.addEventListener("keydown",function(e){
+    if (busy||over||turn!==0) return;
+    if (e.key==="h"||e.key==="H") takeTurn(0,"hop");
+    if (e.key==="l"||e.key==="L") takeTurn(0,"leap");
+    if (e.key==="m"||e.key==="M") takeTurn(0,"rest");
+  });
+  reset();
+})();
+</script>
+</body>
+</html>

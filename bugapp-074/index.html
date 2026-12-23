@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-074 — Floor 74: The Penthouse Party Lift</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #10182e;
+        --page-2: #0a0f22;
+        --ink: #f4ecd8;
+        --ink-dim: #b9c0d8;
+        --brass: #d9a441;
+        --brass-hi: #f2c96b;
+        --teal: #14555a;
+        --panel: #1a2342;
+        --panel-2: #222d52;
+        --line: #3a4670;
+        --good: #7ee2a0;
+        --warn: #ffb35c;
+        --bad: #ff7a7a;
+        --sky-top: #0b1030;
+        --sky-bot: #2c2a55;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --page: #232c52;
+          --page-2: #171f3d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito Sans", system-ui, sans-serif;
+        background: radial-gradient(120% 90% at 50% 0%, var(--page) 0%, var(--page-2) 70%);
+        color: var(--ink);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 2px; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 14px 28px; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding: 6px 0 10px; }
+      .appno {
+        font-size: 0.72rem; font-weight: 900; letter-spacing: 0.34em;
+        color: var(--brass); text-transform: uppercase; margin: 0;
+      }
+      h1 {
+        font-family: "Cinzel", serif; font-weight: 900;
+        font-size: clamp(1.9rem, 6vw, 3.1rem);
+        margin: 2px 0 0; line-height: 1.05; color: var(--ink);
+        text-shadow: 0 2px 18px rgba(217,164,65,0.35);
+      }
+      h1 .gold { color: var(--brass-hi); }
+      .sub { margin: 4px 0 0; color: var(--ink-dim); font-weight: 600; font-size: 0.98rem; }
+      .sub b { color: var(--ink); }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 10px;
+        margin: 14px 0 12px;
+      }
+      .hud .cell {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line); border-radius: 14px;
+        padding: 9px 12px; min-height: 58px;
+      }
+      .hud .label { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim); }
+      .hud .value { font-size: 1.28rem; font-weight: 900; line-height: 1.15; }
+      .partybar { height: 10px; border-radius: 6px; background: #0d1330; border: 1px solid var(--line); overflow: hidden; margin-top: 5px; }
+      .partybar > div {
+        height: 100%; width: 0%;
+        background: repeating-linear-gradient(45deg, var(--brass) 0 10px, var(--brass-hi) 10px 20px);
+        transition: width 0.5s ease;
+      }
+      .stars { color: var(--brass-hi); letter-spacing: 0.12em; }
+      .stars .off { color: #4a5478; }
+
+      /* ---------- Layout ---------- */
+      .stage { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 14px; align-items: start; }
+      @media (max-width: 860px) {
+        .stage { grid-template-columns: minmax(0, 1fr); }
+        .hud { grid-template-columns: 1fr 1fr; }
+      }
+
+      /* ---------- Scene / tower ---------- */
+      .scene {
+        position: relative; border-radius: 20px; overflow: hidden;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, var(--sky-top) 0%, #1d2150 45%, var(--sky-bot) 78%, #3a2f52 100%);
+        height: 640px;
+      }
+      @media (max-width: 860px) { .scene { height: 540px; } }
+      .star-dot { position: absolute; border-radius: 50%; background: #fff; opacity: 0.8; }
+      .moon {
+        position: absolute; top: 26px; right: 34px; width: 52px; height: 52px; border-radius: 50%;
+        background: radial-gradient(circle at 38% 36%, #fff8dd, #f0df9e 60%, #d9c476);
+        box-shadow: 0 0 34px 8px rgba(240,223,158,0.35);
+      }
+      .moon::after {
+        content: ""; position: absolute; left: 12px; top: 16px; width: 9px; height: 9px;
+        border-radius: 50%; background: rgba(190,165,90,0.5);
+        box-shadow: 18px 14px 0 -2px rgba(190,165,90,0.45), 6px 24px 0 -3px rgba(190,165,90,0.4);
+      }
+      .building {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        top: 54px; bottom: 34px; width: min(430px, 86%);
+        background: linear-gradient(90deg, #2a3358, #39436e 18%, #39436e 82%, #242c4e);
+        border: 2px solid #121a38; border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 0 60px rgba(0,0,0,0.5);
+      }
+      .penthouse {
+        position: absolute; left: -14px; right: -14px; top: -46px; height: 48px;
+        background: linear-gradient(180deg, #4a3560, #37274c);
+        border: 2px solid #121a38; border-radius: 12px 12px 4px 4px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        overflow: visible;
+      }
+      .penthouse .sign {
+        font-family: "Cinzel", serif; font-weight: 900; letter-spacing: 0.14em;
+        color: var(--brass-hi); font-size: clamp(0.8rem, 3.4vw, 1.05rem);
+        text-shadow: 0 0 12px rgba(242,201,107,0.8); white-space: nowrap;
+      }
+      .bunting { position: absolute; left: 4px; right: 4px; top: 100%; height: 14px; pointer-events: none; }
+      .bunting i {
+        position: absolute; top: 0; width: 0; height: 0;
+        border-left: 7px solid transparent; border-right: 7px solid transparent;
+        border-top: 12px solid var(--c, #e2607a);
+      }
+      .ph-windows { position: absolute; left: 10px; right: 10px; bottom: 4px; display: flex; justify-content: space-between; }
+      .ph-windows i { width: 16px; height: 12px; border-radius: 3px 3px 0 0; background: #ffd98a; box-shadow: 0 0 8px rgba(255,217,138,0.9); }
+
+      .facade { position: absolute; top: 8px; bottom: 8px; width: 21%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; align-content: stretch; }
+      .facade.left { left: 4.5%; }
+      .facade.right { right: 4.5%; }
+      .facade i { border-radius: 2px; background: #1b2347; }
+      .facade i.lit { background: #ffce73; box-shadow: 0 0 5px rgba(255,206,115,0.55); }
+      .facade i.lit2 { background: #bfe3ff; box-shadow: 0 0 5px rgba(160,210,255,0.5); }
+
+      .shaft {
+        position: absolute; top: 6px; bottom: 6px; left: 50%; transform: translateX(-50%);
+        width: 118px;
+        background: linear-gradient(90deg, #0c122c, #141c40 50%, #0c122c);
+        border-left: 3px solid var(--brass); border-right: 3px solid var(--brass);
+      }
+      .shaft .ticks {
+        position: absolute; inset: 14px 0;
+        background: repeating-linear-gradient(180deg, rgba(217,164,65,0.16) 0 1px, transparent 1px calc(100% / 73));
+      }
+      .floor-label {
+        position: absolute; left: -34px; transform: translateY(50%);
+        font-size: 0.62rem; font-weight: 900; color: var(--ink-dim); width: 28px; text-align: right;
+      }
+      .floor-label.special { color: var(--brass-hi); }
+      .target-line {
+        position: absolute; left: 0; right: 0; height: 2px;
+        background: rgba(126,226,160,0.0); pointer-events: none;
+      }
+      .cable {
+        position: absolute; left: 50%; top: 0; width: 3px; transform: translateX(-50%);
+        background: repeating-linear-gradient(180deg, #8a93b8 0 5px, #565f85 5px 10px);
+      }
+      .counterweight {
+        position: absolute; right: 5px; width: 13px; height: 44px; border-radius: 4px;
+        background: linear-gradient(180deg, #5a648f, #39436e);
+        border: 1px solid #121a38;
+      }
+      .car {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        width: 96px; height: 62px;
+        background: linear-gradient(180deg, #6b4d16, var(--brass) 12%, #a97c26 88%, #6b4d16);
+        border: 2px solid #3d2c08; border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.55), inset 0 0 0 2px rgba(255,240,200,0.25);
+        overflow: hidden;
+      }
+      .car .cabin {
+        position: absolute; inset: 7px 8px 6px;
+        background: linear-gradient(180deg, #ffe9bb, #f7cf87);
+        border-radius: 5px; overflow: hidden;
+      }
+      .car .door-l, .car .door-r {
+        position: absolute; top: 0; bottom: 0; width: 50%;
+        background: repeating-linear-gradient(90deg, rgba(90,64,14,0.85) 0 3px, rgba(217,164,65,0.9) 3px 7px);
+        transition: transform 0.45s ease; z-index: 3;
+      }
+      .car .door-l { left: 0; border-right: 2px solid #3d2c08; }
+      .car .door-r { right: 0; border-left: 2px solid #3d2c08; }
+      .car.open .door-l { transform: translateX(-92%); }
+      .car.open .door-r { transform: translateX(92%); }
+      .car .riders {
+        position: absolute; left: 0; right: 0; bottom: 3px; z-index: 2;
+        display: flex; justify-content: center; gap: 2px; flex-wrap: wrap; padding: 0 4px;
+      }
+      .lottie { position: absolute; left: 5px; bottom: 4px; z-index: 2; }
+      .car .cap {
+        position: absolute; top: 1px; left: 0; right: 0; text-align: center; z-index: 4;
+        font-size: 0.55rem; font-weight: 900; letter-spacing: 0.16em; color: #3d2c08;
+      }
+
+      /* little drawn bugs */
+      .bug { position: relative; display: inline-block; width: 16px; height: 14px; flex: none; }
+      .bug .body {
+        position: absolute; left: 2px; top: 4px; width: 12px; height: 10px;
+        border-radius: 50% 50% 46% 46%; background: var(--c, #e2607a);
+        border: 1.5px solid rgba(0,0,0,0.45);
+      }
+      .bug .body::after {
+        content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px;
+        background: rgba(0,0,0,0.4); transform: translateX(-50%);
+      }
+      .bug .head {
+        position: absolute; left: 5px; top: 0; width: 7px; height: 6px;
+        border-radius: 50%; background: #26221f;
+      }
+      .bug .head::before, .bug .head::after {
+        content: ""; position: absolute; top: -4px; width: 5px; height: 5px;
+        border-top: 1.6px solid #26221f; border-radius: 50%;
+      }
+      .bug .head::before { left: -3px; transform: rotate(-24deg); }
+      .bug .head::after { right: -3px; transform: rotate(24deg); }
+      .bug.big { width: 24px; height: 21px; }
+      .bug.big .body { left: 3px; top: 6px; width: 18px; height: 15px; }
+      .bug.big .head { left: 8px; width: 9px; height: 8px; }
+      .bug.lady .body { background: #d63a2e; }
+      .bug.lady .body::before {
+        content: ""; position: absolute; inset: 2px;
+        background:
+          radial-gradient(circle 2px at 30% 35%, #1c1a18 98%, transparent),
+          radial-gradient(circle 2px at 72% 55%, #1c1a18 98%, transparent),
+          radial-gradient(circle 1.6px at 38% 78%, #1c1a18 98%, transparent);
+      }
+
+      .waiter {
+        position: absolute; transform: translateY(50%);
+        display: flex; align-items: center; gap: 3px; z-index: 5;
+        transition: opacity 0.3s;
+      }
+      .waiter .tag {
+        font-size: 0.6rem; font-weight: 900; line-height: 1;
+        background: #0d1330; color: var(--ink); border: 1px solid var(--line);
+        border-radius: 20px; padding: 2px 5px; white-space: nowrap;
+      }
+      .waiter .tag.party { background: var(--brass); color: #3d2c08; border-color: var(--brass-hi); }
+      .waiter.urgent .tag { border-color: var(--bad); color: var(--bad); }
+      .waiter.urgent .tag.party { color: #7a1408; }
+
+      .ground {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+        background: linear-gradient(180deg, #233d2c, #16281c);
+        border-top: 3px solid #0d1a11;
+      }
+      .ground::before {
+        content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 12px;
+        background: radial-gradient(circle 9px at 14px 100%, #2c4f36 98%, transparent) repeat-x;
+        background-size: 34px 12px;
+      }
+      .lobby-sign {
+        position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+        font-family: "Cinzel", serif; font-weight: 700; letter-spacing: 0.3em;
+        font-size: 0.66rem; color: var(--brass-hi); text-shadow: 0 0 8px rgba(0,0,0,0.8);
+        white-space: nowrap;
+      }
+
+      /* floor indicator dial */
+      .dial {
+        position: absolute; top: 14px; left: 14px; z-index: 8;
+        background: rgba(10,15,34,0.88); border: 2px solid var(--brass);
+        border-radius: 16px; padding: 8px 14px 9px; text-align: center; min-width: 104px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      }
+      .dial .fl {
+        font-family: "Cinzel", serif; font-weight: 900; font-size: 2.1rem; line-height: 1;
+        color: var(--brass-hi); text-shadow: 0 0 14px rgba(242,201,107,0.55);
+      }
+      .dial .fl.aligned { color: var(--good); text-shadow: 0 0 14px rgba(126,226,160,0.7); }
+      .dial .meta { font-size: 0.68rem; font-weight: 800; color: var(--ink-dim); letter-spacing: 0.08em; margin-top: 3px; }
+      .dial .meta b { color: var(--ink); }
+
+      .scene-tools { position: absolute; top: 14px; right: 14px; z-index: 25; display: flex; gap: 8px; }
+      .tool-btn {
+        min-width: 44px; min-height: 44px; border-radius: 12px;
+        background: rgba(10,15,34,0.88); color: var(--ink);
+        border: 1px solid var(--line); font-weight: 900; font-size: 0.8rem; padding: 0 12px;
+      }
+      .tool-btn:hover { border-color: var(--brass); }
+
+      /* overlays */
+      .overlay {
+        position: absolute; inset: 0; z-index: 20;
+        background: rgba(8,11,28,0.78); backdrop-filter: blur(3px);
+        display: flex; align-items: center; justify-content: center; padding: 18px;
+      }
+      .overlay[hidden] { display: none; }
+      .card {
+        max-width: 480px; width: 100%; text-align: center;
+        background: linear-gradient(180deg, #26315c, #1a2342);
+        border: 2px solid var(--brass); border-radius: 20px;
+        padding: 24px 24px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+        max-height: 100%; overflow-y: auto;
+      }
+      .card h2 { font-family: "Cinzel", serif; font-weight: 900; margin: 0 0 8px; font-size: 1.7rem; color: var(--brass-hi); }
+      .card p { margin: 8px 0; color: var(--ink); font-weight: 600; line-height: 1.5; }
+      .card .how { text-align: left; margin: 14px auto 4px; max-width: 400px; }
+      .card .how li { margin: 7px 0; font-weight: 600; line-height: 1.45; }
+      .card .stats { display: flex; justify-content: center; gap: 22px; margin: 14px 0 4px; flex-wrap: wrap; }
+      .card .stats[hidden], .card .how[hidden] { display: none; }
+      @media (max-width: 860px) {
+        .scene { height: 600px; }
+        .card { padding: 16px 16px 14px; }
+        .card h2 { font-size: 1.35rem; }
+        .card p, .card .how li { font-size: 0.92rem; }
+        .card .how li { margin: 5px 0; }
+        .overlay { padding: 66px 10px 10px; align-items: flex-start; }
+      }
+      .card .stats div b { display: block; font-size: 1.5rem; color: var(--brass-hi); }
+      .card .stats div span { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+      .big-btn {
+        margin-top: 16px; min-height: 54px; padding: 0 30px; border-radius: 14px;
+        background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+        color: #3d2c08; border: 2px solid #6b4d16;
+        font-size: 1.08rem; font-weight: 900; letter-spacing: 0.04em;
+        box-shadow: 0 8px 22px rgba(217,164,65,0.4);
+      }
+      .big-btn:active { transform: translateY(2px); }
+      kbd {
+        background: #0d1330; border: 1px solid var(--line); border-bottom-width: 3px;
+        border-radius: 6px; padding: 0 6px; font-family: inherit; font-weight: 900; font-size: 0.85em;
+      }
+
+      .confetti { position: absolute; top: -12px; width: 9px; height: 14px; z-index: 15; pointer-events: none; border-radius: 2px; }
+      @keyframes fall {
+        to { transform: translate(var(--dx), 680px) rotate(var(--rot)); opacity: 0.15; }
+      }
+
+      /* ---------- Side panel ---------- */
+      .panel { display: flex; flex-direction: column; gap: 12px; }
+      .message {
+        background: linear-gradient(180deg, #2b2450, #201a3e);
+        border: 1px solid var(--brass); border-radius: 14px;
+        padding: 11px 14px; font-weight: 800; line-height: 1.4; min-height: 52px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .message .who { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass-hi); display: block; }
+      .box {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+      }
+      .box h3 {
+        margin: 0 0 9px; font-size: 0.72rem; font-weight: 900;
+        letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass-hi);
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      .box h3 span { color: var(--ink-dim); letter-spacing: 0.05em; }
+      .guest-row {
+        display: flex; align-items: center; gap: 9px; padding: 6px 0;
+        border-top: 1px dashed rgba(58,70,112,0.7);
+      }
+      .guest-row:first-of-type { border-top: none; }
+      .guest-row .gname { font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+      .guest-row .groute { font-size: 0.78rem; color: var(--ink-dim); font-weight: 700; }
+      .guest-row .groute b { color: var(--ink); }
+      .guest-row .groute .party-dest { color: var(--brass-hi); }
+      .patience { margin-left: auto; width: 64px; flex: none; }
+      .patience .bar { height: 7px; border-radius: 5px; background: #0d1330; overflow: hidden; border: 1px solid var(--line); }
+      .patience .bar > div { height: 100%; background: var(--good); transition: width 0.3s linear; }
+      .patience.low .bar > div { background: var(--bad); }
+      .patience.mid .bar > div { background: var(--warn); }
+      .empty { color: var(--ink-dim); font-weight: 700; font-size: 0.9rem; padding: 4px 0 2px; }
+      .directory { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 0.84rem; font-weight: 700; color: var(--ink-dim); }
+      .directory b { color: var(--brass-hi); display: inline-block; min-width: 2.1em; text-align: right; margin-right: 6px; }
+
+      /* ---------- Controls ---------- */
+      .controls {
+        display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 12px; margin-top: 14px;
+      }
+      .ctl {
+        min-height: 76px; border-radius: 18px; border: 2px solid var(--line);
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        color: var(--ink); font-weight: 900; font-size: 1.02rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        touch-action: none; user-select: none; -webkit-user-select: none;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+      }
+      .ctl .arrow { font-size: 1.7rem; line-height: 1; color: var(--brass-hi); }
+      .ctl small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+      .ctl.held { background: linear-gradient(180deg, #3a4670, #2a3560); border-color: var(--brass); transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.35); }
+      .ctl.doors { border-color: var(--brass); background: linear-gradient(180deg, #4a3a14, #33270d); }
+      .ctl.doors.ready { background: linear-gradient(180deg, #1e5c3a, #14402a); border-color: var(--good); }
+      .ctl.doors .arrow { font-size: 1.35rem; letter-spacing: 0.2em; }
+      @media (max-width: 860px) {
+        body.playing .controls {
+          position: sticky; bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 8px);
+          z-index: 30;
+        }
+        .ctl { min-height: 84px; }
+      }
+      .keys-hint { text-align: center; color: var(--ink-dim); font-weight: 700; font-size: 0.84rem; margin: 12px 0 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .car .door-l, .car .door-r, .partybar > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="appno">Bugapp-074</p>
+        <h1>Floor <span class="gold">74</span></h1>
+        <p class="sub">The Penthouse Party Lift — you are <b>Lottie Ladybird</b>, lift operator of Hollow Oak Tower. Get <b>20 guests</b> up to the party on floor 74 before three of them storm off.</p>
+      </header>
+
+      <section class="hud" aria-label="Shift status">
+        <div class="cell">
+          <div class="label">Party guests upstairs</div>
+          <div class="value"><span id="partyCount">0</span> / 20</div>
+          <div class="partybar"><div id="partyFill"></div></div>
+        </div>
+        <div class="cell">
+          <div class="label">Score</div>
+          <div class="value" id="score">0</div>
+        </div>
+        <div class="cell">
+          <div class="label">Reputation</div>
+          <div class="value stars" id="stars" aria-label="3 stars">★★★</div>
+        </div>
+        <div class="cell">
+          <div class="label">Shift time</div>
+          <div class="value" id="clock">0:00</div>
+        </div>
+      </section>
+
+      <div class="stage">
+        <section class="scene" id="scene" aria-label="Hollow Oak Tower, 74 floors">
+          <div class="moon" aria-hidden="true"></div>
+          <div class="building" id="building">
+            <div class="penthouse">
+              <span class="sign">74 · PENTHOUSE PARTY</span>
+              <div class="ph-windows" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="bunting" id="bunting" aria-hidden="true"></div>
+            </div>
+            <div class="facade left" id="facadeL" aria-hidden="true"></div>
+            <div class="facade right" id="facadeR" aria-hidden="true"></div>
+            <div class="shaft" id="shaft">
+              <div class="ticks" aria-hidden="true"></div>
+              <div class="cable" id="cable" aria-hidden="true"></div>
+              <div class="counterweight" id="counterweight" aria-hidden="true"></div>
+              <div id="waiters"></div>
+              <div class="car" id="car">
+                <div class="cabin">
+                  <span class="bug lady big lottie" aria-hidden="true"><span class="head"></span><span class="body"></span></span>
+                  <div class="riders" id="riders"></div>
+                </div>
+                <div class="door-l" aria-hidden="true"></div>
+                <div class="door-r" aria-hidden="true"></div>
+                <div class="cap" id="carCap">LIFT · 0/6</div>
+              </div>
+            </div>
+          </div>
+          <div class="lobby-sign" aria-hidden="true">— LOBBY · FLOOR 1 —</div>
+          <div class="ground" aria-hidden="true"></div>
+
+          <div class="dial" aria-label="Lift floor indicator">
+            <div class="fl" id="dialFloor">1</div>
+            <div class="meta"><b id="dialDir">—</b> · <span id="dialSpeed">0</span> floors/s</div>
+            <div class="meta" id="dialHint">doors closed</div>
+          </div>
+          <div class="scene-tools">
+            <button class="tool-btn" id="pauseBtn" aria-label="Pause shift">Pause</button>
+            <button class="tool-btn" id="muteBtn" aria-label="Mute sound">Sound on</button>
+          </div>
+
+          <div class="overlay" id="overlay">
+            <div class="card">
+              <h2 id="ovTitle">Mind the doors!</h2>
+              <p id="ovText">It is the night of the great Penthouse Party, and every bug in the hedgerow wants to be on floor 74. The lift is yours, Lottie.</p>
+              <ul class="how" id="ovHow">
+                <li><b>Hold ▲ / ▼</b> (or <kbd>↑</kbd> <kbd>↓</kbd>) to drive the lift. Let go to brake — tap gently to nudge into line.</li>
+                <li>When the floor number turns <b style="color:var(--good)">green</b>, you are aligned: press <b>DOORS</b> (<kbd>Space</kbd>) to let bugs on and off. The car holds <b>6 guests</b>.</li>
+                <li>Gold tags are party guests bound for <b>74</b>. Others want the Tea Room, Library and such — worth good points too.</li>
+                <li>Watch the patience bars. A guest who gives up costs you a <b>star</b>. Lose all three and the shift is over.</li>
+              </ul>
+              <div class="stats" id="ovStats" hidden>
+                <div><b id="ovScore">0</b><span>Score</span></div>
+                <div><b id="ovParty">0/20</b><span>Party guests</span></div>
+                <div><b id="ovTime">0:00</b><span>Shift time</span></div>
+              </div>
+              <button class="big-btn" id="startBtn">Start the shift</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="message" aria-live="polite">
+            <span class="bug lady big" aria-hidden="true"><span class="head"></span><span class="body"></span></span>
+            <span><span class="who">Lottie says</span><span id="message">Evening! Mind the doors, and up we go to 74.</span></span>
+          </div>
+
+          <div class="box">
+            <h3>Waiting for the lift <span id="waitCount"></span></h3>
+            <div id="waitingList"><p class="empty">Nobody waiting yet.</p></div>
+          </div>
+
+          <div class="box">
+            <h3>In the lift <span id="rideCount"></span></h3>
+            <div id="ridingList"><p class="empty">Just you and the brass polish.</p></div>
+          </div>
+
+          <div class="box">
+            <h3>Tower directory</h3>
+            <div class="directory">
+              <span><b>74</b>Penthouse Party</span>
+              <span><b>68</b>Observatory</span>
+              <span><b>63</b>Rooftop Garden</span>
+              <span><b>52</b>Ballroom</span>
+              <span><b>41</b>Tea Room</span>
+              <span><b>34</b>Bubble Baths</span>
+              <span><b>23</b>Library</span>
+              <span><b>12</b>Mushroom Bar</span>
+              <span><b>1</b>Lobby</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="controls" aria-label="Lift controls">
+        <button class="ctl" id="downBtn" aria-label="Hold to go down">
+          <span class="arrow">▼</span> Down <small>hold</small>
+        </button>
+        <button class="ctl doors" id="doorsBtn" aria-label="Open or close the doors">
+          <span class="arrow">◂ ▸</span> <span id="doorsLabel">Open doors</span> <small>space</small>
+        </button>
+        <button class="ctl" id="upBtn" aria-label="Hold to go up">
+          <span class="arrow">▲</span> Up <small>hold</small>
+        </button>
+      </div>
+      <p class="keys-hint">Keyboard: hold <kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>W</kbd>/<kbd>S</kbd> to drive · <kbd>Space</kbd> doors · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var TOP = 74, CAPACITY = 6, PARTY_GOAL = 20;
+        var SPECIALS = { 1: "Lobby", 12: "Mushroom Bar", 23: "Library", 34: "Bubble Baths", 41: "Tea Room", 52: "Ballroom", 63: "Rooftop Garden", 68: "Observatory", 74: "Penthouse Party" };
+        var SPECIAL_FLOORS = [12, 23, 34, 41, 52, 63, 68];
+        var GUESTS = [
+          ["Pippa", "Moth", "#c9a7eb"], ["Barnaby", "Woodlouse", "#9aa5b1"],
+          ["Cleo", "Cricket", "#7ec850"], ["Sid", "Snail", "#e8b04b"],
+          ["Ruby", "Ladybird", "#d63a2e"], ["Hector", "Stag Beetle", "#8a5a33"],
+          ["Mabel", "Bee", "#f2c96b"], ["Felix", "Firefly", "#ffe27a"],
+          ["Olive", "Grasshopper", "#5da85d"], ["Percy", "Earwig", "#a9714b"],
+          ["Dottie", "Ladybird", "#e2607a"], ["Ambrose", "Ant", "#6e4a2f"],
+          ["Wren", "Butterfly", "#6bb8e8"], ["Tobias", "Toadstool Beetle", "#c96f4a"],
+          ["Lulu", "Dragonfly", "#4fc3c3"], ["Reggie", "Weevil", "#7a7f9e"],
+          ["Primrose", "Butterfly", "#f2a7c3"], ["Gus", "Ground Beetle", "#4a4a55"],
+          ["Tilly", "Termite", "#d9c9a3"], ["Noor", "Glow-worm", "#b8e986"],
+          ["Archie", "Aphid", "#a8d86e"], ["Beatrix", "Beetle", "#5b7fb8"],
+          ["Casper", "Caterpillar", "#8fd14f"], ["Vera", "Violet Ground Beetle", "#7a5fa8"]
+        ];
+
+        var $ = function (id) { return document.getElementById(id); };
+        var scene = $("scene"), shaft = $("shaft"), car = $("car"), cable = $("cable"),
+            counterweight = $("counterweight"), waitersEl = $("waiters"), ridersEl = $("riders");
+
+        /* ---------- decoration ---------- */
+        (function decorate() {
+          var i, s;
+          for (i = 0; i < 70; i++) {
+            s = document.createElement("span");
+            s.className = "star-dot";
+            var sz = 1 + Math.random() * 2;
+            s.style.width = sz + "px"; s.style.height = sz + "px";
+            s.style.left = (Math.random() * 100) + "%";
+            s.style.top = (Math.random() * 55) + "%";
+            s.style.opacity = 0.25 + Math.random() * 0.65;
+            scene.insertBefore(s, scene.firstChild);
+          }
+          ["facadeL", "facadeR"].forEach(function (id) {
+            var f = $(id);
+            for (var j = 0; j < 74; j++) {
+              var w = document.createElement("i");
+              var r = Math.random();
+              if (r < 0.34) w.className = "lit"; else if (r < 0.44) w.className = "lit2";
+              f.appendChild(w);
+            }
+          });
+          var cols = ["#e2607a", "#f2c96b", "#6bb8e8", "#7ee2a0", "#c9a7eb"];
+          var bunting = $("bunting");
+          for (i = 0; i < 15; i++) {
+            var t = document.createElement("i");
+            t.style.left = (2 + i * 6.6) + "%";
+            t.style.setProperty("--c", cols[i % cols.length]);
+            bunting.appendChild(t);
+          }
+          for (var fl = 10; fl <= 70; fl += 10) {
+            var lab = document.createElement("span");
+            lab.className = "floor-label";
+            lab.textContent = fl;
+            lab.dataset.floor = fl;
+            shaft.appendChild(lab);
+          }
+          var top = document.createElement("span");
+          top.className = "floor-label special";
+          top.textContent = "74";
+          top.dataset.floor = 74;
+          shaft.appendChild(top);
+        })();
+
+        /* ---------- audio ---------- */
+        var audio = { ctx: null, muted: false, hum: null, humGain: null };
+        function ensureAudio() {
+          if (audio.ctx) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audio.ctx = new AC();
+            audio.hum = audio.ctx.createOscillator();
+            audio.hum.type = "sawtooth";
+            audio.hum.frequency.value = 55;
+            var filter = audio.ctx.createBiquadFilter();
+            filter.type = "lowpass"; filter.frequency.value = 240;
+            audio.humGain = audio.ctx.createGain();
+            audio.humGain.gain.value = 0;
+            audio.hum.connect(filter); filter.connect(audio.humGain);
+            audio.humGain.connect(audio.ctx.destination);
+            audio.hum.start();
+          } catch (e) { audio.ctx = null; }
+        }
+        function tone(freq, t0, dur, type, vol) {
+          if (!audio.ctx || audio.muted) return;
+          var o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          var start = audio.ctx.currentTime + (t0 || 0);
+          g.gain.setValueAtTime(0, start);
+          g.gain.linearRampToValueAtTime(vol || 0.16, start + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          o.connect(g); g.connect(audio.ctx.destination);
+          o.start(start); o.stop(start + dur + 0.05);
+        }
+        var sfx = {
+          ding: function () { tone(1318, 0, 0.5, "sine", 0.18); tone(1046, 0.16, 0.6, "sine", 0.16); },
+          board: function () { tone(784, 0, 0.18, "triangle", 0.14); tone(988, 0.09, 0.22, "triangle", 0.14); },
+          party: function () { [1046, 1318, 1568].forEach(function (f, i) { tone(f, i * 0.09, 0.4, "triangle", 0.16); }); },
+          grumble: function () {
+            if (!audio.ctx || audio.muted) return;
+            var o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+            o.type = "sawtooth";
+            var t = audio.ctx.currentTime;
+            o.frequency.setValueAtTime(150, t);
+            o.frequency.linearRampToValueAtTime(82, t + 0.45);
+            g.gain.setValueAtTime(0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+            o.connect(g); g.connect(audio.ctx.destination);
+            o.start(t); o.stop(t + 0.55);
+          },
+          thud: function () { tone(72, 0, 0.22, "sine", 0.22); },
+          fanfare: function () {
+            [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) {
+              tone(f, i * 0.14, 0.5, "triangle", 0.18);
+            });
+          }
+        };
+
+        /* ---------- state ---------- */
+        var state;
+        function freshState() {
+          return {
+            phase: "ready", // ready | playing | paused | won | lost
+            pos: 1, vel: 0, input: 0,
+            doors: "closed", // closed | opening | open | closing
+            doorTimer: 0, exchanged: false,
+            guests: [], nextId: 1,
+            party: 0, score: 0, stars: 3, walkouts: 0,
+            time: 0, spawnIn: 5, nameIdx: Math.floor(Math.random() * GUESTS.length)
+          };
+        }
+        state = freshState();
+
+        function say(text) { $("message").textContent = text; }
+        function fmtTime(sec) {
+          var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function floorName(f) { return SPECIALS[f] ? "the " + SPECIALS[f] : "floor " + f; }
+
+        function spawnGuest(forceStart, forceDest) {
+          var g = GUESTS[state.nameIdx % GUESTS.length];
+          state.nameIdx += 1 + Math.floor(Math.random() * 3);
+          var start, dest;
+          if (forceStart) { start = forceStart; dest = forceDest; }
+          else {
+            start = Math.random() < 0.45 ? 1 : 2 + Math.floor(Math.random() * 71); // 2..72
+            var r = Math.random();
+            if (start === 1) {
+              dest = r < 0.72 ? TOP : SPECIAL_FLOORS[Math.floor(Math.random() * SPECIAL_FLOORS.length)];
+            } else if (r < 0.66) dest = TOP;
+            else if (r < 0.8) dest = 1;
+            else {
+              dest = SPECIAL_FLOORS[Math.floor(Math.random() * SPECIAL_FLOORS.length)];
+              if (dest === start) dest = dest === 68 ? 63 : 68;
+            }
+          }
+          var patience = Math.max(40, 66 - state.party * 0.8) + (Math.random() * 14 - 7);
+          state.guests.push({
+            id: state.nextId++, name: g[0], species: g[1], color: g[2],
+            start: start, dest: dest, status: "waiting",
+            patience: patience, patienceMax: patience
+          });
+        }
+
+        function seedGuests() {
+          spawnGuest(1, 74); spawnGuest(1, 74); spawnGuest(1, 74);
+          spawnGuest(23, 74); spawnGuest(1, 41);
+        }
+
+        /* ---------- doors & exchange ---------- */
+        function nearestFloor() { return Math.round(state.pos); }
+        function aligned() { return Math.abs(state.pos - nearestFloor()) < 0.2; }
+
+        function pressDoors() {
+          if (state.phase !== "playing") return;
+          ensureAudio();
+          if (state.doors === "open" && state.exchanged) { closeDoors(); return; }
+          if (state.doors !== "closed") return;
+          if (Math.abs(state.vel) > 0.7) { say("Brake first, Lottie — we're still moving!"); return; }
+          if (!aligned()) {
+            say("Not quite lined up. Nudge " + (state.pos < nearestFloor() ? "up" : "down") + " to floor " + nearestFloor() + ".");
+            return;
+          }
+          state.pos = nearestFloor(); state.vel = 0;
+          state.doors = "opening"; state.doorTimer = 0.5; state.exchanged = false;
+          sfx.ding();
+        }
+        function closeDoors() {
+          state.doors = "closing"; state.doorTimer = 0.45;
+          say("Doors closing — mind the brass!");
+        }
+        function exchange() {
+          var floor = nearestFloor();
+          var alighting = state.guests.filter(function (g) { return g.status === "riding" && g.dest === floor; });
+          var partyHere = 0;
+          alighting.forEach(function (g) {
+            g.status = "done";
+            var bonus = Math.round(50 * Math.max(0, g.patience / g.patienceMax));
+            var pts = 50 + bonus;
+            if (g.dest === TOP) { pts += 25; partyHere++; state.party++; }
+            state.score += pts;
+          });
+          if (partyHere >= CAPACITY) {
+            state.score += 100;
+            say("A full car of six, straight to the party! Full-house bonus, +100.");
+          } else if (partyHere > 0) {
+            say(alighting.length === 1
+              ? alighting[0].name + " the " + alighting[0].species + " joins the party on 74. " + state.party + " of " + PARTY_GOAL + " upstairs!"
+              : partyHere + " more party guests on 74 — that's " + state.party + " of " + PARTY_GOAL + "!");
+            sfx.party();
+          } else if (alighting.length > 0) {
+            say(alighting.map(function (g) { return g.name; }).join(" and ") +
+              " delivered to " + floorName(floor) + ". Lovely manners, Lottie.");
+            sfx.board();
+          }
+          state.guests = state.guests.filter(function (g) { return g.status !== "done"; });
+
+          var riding = state.guests.filter(function (g) { return g.status === "riding"; }).length;
+          var boarded = [];
+          state.guests.forEach(function (g) {
+            if (g.status === "waiting" && g.start === floor && riding < CAPACITY) {
+              g.status = "riding"; riding++; boarded.push(g);
+            }
+          });
+          var leftBehind = state.guests.filter(function (g) { return g.status === "waiting" && g.start === floor; }).length;
+          if (boarded.length > 0) {
+            sfx.board();
+            if (alighting.length === 0) {
+              say(boarded.map(function (g) { return g.name; }).join(", ") +
+                " aboard at floor " + floor + ". " +
+                (leftBehind > 0 ? "Car's full — " + leftBehind + " still waiting!" : "Up we go!"));
+            } else if (leftBehind > 0) {
+              say("Car's full — " + leftBehind + " guest" + (leftBehind > 1 ? "s" : "") + " still waiting at floor " + floor + ".");
+            }
+          } else if (alighting.length === 0) {
+            say("Floor " + floor + (SPECIALS[floor] ? " — " + SPECIALS[floor] : "") + ". Nobody getting on or off here.");
+          }
+          state.exchanged = true;
+          state.doorTimer = 1.5; // auto-close countdown
+          if (state.party >= PARTY_GOAL) winShift();
+        }
+
+        function walkout(g) {
+          state.guests = state.guests.filter(function (x) { return x.id !== g.id; });
+          state.walkouts++;
+          state.stars = Math.max(0, 3 - state.walkouts);
+          sfx.grumble();
+          if (state.stars <= 0) { loseShift(g); return; }
+          say(g.name + " the " + g.species + " gave up waiting and took the stairs. That's a star gone — " + state.stars + " left!");
+        }
+
+        function endOverlay(title, text, btn) {
+          document.body.classList.remove("playing");
+          $("ovTitle").textContent = title;
+          $("ovText").textContent = text;
+          $("ovHow").hidden = true;
+          $("ovStats").hidden = false;
+          $("ovScore").textContent = state.score;
+          $("ovParty").textContent = state.party + "/" + PARTY_GOAL;
+          $("ovTime").textContent = fmtTime(state.time);
+          $("startBtn").textContent = btn;
+          $("overlay").hidden = false;
+        }
+        function winShift() {
+          state.phase = "won";
+          state.score += state.stars * 150;
+          sfx.fanfare();
+          confetti();
+          var verdict = state.stars === 3
+            ? "Not a single guest lost, and the penthouse is swinging. The hedgerow will talk about this lift work for years."
+            : "The penthouse is swinging at last — bunting, moonlight, and twenty very happy bugs.";
+          endOverlay("The party has begun!", verdict + " Star bonus included in your score.", "Work another shift");
+          say("Twenty guests on floor 74 — let the party begin!");
+        }
+        function loseShift(g) {
+          state.phase = "lost";
+          endOverlay("Shift over, Lottie",
+            "Three guests stormed off — the last was " + g.name + " the " + g.species +
+            ". The party on 74 will have to wait for a steadier hand on the lever.",
+            "Try the shift again");
+          say("Oh dear. Three walk-outs — that's the shift over.");
+        }
+
+        function confetti() {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var cols = ["#e2607a", "#f2c96b", "#6bb8e8", "#7ee2a0", "#c9a7eb", "#ffd98a"];
+          for (var i = 0; i < 90; i++) {
+            var c = document.createElement("span");
+            c.className = "confetti";
+            c.style.left = (Math.random() * 100) + "%";
+            c.style.background = cols[i % cols.length];
+            c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+            c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+            c.style.animation = "fall " + (2.2 + Math.random() * 1.8) + "s ease-in " + (Math.random() * 0.7) + "s forwards";
+            scene.appendChild(c);
+            (function (el) { setTimeout(function () { el.remove(); }, 5200); })(c);
+          }
+        }
+
+        /* ---------- update ---------- */
+        function update(dt) {
+          if (state.phase !== "playing") return;
+          state.time += dt;
+
+          // lift physics
+          if (state.doors === "closed") {
+            var ACCEL = 15, BRAKE = 22, MAXV = 17;
+            if (state.input !== 0) state.vel += state.input * ACCEL * dt;
+            else {
+              var s = Math.sign(state.vel);
+              state.vel -= s * BRAKE * dt;
+              if (Math.sign(state.vel) !== s) state.vel = 0;
+            }
+            state.vel = Math.max(-MAXV, Math.min(MAXV, state.vel));
+            state.pos += state.vel * dt;
+            if (state.pos <= 1) { if (state.vel < -6) sfx.thud(); state.pos = 1; state.vel = 0; }
+            if (state.pos >= TOP) { if (state.vel > 6) sfx.thud(); state.pos = TOP; state.vel = 0; }
+          } else {
+            state.vel = 0;
+            state.doorTimer -= dt;
+            if (state.doors === "opening" && state.doorTimer <= 0) {
+              state.doors = "open";
+              exchange();
+              if (state.phase !== "playing") return;
+            } else if (state.doors === "open" && state.doorTimer <= 0) {
+              closeDoors();
+            } else if (state.doors === "closing" && state.doorTimer <= 0) {
+              state.doors = "closed";
+            }
+          }
+
+          // spawning
+          state.spawnIn -= dt;
+          var waiting = state.guests.filter(function (g) { return g.status === "waiting"; }).length;
+          if (state.spawnIn <= 0) {
+            if (waiting < 9 && state.party + state.guests.filter(function (g) { return g.dest === TOP; }).length < PARTY_GOAL + 4) {
+              spawnGuest();
+            }
+            state.spawnIn = Math.max(3.2, 6.2 - state.party * 0.14) * (0.75 + Math.random() * 0.5);
+          }
+
+          // patience
+          var expired = [];
+          state.guests.forEach(function (g) {
+            g.patience -= dt * (g.status === "riding" ? 0.45 : 1);
+            if (g.patience <= 0) expired.push(g);
+          });
+          expired.forEach(function (g) {
+            if (state.phase === "playing") walkout(g);
+          });
+        }
+
+        /* ---------- render ---------- */
+        function bugHTML(g, big) {
+          return '<span class="bug' + (big ? " big" : "") + '" style="--c:' + g.color + '" aria-hidden="true"><span class="head"></span><span class="body"></span></span>';
+        }
+        function patienceClass(g) {
+          var f = g.patience / g.patienceMax;
+          return f < 0.28 ? "low" : (f < 0.55 ? "mid" : "");
+        }
+
+        var lastListRender = 0;
+        function render(now) {
+          var shaftH = shaft.clientHeight;
+          var pad = 34; // px kept clear at top/bottom of shaft
+          var usable = shaftH - pad * 2;
+          var frac = (state.pos - 1) / (TOP - 1);
+          var carBottom = pad + frac * usable - 31;
+          car.style.bottom = carBottom + "px";
+          cable.style.height = (shaftH - (carBottom + 62)) + "px";
+          counterweight.style.bottom = (pad + (1 - frac) * usable - 22) + "px";
+          car.classList.toggle("open", state.doors === "open" || state.doors === "opening");
+
+          // floor labels
+          var labels = shaft.querySelectorAll(".floor-label");
+          labels.forEach(function (lab) {
+            var f = parseInt(lab.dataset.floor, 10);
+            lab.style.bottom = (pad + ((f - 1) / (TOP - 1)) * usable) + "px";
+          });
+
+          // waiting markers on the tower
+          var byFloor = {};
+          state.guests.forEach(function (g) {
+            if (g.status !== "waiting") return;
+            (byFloor[g.start] = byFloor[g.start] || []).push(g);
+          });
+          var html = "";
+          Object.keys(byFloor).forEach(function (floorKey) {
+            var floor = parseInt(floorKey, 10);
+            var list = byFloor[floorKey];
+            var bottom = pad + ((floor - 1) / (TOP - 1)) * usable;
+            list.slice(0, 4).forEach(function (g, i) {
+              var side = i % 2 === 0 ? "left:calc(100% + 6px)" : "right:calc(100% + 6px);flex-direction:row-reverse";
+              var urgent = g.patience / g.patienceMax < 0.28 ? " urgent" : "";
+              html += '<span class="waiter' + urgent + '" style="bottom:' + (bottom + Math.floor(i / 2) * 20 - 8) + 'px;' + side + '">' +
+                bugHTML(g) +
+                '<span class="tag' + (g.dest === TOP ? " party" : "") + '">→' + g.dest + "</span></span>";
+            });
+            if (list.length > 4) {
+              html += '<span class="waiter" style="bottom:' + (bottom + 32) + 'px;left:calc(100% + 6px)"><span class="tag">+' + (list.length - 4) + " more</span></span>";
+            }
+          });
+          waitersEl.innerHTML = html;
+
+          // riders in car
+          var riding = state.guests.filter(function (g) { return g.status === "riding"; });
+          ridersEl.innerHTML = riding.map(function (g) { return bugHTML(g); }).join("");
+          $("carCap").textContent = "LIFT · " + riding.length + "/" + CAPACITY;
+
+          // dial
+          var nf = nearestFloor();
+          var dial = $("dialFloor");
+          dial.textContent = nf;
+          dial.classList.toggle("aligned", aligned() && Math.abs(state.vel) < 0.7 && state.doors === "closed");
+          $("dialDir").textContent = state.vel > 0.7 ? "▲ up" : (state.vel < -0.7 ? "▼ down" : "— stopped");
+          $("dialSpeed").textContent = Math.abs(state.vel).toFixed(0);
+          $("dialHint").textContent =
+            state.doors === "open" || state.doors === "opening" ? "doors open" :
+            state.doors === "closing" ? "doors closing" :
+            (aligned() && Math.abs(state.vel) < 0.7 ? "aligned — open up!" :
+             Math.abs(state.vel) >= 0.7 ? "mind the floors…" : "nudge into line");
+
+          var doorsBtn = $("doorsBtn");
+          doorsBtn.classList.toggle("ready", state.doors === "closed" && aligned() && Math.abs(state.vel) < 0.7 && state.phase === "playing");
+          $("doorsLabel").textContent = (state.doors === "open" && state.exchanged) ? "Close doors" : "Open doors";
+
+          // HUD
+          $("partyCount").textContent = Math.min(state.party, PARTY_GOAL);
+          $("partyFill").style.width = Math.min(100, state.party / PARTY_GOAL * 100) + "%";
+          $("score").textContent = state.score;
+          $("clock").textContent = fmtTime(state.time);
+          var starsHtml = "";
+          for (var i = 0; i < 3; i++) starsHtml += i < state.stars ? "★" : '<span class="off">★</span>';
+          $("stars").innerHTML = starsHtml;
+          $("stars").setAttribute("aria-label", state.stars + " of 3 stars");
+
+          // hum
+          if (audio.ctx && audio.humGain) {
+            var target = (audio.muted || state.phase !== "playing") ? 0 : Math.min(0.05, Math.abs(state.vel) / 17 * 0.05);
+            audio.humGain.gain.setTargetAtTime(target, audio.ctx.currentTime, 0.08);
+            audio.hum.frequency.setTargetAtTime(52 + Math.abs(state.vel) * 5, audio.ctx.currentTime, 0.08);
+          }
+
+          // guest lists (throttled)
+          if (now - lastListRender > 200) {
+            lastListRender = now;
+            renderLists(riding);
+          }
+        }
+
+        function guestRow(g) {
+          var destHtml = g.dest === TOP
+            ? '<b class="party-dest">74 · Party</b>'
+            : "<b>" + g.dest + "</b>" + (SPECIALS[g.dest] ? " · " + SPECIALS[g.dest] : "");
+          var pct = Math.max(0, Math.min(100, g.patience / g.patienceMax * 100));
+          return '<div class="guest-row">' + bugHTML(g, true) +
+            '<div><div class="gname">' + g.name + ' <span style="color:var(--ink-dim);font-weight:700">the ' + g.species + "</span></div>" +
+            '<div class="groute">Floor <b>' + g.start + "</b> → " + destHtml + "</div></div>" +
+            '<div class="patience ' + patienceClass(g) + '" title="Patience"><div class="bar"><div style="width:' + pct + '%"></div></div></div></div>';
+        }
+        function renderLists(riding) {
+          var waiting = state.guests.filter(function (g) { return g.status === "waiting"; })
+            .sort(function (a, b) { return a.patience - b.patience; });
+          $("waitCount").textContent = waiting.length ? waiting.length + " waiting" : "";
+          $("waitingList").innerHTML = waiting.length
+            ? waiting.map(guestRow).join("")
+            : '<p class="empty">Nobody waiting. Enjoy the quiet, Lottie.</p>';
+          $("rideCount").textContent = riding.length + " / " + CAPACITY;
+          $("ridingList").innerHTML = riding.length
+            ? riding.map(guestRow).join("")
+            : '<p class="empty">Just you and the brass polish.</p>';
+        }
+
+        /* ---------- main loop ---------- */
+        var lastT = performance.now();
+        function frame(now) {
+          var dt = Math.min(0.05, (now - lastT) / 1000);
+          lastT = now;
+          update(dt);
+          render(now);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        /* ---------- controls ---------- */
+        var held = { up: false, down: false };
+        function refreshInput() {
+          state.input = (held.up ? 1 : 0) + (held.down ? -1 : 0);
+          $("upBtn").classList.toggle("held", held.up);
+          $("downBtn").classList.toggle("held", held.down);
+        }
+        function bindHold(id, key) {
+          var btn = $(id);
+          var on = function (e) { e.preventDefault(); ensureAudio(); held[key] = true; refreshInput(); };
+          var off = function (e) { if (e) e.preventDefault(); held[key] = false; refreshInput(); };
+          btn.addEventListener("pointerdown", on);
+          btn.addEventListener("pointerup", off);
+          btn.addEventListener("pointerleave", off);
+          btn.addEventListener("pointercancel", off);
+          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        }
+        bindHold("upBtn", "up");
+        bindHold("downBtn", "down");
+        $("doorsBtn").addEventListener("click", pressDoors);
+
+        document.addEventListener("keydown", function (e) {
+          if (e.repeat && e.code !== "Space") { /* allow held keys */ }
+          if (e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); ensureAudio(); held.up = true; refreshInput(); }
+          else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); ensureAudio(); held.down = true; refreshInput(); }
+          else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) pressDoors(); }
+          else if (e.code === "KeyP") { togglePause(); }
+          else if (e.code === "KeyM") { toggleMute(); }
+        });
+        document.addEventListener("keyup", function (e) {
+          if (e.code === "ArrowUp" || e.code === "KeyW") { held.up = false; refreshInput(); }
+          else if (e.code === "ArrowDown" || e.code === "KeyS") { held.down = false; refreshInput(); }
+        });
+        window.addEventListener("blur", function () { held.up = held.down = false; refreshInput(); });
+
+        function togglePause() {
+          if (state.phase === "playing") {
+            state.phase = "paused";
+            $("pauseBtn").textContent = "Resume";
+            say("Paused. The party can wait a moment.");
+          } else if (state.phase === "paused") {
+            state.phase = "playing";
+            $("pauseBtn").textContent = "Pause";
+            say("And we're off again — mind the doors!");
+          }
+        }
+        $("pauseBtn").addEventListener("click", function () { ensureAudio(); togglePause(); });
+
+        function toggleMute() {
+          audio.muted = !audio.muted;
+          $("muteBtn").textContent = audio.muted ? "Sound off" : "Sound on";
+          $("muteBtn").setAttribute("aria-label", audio.muted ? "Unmute sound" : "Mute sound");
+        }
+        $("muteBtn").addEventListener("click", function () { ensureAudio(); toggleMute(); });
+
+        $("startBtn").addEventListener("click", function () {
+          ensureAudio();
+          state = freshState();
+          state.phase = "playing";
+          document.body.classList.add("playing");
+          seedGuests();
+          $("overlay").hidden = true;
+          $("pauseBtn").textContent = "Pause";
+          lastListRender = 0;
+          say("Evening! Three party guests in the lobby, one at the Library on 23 — up to 74 we go!");
+          sfx.ding();
+        });
+
+        seedGuests();
+        render(performance.now());
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-044 — The +44 Hedgerow Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    color-scheme: light dark;
+    --bg:#dce6d8; --bg2:#c9d8c4; --ink:#1d2b22; --muted:#4c5f50;
+    --panel:#17352a; --panel2:#0f2820; --panel-edge:#0a1d17;
+    --label:#f2ead2; --label-ink:#2a2416; --brass:#c9973f; --brass-hi:#e8bd63;
+    --red:#c23b2e; --amber:#ffb52e; --green-lamp:#57d977; --cord:#b8352a;
+    --card:#f4f1e2; --card-ink:#26332a; --shadow:rgba(20,40,28,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1712; --bg2:#0a120d; --ink:#e7eedd; --muted:#a7b8a4;
+      --panel:#143026; --panel2:#0c211a; --panel-edge:#061410;
+      --card:#1a2a20; --card-ink:#e7eedd; --shadow:rgba(0,0,0,.55);
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zilla Slab", Georgia, serif;
+    background:
+      radial-gradient(900px 500px at 15% -5%, var(--bg2), transparent 60%),
+      radial-gradient(800px 600px at 110% 10%, var(--bg2), transparent 55%),
+      var(--bg);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button{ font:inherit; cursor:pointer; min-height:2.25rem; }
+  .wrap{ max-width:1060px; margin:0 auto; padding:20px 16px 48px; }
+
+  /* ---------- masthead ---------- */
+  header{ display:flex; gap:18px; align-items:flex-end; flex-wrap:wrap; margin:6px 0 14px; }
+  .dial-code{
+    font-family:"Special Elite", monospace; font-size:clamp(64px,14vw,118px); line-height:.9;
+    color:var(--panel); letter-spacing:-.02em; text-shadow:3px 3px 0 var(--brass);
+  }
+  @media (prefers-color-scheme: dark){ .dial-code{ color:var(--label); } }
+  .masthead-text{ flex:1 1 280px; padding-bottom:8px; }
+  h1{ margin:0; font-size:clamp(26px,5vw,40px); line-height:1.05; font-weight:700; }
+  .sub{ margin:6px 0 0; color:var(--muted); font-size:17px; line-height:1.35; max-width:52ch; }
+  .sub b{ color:var(--ink); }
+
+  /* ---------- operator strip ---------- */
+  .operator{
+    display:flex; gap:14px; align-items:center; background:var(--card); color:var(--card-ink);
+    border:2px solid var(--panel-edge); border-radius:14px; padding:12px 16px;
+    box-shadow:0 6px 0 var(--shadow); margin-bottom:14px;
+  }
+  .operator .face{ flex:0 0 auto; width:64px; height:64px; }
+  .operator .speech{ flex:1; min-width:0; }
+  .operator .who{ font-family:"Special Elite",monospace; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .operator .line{ font-size:19px; line-height:1.3; margin-top:2px; }
+  .operator .line b{ color:var(--red); }
+
+  /* ---------- stats ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .stat{
+    background:var(--card); color:var(--card-ink); border:2px solid var(--panel-edge);
+    border-radius:12px; padding:8px 12px; text-align:center; box-shadow:0 4px 0 var(--shadow);
+  }
+  .stat .k{ font-family:"Special Elite",monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .stat .v{ font-size:26px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .stat .v .of{ font-size:16px; color:var(--muted); font-weight:600; }
+  .progress-track{ height:8px; border-radius:99px; background:rgba(127,127,127,.25); overflow:hidden; margin-top:5px; }
+  .progress-fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--brass),var(--amber)); border-radius:99px; transition:width .35s ease; }
+  .hearts{ letter-spacing:3px; font-size:22px; }
+  .hearts .lost{ opacity:.22; filter:grayscale(1); }
+
+  /* ---------- controls ---------- */
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn{
+    border:2px solid var(--panel-edge); border-radius:12px; padding:10px 20px; font-weight:700; font-size:17px;
+    background:var(--brass); color:#241a05; box-shadow:0 4px 0 var(--panel-edge);
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--panel-edge); }
+  .btn.secondary{ background:var(--card); color:var(--card-ink); }
+  .btn:disabled{ opacity:.45; cursor:default; }
+
+  /* ---------- incoming calls ---------- */
+  .calls{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; min-height:0; }
+  .call-chip{
+    display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    background:var(--card); color:var(--card-ink); border:2px solid var(--panel-edge);
+    border-radius:12px; padding:10px 14px; box-shadow:0 4px 0 var(--shadow); font-size:17px;
+  }
+  .call-chip.selected{ outline:3px solid var(--amber); outline-offset:1px; }
+  .call-chip.connected{ opacity:.85; }
+  .call-chip .ring-dot{
+    flex:0 0 auto; width:16px; height:16px; border-radius:50%;
+    background:var(--amber); border:2px solid var(--panel-edge);
+    animation:blink .55s steps(2,start) infinite;
+  }
+  .call-chip.connected .ring-dot{ background:var(--green-lamp); animation:none; }
+  @keyframes blink{ 50%{ background:#7a5a14; } }
+  .call-chip .msg{ flex:1; min-width:0; line-height:1.3; }
+  .call-chip .msg b{ white-space:nowrap; }
+  .call-chip .patience{ flex:0 0 84px; }
+  .call-chip .patience .track{ height:9px; border-radius:99px; background:rgba(127,127,127,.3); overflow:hidden; }
+  .call-chip .patience .fill{ height:100%; background:var(--green-lamp); border-radius:99px; }
+  .call-chip .patience .fill.low{ background:var(--red); }
+  .call-chip .patience .cap{ font-family:"Special Elite",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); text-align:center; margin-top:2px; }
+  .calls-empty{
+    border:2px dashed var(--muted); border-radius:12px; padding:12px 16px; color:var(--muted);
+    font-size:16px; text-align:center;
+  }
+
+  /* ---------- switchboard ---------- */
+  .board-shell{
+    position:relative; border-radius:20px; padding:18px 16px 20px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, var(--panel), var(--panel2));
+    border:3px solid var(--panel-edge);
+    box-shadow:0 14px 34px var(--shadow), inset 0 2px 0 rgba(255,255,255,.14);
+  }
+  .board-title{
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    color:var(--label); font-family:"Special Elite",monospace; letter-spacing:.1em;
+    text-transform:uppercase; font-size:14px; margin:0 4px 14px;
+  }
+  .board-title .plate{
+    background:linear-gradient(180deg,var(--brass-hi),var(--brass)); color:#2a1e05;
+    border:2px solid #6d5216; border-radius:6px; padding:4px 12px; letter-spacing:.14em;
+  }
+  .board{ position:relative; }
+  .jacks{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; position:relative; z-index:1; }
+  #cords{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; overflow:visible; }
+  .jack{
+    position:relative; border:2px solid rgba(0,0,0,.55); border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(0,0,0,.16));
+    color:var(--label); padding:10px 6px 9px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    transition:transform .08s ease, background .15s ease;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .jack:hover{ background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.1)); }
+  .jack:active{ transform:scale(.97); }
+  .jack .bug{ width:56px; height:56px; pointer-events:none; }
+  .jack .nameplate{
+    background:var(--label); color:var(--label-ink); border-radius:5px; padding:2px 8px;
+    font-family:"Special Elite",monospace; font-size:13px; line-height:1.25; max-width:100%;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .jack .place{ font-size:12.5px; color:rgba(242,234,210,.72); line-height:1.2; }
+  .socket-row{ display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .lamp{
+    width:14px; height:14px; border-radius:50%; background:#3a4a40;
+    border:2px solid rgba(0,0,0,.6); box-shadow:inset 0 2px 3px rgba(0,0,0,.6);
+  }
+  .socket{
+    width:26px; height:26px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #5a5a5a, #161616 62%);
+    border:3px solid var(--brass); box-shadow:0 2px 4px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.7);
+  }
+  .jack .ext{ font-family:"Special Elite",monospace; font-size:13px; color:var(--brass-hi); letter-spacing:.08em; }
+  .jack.ringing .lamp{ background:var(--amber); box-shadow:0 0 14px 4px rgba(255,181,46,.75); animation:blink .55s steps(2,start) infinite; }
+  .jack.ringing{ outline:3px solid var(--amber); outline-offset:1px; }
+  .jack.selected{ outline:3px solid #fff; outline-offset:1px; background:linear-gradient(180deg, rgba(255,181,46,.32), rgba(0,0,0,.1)); }
+  .jack.busy .lamp{ background:var(--green-lamp); box-shadow:0 0 12px 3px rgba(87,217,119,.65); }
+  .jack.wanted{ outline:3px dashed rgba(242,234,210,.0); }
+  .jack.shake{ animation:shake .32s ease; }
+  @keyframes shake{ 20%{transform:translateX(-4px)} 45%{transform:translateX(4px)} 70%{transform:translateX(-3px)} 90%{transform:translateX(2px)} }
+  .jack .pop{
+    position:absolute; top:6px; right:8px; font-weight:700; color:var(--amber);
+    font-size:17px; text-shadow:0 2px 3px rgba(0,0,0,.7); pointer-events:none;
+    animation:poprise 1.1s ease forwards;
+  }
+  @keyframes poprise{ 0%{opacity:0; transform:translateY(6px)} 18%{opacity:1} 100%{opacity:0; transform:translateY(-22px)} }
+
+  /* ---------- below board ---------- */
+  .columns{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  .panel-card{
+    background:var(--card); color:var(--card-ink); border:2px solid var(--panel-edge);
+    border-radius:14px; padding:16px 18px; box-shadow:0 6px 0 var(--shadow);
+  }
+  .panel-card h2{ margin:0 0 10px; font-size:21px; }
+  .panel-card p, .panel-card li{ font-size:16.5px; line-height:1.45; }
+  .panel-card ol{ margin:0; padding-left:22px; }
+  .panel-card li{ margin-bottom:7px; }
+  .directory{ list-style:none; margin:0; padding:0; columns:2; column-gap:22px; }
+  .directory li{ break-inside:avoid; padding:3px 0; font-size:15.5px; }
+  .directory .num{ font-family:"Special Elite",monospace; color:var(--red); margin-right:7px; }
+
+  /* ---------- end overlay ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(8,18,13,.68); padding:18px;
+    padding-bottom:max(18px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .overlay.show{ display:flex; }
+  .overlay-card{
+    background:var(--card); color:var(--card-ink); border:3px solid var(--panel-edge); border-radius:18px;
+    max-width:480px; width:100%; padding:26px 26px 22px; text-align:center;
+    box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .overlay-card .big{ font-family:"Special Elite",monospace; font-size:52px; line-height:1; color:var(--red); }
+  .overlay-card h2{ margin:8px 0 6px; font-size:28px; }
+  .overlay-card p{ font-size:17px; line-height:1.45; margin:6px 0; }
+  .overlay-card .rank{ font-family:"Special Elite",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-size:14px; margin-top:12px; }
+  .overlay-card .btn{ margin-top:16px; }
+  #confetti{ position:fixed; inset:0; z-index:60; pointer-events:none; display:none; }
+
+  footer{ margin-top:22px; text-align:center; color:var(--muted); font-size:15px; line-height:1.5; }
+  footer .motto{ font-family:"Special Elite",monospace; letter-spacing:.08em; }
+
+  @media (max-width:680px){
+    .jacks{ grid-template-columns:repeat(3,1fr); gap:9px; }
+    .jack .bug{ width:46px; height:46px; }
+    .jack .nameplate{ font-size:11.5px; padding:2px 5px; }
+    .jack .place{ display:none; }
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    .columns{ grid-template-columns:1fr; }
+    .operator .line{ font-size:17px; }
+    .call-chip{ font-size:15.5px; }
+    .call-chip .patience{ flex-basis:60px; }
+    .board-shell{ padding:14px 10px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .jack.ringing .lamp, .call-chip .ring-dot{ animation:none; }
+    .jack.shake{ animation:none; }
+    .progress-fill{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="dial-code" aria-hidden="true">+44</div>
+    <div class="masthead-text">
+      <h1>The Hedgerow Telephone Exchange</h1>
+      <p class="sub">Every call in the hedgerow begins <b>+44</b> — and every one of them passes through
+      Olive Earwig's switchboard. Patch the cords, connect <b>44 calls</b>, and try not to keep
+      Sidney Snail waiting. (He's used to it, but still.)</p>
+    </div>
+  </header>
+
+  <section class="operator" aria-live="polite">
+    <div class="face" id="oliveFace" aria-hidden="true"></div>
+    <div class="speech">
+      <div class="who">Olive Earwig · Chief Operator</div>
+      <div class="line" id="oliveLine">Morning, love. Headset on, cords ready. Press <b>Begin the shift</b> and mind the flashing lamps.</div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Shift progress">
+    <div class="stat">
+      <div class="k">Calls connected</div>
+      <div class="v"><span id="statConnected">0</span><span class="of"> / 44</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="stat">
+      <div class="k">Score</div>
+      <div class="v" id="statScore">0</div>
+    </div>
+    <div class="stat">
+      <div class="k">Callers lost</div>
+      <div class="v hearts" id="statHearts" aria-label="Three callers may be lost before the shift ends">♥♥♥</div>
+    </div>
+    <div class="stat">
+      <div class="k">Shift clock</div>
+      <div class="v" id="statClock">0:00</div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="startBtn">Begin the shift</button>
+    <button class="btn secondary" id="pauseBtn" disabled>Pause</button>
+    <button class="btn secondary" id="soundBtn" aria-pressed="true">Sound: on</button>
+  </div>
+
+  <section class="calls" id="calls" aria-live="polite" aria-label="Incoming calls"></section>
+
+  <section class="board-shell" aria-label="Switchboard">
+    <div class="board-title">
+      <span class="plate">Hedgerow Exchange · Est. 44 BC</span>
+      <span>Number, please?</span>
+    </div>
+    <div class="board" id="board">
+      <div class="jacks" id="jacks"></div>
+      <svg id="cords" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="panel-card">
+      <h2>How to work the board</h2>
+      <ol>
+        <li>A lamp flashes and a caller asks for somebody by name. Tap the <b>flashing caller</b> to pick up their cord.</li>
+        <li>Tap the <b>bug they asked for</b> to plug the other end in. The red cord does the rest.</li>
+        <li>Connect <b>44 calls</b> to finish the shift. If three callers hang up in a huff, Olive sends you home.</li>
+        <li>Fast patching earns bonus points — and a streak of five earns Olive's respect, which is priceless.</li>
+      </ol>
+    </section>
+    <section class="panel-card">
+      <h2>The directory</h2>
+      <ul class="directory" id="directory"></ul>
+      <p style="margin:12px 0 0; color:var(--muted); font-size:15px;">All numbers begin +44, naturally. No charge for calls under one hedgerow.</p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="motto">BUGAPP-044 · BUGS ARE FREE !!!</div>
+    <div>The exchange closes when the last moth goes to bed.</div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+  <div class="overlay-card">
+    <div class="big" id="overlayBig">+44</div>
+    <h2 id="overlayTitle">Shift complete</h2>
+    <p id="overlayText"></p>
+    <div class="rank" id="overlayRank"></div>
+    <button class="btn" id="againBtn">Work another shift</button>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- subscribers ---------------- */
+  var SUBS = [
+    { id:"ant",       name:"Anthea Ant",       place:"Anthill Cottage",  ext:"01", body:"#8a4b2a", dark:"#5d2f16", kind:"ant",
+      reasons:["the picnic crumb convoy needs directions","the anthill lift is stuck between floors again"] },
+    { id:"bee",       name:"Beatrice Bee",     place:"Hive HQ",          ext:"02", body:"#f2b63c", dark:"#3a2c10", kind:"bee",
+      reasons:["the honey jars are ready for collection","the waggle-dance rota has changed again"] },
+    { id:"beetle",    name:"Bruno Beetle",     place:"The Logpile",      ext:"03", body:"#3e6b8f", dark:"#1f3c54", kind:"beetle",
+      reasons:["the logpile lift needs a good shove","somebody has polished the best log without asking"] },
+    { id:"ladybird",  name:"Lottie Ladybird",  place:"Rose Cottage",     ext:"04", body:"#c23b2e", dark:"#2b2320", kind:"ladybird",
+      reasons:["the rose cottage spots need counting","the aphid buffet opens at noon sharp"] },
+    { id:"hopper",    name:"Gerald Grasshopper", place:"Long Meadow",    ext:"05", body:"#6fae4e", dark:"#3c6428", kind:"hopper",
+      reasons:["the long-jump trials start at noon","he has jumped into the wrong meadow again"] },
+    { id:"moth",      name:"Miriam Moth",      place:"Lamplight Lane",   ext:"06", body:"#c9b18c", dark:"#7a6238", kind:"moth",
+      reasons:["the porch lamp is flickering in Morse","the moon has moved and nobody told her"] },
+    { id:"snail",     name:"Sidney Snail",     place:"Slow Lane",        ext:"07", body:"#b08968", dark:"#6f4e2e", kind:"snail",
+      reasons:["there is no rush, but do hurry","he set off on Tuesday and is nearly there"] },
+    { id:"woodlouse", name:"Wally Woodlouse",  place:"Understone",       ext:"08", body:"#7d8590", dark:"#454c54", kind:"woodlouse",
+      reasons:["the damp corner dance is tonight","somebody has lifted his roof again"] },
+    { id:"cricket",   name:"Constance Cricket", place:"Choir Practice",  ext:"09", body:"#4e7a3a", dark:"#2c4a1e", kind:"cricket",
+      reasons:["the choir needs a fourth chirp","the evening chorus is a semitone flat"] },
+    { id:"spider",    name:"Prudence Spider",  place:"Web Central",      ext:"10", body:"#5b4a68", dark:"#332740", kind:"spider",
+      reasons:["the web has caught something interesting","the dew drops need rearranging before dawn"] },
+    { id:"dragonfly", name:"Daphne Dragonfly", place:"Pondside",         ext:"11", body:"#2e9db4", dark:"#17606e", kind:"dragonfly",
+      reasons:["the pond races are about to begin","the lily-pad landing strip is clear at last"] },
+    { id:"hoverfly",  name:"Humphrey Hoverfly", place:"Flower Rota",     ext:"12", body:"#e0a32e", dark:"#4a3410", kind:"hoverfly",
+      reasons:["the flower rota has changed again","he is hovering over entirely the wrong flower"] }
+  ];
+  var byId = {};
+  SUBS.forEach(function(s){ byId[s.id] = s; });
+
+  /* ---------------- bug portraits (hand-drawn SVG) ---------------- */
+  function bugSVG(s, big){
+    var b = s.body, d = s.dark, extra = "";
+    if (s.kind === "ladybird"){
+      extra = '<circle cx="20" cy="34" r="3.4" fill="'+d+'"/><circle cx="40" cy="34" r="3.4" fill="'+d+'"/>'
+            + '<circle cx="24" cy="44" r="3" fill="'+d+'"/><circle cx="36" cy="44" r="3" fill="'+d+'"/>'
+            + '<line x1="30" y1="24" x2="30" y2="50" stroke="'+d+'" stroke-width="2.4"/>';
+    } else if (s.kind === "bee" || s.kind === "hoverfly"){
+      extra = '<path d="M15 36 Q30 42 45 36 L45 42 Q30 48 15 42 Z" fill="'+d+'"/>'
+            + '<ellipse cx="14" cy="24" rx="9" ry="5" fill="rgba(220,240,255,.75)" transform="rotate(-28 14 24)"/>'
+            + '<ellipse cx="46" cy="24" rx="9" ry="5" fill="rgba(220,240,255,.75)" transform="rotate(28 46 24)"/>';
+    } else if (s.kind === "snail"){
+      extra = '<circle cx="30" cy="38" r="14" fill="'+d+'"/><circle cx="30" cy="38" r="9.5" fill="'+b+'"/>'
+            + '<circle cx="30" cy="38" r="5" fill="'+d+'"/><circle cx="30" cy="38" r="2" fill="'+b+'"/>';
+    } else if (s.kind === "spider"){
+      extra = '<g stroke="'+d+'" stroke-width="2.6" stroke-linecap="round" fill="none">'
+            + '<path d="M16 32 L4 24"/><path d="M15 40 L3 40"/><path d="M16 47 L5 55"/>'
+            + '<path d="M44 32 L56 24"/><path d="M45 40 L57 40"/><path d="M44 47 L55 55"/></g>';
+    } else if (s.kind === "dragonfly"){
+      extra = '<ellipse cx="10" cy="26" rx="12" ry="4.6" fill="rgba(200,240,250,.8)" transform="rotate(-24 10 26)"/>'
+            + '<ellipse cx="50" cy="26" rx="12" ry="4.6" fill="rgba(200,240,250,.8)" transform="rotate(24 50 26)"/>'
+            + '<ellipse cx="12" cy="38" rx="10" ry="4" fill="rgba(200,240,250,.55)" transform="rotate(18 12 38)"/>'
+            + '<ellipse cx="48" cy="38" rx="10" ry="4" fill="rgba(200,240,250,.55)" transform="rotate(-18 48 38)"/>';
+    } else if (s.kind === "moth"){
+      extra = '<ellipse cx="13" cy="36" rx="11" ry="15" fill="'+b+'" opacity=".85" transform="rotate(18 13 36)"/>'
+            + '<ellipse cx="47" cy="36" rx="11" ry="15" fill="'+b+'" opacity=".85" transform="rotate(-18 47 36)"/>'
+            + '<circle cx="14" cy="32" r="3" fill="'+d+'"/><circle cx="46" cy="32" r="3" fill="'+d+'"/>';
+    } else if (s.kind === "beetle"){
+      extra = '<line x1="30" y1="25" x2="30" y2="51" stroke="'+d+'" stroke-width="2.6"/>'
+            + '<path d="M17 33 Q30 38 43 33" stroke="'+d+'" stroke-width="2" fill="none"/>';
+    } else if (s.kind === "woodlouse"){
+      extra = '<g stroke="'+d+'" stroke-width="2.2"><path d="M16 33 Q30 38 44 33" fill="none"/>'
+            + '<path d="M15 40 Q30 45 45 40" fill="none"/><path d="M17 47 Q30 51 43 47" fill="none"/></g>';
+    } else if (s.kind === "hopper" || s.kind === "cricket"){
+      extra = '<path d="M16 44 L6 54 L14 56" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            + '<path d="M44 44 L54 54 L46 56" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if (s.kind === "ant"){
+      extra = '<ellipse cx="30" cy="47" rx="10" ry="7" fill="'+d+'"/>';
+    }
+    var antennae = (s.kind === "snail")
+      ? '<g stroke="'+d+'" stroke-width="2.4" stroke-linecap="round"><line x1="25" y1="16" x2="20" y2="6"/><line x1="35" y1="16" x2="40" y2="6"/></g>'
+        + '<circle cx="20" cy="6" r="3" fill="'+b+'"/><circle cx="40" cy="6" r="3" fill="'+b+'"/>'
+      : '<g stroke="'+d+'" stroke-width="2.4" stroke-linecap="round" fill="none">'
+        + '<path d="M25 15 Q18 6 12 5"/><path d="M35 15 Q42 6 48 5"/></g>'
+        + '<circle cx="12" cy="5" r="2.6" fill="'+d+'"/><circle cx="48" cy="5" r="2.6" fill="'+d+'"/>';
+    var bodyShape = (s.kind === "snail")
+      ? '<ellipse cx="30" cy="50" rx="17" ry="6" fill="'+b+'"/>'
+      : '<ellipse cx="30" cy="38" rx="16" ry="15" fill="'+b+'"/>';
+    return '<svg viewBox="0 0 60 60" width="100%" height="100%" role="img" aria-label="'+s.name+'">'
+      + antennae + bodyShape + extra
+      + '<circle cx="30" cy="19" r="9.5" fill="'+b+'"/>'
+      + '<circle cx="26.5" cy="18" r="2.1" fill="#1c1c1c"/><circle cx="33.5" cy="18" r="2.1" fill="#1c1c1c"/>'
+      + '<circle cx="27.2" cy="17.3" r=".7" fill="#fff"/><circle cx="34.2" cy="17.3" r=".7" fill="#fff"/>'
+      + '<path d="M26.5 23 Q30 25.6 33.5 23" stroke="#1c1c1c" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="21.5" cy="22" r="2.2" fill="rgba(230,120,110,.55)"/><circle cx="38.5" cy="22" r="2.2" fill="rgba(230,120,110,.55)"/>'
+      + (big ? '<path d="M17 14 Q30 2 43 14" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>'
+             + '<rect x="12" y="12" width="9" height="15" rx="4" fill="#222"/><rect x="39" y="12" width="9" height="15" rx="4" fill="#222"/>'
+             + '<path d="M43 27 Q42 34 34 34" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="34" r="2.6" fill="#222"/>' : "")
+      + '</svg>';
+  }
+
+  var olive = { name:"Olive Earwig", body:"#9c6b3f", dark:"#5d3d1e", kind:"ant" };
+  document.getElementById("oliveFace").innerHTML = bugSVG(olive, true);
+
+  /* ---------------- build board ---------------- */
+  var jacksEl = document.getElementById("jacks");
+  var jackEls = {};
+  SUBS.forEach(function(s){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "jack";
+    btn.dataset.id = s.id;
+    btn.setAttribute("aria-label", s.name + ", " + s.place + ", extension " + s.ext);
+    btn.innerHTML =
+      '<span class="bug">' + bugSVG(s) + '</span>' +
+      '<span class="nameplate">' + s.name + '</span>' +
+      '<span class="place">' + s.place + '</span>' +
+      '<span class="socket-row"><span class="lamp"></span><span class="socket"></span><span class="ext">+44 ' + s.ext + '</span></span>';
+    btn.addEventListener("click", function(){ onJack(s.id); });
+    jacksEl.appendChild(btn);
+    jackEls[s.id] = btn;
+  });
+
+  var dir = document.getElementById("directory");
+  SUBS.forEach(function(s){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="num">+44 ' + s.ext + '</span>' + s.name + ' — ' + s.place;
+    dir.appendChild(li);
+  });
+
+  /* ---------------- sound ---------------- */
+  var audioCtx = null, soundOn = true;
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type, vol, delay){
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type || "sine"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol || 0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function sndRing(){ tone(1244,.14,"sine",.07); tone(1244,.14,"sine",.07,.18); }
+  function sndPlug(){ tone(210,.08,"square",.08); tone(880,.12,"sine",.1,.05); }
+  function sndGood(){ tone(659,.13,"sine",.12); tone(880,.16,"sine",.12,.1); tone(1318,.22,"sine",.1,.2); }
+  function sndBuzz(){ tone(140,.28,"sawtooth",.09); tone(147,.28,"sawtooth",.09); }
+  function sndLost(){ tone(392,.2,"triangle",.12); tone(311,.2,"triangle",.12,.16); tone(233,.34,"triangle",.12,.32); }
+
+  /* ---------------- game state ---------------- */
+  var GOAL = 44, MAX_LOST = 3;
+  var running = false, paused = false, over = false;
+  var calls = [], nextCallId = 1, selectedId = null;
+  var connected = 0, score = 0, lost = 0, streak = 0, elapsed = 0, spawnIn = 0;
+  var pointer = null;
+
+  var oliveLine = document.getElementById("oliveLine");
+  var callsEl = document.getElementById("calls");
+  var startBtn = document.getElementById("startBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var soundBtn = document.getElementById("soundBtn");
+
+  function say(html){ oliveLine.innerHTML = html; }
+  function fmtTime(sec){
+    var m = Math.floor(sec/60), s = Math.floor(sec%60);
+    return m + ":" + (s<10?"0":"") + s;
+  }
+  function updateStats(){
+    document.getElementById("statConnected").textContent = connected;
+    document.getElementById("statScore").textContent = score;
+    document.getElementById("statClock").textContent = fmtTime(elapsed);
+    document.getElementById("progressFill").style.width = Math.min(100, connected/GOAL*100) + "%";
+    var hearts = "";
+    for (var i=0;i<MAX_LOST;i++) hearts += (i < MAX_LOST-lost) ? "♥" : '<span class="lost">♥</span>';
+    document.getElementById("statHearts").innerHTML = hearts;
+  }
+
+  function busyIds(){
+    var set = {};
+    calls.forEach(function(c){ set[c.caller] = true; set[c.dest] = true; });
+    return set;
+  }
+  function maxConcurrent(){
+    if (connected >= 22) return 3;
+    if (connected >= 8) return 2;
+    return 1;
+  }
+  function spawnCall(){
+    var busy = busyIds();
+    var free = SUBS.filter(function(s){ return !busy[s.id]; });
+    if (free.length < 2) return;
+    var caller = free[Math.floor(Math.random()*free.length)];
+    var rest = free.filter(function(s){ return s.id !== caller.id; });
+    var dest = rest[Math.floor(Math.random()*rest.length)];
+    var patience = Math.max(12, 21 - connected*0.18);
+    var call = {
+      id: nextCallId++, caller: caller.id, dest: dest.id,
+      reason: dest.reasons[Math.floor(Math.random()*dest.reasons.length)],
+      patience: patience, maxPatience: patience,
+      status: "waiting", talkLeft: 0
+    };
+    calls.push(call);
+    sndRing();
+    if (!selectedId) selectedId = call.id;
+    renderCalls(); renderJacks(); drawCords();
+  }
+
+  function selectedCall(){
+    for (var i=0;i<calls.length;i++) if (calls[i].id === selectedId && calls[i].status === "waiting") return calls[i];
+    return null;
+  }
+
+  function renderCalls(){
+    callsEl.innerHTML = "";
+    if (!running && !over){
+      callsEl.innerHTML = '<div class="calls-empty">The board is quiet… for now. Begin the shift when you are ready.</div>';
+      return;
+    }
+    if (calls.length === 0){
+      callsEl.innerHTML = '<div class="calls-empty">' + (over ? "The lines have gone quiet." : "All quiet on the hedgerow line — next caller any moment…") + '</div>';
+      return;
+    }
+    calls.forEach(function(c){
+      var caller = byId[c.caller], dest = byId[c.dest];
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "call-chip" + (c.id === selectedId && c.status === "waiting" ? " selected" : "") + (c.status === "connected" ? " connected" : "");
+      var pct = Math.max(0, c.patience / c.maxPatience * 100);
+      var msg = c.status === "connected"
+        ? "<b>" + caller.name + "</b> is through to <b>" + dest.name + "</b> — chatting happily."
+        : "<b>" + caller.name + "</b> is calling: “Olive, put me through to <b>" + dest.name + "</b> — " + c.reason + ".”";
+      chip.innerHTML = '<span class="ring-dot"></span><span class="msg">' + msg + '</span>' +
+        (c.status === "waiting"
+          ? '<span class="patience"><span class="track" style="display:block"><span class="fill' + (pct<30?" low":"") + '" style="display:block;width:' + pct + '%"></span></span><span class="cap">patience</span></span>'
+          : '');
+      chip.setAttribute("aria-label", msg.replace(/<[^>]+>/g,""));
+      chip.addEventListener("click", function(){
+        if (c.status === "waiting"){ selectedId = c.id; renderCalls(); renderJacks(); drawCords(); }
+      });
+      callsEl.appendChild(chip);
+    });
+  }
+
+  function renderJacks(){
+    var sel = selectedCall();
+    SUBS.forEach(function(s){
+      var el = jackEls[s.id];
+      el.classList.remove("ringing","selected","busy");
+      calls.forEach(function(c){
+        if (c.status === "waiting" && c.caller === s.id) el.classList.add("ringing");
+        if (c.status === "connected" && (c.caller === s.id || c.dest === s.id)) el.classList.add("busy");
+      });
+      if (sel && sel.caller === s.id) el.classList.add("selected");
+    });
+  }
+
+  /* ---------------- cords ---------------- */
+  var boardEl = document.getElementById("board");
+  var cordsEl = document.getElementById("cords");
+  function jackCentre(id){
+    var b = boardEl.getBoundingClientRect();
+    var sock = jackEls[id].querySelector(".socket").getBoundingClientRect();
+    return { x: sock.left + sock.width/2 - b.left, y: sock.top + sock.height/2 - b.top };
+  }
+  function cordPath(a, b){
+    var sag = Math.min(90, 34 + Math.abs(b.x-a.x)*0.22 + Math.abs(b.y-a.y)*0.18);
+    var mx = (a.x+b.x)/2, my = Math.max(a.y,b.y) + sag;
+    return "M " + a.x + " " + a.y + " Q " + mx + " " + my + " " + b.x + " " + b.y;
+  }
+  var CORD_COLOURS = ["#b8352a","#274b73","#8a6d1f"];
+  function drawCords(){
+    var b = boardEl.getBoundingClientRect();
+    cordsEl.setAttribute("viewBox", "0 0 " + b.width + " " + b.height);
+    var html = "";
+    calls.forEach(function(c, i){
+      if (c.status !== "connected") return;
+      var a = jackCentre(c.caller), d = jackCentre(c.dest);
+      var col = CORD_COLOURS[i % CORD_COLOURS.length];
+      html += '<path d="' + cordPath(a,d) + '" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="7" stroke-linecap="round" transform="translate(0,3)"/>';
+      html += '<path d="' + cordPath(a,d) + '" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"/>';
+      html += '<circle cx="' + a.x + '" cy="' + a.y + '" r="7" fill="#222" stroke="#c9973f" stroke-width="2.5"/>';
+      html += '<circle cx="' + d.x + '" cy="' + d.y + '" r="7" fill="#222" stroke="#c9973f" stroke-width="2.5"/>';
+    });
+    var sel = selectedCall();
+    if (sel && pointer){
+      var a2 = jackCentre(sel.caller);
+      html += '<path d="' + cordPath(a2, pointer) + '" fill="none" stroke="#b8352a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0" opacity=".9"/>';
+      html += '<circle cx="' + a2.x + '" cy="' + a2.y + '" r="7" fill="#222" stroke="#c9973f" stroke-width="2.5"/>';
+      html += '<circle cx="' + pointer.x + '" cy="' + pointer.y + '" r="7" fill="#222" stroke="#c9973f" stroke-width="2.5"/>';
+    }
+    cordsEl.innerHTML = html;
+  }
+  boardEl.addEventListener("pointermove", function(e){
+    var b = boardEl.getBoundingClientRect();
+    pointer = { x: e.clientX - b.left, y: e.clientY - b.top };
+    if (selectedCall()) drawCords();
+  });
+  boardEl.addEventListener("pointerleave", function(){ pointer = null; drawCords(); });
+  window.addEventListener("resize", drawCords);
+
+  /* ---------------- gameplay ---------------- */
+  function popScore(id, text){
+    var el = jackEls[id];
+    var pop = document.createElement("span");
+    pop.className = "pop"; pop.textContent = text;
+    el.appendChild(pop);
+    setTimeout(function(){ if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1150);
+  }
+  function shake(id){
+    var el = jackEls[id];
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  }
+
+  function onJack(id){
+    ensureAudio();
+    if (!running || paused || over){
+      if (!running && !over) say("Headset first, love — press <b>Begin the shift</b>, then we shall see some lamps.");
+      return;
+    }
+    // tapping another ringing caller switches the cord in hand
+    for (var i=0;i<calls.length;i++){
+      if (calls[i].status === "waiting" && calls[i].caller === id){
+        selectedId = calls[i].id;
+        tone(520,.07,"sine",.08);
+        renderCalls(); renderJacks(); drawCords();
+        return;
+      }
+    }
+    var sel = selectedCall();
+    if (!sel){
+      shake(id);
+      say("No cord in hand, love. Wait for a <b>flashing lamp</b>, then tap that caller first.");
+      return;
+    }
+    if (id === sel.dest){
+      connectCall(sel);
+    } else {
+      // wrong socket
+      sndBuzz(); shake(id);
+      streak = 0;
+      score = Math.max(0, score - 25);
+      sel.patience = Math.max(1.5, sel.patience - 3);
+      say("Wrong socket! <b>" + byId[sel.caller].name + "</b> asked for <b>" + byId[sel.dest].name +
+          "</b>, not " + byId[id].name + ". Mind the nameplates, love.");
+      updateStats(); renderCalls();
+    }
+  }
+
+  function connectCall(call){
+    call.status = "connected";
+    call.talkLeft = 2.9;
+    connected++; streak++;
+    var bonus = Math.round(call.patience / call.maxPatience * 50);
+    var gained = 100 + bonus;
+    if (streak > 0 && streak % 5 === 0){
+      gained += 50;
+      say("Five in a row without a fumble! Olive is <b>beaming</b>. Bonus cord-polish points for you.");
+    } else if (connected === 22){
+      say("Halfway there — <b>22 calls</b> through. The hedgerow is positively buzzing.");
+    } else if (connected === 43){
+      say("One more, love. <b>One more call</b> and the shift is yours.");
+    } else {
+      var lines = [
+        "Through you go, <b>" + byId[call.caller].name + "</b>. Lovely patching.",
+        "Connected! " + byId[call.dest].name + " picked up on the first ring.",
+        "Clean connection, no crackle. Olive approves.",
+        "There we are — " + byId[call.caller].name + " and " + byId[call.dest].name + ", together at last."
+      ];
+      say(lines[Math.floor(Math.random()*lines.length)]);
+    }
+    score += gained;
+    sndPlug(); setTimeout(sndGood, 70);
+    popScore(call.dest, "+" + gained);
+    // hand the next waiting caller the cord
+    selectedId = null;
+    for (var i=0;i<calls.length;i++) if (calls[i].status === "waiting"){ selectedId = calls[i].id; break; }
+    updateStats(); renderCalls(); renderJacks(); drawCords();
+    if (connected >= GOAL){
+      setTimeout(function(){ endShift(true); }, 1400);
+    }
+  }
+
+  function loseCall(call){
+    lost++; streak = 0;
+    sndLost();
+    shake(call.caller);
+    say("<b>" + byId[call.caller].name + "</b> hung up in a huff — still wanting " + byId[call.dest].name +
+        ". " + (MAX_LOST - lost > 0 ? (MAX_LOST - lost) + " more like that and Olive sends you home." : "That is the third one, love…"));
+    if (selectedId === call.id) selectedId = null;
+    updateStats();
+    if (lost >= MAX_LOST) setTimeout(function(){ endShift(false); }, 900);
+  }
+
+  function endShift(won){
+    if (over) return;
+    over = true; running = false; paused = false;
+    calls = []; selectedId = null;
+    renderCalls(); renderJacks(); drawCords(); updateStats();
+    pauseBtn.disabled = true;
+    startBtn.textContent = "Begin a new shift";
+    var overlay = document.getElementById("overlay");
+    document.getElementById("overlayBig").textContent = won ? "+44" : "✕";
+    document.getElementById("overlayTitle").textContent = won ? "Shift complete — 44 calls connected!" : "Olive sends you home";
+    document.getElementById("overlayText").textContent = won
+      ? "Every lamp dark, every cord coiled, the whole hedgerow talked out. You connected all 44 calls in " +
+        fmtTime(elapsed) + " with " + (lost === 0 ? "not a single caller lost" : lost + (lost===1?" caller":" callers") + " lost") +
+        ", scoring " + score + " points. Olive is putting the kettle on — you've earned it."
+      : "Three callers hung up in a huff, so Olive has taken the headset back — kindly, but firmly. You connected " +
+        connected + " of the 44 calls and scored " + score + " points in " + fmtTime(elapsed) + ". The board will be here tomorrow.";
+    var rank;
+    if (won && lost === 0) rank = "Rank: Chief Operator of the Hedgerow";
+    else if (won) rank = "Rank: Senior Operator, First Class";
+    else if (connected >= 30) rank = "Rank: Promising Trainee";
+    else if (connected >= 15) rank = "Rank: Cord Untangler, Third Class";
+    else rank = "Rank: Apprentice — kettle duty";
+    document.getElementById("overlayRank").textContent = rank;
+    overlay.classList.add("show");
+    if (won){ sndGood(); setTimeout(sndGood, 260); confetti(); }
+  }
+
+  function startShift(){
+    ensureAudio();
+    calls = []; selectedId = null; nextCallId = 1;
+    connected = 0; score = 0; lost = 0; streak = 0; elapsed = 0; spawnIn = 0.4;
+    running = true; paused = false; over = false;
+    document.getElementById("overlay").classList.remove("show");
+    startBtn.textContent = "Restart the shift";
+    pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+    say("Right then — lamps at the ready. Tap a <b>flashing caller</b>, then tap who they asked for. <b>44 calls</b>, love. Off we go.");
+    updateStats(); renderCalls(); renderJacks(); drawCords();
+  }
+
+  startBtn.addEventListener("click", startShift);
+  document.getElementById("againBtn").addEventListener("click", startShift);
+  pauseBtn.addEventListener("click", function(){
+    if (!running) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+    say(paused ? "Kettle break. The board is holding its breath." : "Back to it, love — lamps wait for nobody.");
+  });
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if (soundOn){ ensureAudio(); sndRing(); }
+  });
+
+  /* ---------------- main loop ---------------- */
+  var last = performance.now();
+  function tick(now){
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (running && !paused && !over){
+      elapsed += dt;
+      spawnIn -= dt;
+      var waiting = calls.filter(function(c){ return c.status === "waiting"; }).length;
+      if (connected + waiting < GOAL && calls.length < maxConcurrent() && spawnIn <= 0){
+        spawnCall();
+        spawnIn = Math.max(0.7, 2.1 - connected * 0.03) + Math.random() * 0.9;
+      }
+      var changed = false;
+      for (var i = calls.length - 1; i >= 0; i--){
+        var c = calls[i];
+        if (c.status === "waiting"){
+          c.patience -= dt;
+          if (c.patience <= 0){
+            calls.splice(i,1);
+            loseCall(c);
+            changed = true;
+          }
+        } else {
+          c.talkLeft -= dt;
+          if (c.talkLeft <= 0){ calls.splice(i,1); changed = true; }
+        }
+      }
+      if (!selectedCall()){
+        selectedId = null;
+        for (var j=0;j<calls.length;j++) if (calls[j].status === "waiting"){ selectedId = calls[j].id; break; }
+        if (selectedId) changed = true;
+      }
+      // refresh patience bars + clock a few times a second
+      tick.acc = (tick.acc || 0) + dt;
+      if (changed || tick.acc > 0.18){
+        tick.acc = 0;
+        updateStats(); renderCalls(); renderJacks();
+        if (changed) drawCords();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------------- confetti ---------------- */
+  function confetti(){
+    var canvas = document.getElementById("confetti");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    canvas.style.display = "block";
+    var colours = ["#c23b2e","#ffb52e","#57d977","#2e9db4","#c9973f","#f2ead2"];
+    var bits = [];
+    for (var i=0;i<170;i++){
+      bits.push({
+        x: Math.random()*canvas.width, y: -20 - Math.random()*canvas.height*0.5,
+        w: 6+Math.random()*7, h: 8+Math.random()*9,
+        vy: 130+Math.random()*190, vx: -45+Math.random()*90,
+        rot: Math.random()*Math.PI, vr: -3+Math.random()*6,
+        col: colours[i % colours.length]
+      });
+    }
+    var start = performance.now(), prev = start;
+    function frame(now){
+      var dt = Math.min(0.05,(now-prev)/1000); prev = now;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      bits.forEach(function(p){
+        p.x += p.vx*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      });
+      if (now - start < 4200) requestAnimationFrame(frame);
+      else { canvas.style.display = "none"; ctx.clearRect(0,0,canvas.width,canvas.height); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  updateStats(); renderCalls(); renderJacks();
+  // cords need layout; draw once fonts settle
+  setTimeout(drawCords, 350);
+})();
+</script>
+</body>
+</html>

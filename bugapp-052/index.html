@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-052 — The Fifty-Two White Keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --ink:#171021; --plum:#241633; --plum2:#2e1d42; --amber:#f2b04e; --amber2:#ffd98a;
+    --ivory:#f7efdd; --rose:#e87a8a; --sage:#9fc48f; --muted:#b9a8cc; --line:#45305f;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Outfit',system-ui,sans-serif; color:var(--ivory);
+    background:
+      radial-gradient(900px 480px at 50% -120px, rgba(242,176,78,.28), transparent 60%),
+      radial-gradient(700px 500px at 85% 110%, rgba(232,122,138,.14), transparent 60%),
+      linear-gradient(180deg,#1d1229 0%, var(--ink) 55%, #120b1c 100%);
+    min-height:100vh; padding:18px 14px calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{text-align:center;margin:6px 0 4px}
+  .no{letter-spacing:.35em;font-size:12px;color:var(--amber);font-weight:600}
+  h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(34px,7vw,56px);margin:2px 0 2px;font-weight:700;line-height:1.05}
+  h1 em{color:var(--amber2)}
+  .sub{color:var(--muted);font-size:15px;max-width:560px;margin:6px auto 0;line-height:1.5}
+  .sub b{color:var(--ivory)}
+
+  /* stage */
+  .stage{position:relative;margin:18px auto 0;max-width:760px}
+  .curtain{height:14px;border-radius:8px;background:repeating-linear-gradient(90deg,#5b2333 0 26px,#6e2a3e 26px 52px);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .piano-top{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 18px 0}
+  .pianist{display:flex;align-items:center;gap:12px}
+  .pianist .who{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--amber2)}
+  .pianist .who small{display:block;font-family:'Outfit',sans-serif;font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .candles{display:flex;gap:16px;align-items:flex-end}
+  .candle{width:10px;border-radius:3px;background:linear-gradient(180deg,#fff6e0,#e8d9b0);position:relative}
+  .candle::before{content:"";position:absolute;left:50%;top:-13px;width:8px;height:12px;transform:translateX(-50%);
+    background:radial-gradient(50% 60% at 50% 65%, #fff3c4, var(--amber) 70%, transparent);
+    border-radius:50% 50% 50% 50%/62% 62% 38% 38%;animation:flick 1.6s ease-in-out infinite alternate}
+  .candle:nth-child(2)::before{animation-delay:.5s}.candle:nth-child(3)::before{animation-delay:1s}
+  @keyframes flick{from{transform:translateX(-50%) scale(1) rotate(-2deg)}to{transform:translateX(-50%) scale(1.12,1.2) rotate(2deg)}}
+
+  .lid{margin:10px 6px 0;height:64px;border-radius:14px 14px 4px 4px;
+    background:linear-gradient(160deg,#3a2456,#221335 60%,#180d28);
+    border:1px solid var(--line);border-bottom:none;position:relative;overflow:hidden}
+  .lid::after{content:"♪  ♫  ♪";position:absolute;right:18px;top:14px;color:rgba(255,217,138,.35);font-size:22px;letter-spacing:.4em}
+  .music-stand{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--ivory);color:#3a2a18;
+    border-radius:4px;padding:6px 14px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;
+    box-shadow:0 3px 10px rgba(0,0,0,.4);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+
+  /* keyboard */
+  .keyshell{background:linear-gradient(180deg,#2a1a40,#1b0f2c);border:1px solid var(--line);border-radius:6px 6px 16px 16px;
+    padding:10px 10px 12px;margin:0 6px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .keys{position:relative;display:flex;height:210px;user-select:none;touch-action:none}
+  @media (max-width:560px){.keys{height:178px}}
+  .wkey{flex:1 1 0;background:linear-gradient(180deg,#fffaf0,#f3e8cf 78%,#e6d5ae);
+    border:1px solid #c9b489;border-radius:0 0 6px 6px;position:relative;cursor:pointer;padding:0;
+    display:flex;align-items:flex-end;justify-content:center;min-width:0}
+  .wkey:first-child{border-radius:0 0 0 6px}.wkey:last-child{border-radius:0 0 6px 0}
+  .wkey .lab{font-size:11px;color:#8a744a;padding-bottom:8px;font-weight:600;pointer-events:none}
+  .wkey .dot{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;
+    background:transparent;border:1.5px solid #d8c69a;pointer-events:none}
+  .wkey.sounded .dot{background:var(--amber);border-color:var(--amber)}
+  .wkey.down{background:linear-gradient(180deg,#ffe9bd,#f2cf8e)}
+  .wkey.target{background:linear-gradient(180deg,#fff3d6,#ffd98a);box-shadow:inset 0 0 0 3px var(--amber)}
+  .wkey.target .lab{color:#7a5210}
+  .bkey{position:absolute;top:0;height:58%;background:linear-gradient(180deg,#3c2a52,#150b24 70%);
+    border:1px solid #000;border-radius:0 0 5px 5px;cursor:pointer;padding:0;z-index:2;
+    box-shadow:0 6px 8px rgba(0,0,0,.45)}
+  .bkey.down{background:linear-gradient(180deg,#6b4d8f,#2c1a47)}
+  .bkey.target{box-shadow:inset 0 0 0 3px var(--amber),0 6px 8px rgba(0,0,0,.45)}
+
+  /* minimap of all 52 */
+  .maplabel{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin:12px 4px 5px}
+  .maplabel b{color:var(--amber2)}
+  .minimap{display:flex;gap:1.5px;height:26px}
+  .mini{flex:1 1 0;background:#3a2852;border-radius:2px;cursor:pointer;border:none;padding:0;position:relative;min-width:0}
+  .mini.lit{background:var(--amber)}
+  .mini.inwin{box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.85)}
+  .mini.midc::after{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;border-radius:50%;background:var(--rose);transform:translateX(-50%)}
+
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:16px 0 0}
+  button.ctl{font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;color:var(--ivory);
+    background:var(--plum2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:42px}
+  button.ctl:hover{border-color:var(--amber)}
+  button.ctl.on{background:var(--amber);color:#2a1a05;border-color:var(--amber)}
+  button.ctl:disabled{opacity:.4;cursor:default}
+  #range{font-size:14px;color:var(--muted);font-weight:600;min-width:86px;text-align:center}
+  .songs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+  .song{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--amber2);
+    background:transparent;border:1px dashed #6b4d8f;border-radius:12px;padding:8px 16px;cursor:pointer;min-height:42px}
+  .song.on{background:rgba(242,176,78,.16);border-style:solid;border-color:var(--amber)}
+  .song small{display:block;font-family:'Outfit',sans-serif;font-style:normal;font-size:11px;color:var(--muted)}
+
+  .status{text-align:center;margin:16px auto 0;max-width:620px;min-height:52px}
+  .status .big{font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--amber2)}
+  .status .small{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.5}
+  .progress{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .pdot{width:10px;height:10px;border-radius:50%;background:#3a2852}
+  .pdot.done{background:var(--amber)}
+  .pdot.now{background:var(--rose);transform:scale(1.35)}
+
+  /* audience */
+  .audience{display:flex;justify-content:center;gap:clamp(6px,2.4vw,20px);margin:20px auto 0;max-width:700px;flex-wrap:wrap}
+  .bug{text-align:center;transition:transform .18s}
+  .bug svg{display:block;margin:0 auto}
+  .bug .nm{font-size:11px;color:var(--muted);margin-top:2px}
+  .bug.bounce{transform:translateY(-9px) rotate(-3deg)}
+  .bug.bounce2{transform:translateY(-13px) rotate(3deg)}
+
+  .plaque{max-width:640px;margin:26px auto 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.65;
+    border-top:1px solid var(--line);padding-top:16px}
+  .plaque b{color:var(--amber2)}
+  kbd{background:var(--plum2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:'Outfit',sans-serif}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  @media (prefers-reduced-motion: reduce){.candle::before{animation:none}.bug{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div class="no">B U G A P P · 0 5 2</div>
+    <h1>The Fifty-Two <em>White Keys</em></h1>
+    <p class="sub">A grand piano has exactly <b>52 white keys</b> — and tonight the Hedgerow Concert Hall is yours.
+    Play freely, follow the songbook, and try to sound <b>every last one</b> of the fifty-two.</p>
+  </header>
+
+  <div class="stage">
+    <div class="curtain"></div>
+    <div class="piano-top">
+      <div class="pianist">
+        <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+          <ellipse cx="26" cy="32" rx="15" ry="13" fill="#4a2f6e"/>
+          <path d="M26 20 V44" stroke="#2c1a47" stroke-width="2.5"/>
+          <circle cx="20" cy="27" r="2.4" fill="#ffd98a"/><circle cx="32" cy="27" r="2.4" fill="#ffd98a"/>
+          <path d="M18 20 Q12 8 6 6 M34 20 Q40 8 46 6" stroke="#9fc48f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="6" cy="6" r="3" fill="#e87a8a"/><circle cx="46" cy="6" r="3" fill="#e87a8a"/>
+          <path d="M12 36 Q4 40 2 46 M40 36 Q48 40 50 46" stroke="#4a2f6e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M20 44 l-3 6 M32 44 l3 6" stroke="#2c1a47" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="who">Maestro Ebony<small>stag-beetle pianist · at your service</small></div>
+      </div>
+      <div class="candles" aria-hidden="true">
+        <div class="candle" style="height:26px"></div>
+        <div class="candle" style="height:36px"></div>
+        <div class="candle" style="height:22px"></div>
+      </div>
+    </div>
+
+    <div class="lid"><div class="music-stand" id="stand">♪ &nbsp;tonight's programme&nbsp; ♪</div></div>
+
+    <div class="keyshell">
+      <div class="keys" id="keys" role="group" aria-label="Piano keyboard"></div>
+      <div class="maplabel"><span>All <b>52</b> white keys, lowest to highest — tap to travel</span><span id="count"><b>0</b> / 52 sounded</span></div>
+      <div class="minimap" id="minimap" aria-label="Map of all 52 white keys"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctl" id="octDown" aria-label="Shift keyboard lower">◀ Lower</button>
+    <span id="range"></span>
+    <button class="ctl" id="octUp" aria-label="Shift keyboard higher">Higher ▶</button>
+    <button class="ctl" id="labelsBtn">Note names</button>
+    <button class="ctl" id="demoBtn">▶ Hear it played</button>
+  </div>
+
+  <div class="songs" id="songs"></div>
+
+  <div class="status">
+    <div class="big" id="statusBig">The hall hushes. The keys are yours.</div>
+    <div class="small" id="statusSmall">Tap the keys, drag across them for a glissando, or use your computer keyboard — <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… Pick a song above and follow the glowing key.</div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="audience" id="audience"></div>
+
+  <p class="plaque">Why fifty-two? A full piano runs from the deep <b>A</b> below the bass staff to the tinkling top <b>C</b> —
+  eighty-eight keys in all, of which precisely <b>52 are white</b> and 36 are black. Sound every white key tonight
+  (the little map above keeps score) and Maestro Ebony will award you the title of
+  <b>Grand Pianist of the Hedgerow</b>. Bugs are free — and so is the music.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  function nameOf(m){ return NAMES[m%12] + (Math.floor(m/12)-1); }
+  function freq(m){ return 440*Math.pow(2,(m-69)/12); }
+
+  // The 52 white keys of a piano: A0 (midi 21) to C8 (midi 108)
+  var WHITES = [];
+  for (var m=21; m<=108; m++){ if ([0,2,4,5,7,9,11].indexOf(m%12) >= 0) WHITES.push(m); }
+  // WHITES.length === 52
+
+  var WIN = 15;                       // white keys shown at once
+  var start = Math.max(0, WHITES.indexOf(60) - 7);   // centre on middle C
+  var sounded = {};                   // midi -> true (white keys only count)
+  var soundedCount = 0;
+  var showLabels = false;
+  var grandAwarded = false;
+
+  var keysEl = document.getElementById('keys');
+  var mapEl = document.getElementById('minimap');
+  var countEl = document.getElementById('count');
+  var rangeEl = document.getElementById('range');
+  var standEl = document.getElementById('stand');
+  var bigEl = document.getElementById('statusBig');
+  var smallEl = document.getElementById('statusSmall');
+  var progEl = document.getElementById('progress');
+
+  /* ---------- audio ---------- */
+  var AC = null, master = null;
+  function audio(){
+    if (!AC){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      AC = new Ctx();
+      master = AC.createGain(); master.gain.value = 0.85;
+      var comp = AC.createDynamicsCompressor();
+      master.connect(comp); comp.connect(AC.destination);
+    }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(midi, when, dur, vol){
+    var ac = audio(); if (!ac) return;
+    var t = when || ac.currentTime;
+    var f = freq(midi);
+    var g = ac.createGain();
+    var peak = (vol || 0.5) * Math.min(1, 1.15 - (midi-21)/140);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(peak*0.35, t + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 1.6));
+    g.connect(master);
+    [[1,'triangle',1],[2,'sine',0.45],[3,'sine',0.16],[4,'sine',0.06]].forEach(function(p){
+      var o = ac.createOscillator();
+      o.type = p[1]; o.frequency.value = f*p[0];
+      var og = ac.createGain(); og.gain.value = p[2];
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + (dur || 1.6) + 0.1);
+    });
+  }
+  function applause(){
+    var ac = audio(); if (!ac) return;
+    for (var i=0;i<26;i++){
+      var t = ac.currentTime + Math.random()*1.1;
+      var len = 0.05 + Math.random()*0.05;
+      var buf = ac.createBuffer(1, Math.floor(ac.sampleRate*len), ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var j=0;j<d.length;j++) d[j] = (Math.random()*2-1) * (1 - j/d.length);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var bp = ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 1200+Math.random()*1400; bp.Q.value = 0.8;
+      var g = ac.createGain(); g.gain.value = 0.16;
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t);
+    }
+  }
+
+  /* ---------- audience ---------- */
+  var BUGS = [
+    {n:'Beryl', c:'#e87a8a'}, {n:'Professor Hopworth', c:'#9fc48f'}, {n:'Nod', c:'#c9a8e8'},
+    {n:'Olive', c:'#f2b04e'}, {n:'Lucky Lou', c:'#e86a5a'}, {n:'Argenta', c:'#cfd6e4'},
+    {n:'Beatrice', c:'#e87a8a'}, {n:'DJ Lumen', c:'#8ab8e8'}
+  ];
+  var audEl = document.getElementById('audience');
+  var bugEls = BUGS.map(function(b){
+    var d = document.createElement('div'); d.className = 'bug';
+    d.innerHTML =
+      '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' +
+      '<ellipse cx="20" cy="24" rx="11" ry="10" fill="' + b.c + '"/>' +
+      '<path d="M20 15 V33" stroke="rgba(0,0,0,.35)" stroke-width="2"/>' +
+      '<circle cx="16" cy="21" r="1.8" fill="#241633"/><circle cx="24" cy="21" r="1.8" fill="#241633"/>' +
+      '<path d="M15 15 Q11 6 6 5 M25 15 Q29 6 34 5" stroke="' + b.c + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '</svg><div class="nm">' + b.n + '</div>';
+    audEl.appendChild(d);
+    return d;
+  });
+  var bounceFlip = false;
+  function bounceAudience(big){
+    bounceFlip = !bounceFlip;
+    bugEls.forEach(function(el, i){
+      setTimeout(function(){
+        el.classList.remove('bounce','bounce2');
+        void el.offsetWidth;
+        el.classList.add((i % 2 === 0) === bounceFlip ? 'bounce' : 'bounce2');
+        setTimeout(function(){ el.classList.remove('bounce','bounce2'); }, big ? 520 : 300);
+      }, i * (big ? 55 : 26));
+    });
+  }
+
+  /* ---------- keyboard rendering ---------- */
+  var keyEls = {};   // midi -> element (current window)
+  function renderKeys(){
+    keysEl.innerHTML = '';
+    keyEls = {};
+    var slice = WHITES.slice(start, start + WIN);
+    slice.forEach(function(midi){
+      var b = document.createElement('button');
+      b.className = 'wkey' + (sounded[midi] ? ' sounded' : '');
+      b.dataset.midi = midi;
+      b.setAttribute('aria-label', 'White key ' + nameOf(midi));
+      b.innerHTML = '<span class="dot"></span><span class="lab">' +
+        (showLabels ? NAMES[midi%12] : (midi === 60 ? 'C' : '')) + '</span>';
+      keysEl.appendChild(b);
+      keyEls[midi] = b;
+    });
+    // black keys between whites a whole tone apart
+    slice.forEach(function(midi, i){
+      if (i === 0) return;
+      var prev = slice[i-1];
+      if (midi - prev === 2){
+        var bm = prev + 1;
+        var b = document.createElement('button');
+        b.className = 'bkey';
+        b.dataset.midi = bm;
+        b.setAttribute('aria-label', 'Black key ' + nameOf(bm));
+        b.style.left = 'calc(' + (i * 100 / WIN) + '% - ' + (100/WIN*0.31) + '%)';
+        b.style.width = (100/WIN*0.62) + '%';
+        keysEl.appendChild(b);
+        keyEls[bm] = b;
+      }
+    });
+    rangeEl.textContent = nameOf(slice[0]) + ' – ' + nameOf(slice[slice.length-1]);
+    document.getElementById('octDown').disabled = start <= 0;
+    document.getElementById('octUp').disabled = start >= WHITES.length - WIN;
+    renderMap();
+    markTarget();
+  }
+  function renderMap(){
+    mapEl.innerHTML = '';
+    WHITES.forEach(function(midi, i){
+      var b = document.createElement('button');
+      b.className = 'mini' + (sounded[midi] ? ' lit' : '') +
+        (i >= start && i < start + WIN ? ' inwin' : '') + (midi === 60 ? ' midc' : '');
+      b.setAttribute('aria-label', 'Travel to ' + nameOf(midi));
+      b.title = nameOf(midi);
+      b.addEventListener('click', function(){
+        start = Math.max(0, Math.min(WHITES.length - WIN, i - Math.floor(WIN/2)));
+        renderKeys();
+      });
+      mapEl.appendChild(b);
+    });
+    countEl.innerHTML = '<b>' + soundedCount + '</b> / 52 sounded';
+  }
+
+  function setStart(s){
+    start = Math.max(0, Math.min(WHITES.length - WIN, s));
+    renderKeys();
+  }
+  document.getElementById('octDown').addEventListener('click', function(){ setStart(start - 7); });
+  document.getElementById('octUp').addEventListener('click', function(){ setStart(start + 7); });
+  document.getElementById('labelsBtn').addEventListener('click', function(){
+    showLabels = !showLabels;
+    this.classList.toggle('on', showLabels);
+    renderKeys();
+  });
+
+  /* ---------- songbook (declared before playing so press() can consult it) ---------- */
+  var SONGS = [
+    { title:'Ode to Joy', by:'after Beethoven', notes:[64,64,65,67, 67,65,64,62, 60,60,62,64, 64,62,62, 64,64,65,67, 67,65,64,62, 60,60,62,64, 62,60,60] },
+    { title:'Twinkle, Twinkle, Little Bug', by:'a hedgerow lullaby', notes:[60,60,67,67,69,69,67, 65,65,64,64,62,62,60, 67,67,65,65,64,64,62, 67,67,65,65,64,64,62, 60,60,67,67,69,69,67, 65,65,64,64,62,62,60] },
+    { title:'Summertime in the Hedgerow', by:'in A minor, for Lin Fang Mary', notes:[69,72,76,74,72,71,69,64, 69,72,76,79,76,74,72,71,69] },
+    { title:'The Fifty-Two Scale', by:'every white key, low to high', notes:WHITES.slice() }
+  ];
+  var song = null, songIdx = 0, songErrors = 0;
+
+  /* ---------- playing ---------- */
+  function press(midi, fromDemo){
+    tone(midi);
+    var el = keyEls[midi];
+    if (el){ el.classList.add('down'); setTimeout(function(){ el.classList.remove('down'); }, 180); }
+    if (WHITES.indexOf(midi) >= 0 && !sounded[midi]){
+      sounded[midi] = true; soundedCount++;
+      if (el) el.classList.add('sounded');
+      renderMap();
+      if (soundedCount === 52 && !grandAwarded){
+        grandAwarded = true;
+        bigEl.textContent = '★ Grand Pianist of the Hedgerow! ★';
+        smallEl.textContent = 'Every one of the fifty-two white keys has sounded tonight, from the deepest A to the topmost C. Maestro Ebony bows so low his antlers tickle the pedals.';
+        applause(); bounceAudience(true); confettiBurst();
+      } else if (!song && soundedCount % 13 === 0){
+        bigEl.textContent = soundedCount + ' of the 52 sounded…';
+        smallEl.textContent = soundedCount === 26
+          ? 'Half the keyboard! The audience leans in. The far ends of the piano still await.'
+          : 'The little map above shows which keys still sleep. Tap it to travel.';
+        bounceAudience(false);
+      }
+    }
+    if (song && !fromDemo) songNote(midi);
+  }
+
+  // pointer playing incl. glissando drag
+  var pointerDown = false, lastMidi = null;
+  function midiFromEvent(e){
+    var t = document.elementFromPoint(e.clientX, e.clientY);
+    while (t && t !== keysEl){
+      if (t.dataset && t.dataset.midi) return parseInt(t.dataset.midi, 10);
+      t = t.parentNode;
+    }
+    return null;
+  }
+  keysEl.addEventListener('pointerdown', function(e){
+    e.preventDefault(); audio();
+    pointerDown = true;
+    var m = midiFromEvent(e);
+    if (m !== null){ press(m); lastMidi = m; }
+    try{ keysEl.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  keysEl.addEventListener('pointermove', function(e){
+    if (!pointerDown) return;
+    var m = midiFromEvent(e);
+    if (m !== null && m !== lastMidi){ press(m); lastMidi = m; }
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){
+    keysEl.addEventListener(ev, function(){ pointerDown = false; lastMidi = null; });
+  });
+
+  // computer keyboard: A W S E D F T G Y H U J K O L P ; '
+  var KB = {a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16,"'":17};
+  var downKeys = {};
+  document.addEventListener('keydown', function(e){
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (!(k in KB)) return;
+    var base = WHITES[start + 2];           // anchor near left of window
+    var midi = base + KB[k];
+    if (midi >= 21 && midi <= 108 && !downKeys[k]){ downKeys[k] = true; audio(); press(midi); }
+  });
+  document.addEventListener('keyup', function(e){ delete downKeys[e.key.toLowerCase()]; });
+
+  /* ---------- songbook UI ---------- */
+  var songsEl = document.getElementById('songs');
+  var songBtns = SONGS.map(function(s, i){
+    var b = document.createElement('button');
+    b.className = 'song';
+    b.innerHTML = '♪ ' + s.title + '<small>' + s.by + ' · ' + s.notes.length + ' notes</small>';
+    b.addEventListener('click', function(){ startSong(i); });
+    songsEl.appendChild(b);
+    return b;
+  });
+
+  function startSong(i){
+    stopDemo();
+    song = SONGS[i]; songIdx = 0; songErrors = 0;
+    songBtns.forEach(function(b, j){ b.classList.toggle('on', j === i); });
+    standEl.textContent = '♪  ' + song.title + '  ♪';
+    bigEl.textContent = 'Follow the glowing key…';
+    smallEl.textContent = 'Play each highlighted note in turn. A wrong note is no disgrace — the hedgerow is patient.';
+    ensureVisible(song.notes[0]);
+    renderProgress(); markTarget();
+  }
+  function endSong(){
+    var done = song; song = null;
+    songBtns.forEach(function(b){ b.classList.remove('on'); });
+    standEl.textContent = '♪  bravo!  ♪';
+    progEl.innerHTML = '';
+    markTarget();
+    if (!grandAwarded || soundedCount < 52){
+      bigEl.textContent = 'Bravo! “' + done.title + '” complete.';
+      smallEl.textContent = songErrors === 0
+        ? 'Note-perfect. Beryl the bluebottle is dabbing her eyes with a petal.'
+        : 'The audience applauds warmly — ' + songErrors + ' wandering note' + (songErrors === 1 ? '' : 's') + ' only adds character.';
+    }
+    applause(); bounceAudience(true); confettiBurst();
+  }
+  function ensureVisible(midi){
+    var wi = WHITES.indexOf(midi);
+    if (wi < 0){ wi = WHITES.indexOf(midi - 1); }  // black key: centre on white below
+    if (wi < start + 1 || wi > start + WIN - 2){
+      setStart(wi - Math.floor(WIN/2));
+    }
+  }
+  function markTarget(){
+    Object.keys(keyEls).forEach(function(k){ keyEls[k].classList.remove('target'); });
+    if (song && songIdx < song.notes.length){
+      var el = keyEls[song.notes[songIdx]];
+      if (el) el.classList.add('target');
+    }
+  }
+  function renderProgress(){
+    progEl.innerHTML = '';
+    if (!song) return;
+    song.notes.forEach(function(_, i){
+      var d = document.createElement('span');
+      d.className = 'pdot' + (i < songIdx ? ' done' : i === songIdx ? ' now' : '');
+      progEl.appendChild(d);
+    });
+  }
+  function songNote(midi){
+    if (!song) return;
+    if (midi === song.notes[songIdx]){
+      songIdx++;
+      if (songIdx % 8 === 0) bounceAudience(false);
+      if (songIdx >= song.notes.length){ endSong(); return; }
+      ensureVisible(song.notes[songIdx]);
+      renderProgress(); markTarget();
+    } else {
+      songErrors++;
+      smallEl.textContent = 'Not that one — the glowing key is ' + nameOf(song.notes[songIdx]) + '. Maestro Ebony pretends not to notice.';
+    }
+  }
+
+  /* ---------- demo playback ---------- */
+  var demoTimers = [], demoPlaying = false;
+  var demoBtn = document.getElementById('demoBtn');
+  function stopDemo(){
+    demoTimers.forEach(clearTimeout); demoTimers = [];
+    demoPlaying = false;
+    demoBtn.textContent = '▶ Hear it played';
+    demoBtn.classList.remove('on');
+  }
+  demoBtn.addEventListener('click', function(){
+    if (demoPlaying){ stopDemo(); return; }
+    audio();
+    var s = song || SONGS[2];
+    demoPlaying = true;
+    demoBtn.textContent = '■ Stop';
+    demoBtn.classList.add('on');
+    standEl.textContent = '♪  Maestro Ebony plays: ' + s.title + '  ♪';
+    var step = s.notes.length > 40 ? 190 : 420;
+    s.notes.forEach(function(midi, i){
+      demoTimers.push(setTimeout(function(){
+        ensureVisible(midi);
+        press(midi, true);
+        if (i === s.notes.length - 1){
+          demoTimers.push(setTimeout(function(){
+            stopDemo(); applause(); bounceAudience(true);
+            standEl.textContent = "♪  tonight's programme  ♪";
+          }, 700));
+        }
+      }, i * step));
+    });
+  });
+
+  /* ---------- confetti ---------- */
+  var cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+  var parts = [], raf = null;
+  function confettiBurst(){
+    cv.width = innerWidth; cv.height = innerHeight;
+    var cols = ['#f2b04e','#ffd98a','#e87a8a','#9fc48f','#c9a8e8','#f7efdd'];
+    for (var i=0;i<150;i++){
+      parts.push({ x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.35,
+        vx:(Math.random()-0.5)*2.4, vy:2+Math.random()*3.2, s:5+Math.random()*7,
+        r:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.25, c:cols[i%cols.length] });
+    }
+    if (!raf) tickConfetti();
+  }
+  function tickConfetti(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(function(p){ return p.y < cv.height + 30; });
+    parts.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+      cx.fillStyle = p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);
+      cx.restore();
+    });
+    if (parts.length){ raf = requestAnimationFrame(tickConfetti); }
+    else { raf = null; cx.clearRect(0,0,cv.width,cv.height); }
+  }
+
+  renderKeys();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-045 — Forty-Five Degrees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d3b2e; --bg2:#14532d; --panel:#fffdf4; --ink:#17301f; --muted:#5b7160;
+    --accent:#e4572e; --accent2:#f2b705; --green:#2e9e5b; --line:#dfe7d2;
+    --chip:#eef6df;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#081f18; --bg2:#0d2f22; --panel:#12291e; --ink:#eef7e8; --muted:#a9c2ab;
+      --line:#244534; --chip:#1a3a2a; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+    min-height:100vh;
+    padding:18px 14px calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{text-align:center;color:#f4fbe9;margin:4px 0 14px}
+  .bugapp{font-family:"Baloo 2",cursive;font-weight:700;letter-spacing:.22em;font-size:.8rem;color:var(--accent2)}
+  h1{font-family:"Baloo 2",cursive;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.02;margin:.15em 0 .1em}
+  h1 .deg{color:var(--accent2)}
+  .sub{margin:0 auto;max-width:620px;color:#d9ecc9;font-weight:700;font-size:1.02rem}
+  .board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 12px}
+  .chip{background:var(--chip);border:2px solid var(--line);border-radius:999px;
+    padding:7px 16px;font-weight:800;font-size:.98rem;min-height:40px;display:flex;align-items:center;gap:7px}
+  .chip b{font-family:"Baloo 2",cursive;font-size:1.12rem}
+  .stage{background:var(--panel);border-radius:22px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:manipulation}
+  .panel{margin-top:14px;background:var(--panel);border-radius:22px;padding:18px;
+    box-shadow:0 18px 44px rgba(0,0,0,.30)}
+  .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:end}
+  @media (max-width:680px){ .controls{grid-template-columns:1fr} }
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;
+    font-family:"Baloo 2",cursive;font-weight:700;font-size:1.12rem;margin-bottom:6px}
+  .ctl label output{font-size:1.7rem;color:var(--accent)}
+  .ctl label output.perfect{color:var(--green)}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;font-weight:800;margin-top:-4px}
+  .ticks .mid{color:var(--green)}
+  #launch{
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:1.35rem;color:#fff;
+    background:linear-gradient(180deg,#f06a3b,var(--accent));border:none;border-radius:16px;
+    padding:16px 30px;min-height:64px;cursor:pointer;box-shadow:0 6px 0 #a83a17;
+    transition:transform .08s, box-shadow .08s;white-space:nowrap;width:100%;
+  }
+  #launch:active{transform:translateY(4px);box-shadow:0 2px 0 #a83a17}
+  #launch:disabled{opacity:.45;cursor:default;transform:none}
+  #msg{text-align:center;font-family:"Baloo 2",cursive;font-weight:700;
+    font-size:clamp(1.15rem,3.4vw,1.5rem);min-height:1.5em;margin:14px 4px 2px}
+  .rules{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;color:var(--muted);
+    font-weight:700;font-size:.94rem;margin-top:8px;text-align:center}
+  .rules b{color:var(--ink)}
+  .foot{display:flex;justify-content:center;margin-top:14px}
+  #sound{background:none;border:2px solid rgba(255,255,255,.4);color:#eaf6da;border-radius:999px;
+    padding:9px 20px;font-family:inherit;font-weight:800;cursor:pointer;min-height:44px;font-size:.95rem}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (prefers-reduced-motion: reduce){ .confetti{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bugapp">BUGAPP-045</div>
+    <h1>Forty-Five <span class="deg">Degrees</span></h1>
+    <p class="sub">Professor Hopworth's Catapult Academy. Fling pollen pods at the prize
+      flower — and remember, a hit launched at exactly <strong>45°</strong> earns the
+      legendary Forty-Five Bonus.</p>
+  </header>
+
+  <div class="board" aria-live="polite">
+    <div class="chip">🌼 Pod <b id="shot">1 / 10</b></div>
+    <div class="chip">🏆 Score <b id="score">0</b></div>
+    <div class="chip">🔥 Streak <b id="streak">0</b></div>
+    <div class="chip">🍃 Wind <b id="wind">—</b></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="960" height="540" role="img"
+      aria-label="A grasshopper professor beside a wooden catapult, aiming a pollen pod at a giant prize flower across the meadow"></canvas>
+  </div>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="ctl">
+        <label for="angle">Launch angle <output id="angleOut">45°</output></label>
+        <input type="range" id="angle" min="10" max="80" step="1" value="45">
+        <div class="ticks"><span>10° flat</span><span class="mid">45° perfect</span><span>80° steep</span></div>
+      </div>
+      <div class="ctl">
+        <label for="power">Catapult power <output id="powerOut">62</output></label>
+        <input type="range" id="power" min="20" max="100" step="1" value="62">
+        <div class="ticks"><span>gentle</span><span>springy</span><span>BOING</span></div>
+      </div>
+      <button id="launch" type="button">Launch! 🚀</button>
+    </div>
+    <p id="msg" aria-live="polite">Aim with the sliders, mind the wind, then let fly.</p>
+    <div class="rules">
+      <span>🎯 Bullseye <b>100</b></span>
+      <span>🌸 Petal ring <b>50</b></span>
+      <span>🍃 Outer ring <b>25</b></span>
+      <span>⭐ Hit at exactly 45° <b>+45 bonus</b></span>
+    </div>
+  </section>
+
+  <div class="foot">
+    <button id="sound" type="button" aria-pressed="true">🔊 Sound on</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var W = 960, H = 540, GROUND = 472;
+  var BUCKET = {x:116, y:296};
+  var GRAV = 650;
+
+  var angleEl = document.getElementById("angle"), powerEl = document.getElementById("power");
+  var angleOut = document.getElementById("angleOut"), powerOut = document.getElementById("powerOut");
+  var launchBtn = document.getElementById("launch"), msg = document.getElementById("msg");
+  var shotEl = document.getElementById("shot"), scoreEl = document.getElementById("score");
+  var streakEl = document.getElementById("streak"), windEl = document.getElementById("wind");
+
+  var state, target, wind, shot, score, streak, pod, particles, armSwing, raf, lastT;
+  var soundOn = true, audio = null;
+
+  function beep(freq, dur, type, vol, slideTo){
+    if(!soundOn) return;
+    try{
+      if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if(audio.state === "suspended") audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur);
+    }catch(e){}
+  }
+
+  function newTarget(){
+    target = {
+      x: 470 + Math.random() * 400,
+      stem: 90 + Math.random() * 105,
+      hue: [335, 275, 18, 200][Math.floor(Math.random() * 4)]
+    };
+    target.y = GROUND - target.stem;
+    wind = Math.round((Math.random() * 6 - 3) * 2) / 2; // -3..3 in halves
+    windEl.textContent = wind === 0 ? "calm" :
+      (wind > 0 ? "→ " + wind.toFixed(1) : "← " + Math.abs(wind).toFixed(1));
+  }
+
+  function reset(){
+    shot = 1; score = 0; streak = 0; pod = null; particles = []; armSwing = 0;
+    state = "aiming";
+    newTarget();
+    angleEl.value = 45; powerEl.value = 62;
+    launchBtn.textContent = "Launch! 🚀";
+    msg.textContent = "Aim with the sliders, mind the wind, then let fly.";
+    sync();
+  }
+
+  function sync(){
+    shotEl.textContent = Math.min(shot, 10) + " / 10";
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    var a = +angleEl.value;
+    angleOut.textContent = a + "°" + (a === 45 ? " ⭐" : "");
+    angleOut.className = a === 45 ? "perfect" : "";
+    powerOut.textContent = powerEl.value;
+    var busy = state !== "aiming" && state !== "over";
+    angleEl.disabled = busy; powerEl.disabled = busy;
+    launchBtn.disabled = busy;
+    draw();
+  }
+
+  function launchVelocity(){
+    var a = +angleEl.value * Math.PI / 180;
+    var v = 200 + (+powerEl.value) * 6.2;
+    return {vx: Math.cos(a) * v, vy: -Math.sin(a) * v};
+  }
+
+  function launch(){
+    if(state === "over"){ reset(); return; }
+    if(state !== "aiming") return;
+    var v = launchVelocity();
+    pod = {x: BUCKET.x, y: BUCKET.y, vx: v.vx, vy: v.vy, angle: +angleEl.value, spin: 0};
+    state = "flying"; armSwing = 1;
+    beep(180, 0.28, "triangle", 0.16, 720);
+    msg.textContent = pod.angle === 45 ? "Away she goes — at a perfect forty-five!" : "Away she goes!";
+    sync();
+    lastT = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(step);
+  }
+
+  function burst(x, y, n, colours){
+    for(var i = 0; i < n; i++){
+      var a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 260;
+      particles.push({x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 90,
+        life:1, c:colours[Math.floor(Math.random()*colours.length)], r:3+Math.random()*5});
+    }
+  }
+
+  function finishShot(points, text){
+    score += points;
+    if(points > 0){ streak++; } else { streak = 0; }
+    msg.textContent = text;
+    pod = null;
+    if(shot >= 10){
+      state = "over";
+      var grade = score >= 650 ? "🏆 Master of the Forty-Five! Professor Hopworth is weeping into his mortarboard."
+        : score >= 450 ? "🎓 Distinction! A first-class catapulteer."
+        : score >= 250 ? "🌼 A solid pass. The meadow applauds politely."
+        : "🍃 The pods mostly fed the grass. Practice makes pollen.";
+      setTimeout(function(){
+        msg.textContent = "Final score " + score + ". " + grade;
+        launchBtn.textContent = "Play again ↻";
+        if(score >= 450) confetti();
+        sync();
+      }, 900);
+    } else {
+      state = "between";
+      setTimeout(function(){
+        shot++; newTarget(); state = "aiming";
+        msg.textContent = "New flower, new wind. Pod " + shot + " of 10 — aim away.";
+        sync();
+      }, 1300);
+    }
+    sync();
+  }
+
+  function step(now){
+    var dt = Math.min((now - lastT) / 1000, 0.033); lastT = now;
+    if(armSwing > 0) armSwing = Math.max(0, armSwing - dt * 2.4);
+    particles = particles.filter(function(p){
+      p.life -= dt * 0.9; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+      return p.life > 0;
+    });
+    if(pod){
+      pod.vx += wind * 20 * dt;
+      pod.vy += GRAV * dt;
+      pod.x += pod.vx * dt; pod.y += pod.vy * dt; pod.spin += dt * 9;
+      var d = Math.hypot(pod.x - target.x, pod.y - target.y);
+      if(d < 70){
+        var pts = d < 24 ? 100 : d < 46 ? 50 : 25;
+        var label = d < 24 ? "🎯 BULLSEYE! " : d < 46 ? "🌸 Petal ring! " : "🍃 Outer ring! ";
+        var bonus = pod.angle === 45 ? 45 : 0;
+        burst(target.x, target.y, d < 24 ? 46 : 28,
+          ["#f2b705","#e4572e","#ff8fab","#ffffff","#7bc950"]);
+        beep(d < 24 ? 880 : 620, 0.22, "sine", 0.14, d < 24 ? 1320 : 880);
+        if(bonus) setTimeout(function(){ beep(1046, .3, "sine", .13, 1568); }, 160);
+        finishShot(pts + bonus,
+          label + "+" + pts + (bonus ? " and the ⭐ Forty-Five Bonus +45!" : "."));
+      } else if(pod.y >= GROUND - 6){
+        var off = Math.round(pod.x - target.x);
+        burst(pod.x, GROUND - 4, 12, ["#8a6b46","#6da544","#c9b18c"]);
+        beep(140, 0.18, "triangle", 0.1, 80);
+        finishShot(0, Math.abs(off) < 90
+          ? "So close — thumped into the grass " + Math.abs(off) + " paces " + (off < 0 ? "short." : "long.")
+          : "Thud. " + Math.abs(off) + " paces " + (off < 0 ? "short — more power, or a flatter arc." : "too far — ease off the spring."));
+      } else if(pod.x > W + 40){
+        finishShot(0, "Clean over the hedge and into the next county. Far too much BOING.");
+      }
+    }
+    draw();
+    if(state === "flying" || particles.length || armSwing > 0){
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function draw(){
+    // sky
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#8fd8f2"); sky.addColorStop(0.62, "#d8f3dc"); sky.addColorStop(1, "#fef9c3");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // sun
+    ctx.fillStyle = "#ffd93b";
+    ctx.beginPath(); ctx.arc(866, 78, 40, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,217,59,.35)";
+    ctx.beginPath(); ctx.arc(866, 78, 58, 0, 7); ctx.fill();
+    // clouds
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    cloud(210, 76, 1); cloud(560, 52, 0.75); cloud(760, 128, 0.6);
+    // distant hills
+    ctx.fillStyle = "#a7d98d";
+    ctx.beginPath(); ctx.ellipse(180, GROUND + 26, 380, 120, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#8fce74";
+    ctx.beginPath(); ctx.ellipse(800, GROUND + 30, 420, 140, 0, Math.PI, 0); ctx.fill();
+    // ground
+    ctx.fillStyle = "#5da244"; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = "#4c8c37"; ctx.fillRect(0, GROUND, W, 8);
+    // meadow flowers (fixed pseudo-random)
+    var seed = 7;
+    for(var i = 0; i < 46; i++){
+      seed = (seed * 16807) % 2147483647;
+      var fx = seed % W; seed = (seed * 16807) % 2147483647;
+      var fy = GROUND + 14 + (seed % 46);
+      ctx.fillStyle = ["#ffffff","#ffd93b","#ff8fab"][i % 3];
+      ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, 7); ctx.fill();
+    }
+    // distance markers
+    ctx.fillStyle = "rgba(23,48,31,.55)";
+    ctx.font = "700 15px Nunito, sans-serif"; ctx.textAlign = "center";
+    for(var m = 300; m <= 900; m += 150){
+      ctx.fillRect(m, GROUND - 12, 3, 12);
+      ctx.fillText(((m - BUCKET.x) / 10 | 0) + "", m, GROUND + 34);
+    }
+    ctx.fillText("paces", 900, GROUND + 52);
+
+    drawTarget();
+    drawAim();
+    drawCatapult();
+    drawProfessor();
+    if(pod) drawPod(pod.x, pod.y, pod.spin);
+    particles.forEach(function(p){
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function cloud(x, y, s){
+    ctx.beginPath();
+    ctx.arc(x, y, 26 * s, 0, 7); ctx.arc(x + 30 * s, y + 4 * s, 20 * s, 0, 7);
+    ctx.arc(x - 30 * s, y + 6 * s, 18 * s, 0, 7); ctx.fill();
+  }
+
+  function drawTarget(){
+    // stem + leaf
+    ctx.strokeStyle = "#3e7d2c"; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(target.x, GROUND);
+    ctx.quadraticCurveTo(target.x + 14, (GROUND + target.y) / 2, target.x, target.y + 30); ctx.stroke();
+    ctx.fillStyle = "#4c9a3f";
+    ctx.beginPath();
+    ctx.ellipse(target.x + 26, GROUND - target.stem * 0.35, 26, 11, -0.5, 0, 7); ctx.fill();
+    // petals
+    ctx.fillStyle = "hsl(" + target.hue + ",82%,72%)";
+    for(var i = 0; i < 10; i++){
+      var a = i / 10 * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(target.x + Math.cos(a) * 56, target.y + Math.sin(a) * 56, 30, 17, a, 0, 7);
+      ctx.fill();
+    }
+    // rings
+    ring(46, "#fff7e0"); ring(34, "hsl(" + target.hue + ",80%,55%)");
+    ring(24, "#f2b705"); ring(12, "#e4572e");
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(target.x, target.y, 4.5, 0, 7); ctx.fill();
+    function ring(r, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.arc(target.x, target.y, r, 0, 7); ctx.fill(); }
+  }
+
+  function drawAim(){
+    if(state !== "aiming") return;
+    var a = +angleEl.value * Math.PI / 180;
+    // 45-degree reference line
+    ctx.strokeStyle = "rgba(46,158,91,.65)"; ctx.lineWidth = 2.5; ctx.setLineDash([7, 7]);
+    ctx.beginPath(); ctx.moveTo(BUCKET.x, BUCKET.y);
+    ctx.lineTo(BUCKET.x + Math.cos(Math.PI/4) * 150, BUCKET.y - Math.sin(Math.PI/4) * 150);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#1e7a45"; ctx.font = "800 17px 'Baloo 2', sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("45°", BUCKET.x + 112, BUCKET.y - 118);
+    // aim arrow
+    ctx.strokeStyle = "#e4572e"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    var ax = BUCKET.x + Math.cos(a) * 78, ay = BUCKET.y - Math.sin(a) * 78;
+    ctx.beginPath(); ctx.moveTo(BUCKET.x, BUCKET.y); ctx.lineTo(ax, ay); ctx.stroke();
+    ctx.fillStyle = "#e4572e";
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(-a);
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-6, -8); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // short trajectory preview
+    var v = launchVelocity(), x = BUCKET.x, y = BUCKET.y, vx = v.vx, vy = v.vy, dt = 0.045;
+    ctx.fillStyle = "rgba(228,87,46,.55)";
+    for(var i = 0; i < 18; i++){
+      vx += wind * 20 * dt; vy += GRAV * dt; x += vx * dt; y += vy * dt;
+      if(i % 2 === 0){ ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
+    }
+    drawPod(BUCKET.x, BUCKET.y, 0);
+  }
+
+  function drawPod(x, y, spin){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(spin);
+    ctx.fillStyle = "#f2b705";
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e4572e";
+    ctx.beginPath(); ctx.arc(-4, -3, 3.4, 0, 7); ctx.arc(5, 4, 3.4, 0, 7); ctx.arc(4, -6, 2.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#3e7d2c"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(3, -20, 9, -21); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCatapult(){
+    var wood = "#8a5a2b", dark = "#6b421c";
+    // wheels
+    [[86, GROUND - 16], [196, GROUND - 16]].forEach(function(w){
+      ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(w[0], w[1], 21, 0, 7); ctx.fill();
+      ctx.fillStyle = "#c99a5b"; ctx.beginPath(); ctx.arc(w[0], w[1], 8, 0, 7); ctx.fill();
+    });
+    // base + frame
+    ctx.fillStyle = wood;
+    ctx.fillRect(58, GROUND - 44, 168, 16);
+    ctx.save(); ctx.translate(112, GROUND - 40); ctx.rotate(-0.62); ctx.fillRect(-8, -96, 16, 100); ctx.restore();
+    ctx.save(); ctx.translate(182, GROUND - 40); ctx.rotate(0.62); ctx.fillRect(-8, -96, 16, 100); ctx.restore();
+    // rope
+    ctx.strokeStyle = "#d9c39a"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(70, GROUND - 44); ctx.lineTo(140, GROUND - 128); ctx.stroke();
+    // throwing arm (swings on launch)
+    var rest = -0.5, swung = 0.85;
+    var t = armSwing > 0 ? Math.sin(Math.min(armSwing, 1) * Math.PI) : 0;
+    var armA = rest + (swung - rest) * t;
+    ctx.save(); ctx.translate(146, GROUND - 118); ctx.rotate(armA);
+    ctx.fillStyle = dark; ctx.fillRect(-7, -64, 14, 96);
+    ctx.fillStyle = wood;
+    ctx.beginPath(); ctx.arc(0, -68, 17, Math.PI * 0.05, Math.PI * 0.95); ctx.fill();
+    ctx.restore();
+    // pivot
+    ctx.fillStyle = "#4a2f12";
+    ctx.beginPath(); ctx.arc(146, GROUND - 118, 9, 0, 7); ctx.fill();
+  }
+
+  function drawProfessor(){
+    var x = 268, y = GROUND;
+    ctx.lineCap = "round";
+    // back legs
+    ctx.strokeStyle = "#3e7d2c"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 34); ctx.lineTo(x - 34, y - 66); ctx.lineTo(x - 26, y - 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 16, y - 30); ctx.lineTo(x + 34, y - 4); ctx.stroke();
+    // body
+    ctx.save(); ctx.translate(x, y - 46); ctx.rotate(-0.32);
+    ctx.fillStyle = "#57a83e";
+    ctx.beginPath(); ctx.ellipse(0, 0, 52, 21, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7bc950";
+    ctx.beginPath(); ctx.ellipse(6, -9, 42, 13, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    // pointing arm
+    ctx.strokeStyle = "#3e7d2c"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(x + 34, y - 56); ctx.lineTo(x + 74, y - 92); ctx.stroke();
+    // head
+    ctx.fillStyle = "#57a83e";
+    ctx.beginPath(); ctx.arc(x + 48, y - 78, 21, 0, 7); ctx.fill();
+    // antennae
+    ctx.strokeStyle = "#3e7d2c"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(x + 42, y - 96); ctx.quadraticCurveTo(x + 30, y - 128, x + 12, y - 134); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 56, y - 96); ctx.quadraticCurveTo(x + 58, y - 130, x + 76, y - 140); ctx.stroke();
+    // spectacles + eye
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(x + 56, y - 82, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#17301f";
+    ctx.beginPath(); ctx.arc(x + 58, y - 82, 3.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#17301f"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(x + 56, y - 82, 12, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 36, y - 84, 10, 0, 7); ctx.stroke();
+    // smile
+    ctx.beginPath(); ctx.arc(x + 58, y - 68, 7, 0.15, Math.PI * 0.75); ctx.stroke();
+    // mortarboard
+    ctx.save(); ctx.translate(x + 46, y - 102); ctx.rotate(-0.14);
+    ctx.fillStyle = "#22303c";
+    ctx.beginPath();
+    ctx.moveTo(-30, 0); ctx.lineTo(0, -11); ctx.lineTo(30, 0); ctx.lineTo(0, 11); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-13, 2, 26, 10);
+    ctx.strokeStyle = "#f2b705"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(28, 18); ctx.stroke();
+    ctx.fillStyle = "#f2b705";
+    ctx.beginPath(); ctx.arc(28, 21, 4.5, 0, 7); ctx.fill();
+    ctx.restore();
+    // bow tie
+    ctx.fillStyle = "#e4572e";
+    ctx.beginPath();
+    ctx.moveTo(x + 38, y - 56); ctx.lineTo(x + 22, y - 64); ctx.lineTo(x + 22, y - 48); ctx.closePath();
+    ctx.moveTo(x + 38, y - 56); ctx.lineTo(x + 54, y - 64); ctx.lineTo(x + 54, y - 48); ctx.closePath();
+    ctx.fill();
+  }
+
+  function confetti(){
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div"); box.className = "confetti";
+    var colours = ["#e4572e","#f2b705","#2e9e5b","#ff8fab","#4cc9f0"];
+    for(var i = 0; i < 90; i++){
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colours[i % colours.length];
+      p.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+      p.style.animationDelay = (Math.random() * 0.7) + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ box.remove(); }, 5600);
+  }
+
+  angleEl.addEventListener("input", sync);
+  powerEl.addEventListener("input", sync);
+  launchBtn.addEventListener("click", launch);
+  document.addEventListener("keydown", function(e){
+    if(e.code === "Space" && !/INPUT|BUTTON/.test(document.activeElement.tagName)){
+      e.preventDefault(); launch();
+    }
+  });
+  var soundBtn = document.getElementById("sound");
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+    soundBtn.setAttribute("aria-pressed", soundOn);
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

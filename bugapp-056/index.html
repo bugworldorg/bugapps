@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-056 — 56k: The Hedgerow Modem</title>
+<style>
+  :root{
+    --bg:#0a0f0a; --crt:#0d1a0d; --green:#4dff6a; --dim:#2a9d3f; --faint:#175c26;
+    --amber:#ffb000; --red:#ff5252; --panel:#101c10; --line:#1f4423;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1000px 600px at 50% -10%,#16281a 0%,var(--bg) 60%);
+    color:var(--green);
+    font-family:"Courier New",ui-monospace,Menlo,monospace;
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
+  header{text-align:center;margin:6px 0 14px}
+  .appno{color:var(--dim);font-size:13px;letter-spacing:.35em}
+  h1{margin:4px 0 2px;font-size:clamp(30px,7vw,52px);letter-spacing:.04em;text-shadow:0 0 14px rgba(77,255,106,.55)}
+  h1 .k{color:var(--amber);text-shadow:0 0 14px rgba(255,176,0,.6)}
+  .sub{color:#9fe8ab;font-size:clamp(13px,3.4vw,16px);line-height:1.5;max-width:620px;margin:6px auto 0}
+  .crt{
+    position:relative;background:var(--crt);border:2px solid var(--line);border-radius:18px;
+    padding:16px;box-shadow:0 0 0 6px #060a06,0 24px 50px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.75);
+    overflow:hidden;
+  }
+  .crt::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);}
+  .term{font-size:14px;line-height:1.55;min-height:150px;white-space:pre-wrap;word-break:break-word}
+  .term .amber{color:var(--amber)} .term .red{color:var(--red)} .term .dim{color:var(--dim)}
+  .cursor{display:inline-block;width:9px;height:16px;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .screenRow{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}
+  @media(max-width:680px){.screenRow{grid-template-columns:1fr}}
+  .picBox{background:#071207;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .picBox .cap{font-size:12px;color:var(--dim);margin-top:8px;letter-spacing:.08em}
+  canvas#pic{width:100%;max-width:280px;height:auto;border-radius:6px;background:#0a140a;image-rendering:pixelated}
+  .stats{display:flex;flex-direction:column;gap:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .stat .lab{font-size:11px;color:var(--dim);letter-spacing:.18em}
+  .stat .val{font-size:22px;font-weight:bold;margin-top:2px}
+  .barOuter{height:20px;background:#071207;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+  .barInner{height:100%;width:0%;background:repeating-linear-gradient(90deg,var(--green) 0 10px,#37c44e 10px 12px);transition:width .25s linear}
+  .controls{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+  button{font-family:inherit;cursor:pointer;border-radius:10px;min-height:48px;padding:10px 18px;font-size:16px;font-weight:bold}
+  button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .connect{background:var(--green);color:#04150a;border:none;box-shadow:0 0 18px rgba(77,255,106,.45)}
+  .connect:disabled{background:#1d3a22;color:#4c7a55;box-shadow:none;cursor:default}
+  .ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+  .speeds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .speeds button{background:#0d1a0d;color:var(--dim);border:1px solid var(--line);min-height:44px;font-size:14px}
+  .speeds button.on{color:#04150a;background:var(--amber);border-color:var(--amber)}
+  .speedNote{text-align:center;color:var(--dim);font-size:12.5px;margin-top:6px}
+  #hazard{
+    display:none;margin-top:14px;background:#2a0d0d;border:2px solid var(--red);border-radius:12px;
+    padding:14px;text-align:center;animation:shake .3s infinite alternate;
+  }
+  @keyframes shake{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+  #hazard.show{display:block}
+  #hazard .msg{color:#ffb3b3;font-size:17px;font-weight:bold;line-height:1.4}
+  #hazardBtn{margin-top:10px;background:var(--red);color:#fff;border:none;font-size:17px}
+  .hazBar{height:8px;background:#3a1414;border-radius:4px;margin-top:10px;overflow:hidden}
+  .hazBar div{height:100%;background:var(--red);width:100%}
+  #win{display:none;margin-top:16px;background:#12260f;border:2px solid var(--amber);border-radius:14px;padding:18px;text-align:center}
+  #win.show{display:block}
+  #win h2{color:var(--amber);margin:0 0 6px;font-size:26px}
+  #win p{color:#c9f5cf;line-height:1.55;margin:6px 0}
+  .leds{display:flex;gap:14px;justify-content:center;margin-top:14px;font-size:11px;color:var(--dim);letter-spacing:.1em;flex-wrap:wrap}
+  .led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#1d3a22;margin-right:5px;vertical-align:-1px}
+  .led.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .led.amber.on{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .led.red.on{background:var(--red);box-shadow:0 0 8px var(--red)}
+  footer{text-align:center;color:var(--faint);font-size:12.5px;margin-top:20px;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    .cursor{animation:none} #hazard{animation:none} .barInner{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="appno">B U G A P P - 0 5 6</div>
+    <h1>56<span class="k">k</span>: THE HEDGEROW MODEM</h1>
+    <p class="sub">It is 1997 in the hedgerow. Modem Mole's BBS, <b>BUGNET</b>, holds one legendary file:
+    <b>GOLDEN-LEAF.BMP</b> — all 56&nbsp;KB of it. Dial in, survive the handshake screech,
+    and download it before somebody picks up the kitchen phone.</p>
+  </header>
+
+  <div class="crt">
+    <div class="term" id="term" aria-live="polite"></div>
+
+    <div class="screenRow">
+      <div class="picBox">
+        <canvas id="pic" width="280" height="210" aria-label="The downloading picture, revealed line by line"></canvas>
+        <div class="cap" id="picCap">GOLDEN-LEAF.BMP — not started</div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="lab">DOWNLOAD</div>
+          <div class="val"><span id="kb">0.0</span> / 56 KB</div>
+          <div class="barOuter"><div class="barInner" id="bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="lab">LINE SPEED</div>
+          <div class="val" id="rate">— bps</div>
+        </div>
+        <div class="stat">
+          <div class="lab">TIME ON LINE</div>
+          <div class="val" id="clock">0:00</div>
+        </div>
+        <div class="stat">
+          <div class="lab">DISCONNECTS</div>
+          <div class="val" id="drops">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hazard" role="alert">
+      <div class="msg" id="hazardMsg"></div>
+      <button id="hazardBtn" type="button"></button>
+      <div class="hazBar"><div id="hazFill"></div></div>
+    </div>
+
+    <div id="win">
+      <h2>★ DOWNLOAD COMPLETE ★</h2>
+      <p id="winText"></p>
+      <p style="color:var(--dim)">SysOp Modem Mole says: “Print it out and pin it in the burrow. Mind the ink — colour cartridges don't grow on hedges.”</p>
+    </div>
+
+    <div class="controls">
+      <button class="connect" id="connectBtn" type="button">☎ DIAL BUGNET</button>
+      <button class="ghost" id="soundBtn" type="button" aria-pressed="true">🔊 Sound on</button>
+      <button class="ghost" id="resetBtn" type="button">↺ New session</button>
+    </div>
+
+    <div class="speeds" role="group" aria-label="Modem speed">
+      <button type="button" data-speed="14400">14.4k · slow &amp; steady</button>
+      <button type="button" data-speed="33600">33.6k · sensible</button>
+      <button type="button" data-speed="56000" class="on">56k · living dangerously</button>
+    </div>
+    <p class="speedNote">Faster modems download quicker — but the line gets twitchier, and hazards come thick and fast.</p>
+
+    <div class="leds" aria-hidden="true">
+      <span><span class="led" id="ledPwr"></span>PWR</span>
+      <span><span class="led amber" id="ledCd"></span>CARRIER</span>
+      <span><span class="led" id="ledRx"></span>RX</span>
+      <span><span class="led" id="ledTx"></span>TX</span>
+      <span><span class="led red" id="ledErr"></span>ERR</span>
+    </div>
+  </div>
+
+  <footer>
+    BUGNET BBS · SysOp: Modem Mole · One line, so no hogging it<br>
+    Bugs are free !!! · No actual phone bill was harmed
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 56; // KB
+  var term = document.getElementById('term');
+  var kbEl = document.getElementById('kb'), barEl = document.getElementById('bar');
+  var rateEl = document.getElementById('rate'), clockEl = document.getElementById('clock');
+  var dropsEl = document.getElementById('drops'), picCap = document.getElementById('picCap');
+  var connectBtn = document.getElementById('connectBtn');
+  var hazardBox = document.getElementById('hazard'), hazardMsg = document.getElementById('hazardMsg');
+  var hazardBtn = document.getElementById('hazardBtn'), hazFill = document.getElementById('hazFill');
+  var winBox = document.getElementById('win'), winText = document.getElementById('winText');
+  var leds = { pwr:document.getElementById('ledPwr'), cd:document.getElementById('ledCd'),
+               rx:document.getElementById('ledRx'), tx:document.getElementById('ledTx'),
+               err:document.getElementById('ledErr') };
+  leds.pwr.classList.add('on');
+
+  var speed = 56000;
+  var state = 'idle'; // idle | dialling | downloading | hazard | dropped | done
+  var downloaded = 0, drops = 0, elapsed = 0, tickTimer = null, hazardTimer = null, nextHazardIn = 0;
+  var hazardRemainMs = 0, hazardKind = null, soundOn = true, audioCtx = null;
+
+  /* ---------- the picture, drawn offscreen and revealed line by line ---------- */
+  var pic = document.getElementById('pic'), pctx = pic.getContext('2d');
+  var art = document.createElement('canvas'); art.width = 280; art.height = 210;
+  (function drawArt(){
+    var c = art.getContext('2d');
+    var sky = c.createLinearGradient(0,0,0,210);
+    sky.addColorStop(0,'#7ec8f7'); sky.addColorStop(.65,'#cdeffd'); sky.addColorStop(1,'#eaffd0');
+    c.fillStyle = sky; c.fillRect(0,0,280,210);
+    // sun
+    c.fillStyle = '#ffd93b'; c.beginPath(); c.arc(238,38,22,0,7); c.fill();
+    c.strokeStyle = '#ffb000'; c.lineWidth = 3;
+    for (var i=0;i<8;i++){ var a=i*Math.PI/4;
+      c.beginPath(); c.moveTo(238+Math.cos(a)*27,38+Math.sin(a)*27);
+      c.lineTo(238+Math.cos(a)*36,38+Math.sin(a)*36); c.stroke(); }
+    // hills
+    c.fillStyle = '#5dbb63'; c.beginPath(); c.ellipse(60,215,150,55,0,Math.PI,0); c.fill();
+    c.fillStyle = '#3f9e4d'; c.beginPath(); c.ellipse(235,220,150,60,0,Math.PI,0); c.fill();
+    // the golden leaf
+    c.save(); c.translate(140,118); c.rotate(-0.5);
+    var leaf = c.createLinearGradient(-70,0,70,0);
+    leaf.addColorStop(0,'#c8860a'); leaf.addColorStop(.5,'#ffd93b'); leaf.addColorStop(1,'#e8a812');
+    c.fillStyle = leaf;
+    c.beginPath(); c.moveTo(-78,0);
+    c.quadraticCurveTo(-30,-52,78,-6); c.quadraticCurveTo(30,44,-78,0); c.fill();
+    c.strokeStyle = '#9c6406'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-78,0); c.quadraticCurveTo(0,-8,78,-6); c.stroke();
+    c.lineWidth = 1.6;
+    for (var v=-50; v<=55; v+=18){
+      c.beginPath(); c.moveTo(v,-4); c.quadraticCurveTo(v+8,-22,v+20,-30); c.stroke();
+      c.beginPath(); c.moveTo(v,-3); c.quadraticCurveTo(v+8,14,v+20,22); c.stroke();
+    }
+    c.restore();
+    // ladybird admiring it
+    c.fillStyle = '#d92b2b'; c.beginPath(); c.arc(66,158,17,0,7); c.fill();
+    c.fillStyle = '#1a1a1a';
+    [[58,150],[74,150],[66,164],[54,162],[78,162]].forEach(function(p){
+      c.beginPath(); c.arc(p[0],p[1],3.4,0,7); c.fill(); });
+    c.strokeStyle = '#1a1a1a'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(66,141); c.lineTo(66,175); c.stroke();
+    c.beginPath(); c.arc(66,140,8,Math.PI,0); c.fill();
+    // bee
+    c.fillStyle = '#ffd93b'; c.beginPath(); c.ellipse(216,96,14,10,-.4,0,7); c.fill();
+    c.fillStyle = '#1a1a1a';
+    c.fillRect(208,87,5,18); c.fillRect(219,86,5,18);
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.beginPath(); c.ellipse(212,80,10,5,-.6,0,7); c.fill();
+    c.beginPath(); c.ellipse(224,79,10,5,.4,0,7); c.fill();
+    // caption
+    c.fillStyle = '#14401c'; c.font = 'bold 17px "Courier New",monospace';
+    c.textAlign = 'center'; c.fillText('BUGS ARE FREE !!!',140,198);
+  })();
+
+  function renderPic(){
+    pctx.fillStyle = '#0a140a'; pctx.fillRect(0,0,280,210);
+    var rows = Math.floor(210 * Math.min(1, downloaded / TOTAL));
+    if (rows > 0) pctx.drawImage(art, 0,0,280,rows, 0,0,280,rows);
+    if (rows < 210){ // the ragged frontier of a slow download
+      pctx.fillStyle = 'rgba(77,255,106,.25)';
+      for (var x=0;x<280;x+=14) if (Math.random()<.6) pctx.fillRect(x,rows,12,3);
+    }
+  }
+  renderPic();
+
+  /* ---------- terminal ---------- */
+  var lines = [];
+  function print(text, cls){
+    lines.push({t:text, c:cls||''});
+    if (lines.length > 9) lines.shift();
+    term.innerHTML = lines.map(function(l){
+      return '<span class="'+l.c+'">'+l.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';
+    }).join('\n') + '\n<span class="cursor"></span>';
+  }
+  print('BUGNET TERMINAL v2.1 — 640K ought to be enough for anybody.','dim');
+  print('Modem: Hedgerow 56k Flex · Line: one (1) · Patience: required','dim');
+  print('Press DIAL BUGNET when ready. Mind the screech.');
+
+  /* ---------- audio: DTMF + handshake, all synthesised, all quiet ---------- */
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone(freq, t0, dur, gain, type){
+    if (!soundOn || !audioCtx) return;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.015);
+    g.gain.setValueAtTime(gain, t0 + dur - 0.03);
+    g.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  var DTMF = {'0':[941,1336],'1':[697,1209],'2':[697,1336],'3':[697,1477],
+              '4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],
+              '8':[852,1336],'9':[852,1477]};
+  function dialTones(number, done){
+    ensureAudio();
+    if (!audioCtx || !soundOn){ setTimeout(done, 700); return; }
+    var t = audioCtx.currentTime + 0.05;
+    tone(350, t, 0.5, 0.05); tone(440, t, 0.5, 0.05); // dial tone
+    t += 0.65;
+    number.split('').forEach(function(d){
+      if (DTMF[d]){ tone(DTMF[d][0], t, 0.16, 0.06); tone(DTMF[d][1], t, 0.16, 0.06); }
+      t += 0.24;
+    });
+    t += 0.3;
+    tone(440, t, 0.9, 0.045); tone(440, t + 1.7, 0.9, 0.045); // ringing
+    setTimeout(done, Math.max(0,(t + 2.7 - audioCtx.currentTime) * 1000));
+  }
+  function handshake(done){
+    ensureAudio();
+    if (!audioCtx || !soundOn){ setTimeout(done, 900); return; }
+    var t = audioCtx.currentTime + 0.05;
+    tone(2100, t, 0.7, 0.05);                       // answer tone
+    tone(2250, t + 0.8, 0.35, 0.04, 'square');      // probing
+    tone(1200, t + 1.25, 0.3, 0.04, 'square');
+    for (var i=0;i<14;i++)                          // the famous screech, politely
+      tone(600 + Math.random()*2200, t + 1.65 + i*0.09, 0.085, 0.028, 'sawtooth');
+    tone(1800, t + 3.0, 0.5, 0.035);                // settling hiss-tone
+    setTimeout(done, 3600);
+  }
+  function blip(f){ if (audioCtx) tone(f, audioCtx.currentTime, 0.12, 0.05); }
+  function sadTrombone(){
+    if (!audioCtx || !soundOn) return;
+    var t = audioCtx.currentTime;
+    [392,370,349,311].forEach(function(f,i){ tone(f, t + i*0.28, 0.3, 0.06, 'triangle'); });
+  }
+
+  /* ---------- game flow ---------- */
+  function fmtClock(s){ return Math.floor(s/60) + ':' + ('0'+Math.floor(s%60)).slice(-2); }
+  function updateStats(){
+    kbEl.textContent = downloaded.toFixed(1);
+    barEl.style.width = (downloaded / TOTAL * 100) + '%';
+    clockEl.textContent = fmtClock(elapsed);
+    dropsEl.textContent = drops;
+    picCap.textContent = downloaded >= TOTAL
+      ? 'GOLDEN-LEAF.BMP — complete. Frame it.'
+      : 'GOLDEN-LEAF.BMP — ' + Math.round(downloaded / TOTAL * 100) + '% received';
+    renderPic();
+  }
+  function setLeds(cd, rx, tx, err){
+    leds.cd.classList.toggle('on', !!cd);
+    leds.rx.classList.toggle('on', !!rx);
+    leds.tx.classList.toggle('on', !!tx);
+    leds.err.classList.toggle('on', !!err);
+  }
+
+  var HAZARDS = [
+    { msg:'☎ Someone has picked up the kitchen phone! “Hello? …Hello? Is that you, Auntie Moth?”',
+      btn:'Shout “I’M ON THE INTERNET!”', ok:'The receiver clatters down. “Sorry, love.” Line saved!' },
+    { msg:'📞 Call waiting beeps: Gerald the hedgehog wants a chat about slugs.',
+      btn:'Ignore Gerald (sorry, Gerald)', ok:'Gerald will ring back. He always does. Line saved!' },
+    { msg:'⚡ Line noise! A tractor is reversing somewhere near the exchange.',
+      btn:'Wiggle the modem cable', ok:'The noise fades. The tractor reverses into legend. Line saved!' },
+    { msg:'🐱 The cat has sat on the modem. It is warm. She is not moving.',
+      btn:'Offer the cat a nicer cushion', ok:'The cat accepts the cushion with enormous dignity. Line saved!' },
+    { msg:'🌧 Rain is drumming on the junction box at the end of the lane.',
+      btn:'Hold an umbrella over the junction box', ok:'You are soaked. The download is dry. Line saved!' }
+  ];
+
+  function scheduleHazard(){
+    var base = speed === 56000 ? 4200 : speed === 33600 ? 6000 : 9000;
+    nextHazardIn = base + Math.random() * 3500;
+  }
+
+  function startTicking(){
+    stopTicking();
+    var last = Date.now();
+    tickTimer = setInterval(function(){
+      var now = Date.now();
+      // Tick-based time: at least one step per tick, never a huge leap after
+      // the tab sleeps — so hazards stay fair and the clock never jumps.
+      var dt = Math.min(0.5, Math.max(0.12, (now - last) / 1000)); last = now;
+      elapsed += dt;
+      if (state === 'downloading'){
+        var kbps = (speed / 8 / 1024) * (0.82 + Math.random() * 0.3); // honest-ish throughput
+        downloaded = Math.min(TOTAL, downloaded + kbps * dt);
+        rateEl.textContent = Math.round(speed * (0.85 + Math.random() * 0.14)).toLocaleString('en-GB') + ' bps';
+        setLeds(true, Math.random() < .8, Math.random() < .4, false);
+        nextHazardIn -= dt * 1000;
+        if (downloaded >= TOTAL){ finish(); }
+        else if (nextHazardIn <= 0){ triggerHazard(); }
+      } else if (state === 'hazard'){
+        hazardRemainMs -= dt * 1000;
+        hazFill.style.width = Math.max(0, hazardRemainMs / 3500 * 100) + '%';
+        setLeds(true, false, false, Math.floor(hazardRemainMs/200) % 2 === 0);
+        if (hazardRemainMs <= 0) dropLine();
+      }
+      updateStats();
+    }, 120);
+  }
+  function stopTicking(){ if (tickTimer) clearInterval(tickTimer); tickTimer = null; }
+
+  function triggerHazard(){
+    state = 'hazard';
+    hazardKind = HAZARDS[Math.floor(Math.random() * HAZARDS.length)];
+    hazardMsg.textContent = hazardKind.msg;
+    hazardBtn.textContent = hazardKind.btn;
+    hazardBox.classList.add('show');
+    hazFill.style.width = '100%';
+    hazardRemainMs = 3500;
+    print('!! LINE IN DANGER — act fast !!','red');
+    blip(880); setTimeout(function(){ blip(880); }, 180);
+    hazardBtn.focus();
+  }
+  hazardBtn.addEventListener('click', function(){
+    if (state !== 'hazard') return;
+    hazardBox.classList.remove('show');
+    print(hazardKind.ok,'amber');
+    blip(1320);
+    state = 'downloading';
+    scheduleHazard();
+  });
+
+  function dropLine(){
+    state = 'dropped';
+    drops++;
+    hazardBox.classList.remove('show');
+    setLeds(false,false,false,true);
+    rateEl.textContent = 'NO CARRIER';
+    print('NO CARRIER. The line has gone. Your ' + downloaded.toFixed(1) +
+          ' KB is safe — ZMODEM resume remembers everything.','red');
+    sadTrombone();
+    connectBtn.disabled = false;
+    connectBtn.textContent = '☎ REDIAL & RESUME';
+    updateStats();
+  }
+
+  function finish(){
+    state = 'done';
+    stopTicking();
+    hazardBox.classList.remove('show');
+    setLeds(true,true,false,false);
+    rateEl.textContent = 'COMPLETE ✓';
+    print('Transfer complete: 56.0 KB in ' + fmtClock(elapsed) + '. CRC OK.','amber');
+    print('Modem Mole: “Worth every screech. Tell no one about the leaf.”');
+    var rank = drops === 0 ? 'Flawless. The exchange itself applauds.'
+      : drops === 1 ? 'One drop — practically professional for 1997.'
+      : drops <= 3 ? 'A few drops, but the leaf is yours. That is what matters.'
+      : 'You wrestled the entire telephone network and won. Heroic.';
+    winText.textContent = 'GOLDEN-LEAF.BMP is yours: 56 KB in ' + fmtClock(elapsed) +
+      ' with ' + drops + (drops === 1 ? ' disconnect' : ' disconnects') + '. ' + rank;
+    winBox.classList.add('show');
+    connectBtn.disabled = true;
+    connectBtn.textContent = '✓ DOWNLOADED';
+    if (audioCtx && soundOn){
+      var t = audioCtx.currentTime;
+      [523,659,784,1047].forEach(function(f,i){ tone(f, t + i*0.16, 0.35, 0.06, 'triangle'); });
+    }
+    updateStats();
+  }
+
+  connectBtn.addEventListener('click', function(){
+    if (state === 'dialling' || state === 'downloading' || state === 'hazard' || state === 'done') return;
+    ensureAudio();
+    state = 'dialling';
+    connectBtn.disabled = true;
+    connectBtn.textContent = '☎ DIALLING…';
+    setLeds(false,false,true,false);
+    print('ATDT 0800-BUGS-ARE-FREE','dim');
+    dialTones('08002847273', function(){
+      print('RING… RING… BUGNET answers. Handshake in progress (brace yourself).','amber');
+      handshake(function(){
+        print('CONNECT ' + speed.toLocaleString('en-GB') + '/ARQ/V90/LAPM','amber');
+        print('Welcome to BUGNET. SysOp Modem Mole is ' +
+              (Math.random() < .5 ? 'awake and smug.' : 'asleep, but the BBS provides.'));
+        print(downloaded > 0
+          ? 'Resuming GOLDEN-LEAF.BMP from ' + downloaded.toFixed(1) + ' KB…'
+          : 'Downloading GOLDEN-LEAF.BMP (56 KB)… do not touch that phone.');
+        state = 'downloading';
+        connectBtn.textContent = '● ON LINE';
+        scheduleHazard();
+        startTicking();
+      });
+    });
+  });
+
+  document.querySelectorAll('.speeds button').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (state === 'downloading' || state === 'hazard' || state === 'dialling'){
+        print('Cannot renegotiate speed mid-call. This is 1997.','red'); return;
+      }
+      document.querySelectorAll('.speeds button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      speed = parseInt(b.getAttribute('data-speed'), 10);
+      print('Modem set to ' + (speed/1000) + 'k. ' +
+        (speed === 56000 ? 'Brave. Foolish. Glorious.' :
+         speed === 33600 ? 'The sensible hedgerow choice.' :
+         'Slow enough to make tea. Twice.'));
+      blip(990);
+    });
+  });
+
+  var soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    if (soundOn){ ensureAudio(); blip(880); }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    stopTicking();
+    state = 'idle'; downloaded = 0; drops = 0; elapsed = 0;
+    hazardBox.classList.remove('show'); winBox.classList.remove('show');
+    connectBtn.disabled = false; connectBtn.textContent = '☎ DIAL BUGNET';
+    rateEl.textContent = '— bps';
+    setLeds(false,false,false,false);
+    lines = [];
+    print('Session cleared. The phone line is free, the leaf awaits.','dim');
+    print('Press DIAL BUGNET when ready.');
+    updateStats();
+  });
+
+  updateStats();
+})();
+</script>
+</body>
+</html>

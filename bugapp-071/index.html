@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-071 — SR-71: The Blackbird Beetle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe9f2; --panel:#f4f8fc; --panel2:#e7eff7; --ink:#101c2c; --muted:#4c6076;
+    --line:#b9c9da; --amber:#e8860b; --amber-ink:#7a4400; --red:#c62f2f; --green:#1d7a3a;
+    --btn:#16283f; --btn-ink:#f2f7fc; --shadow:0 10px 28px rgba(16,34,56,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070e1a; --panel:#0e1a2c; --panel2:#12233a; --ink:#e8f1fa; --muted:#9db4cc;
+      --line:#27405f; --amber:#f59b23; --amber-ink:#ffc478; --red:#ff6b5e; --green:#4cc96f;
+      --btn:#1d3554; --btn-ink:#eef5fc; --shadow:0 10px 28px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{min-height:44px;font-family:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{max-width:1020px;margin:0 auto;padding:18px 14px 34px}
+
+  header.mission{margin:4px 2px 14px}
+  .callsign{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.8rem;font-weight:700;
+    letter-spacing:.14em;color:var(--amber-ink);text-transform:uppercase}
+  h1{margin:2px 0 6px;font-size:clamp(1.7rem,5.4vw,2.9rem);line-height:1.02;font-weight:900;letter-spacing:-.01em}
+  h1 .sr{color:var(--amber)}
+  .brief{margin:0;color:var(--muted);font-size:1rem;line-height:1.5;max-width:44em}
+  .brief strong{color:var(--ink)}
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}
+  .hud .cell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .hud .k{font-family:"IBM Plex Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .hud .v{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.15rem,4.4vw,1.6rem);font-weight:700;line-height:1.15}
+  .hud .v small{font-size:.62em;color:var(--muted)}
+  .hud .cell.hot .v{color:var(--red)}
+  .hud .cell.good .v{color:var(--green)}
+
+  .stageWrap{position:relative}
+  .stage{position:relative;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+    border:1px solid var(--line);background:#0a1526}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  .banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;
+    background:rgba(140,18,18,.92);color:#fff;font-weight:900;letter-spacing:.04em;
+    padding:9px 16px;border-radius:999px;font-size:clamp(.78rem,3vw,1rem);text-align:center;
+    display:none;white-space:nowrap}
+  .banner.show{display:block;animation:blink .5s steps(2) infinite}
+  @keyframes blink{50%{background:rgba(90,8,8,.92)}}
+  @media (prefers-reduced-motion:reduce){.banner.show{animation:none}}
+
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:16px;
+    background:linear-gradient(180deg,rgba(5,10,20,.25),rgba(5,10,20,.62));padding:16px}
+  .overlay[hidden]{display:none}
+  .card{background:rgba(10,20,36,.92);color:#eaf2fb;border:1px solid #35557c;border-radius:16px;
+    padding:20px 22px;max-width:560px;width:100%;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .card h2{margin:0 0 8px;font-size:clamp(1.25rem,4.6vw,1.8rem);font-weight:900;line-height:1.12}
+  .card p{margin:0 0 12px;line-height:1.55;color:#c4d6ea;font-size:.98rem}
+  .card p strong{color:#fff}
+  .card .orders{text-align:left;margin:0 auto 16px;max-width:26em;padding:0;list-style:none;line-height:1.5;color:#c4d6ea;font-size:.95rem}
+  .card .orders li{padding:3px 0 3px 26px;position:relative}
+  .card .orders li::before{content:"▸";position:absolute;left:6px;color:var(--amber);font-weight:900}
+  .card .orders strong{color:#fff}
+  .bigbtn{background:var(--amber);color:#1c1000;border:none;border-radius:999px;
+    font-size:1.08rem;font-weight:900;padding:14px 34px;letter-spacing:.02em;min-height:52px}
+  .bigbtn:hover{filter:brightness(1.07)}
+  .card .stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:10px 0 16px;
+    font-family:"IBM Plex Mono",monospace}
+  .card .stats div{text-align:center}
+  .card .stats .n{font-size:1.5rem;font-weight:700;color:#fff}
+  .card .stats .l{font-size:.64rem;letter-spacing:.12em;color:#93aecb;text-transform:uppercase}
+
+  .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}
+  .gauge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px 11px}
+  .gauge .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .gauge .k{font-family:"IBM Plex Mono",monospace;font-size:.64rem;font-weight:700;letter-spacing:.11em;color:var(--muted);text-transform:uppercase}
+  .gauge .val{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.98rem;white-space:nowrap}
+  .track{position:relative;height:12px;border-radius:6px;background:var(--panel2);
+    border:1px solid var(--line);margin-top:7px;overflow:hidden}
+  .track .zone{position:absolute;top:0;bottom:0;background:rgba(46,160,80,.4)}
+  .track .danger{position:absolute;top:0;bottom:0;background:rgba(198,47,47,.4)}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--amber);border-radius:6px;width:0%}
+  .gauge.warn .val{color:var(--red)}
+  .gauge .note{font-size:.7rem;color:var(--muted);margin-top:5px;line-height:1.35}
+
+  .controls{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0 4px}
+  .cluster{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+  .ctl{background:var(--btn);color:var(--btn-ink);border:1px solid var(--line);border-radius:14px;
+    font-weight:900;font-size:.95rem;padding:12px 6px;line-height:1.25;min-height:58px;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none}
+  .ctl small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.64rem;
+    letter-spacing:.1em;opacity:.75;text-transform:uppercase;margin-top:2px}
+  .ctl:active{transform:translateY(1px);filter:brightness(1.25)}
+  .ctl:disabled{opacity:.45;cursor:default;transform:none}
+  .shutter{width:118px;height:118px;border-radius:50%;border:5px solid var(--amber);
+    background:radial-gradient(circle at 50% 42%,#2a425f,#101f33 72%);color:#fff;
+    font-weight:900;font-size:1rem;letter-spacing:.06em;line-height:1.2;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .shutter small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.6rem;
+    letter-spacing:.14em;color:#ffc478;margin-top:3px}
+  .shutter:active{transform:scale(.96)}
+  .shutter:disabled{opacity:.45;cursor:default}
+  .shutter.ready{border-color:#4cc96f;box-shadow:0 0 0 4px rgba(76,201,111,.35),0 8px 22px rgba(0,0,0,.35)}
+
+  .logline{font-family:"IBM Plex Mono",monospace;font-size:.86rem;text-align:center;color:var(--muted);
+    min-height:1.5em;margin:8px 4px 2px;line-height:1.45}
+  .logline strong{color:var(--ink)}
+
+  .filmstrip{margin:12px 0 0}
+  .filmstrip h2{font-size:.78rem;font-family:"IBM Plex Mono",monospace;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--muted);margin:0 2px 8px}
+  .frames{display:flex;flex-wrap:wrap;gap:8px}
+  .frame{background:#101c2c;color:#eaf2fb;border-radius:8px;padding:8px 10px 7px;min-width:118px;
+    border-top:6px dotted #39526f;border-bottom:6px dotted #39526f}
+  .frame .fn{font-weight:900;font-size:.82rem;line-height:1.25}
+  .frame .fq{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.08em;margin-top:3px}
+  .frame.perfect .fq{color:#4cc96f}.frame.good .fq{color:#ffc478}
+  .frames .empty{color:var(--muted);font-size:.9rem;margin:2px}
+
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+  .ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    font-weight:700;padding:9px 18px;font-size:.9rem}
+  .keys{color:var(--muted);font-size:.82rem;margin:10px 2px 0;line-height:1.6}
+  kbd{font-family:"IBM Plex Mono",monospace;font-size:.78em;background:var(--panel2);
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+
+  .notes{margin:26px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .notes h2{margin:0 0 4px;font-size:1.15rem;font-weight:900}
+  .notes .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+  .notes dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+  .notes dt{font-weight:900;font-size:.92rem}
+  .notes dd{margin:2px 0 0;color:var(--muted);line-height:1.5;font-size:.92rem}
+  footer{margin:22px 2px 0;color:var(--muted);font-size:.85rem;text-align:center}
+  footer strong{color:var(--amber-ink)}
+
+  @media (max-width:640px){
+    /* Compact cockpit: header, HUD, stage, gauges and controls share one screen */
+    header.mission{margin-bottom:8px}
+    h1{font-size:1.62rem}
+    .brief{font-size:.92rem;line-height:1.45}
+    .hud{margin:10px 0 8px}
+    .gauges{grid-template-columns:repeat(4,1fr);gap:6px}
+    .gauge{padding:7px 7px 8px}
+    .gauge .top{flex-direction:column;align-items:flex-start;gap:1px}
+    .gauge .k{font-size:.54rem}
+    .gauge .val{font-size:.76rem}
+    .gauge .note{display:none}
+    .track{margin-top:5px;height:10px}
+    .notes dl{grid-template-columns:1fr}
+    .shutter{width:96px;height:96px;font-size:.88rem}
+    .controls{gap:7px}
+    .cluster{gap:6px}
+    .ctl{font-size:.8rem;padding:10px 2px;min-width:0}
+    .hud .cell{padding:7px 4px}
+    .card{padding:16px;max-width:none}
+    /* Phone: taller, centre-cropped view so Stella and the targets stay readable,
+       and briefing/debrief cards sit below the stage instead of covering it. */
+    canvas{height:300px;aspect-ratio:auto;object-fit:cover;object-position:center}
+    .overlay{position:static;padding:0;margin-top:10px;background:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mission">
+    <div class="callsign">Bugapp-071 · Reconnaissance Squadron · Hedgerow Command</div>
+    <h1><span class="sr">SR-71</span>: The Blackbird Beetle</h1>
+    <p class="brief">Major Stella Stag-Beetle flies the fastest bug alive — a real SR-71 Blackbird, the
+    spy plane that cruised at <strong>Mach 3.2</strong> above <strong>85,000 feet</strong> and was never once
+    shot down. You have <strong>71 seconds</strong> over wasp territory to photograph
+    <strong>8 secret installations</strong>. Too slow and her fuel tanks leak; too fast and her skin
+    glows. When the wasps fire, do what real Blackbird crews did: <strong>climb and accelerate</strong>.</p>
+  </header>
+
+  <div class="hud" aria-label="Mission status">
+    <div class="cell" id="hudTimeCell"><div class="k">Time left</div><div class="v" id="hudTime">71.0<small>s</small></div></div>
+    <div class="cell" id="hudPhotoCell"><div class="k">Photos</div><div class="v" id="hudPhotos">0<small> / 8</small></div></div>
+    <div class="cell"><div class="k">Score</div><div class="v" id="hudScore">0</div></div>
+    <div class="cell"><div class="k">Missiles dodged</div><div class="v" id="hudDodged">0</div></div>
+  </div>
+
+  <div class="stageWrap">
+  <div class="stage">
+    <canvas id="cv" width="960" height="540" aria-label="Stella the beetle flying the SR-71 over the hedgerow at dawn"></canvas>
+    <div class="banner" id="banner" role="alert">⚠ MISSILE INBOUND — CLIMB OR ACCELERATE ⚠</div>
+  </div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <h2>Pre-flight briefing</h2>
+        <p>Stella is dripping fuel on the runway — quite normal. An SR-71's tanks only seal
+        once the airframe heats up and stretches at speed. Get her fast, get her high, get the pictures.</p>
+        <ul class="orders">
+          <li><strong>Throttle + / −</strong> — hold Mach 2.9–3.25. Below that she leaks fuel; above it she cooks.</li>
+          <li><strong>Climb / Dive</strong> — altitude is your armour against wasp missiles.</li>
+          <li><strong>SHUTTER</strong> — snap when a secret installation sits inside the amber camera frame. Dead centre scores double.</li>
+        </ul>
+        <button class="bigbtn" id="startBtn" type="button">Take off — 71 seconds</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOverlay" hidden>
+      <div class="card">
+        <h2 id="endTitle">Mission complete</h2>
+        <p id="endText"></p>
+        <div class="stats">
+          <div><div class="n" id="endPhotos">0</div><div class="l">Photos</div></div>
+          <div><div class="n" id="endPerfect">0</div><div class="l">Pin-sharp</div></div>
+          <div><div class="n" id="endDodged">0</div><div class="l">Missiles dodged</div></div>
+          <div><div class="n" id="endScore">0</div><div class="l">Score</div></div>
+        </div>
+        <button class="bigbtn" id="againBtn" type="button">Fly it again</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gauges">
+    <div class="gauge" id="gMach">
+      <div class="top"><span class="k">Speed</span><span class="val" id="vMach">Mach 0.0</span></div>
+      <div class="track"><div class="zone" style="left:50%;width:25%"></div><div class="danger" style="left:82%;width:18%"></div><div class="fill" id="fMach"></div></div>
+      <div class="note">Green band Mach 2.9–3.25. Faster cooks the skin.</div>
+    </div>
+    <div class="gauge" id="gAlt">
+      <div class="top"><span class="k">Altitude</span><span class="val" id="vAlt">— ft</span></div>
+      <div class="track"><div class="zone" style="left:55%;width:45%"></div><div class="fill" id="fAlt"></div></div>
+      <div class="note">Higher is safer. The real bird cruised over 85,000 ft.</div>
+    </div>
+    <div class="gauge" id="gHeat">
+      <div class="top"><span class="k">Skin heat</span><span class="val" id="vHeat">cool</span></div>
+      <div class="track"><div class="danger" style="left:75%;width:25%"></div><div class="fill" id="fHeat"></div></div>
+      <div class="note">At speed the nose reached roughly 600°F. Ease off to cool.</div>
+    </div>
+    <div class="gauge" id="gFuel">
+      <div class="top"><span class="k">Fuel (JP-7)</span><span class="val" id="vFuel">100%</span></div>
+      <div class="track"><div class="danger" style="left:0;width:18%"></div><div class="fill" id="fFuel"></div></div>
+      <div class="note">Leaks until heat seals the tanks — dawdling drains her.</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="cluster">
+      <button class="ctl" id="thrDown" type="button" disabled>Throttle −<small>ease off</small></button>
+      <button class="ctl" id="thrUp" type="button" disabled>Throttle +<small>burners</small></button>
+    </div>
+    <button class="shutter" id="shutterBtn" type="button" disabled>SHUTTER<small>camera</small></button>
+    <div class="cluster">
+      <button class="ctl" id="diveBtn" type="button" disabled>Dive<small>descend</small></button>
+      <button class="ctl" id="climbBtn" type="button" disabled>Climb<small>ascend</small></button>
+    </div>
+  </div>
+
+  <p class="logline" id="log" aria-live="polite">Stella is on the runway, dripping JP-7 and looking unbothered.</p>
+
+  <section class="filmstrip" aria-label="Photographs taken">
+    <h2>Reconnaissance film</h2>
+    <div class="frames" id="frames"><p class="empty">No frames exposed yet. The wasps' secrets await.</p></div>
+  </section>
+
+  <div class="rowbtns">
+    <button class="ghost" id="pauseBtn" type="button" disabled>Pause</button>
+    <button class="ghost" id="soundBtn" type="button">Sound: on</button>
+  </div>
+  <p class="keys">Keyboard: <kbd>←</kbd><kbd>→</kbd> throttle · <kbd>↑</kbd><kbd>↓</kbd> climb &amp; dive ·
+  <kbd>Space</kbd> shutter · <kbd>P</kbd> pause. Hold a button to keep adjusting.</p>
+
+  <section class="notes">
+    <h2>Pilot's notes: the real SR-71</h2>
+    <p class="sub">Everything Stella complains about actually happened to Blackbird crews.</p>
+    <dl>
+      <div>
+        <dt>It leaked like a sieve</dt>
+        <dd>The titanium skin panels were fitted loose so they could expand in flight. On the ground,
+        fuel streamed from the joints; at Mach 3 the airframe grew several inches, the gaps closed,
+        and the leaks stopped.</dd>
+      </div>
+      <div>
+        <dt>Missiles couldn't catch it</dt>
+        <dd>More than a thousand missiles were fired at SR-71s over the years. None ever hit.
+        The standard escape was simply to accelerate and climb — exactly your orders above.</dd>
+      </div>
+      <div>
+        <dt>A camera with wings</dt>
+        <dd>From above 80,000 feet its cameras and sensors could survey around 100,000 square miles
+        of ground in a single hour, spotting objects less than a foot across.</dd>
+      </div>
+      <div>
+        <dt>71, and proud of it</dt>
+        <dd>The number was a happy accident: the plane was meant to be the RS-71, but the designation
+        was read out as “SR-71” in a 1964 speech, and Lockheed quietly reprinted everything to match.
+        It flew from 1964 until 1998.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <footer>BUGAPP-071 of the thousand · <strong>Bugs are free !!!</strong></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 960, H = 540, GROUND_Y = 452;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var hudTime=$('hudTime'), hudPhotos=$('hudPhotos'), hudScore=$('hudScore'), hudDodged=$('hudDodged');
+  var hudTimeCell=$('hudTimeCell'), hudPhotoCell=$('hudPhotoCell');
+  var banner=$('banner'), logEl=$('log'), framesEl=$('frames');
+  var startOverlay=$('startOverlay'), endOverlay=$('endOverlay');
+  var btns = { thrUp:$('thrUp'), thrDown:$('thrDown'), climb:$('climbBtn'), dive:$('diveBtn'),
+               shutter:$('shutterBtn'), pause:$('pauseBtn') };
+
+  var SECRETS = [
+    {name:'Wasp Missile Silo', kind:'silo'},
+    {name:'Ant Army HQ', kind:'hq'},
+    {name:'Secret Jam Factory', kind:'factory'},
+    {name:'Spider Listening Web', kind:'web'},
+    {name:'Mole Tunnel Entrance', kind:'tunnel'},
+    {name:'Aphid Fuel Depot', kind:'depot'},
+    {name:'Hornet Airfield', kind:'airfield'},
+    {name:'Termite Tower', kind:'tower'},
+    {name:'Snail Tank Park', kind:'tanks'},
+    {name:'Cricket Radar Dish', kind:'radar'},
+    {name:'Earwig Submarine Pen', kind:'pen'},
+    {name:'Woodlouse War Office', kind:'hq'}
+  ];
+
+  var S = null;
+  function freshState(){
+    return {
+      mode:'idle',            // idle | flying | paused | done
+      t:71, elapsed:0,
+      mach:0, throttle:0.62, alt:78000, altTarget:78000,
+      heat:8, fuel:100,
+      photos:0, perfect:0, score:0, dodged:0, shots:0,
+      targets:[], missile:null, particles:[],
+      nextTarget:2.2, nextMissile:16, nextGust:7,
+      secretIdx: shuffle(SECRETS.map(function(_,i){return i;})),
+      secretPtr:0, scroll:0, cloudScroll:0, flash:0, shake:0,
+      shutterCooldown:0, quotaAnnounced:false, leakWarned:false, heatWarned:false,
+      endReason:''
+    };
+  }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=t;a[j]=t; } return a; }
+  S = freshState();
+
+  var stars = [];
+  for(var i=0;i<130;i++) stars.push({x:Math.random()*W, y:Math.random()*300, r:Math.random()*1.4+0.4, p:Math.random()*6.28});
+  var clouds = [];
+  for(var c=0;c<14;c++) clouds.push({x:Math.random()*W, y:300+Math.random()*110, w:90+Math.random()*170});
+
+  /* ---------- audio ---------- */
+  var AC=null, jetGain=null, jetFilter=null, soundOn=true;
+  function initAudio(){
+    if(AC || !soundOn) return;
+    try{
+      AC = new (window.AudioContext||window.webkitAudioContext)();
+      var len = AC.sampleRate*2, buf = AC.createBuffer(1,len,AC.sampleRate), d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
+      var src = AC.createBufferSource(); src.buffer=buf; src.loop=true;
+      jetFilter = AC.createBiquadFilter(); jetFilter.type='lowpass'; jetFilter.frequency.value=420;
+      jetGain = AC.createGain(); jetGain.gain.value=0;
+      src.connect(jetFilter); jetFilter.connect(jetGain); jetGain.connect(AC.destination);
+      src.start();
+    }catch(e){ AC=null; }
+  }
+  function beep(freq,dur,type,vol,when){
+    if(!AC||!soundOn) return;
+    var o=AC.createOscillator(), g=AC.createGain(), t0=AC.currentTime+(when||0);
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+dur+0.02);
+  }
+  function shutterSound(){
+    if(!AC||!soundOn) return;
+    beep(2200,0.05,'square',0.06); beep(900,0.07,'square',0.08,0.055);
+  }
+
+  /* ---------- helpers ---------- */
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function fmt(n){ return Math.round(n).toLocaleString('en-GB'); }
+  function log(html){ logEl.innerHTML = html; }
+  function planeX(){ return 300; }
+  function planeY(){
+    var f = (S.alt-70000)/24000;           // 70k..94k
+    return 300 - clamp(f,0,1)*185 + Math.sin(S.elapsed*1.7)*3;
+  }
+  function reticleX(){ return planeX()+215; }
+  function targetInFrame(){
+    var best=null, bestD=1e9;
+    for(var i=0;i<S.targets.length;i++){
+      var tg=S.targets[i]; if(tg.shot) continue;
+      var d=Math.abs(tg.x-reticleX());
+      if(d<bestD){ bestD=d; best=tg; }
+    }
+    return {target:best, dist:bestD};
+  }
+
+  /* ---------- game flow ---------- */
+  function setControls(on){
+    btns.thrUp.disabled=!on; btns.thrDown.disabled=!on;
+    btns.climb.disabled=!on; btns.dive.disabled=!on;
+    btns.shutter.disabled=!on; btns.pause.disabled=!on;
+  }
+  function start(){
+    initAudio(); if(AC && AC.state==='suspended') AC.resume();
+    S = freshState(); S.mode='flying'; S.mach=2.45;
+    framesEl.innerHTML='<p class="empty">Film loaded. First installation approaching…</p>';
+    startOverlay.hidden=true; endOverlay.hidden=true;
+    banner.classList.remove('show');
+    btns.pause.textContent='Pause';
+    setControls(true);
+    log('<strong>Airborne.</strong> Burners lit — bring her up to Mach 3 and watch for the first secret.');
+    updateHUD();
+  }
+  function finish(reason){
+    S.mode='done'; S.endReason=reason;
+    setControls(false); btns.pause.disabled=true;
+    banner.classList.remove('show');
+    if(jetGain) jetGain.gain.value=0;
+    var win = reason==='time' && S.photos>=8;
+    var title, text;
+    if(reason==='heat'){ title='Too hot, Stella!'; text='Her skin glowed cherry-red and the paint gave up. She throttles back and glides home with <strong>'+S.photos+' photos</strong> — ease off sooner next run.'; }
+    else if(reason==='fuel'){ title='Out of JP-7'; text='The tanks ran dry — too long spent slow and leaking. She dead-sticks onto the daisy strip with <strong>'+S.photos+' photos</strong> aboard.'; }
+    else if(reason==='hit'){ title='A wasp missile connected!'; text='Unheard of — no real Blackbird was ever hit. Stella ejects into a buttercup, furious. <strong>Climb or accelerate</strong> the moment you hear the warning.'; }
+    else if(win){
+      var rank = S.perfect>=5 ? 'Legend of the Hedgerow' : (S.perfect>=3 ? 'Blackbird Ace' : 'Reconnaissance Pilot');
+      title='Mission complete — '+rank;
+      text='Seventy-one seconds, '+S.photos+' installations photographed, '+S.dodged+' missile'+(S.dodged===1?'':'s')+
+           ' left eating her contrails. Hedgerow Command is delighted. The wasps are changing all their locks.';
+      beep(659,0.16,'sine',0.12); beep(880,0.22,'sine',0.12,0.15); beep(1318,0.3,'sine',0.1,0.32);
+    } else {
+      title='Time — quota missed';
+      text='She brought home <strong>'+S.photos+' of 8</strong> photographs. Snap the instant a target crosses the frame, and keep her in the green Mach band so the ground flows at a manageable pace.';
+    }
+    $('endTitle').textContent=title;
+    $('endText').innerHTML=text;
+    $('endPhotos').textContent=S.photos;
+    $('endPerfect').textContent=S.perfect;
+    $('endDodged').textContent=S.dodged;
+    $('endScore').textContent=fmt(S.score);
+    endOverlay.hidden=false;
+    log('<strong>'+title+'.</strong>');
+    updateHUD();
+  }
+
+  /* ---------- actions ---------- */
+  function throttleBy(d){
+    if(S.mode!=='flying') return;
+    S.throttle = clamp(S.throttle+d, 0, 1);
+  }
+  function climbBy(d){
+    if(S.mode!=='flying') return;
+    S.altTarget = clamp(S.altTarget+d, 70000, 94000);
+  }
+  function shutter(){
+    if(S.mode!=='flying' || S.shutterCooldown>0) return;
+    S.shutterCooldown=0.75; S.shots++; S.flash=1;
+    shutterSound();
+    var r = targetInFrame();
+    if(r.target && r.dist<=72){
+      var perfect = r.dist<=26;
+      r.target.shot=true; S.photos++;
+      if(perfect) S.perfect++;
+      var pts = perfect?300:150; S.score+=pts;
+      addFrame(r.target.name, perfect);
+      log(perfect ? '<strong>PIN-SHARP!</strong> '+r.target.name+' — you can read the wasps\' noticeboard. +300'
+                  : '<strong>Got it:</strong> '+r.target.name+', slightly soft at the edges. +150');
+      beep(perfect?1320:990,0.14,'sine',0.1);
+      if(S.photos>=8 && !S.quotaAnnounced){
+        S.quotaAnnounced=true;
+        log('<strong>Quota met — 8 photographs!</strong> Keep snapping for bonus points until the clock runs out.');
+      }
+    } else {
+      log('Click. A beautiful photograph of <strong>empty hedgerow</strong>. Wait for a target inside the frame.');
+    }
+    updateHUD();
+  }
+  function addFrame(name, perfect){
+    var empty = framesEl.querySelector('.empty'); if(empty) empty.remove();
+    var div=document.createElement('div');
+    div.className='frame '+(perfect?'perfect':'good');
+    div.innerHTML='<div class="fn"></div><div class="fq">'+(perfect?'● PIN-SHARP · +300':'● IN FRAME · +150')+'</div>';
+    div.querySelector('.fn').textContent=name;
+    framesEl.appendChild(div);
+  }
+  function togglePause(){
+    if(S.mode==='flying'){ S.mode='paused'; btns.pause.textContent='Resume'; log('<strong>Paused.</strong> Stella holds her breath at Mach '+S.mach.toFixed(2)+'.'); if(jetGain) jetGain.gain.value=0; }
+    else if(S.mode==='paused'){ S.mode='flying'; btns.pause.textContent='Pause'; log('<strong>Resumed.</strong>'); }
+  }
+
+  /* ---------- simulation ---------- */
+  function step(dt){
+    S.elapsed+=dt; S.t-=dt;
+    if(S.t<=0){ S.t=0; finish('time'); return; }
+
+    // speed: throttle sets target Mach 2.15..3.55
+    var targetMach = 2.15 + S.throttle*1.4;
+    S.mach += (targetMach - S.mach) * Math.min(1, dt*0.55);
+
+    // altitude
+    var dAlt = S.altTarget - S.alt;
+    S.alt += clamp(dAlt, -2600*dt, 2600*dt);
+
+    // heat
+    if(S.mach>3.25) S.heat += (S.mach-3.25)*95*dt;
+    else if(S.mach<3.12) S.heat -= 7.5*dt;
+    else S.heat -= 1.2*dt;
+    S.heat = clamp(S.heat, 0, 100);
+    if(S.heat>=100){ finish('heat'); return; }
+    if(S.heat>72 && !S.heatWarned){ S.heatWarned=true; log('<strong>Skin glowing!</strong> Ease the throttle back under Mach 3.25 to cool her down.'); beep(440,0.2,'square',0.08); }
+    if(S.heat<45) S.heatWarned=false;
+
+    // fuel: base burn + afterburner + leak when slow/cool
+    var burn = 0.62 + S.throttle*0.55;
+    var leaking = S.mach<2.85;
+    if(leaking) burn += 0.95;
+    S.fuel -= burn*dt;
+    if(leaking && !S.leakWarned){ S.leakWarned=true; log('<strong>Fuel streaming from the wings</strong> — she\'s too slow for the tanks to seal. Throttle up!'); }
+    if(!leaking) S.leakWarned=false;
+    if(S.fuel<=0){ S.fuel=0; finish('fuel'); return; }
+
+    // gusts
+    S.nextGust-=dt;
+    if(S.nextGust<=0){
+      S.nextGust = 6+Math.random()*6;
+      var g = (Math.random()-0.5)*0.16;
+      S.mach = clamp(S.mach+g, 2.0, 3.6);
+      S.altTarget = clamp(S.altTarget + (Math.random()-0.5)*2600, 70000, 94000);
+      log(g>0 ? 'A tailwind shoves her faster — watch the heat.' : 'Headwind! She sags toward leaking speed.');
+    }
+
+    // ground flow
+    var groundSpeed = 28 + S.mach*44;   // px/s — fast, but a target stays snappable
+    S.scroll += groundSpeed*dt;
+    S.cloudScroll += groundSpeed*0.32*dt;
+
+    // targets
+    S.nextTarget-=dt;
+    if(S.nextTarget<=0){
+      S.nextTarget = 3.6+Math.random()*2.2;
+      var sec = SECRETS[S.secretIdx[S.secretPtr % SECRETS.length]]; S.secretPtr++;
+      S.targets.push({x:W+90, name:sec.name, kind:sec.kind, shot:false, announced:false});
+    }
+    for(var i=S.targets.length-1;i>=0;i--){
+      var tg=S.targets[i]; tg.x -= groundSpeed*dt;
+      if(!tg.announced && tg.x < W-40){ tg.announced=true; }
+      if(tg.x < -140){
+        if(!tg.shot && S.mode==='flying') log('The <strong>'+tg.name+'</strong> slipped past unphotographed.');
+        S.targets.splice(i,1);
+      }
+    }
+
+    // missiles
+    S.nextMissile-=dt;
+    if(!S.missile && S.nextMissile<=0 && S.t>6){
+      S.missile = {x:reticleX()+430, y:GROUND_Y-6, t:0, dur:3.6,
+                   fromAlt:S.alt, fromMach:S.mach, warned:true};
+      banner.classList.add('show');
+      log('<strong>Missile inbound!</strong> Climb hard or push the throttle — outrun it like the real crews did.');
+      beep(1180,0.14,'square',0.09); beep(1180,0.14,'square',0.09,0.2); beep(1180,0.14,'square',0.09,0.4);
+    }
+    if(S.missile){
+      var m=S.missile; m.t+=dt;
+      var f=m.t/m.dur;
+      var sx=reticleX()+430, sy=GROUND_Y-6;
+      var tx=planeX()-10, ty=planeY()+6;
+      // ease toward the plane's launch-time position, corrected a little
+      m.x = sx + (tx-sx)*Math.pow(f,1.25);
+      m.y = sy + (ty-sy)*Math.pow(f,1.6);
+      spawnParticle(m.x, m.y+8, -30-Math.random()*30, 26+Math.random()*20, 'smoke');
+      if(f>=1){
+        var evaded = (S.alt >= m.fromAlt+2800) || (S.mach >= m.fromMach+0.18) ||
+                     S.alt>=91500 || S.mach>=3.34;
+        banner.classList.remove('show');
+        S.missile=null;
+        S.nextMissile = 11+Math.random()*7;
+        if(evaded){
+          S.dodged++; S.score+=200; S.shake=0.35;
+          log('<strong>Missed!</strong> The missile overshoots into the stratosphere. +200 — the wasps are furious.');
+          beep(784,0.15,'sine',0.1); beep(1175,0.2,'sine',0.1,0.13);
+          updateHUD();
+        } else {
+          S.shake=1; finish('hit'); return;
+        }
+      }
+    }
+
+    // exhaust particles
+    if(Math.random()<0.75)
+      spawnParticle(planeX()-118, planeY()+10, -160-S.throttle*220, (Math.random()-0.5)*22, 'exhaust');
+
+    if(S.shutterCooldown>0) S.shutterCooldown-=dt;
+    if(S.flash>0) S.flash=Math.max(0,S.flash-dt*3.2);
+    if(S.shake>0) S.shake=Math.max(0,S.shake-dt*1.6);
+
+    // jet sound follows throttle
+    if(jetGain && soundOn){
+      jetGain.gain.value = 0.015 + S.throttle*0.05;
+      jetFilter.frequency.value = 320 + S.throttle*650;
+    }
+    updateHUD();
+  }
+  function spawnParticle(x,y,vx,vy,kind){
+    S.particles.push({x:x,y:y,vx:vx,vy:vy,life:0,kind:kind});
+    if(S.particles.length>220) S.particles.shift();
+  }
+  function stepParticles(dt){
+    for(var i=S.particles.length-1;i>=0;i--){
+      var p=S.particles[i]; p.life+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(p.life>1.1) S.particles.splice(i,1);
+    }
+  }
+
+  /* ---------- HUD ---------- */
+  function updateHUD(){
+    hudTime.innerHTML = S.t.toFixed(1)+'<small>s</small>';
+    hudTimeCell.className = 'cell' + (S.mode==='flying' && S.t<=10 ? ' hot' : '');
+    hudPhotos.innerHTML = S.photos+'<small> / 8</small>';
+    hudPhotoCell.className = 'cell' + (S.photos>=8 ? ' good' : '');
+    hudScore.textContent = fmt(S.score);
+    hudDodged.textContent = S.dodged;
+
+    $('vMach').textContent = S.mode==='idle' ? 'Mach 0.0' : 'Mach '+S.mach.toFixed(2);
+    $('fMach').style.width = clamp((S.mach-2.0)/1.6*100,0,100)+'%';
+    $('gMach').className = 'gauge' + (S.mode==='flying' && (S.mach>3.28||S.mach<2.82) ? ' warn' : '');
+
+    $('vAlt').textContent = S.mode==='idle' ? 'runway' : fmt(S.alt)+' ft';
+    $('fAlt').style.width = clamp((S.alt-70000)/24000*100,0,100)+'%';
+
+    $('vHeat').textContent = S.heat<35?'cool':(S.heat<65?'warm':(S.heat<85?'HOT':'GLOWING'));
+    $('fHeat').style.width = S.heat+'%';
+    $('gHeat').className = 'gauge' + (S.heat>72 ? ' warn' : '');
+
+    $('vFuel').textContent = Math.ceil(S.fuel)+'%'+(S.mode==='flying'&&S.mach<2.85?' LEAK!':'');
+    $('fFuel').style.width = clamp(S.fuel,0,100)+'%';
+    $('gFuel').className = 'gauge' + (S.fuel<20 ? ' warn' : '');
+
+    var r = targetInFrame();
+    btns.shutter.className = 'shutter' + (S.mode==='flying' && r.target && r.dist<=72 ? ' ready' : '');
+  }
+
+  /* ---------- drawing ---------- */
+  function draw(){
+    ctx.save();
+    if(S.shake>0) ctx.translate((Math.random()-0.5)*10*S.shake,(Math.random()-0.5)*8*S.shake);
+
+    // sky
+    var sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#060d1f'); sky.addColorStop(0.45,'#12294d');
+    sky.addColorStop(0.74,'#4a4a72'); sky.addColorStop(0.92,'#c96a3a'); sky.addColorStop(1,'#e8934a');
+    ctx.fillStyle=sky; ctx.fillRect(-14,-14,W+28,H+28);
+
+    // stars
+    var now=performance.now()/1000;
+    ctx.fillStyle='#dfeaff';
+    for(var i=0;i<stars.length;i++){
+      var st=stars[i];
+      ctx.globalAlpha=0.35+0.55*Math.abs(Math.sin(now*0.7+st.p));
+      ctx.beginPath(); ctx.arc(st.x,st.y,st.r,0,6.29); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // sun glow low right
+    var sun=ctx.createRadialGradient(830,448,8,830,448,240);
+    sun.addColorStop(0,'rgba(255,214,140,.95)'); sun.addColorStop(0.25,'rgba(255,170,80,.45)');
+    sun.addColorStop(1,'rgba(255,150,60,0)');
+    ctx.fillStyle=sun; ctx.fillRect(560,190,400,270);
+    ctx.fillStyle='#ffe3ae'; ctx.beginPath(); ctx.arc(830,448,26,0,6.29); ctx.fill();
+
+    // earth's curve hint
+    ctx.strokeStyle='rgba(140,190,255,.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(W/2, GROUND_Y+880, 1150, 880, 0, Math.PI*1.18, Math.PI*1.82); ctx.stroke();
+
+    // clouds far below
+    ctx.fillStyle='rgba(240,238,248,.5)';
+    for(var c=0;c<clouds.length;c++){
+      var cl=clouds[c];
+      var cx=((cl.x - S.cloudScroll)%(W+320)+(W+320))%(W+320)-160;
+      ctx.beginPath();
+      ctx.ellipse(cx,cl.y,cl.w/2,13,0,0,6.29);
+      ctx.ellipse(cx+cl.w*0.22,cl.y-8,cl.w/3,11,0,0,6.29);
+      ctx.fill();
+    }
+
+    drawGround();
+    drawTargets();
+    drawCameraCone();
+    drawParticles();
+    if(S.missile) drawMissile();
+    drawPlane();
+
+    // speed lines
+    if(S.mode==='flying' && S.mach>2.9){
+      ctx.strokeStyle='rgba(255,255,255,'+clamp((S.mach-2.9)*0.5,0,0.35)+')';
+      ctx.lineWidth=2;
+      for(var s=0;s<7;s++){
+        var ly=60+((s*67+Math.floor(now*9)*53)%330);
+        var lx=((s*311 - now*1400)%(W+200)+(W+200))%(W+200)-100;
+        ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx+70,ly); ctx.stroke();
+      }
+    }
+
+    // shutter flash
+    if(S.flash>0){ ctx.fillStyle='rgba(255,255,255,'+(S.flash*0.55)+')'; ctx.fillRect(-14,-14,W+28,H+28); }
+    ctx.restore();
+  }
+
+  function drawGround(){
+    // patchwork fields
+    var fieldW=150, off=-(S.scroll%fieldW);
+    var greens=['#3d6b35','#4a7a3a','#5c8a42','#35602f','#6b9448','#47743c'];
+    for(var x=off-fieldW, idx=Math.floor(S.scroll/fieldW)-1; x<W+fieldW; x+=fieldW, idx++){
+      ctx.fillStyle=greens[((idx%greens.length)+greens.length)%greens.length];
+      ctx.fillRect(x,GROUND_Y,fieldW+1,H-GROUND_Y);
+      // hedgerow line
+      ctx.fillStyle='#274a26';
+      ctx.fillRect(x,GROUND_Y,5,H-GROUND_Y);
+      ctx.beginPath(); ctx.arc(x+2,GROUND_Y+2,9,0,6.29); ctx.arc(x+2,GROUND_Y+26,7,0,6.29); ctx.fill();
+    }
+    // dawn haze over ground
+    var hz=ctx.createLinearGradient(0,GROUND_Y-26,0,GROUND_Y+16);
+    hz.addColorStop(0,'rgba(232,147,74,0)'); hz.addColorStop(1,'rgba(232,147,74,.4)');
+    ctx.fillStyle=hz; ctx.fillRect(0,GROUND_Y-26,W,42);
+    ctx.fillStyle='rgba(20,40,20,.55)'; ctx.fillRect(0,GROUND_Y-2,W,3);
+  }
+
+  function drawTargets(){
+    for(var i=0;i<S.targets.length;i++){
+      var tg=S.targets[i], x=tg.x, y=GROUND_Y;
+      ctx.save(); ctx.translate(x,y);
+      ctx.fillStyle='#1c2430'; ctx.strokeStyle='#1c2430';
+      switch(tg.kind){
+        case 'silo':
+          ctx.fillRect(-9,-52,18,52);
+          ctx.beginPath(); ctx.moveTo(-9,-52); ctx.lineTo(0,-74); ctx.lineTo(9,-52); ctx.closePath(); ctx.fill();
+          ctx.fillStyle='#e8b13a'; ctx.fillRect(-9,-40,18,6); break;
+        case 'factory':
+          ctx.fillRect(-30,-26,60,26); ctx.fillRect(-22,-52,9,28); ctx.fillRect(6,-60,9,36);
+          ctx.fillStyle='rgba(230,230,240,.75)';
+          ctx.beginPath(); ctx.arc(-17,-60,7,0,6.29); ctx.arc(12,-70,9,0,6.29); ctx.fill(); break;
+        case 'web':
+          ctx.lineWidth=2; ctx.strokeStyle='rgba(240,240,255,.9)';
+          ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(0,-58); ctx.lineTo(26,0); ctx.stroke();
+          for(var r=10;r<=44;r+=11){ ctx.beginPath(); ctx.arc(0,-8,r,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); }
+          ctx.fillStyle='#14100e'; ctx.beginPath(); ctx.arc(0,-30,6,0,6.29); ctx.fill(); break;
+        case 'tunnel':
+          ctx.beginPath(); ctx.arc(0,0,26,Math.PI,0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle='#05070a'; ctx.beginPath(); ctx.arc(0,0,15,Math.PI,0); ctx.closePath(); ctx.fill(); break;
+        case 'depot':
+          ctx.beginPath(); ctx.arc(-16,-13,14,0,6.29); ctx.arc(16,-13,14,0,6.29); ctx.arc(0,-30,13,0,6.29); ctx.fill();
+          ctx.fillStyle='#e8b13a'; ctx.fillRect(-30,-16,60,4); break;
+        case 'airfield':
+          ctx.fillRect(-52,-5,104,5);
+          ctx.fillStyle='#f2f2f2';
+          for(var d=-44;d<48;d+=16) ctx.fillRect(d,-4,8,3);
+          ctx.fillStyle='#1c2430'; ctx.fillRect(30,-30,7,26);
+          ctx.beginPath(); ctx.arc(33,-34,6,0,6.29); ctx.fill(); break;
+        case 'tower':
+          ctx.beginPath(); ctx.moveTo(-16,0); ctx.lineTo(-6,-66); ctx.lineTo(6,-66); ctx.lineTo(16,0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle='#c62f2f'; ctx.beginPath(); ctx.arc(0,-72,5,0,6.29); ctx.fill(); break;
+        case 'tanks':
+          for(var t2=-1;t2<=1;t2++){
+            ctx.fillStyle='#232d1e';
+            ctx.beginPath(); ctx.ellipse(t2*30,-9,17,9,0,0,6.29); ctx.fill();
+            ctx.fillRect(t2*30-8,-21,16,8); ctx.fillRect(t2*30+6,-19,18,3);
+          } break;
+        case 'radar':
+          ctx.fillRect(-4,-34,8,34);
+          ctx.beginPath(); ctx.arc(6,-42,19,Math.PI*0.6,Math.PI*1.55); ctx.lineTo(6,-42); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle='rgba(120,255,170,.65)'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(6,-42,30+8*Math.sin(performance.now()/300),Math.PI*1.05,Math.PI*1.5); ctx.stroke(); break;
+        case 'pen':
+          ctx.fillRect(-34,-24,68,24);
+          ctx.beginPath(); ctx.arc(0,-24,34,Math.PI,0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle='#0a2a3a'; ctx.fillRect(-34,-8,68,8); break;
+        default: /* hq */
+          ctx.fillRect(-28,-30,56,30);
+          ctx.beginPath(); ctx.moveTo(-32,-30); ctx.lineTo(0,-48); ctx.lineTo(32,-30); ctx.closePath(); ctx.fill();
+          ctx.fillRect(-2,-74,4,28);
+          ctx.fillStyle='#e8b13a';
+          ctx.beginPath(); ctx.moveTo(2,-74); ctx.lineTo(26,-67); ctx.lineTo(2,-60); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // label tag
+      if(!tg.shot && tg.x>-60 && tg.x<W+60){
+        ctx.font='700 15px Archivo, sans-serif';
+        var tw=ctx.measureText(tg.name).width;
+        var lx=clamp(tg.x-tw/2-9, 4, W-tw-22), ly=GROUND_Y-112;
+        ctx.fillStyle='rgba(8,16,28,.82)';
+        roundRect(lx,ly,tw+18,26,8); ctx.fill();
+        ctx.fillStyle='#ffd98a'; ctx.textAlign='left'; ctx.textBaseline='middle';
+        ctx.fillText(tg.name, lx+9, ly+14);
+        ctx.fillStyle='rgba(8,16,28,.82)';
+        ctx.beginPath(); ctx.moveTo(tg.x-6,ly+26); ctx.lineTo(tg.x+6,ly+26); ctx.lineTo(tg.x,ly+36); ctx.closePath(); ctx.fill();
+      }
+      if(tg.shot){
+        ctx.fillStyle='rgba(76,201,111,.95)';
+        ctx.font='900 26px Archivo, sans-serif'; ctx.textAlign='center';
+        ctx.fillText('✓', tg.x, GROUND_Y-88);
+      }
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+
+  function drawCameraCone(){
+    if(S.mode!=='flying' && S.mode!=='paused') return;
+    var px=planeX()+30, py=planeY()+16, rx=reticleX();
+    var r=targetInFrame(), inFrame = r.target && r.dist<=72;
+    ctx.fillStyle = inFrame ? 'rgba(76,201,111,.16)' : 'rgba(245,155,35,.13)';
+    ctx.beginPath();
+    ctx.moveTo(px,py); ctx.lineTo(rx-78,GROUND_Y+8); ctx.lineTo(rx+78,GROUND_Y+8); ctx.closePath(); ctx.fill();
+    // reticle
+    ctx.strokeStyle = inFrame ? '#4cc96f' : '#f59b23';
+    ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(rx,GROUND_Y+14,78,17,0,0,6.29); ctx.stroke();
+    ctx.lineWidth=2;
+    [[-78,0],[78,0]].forEach(function(o){
+      ctx.beginPath(); ctx.moveTo(rx+o[0],GROUND_Y+2); ctx.lineTo(rx+o[0],GROUND_Y+26); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(rx-14,GROUND_Y+14); ctx.lineTo(rx+14,GROUND_Y+14); ctx.stroke();
+    if(inFrame){
+      ctx.fillStyle='#4cc96f'; ctx.font='900 17px Archivo, sans-serif'; ctx.textAlign='center';
+      ctx.fillText(r.dist<=26?'IN FRAME — PERFECT!':'IN FRAME!', rx, GROUND_Y-38);
+    }
+  }
+
+  function drawParticles(){
+    for(var i=0;i<S.particles.length;i++){
+      var p=S.particles[i], a=1-p.life/1.1;
+      if(p.kind==='smoke'){
+        ctx.fillStyle='rgba(225,228,235,'+(a*0.55)+')';
+        ctx.beginPath(); ctx.arc(p.x,p.y,4+p.life*11,0,6.29); ctx.fill();
+      } else {
+        ctx.fillStyle='rgba(255,'+Math.floor(170-a*60)+',70,'+(a*0.8)+')';
+        ctx.beginPath(); ctx.arc(p.x,p.y,2.6*a+0.6,0,6.29); ctx.fill();
+      }
+    }
+  }
+
+  function drawMissile(){
+    var m=S.missile;
+    ctx.save(); ctx.translate(m.x,m.y);
+    var ang=Math.atan2(planeY()+6-m.y, planeX()-10-m.x);
+    ctx.rotate(ang);
+    // wasp-striped missile
+    ctx.fillStyle='#e8b13a';
+    ctx.beginPath(); ctx.moveTo(26,0); ctx.lineTo(8,-7); ctx.lineTo(-20,-7); ctx.lineTo(-26,0); ctx.lineTo(-20,7); ctx.lineTo(8,7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#14100e';
+    ctx.fillRect(-12,-7,7,14); ctx.fillRect(2,-7,7,14);
+    ctx.beginPath(); ctx.moveTo(-20,-7); ctx.lineTo(-34,-17); ctx.lineTo(-28,-4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-20,7); ctx.lineTo(-34,17); ctx.lineTo(-28,4); ctx.closePath(); ctx.fill();
+    // flame
+    var fl=16+Math.random()*14;
+    var fg=ctx.createLinearGradient(-26,0,-26-fl,0);
+    fg.addColorStop(0,'rgba(255,240,180,.95)'); fg.addColorStop(1,'rgba(255,90,30,0)');
+    ctx.fillStyle=fg;
+    ctx.beginPath(); ctx.moveTo(-26,-5); ctx.lineTo(-26-fl,0); ctx.lineTo(-26,5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlane(){
+    var x=planeX(), y=planeY();
+    var idle = S.mode==='idle';
+    if(idle){ y=GROUND_Y-46; }
+    var pitch = S.mode==='flying' ? clamp((S.altTarget-S.alt)/9000,-0.09,0.09) : 0;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(-pitch);
+
+    // afterburner flames
+    if(S.mode==='flying' || S.mode==='paused'){
+      var fl = 34 + S.throttle*95 + Math.random()*16;
+      [-13,15].forEach(function(oy){
+        var fg=ctx.createLinearGradient(-112,oy,-112-fl,oy);
+        fg.addColorStop(0,'rgba(255,246,200,.95)');
+        fg.addColorStop(0.35,'rgba(255,160,60,.85)');
+        fg.addColorStop(1,'rgba(255,70,20,0)');
+        ctx.fillStyle=fg;
+        ctx.beginPath();
+        ctx.moveTo(-112,oy-7); ctx.lineTo(-112-fl,oy); ctx.lineTo(-112,oy+7);
+        ctx.closePath(); ctx.fill();
+      });
+    }
+
+    // fuel drip while idle / leaking
+    if(idle || (S.mode==='flying' && S.mach<2.85)){
+      ctx.fillStyle='rgba(245,190,60,.85)';
+      for(var d=0;d<4;d++){
+        var dy=((performance.now()/6 + d*37)%70);
+        ctx.beginPath(); ctx.ellipse(-60+d*38, 20+dy, 2.4, 4.5, 0, 0, 6.29); ctx.fill();
+      }
+    }
+
+    var body='#10151d', edge='#2c3a4d';
+    // far nacelle + tail fin
+    ctx.fillStyle='#0a0e14';
+    ctx.beginPath();
+    ctx.moveTo(-118,-16); ctx.lineTo(-40,-20); ctx.lineTo(28,-12); ctx.lineTo(28,-4); ctx.lineTo(-118,-6);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-104,-18); ctx.lineTo(-88,-52); ctx.lineTo(-72,-50); ctx.lineTo(-66,-16);
+    ctx.closePath(); ctx.fill();
+
+    // main fuselage: long chined nose to the right
+    ctx.fillStyle=body;
+    ctx.beginPath();
+    ctx.moveTo(168,2);                       // nose tip
+    ctx.quadraticCurveTo(96,-13, 30,-15);    // spine
+    ctx.lineTo(-58,-13);
+    ctx.lineTo(-118,-9);                     // tail top
+    ctx.lineTo(-122,4);
+    ctx.lineTo(-70,13);
+    ctx.quadraticCurveTo(60,17, 168,2);      // belly chine
+    ctx.closePath(); ctx.fill();
+
+    // delta wing
+    ctx.beginPath();
+    ctx.moveTo(6,6); ctx.lineTo(-96,34); ctx.lineTo(-122,30); ctx.lineTo(-118,8); ctx.lineTo(-30,4);
+    ctx.closePath(); ctx.fill();
+    // near nacelle
+    ctx.beginPath();
+    ctx.moveTo(-122,12); ctx.lineTo(-30,8); ctx.lineTo(38,13); ctx.lineTo(38,22); ctx.lineTo(-122,24);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#05070a';
+    ctx.beginPath(); ctx.ellipse(-121,18,5,6,0,0,6.29); ctx.fill();
+    // near tail fin
+    ctx.fillStyle=body;
+    ctx.beginPath();
+    ctx.moveTo(-112,10); ctx.lineTo(-96,-30); ctx.lineTo(-80,-28); ctx.lineTo(-72,12);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#e8b13a';
+    ctx.beginPath(); ctx.arc(-91,-20,4.5,0,6.29); ctx.fill();  // squadron roundel
+
+    // chine highlight + heat glow on nose
+    ctx.strokeStyle=edge; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(168,2); ctx.quadraticCurveTo(70,14,-60,13); ctx.stroke();
+    if(S.heat>40){
+      ctx.strokeStyle='rgba(255,'+Math.floor(150-(S.heat-40)*1.6)+',40,'+clamp((S.heat-40)/70,0,0.9)+')';
+      ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.moveTo(168,2); ctx.quadraticCurveTo(110,-9,58,-13); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(168,2); ctx.quadraticCurveTo(110,11,58,15); ctx.stroke();
+    }
+
+    // cockpit bubble with Stella the stag beetle
+    ctx.fillStyle='#9fd4e8';
+    ctx.beginPath(); ctx.ellipse(66,-14,21,10.5,-0.08,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#3a2415';   // beetle head
+    ctx.beginPath(); ctx.arc(70,-17,7.5,0,6.29); ctx.fill();
+    ctx.strokeStyle='#3a2415'; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(74,-23); ctx.quadraticCurveTo(84,-32,92,-31); ctx.stroke();  // antler jaw
+    ctx.beginPath(); ctx.moveTo(74,-23); ctx.quadraticCurveTo(82,-35,88,-38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(66,-23); ctx.quadraticCurveTo(60,-32,53,-33); ctx.stroke();  // antenna
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(73,-19,2.2,0,6.29); ctx.fill();
+    ctx.fillStyle='#10151d'; ctx.beginPath(); ctx.arc(73.8,-19,1.1,0,6.29); ctx.fill();
+    // scarf streaming
+    ctx.strokeStyle='#c62f2f'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(60,-13);
+    ctx.quadraticCurveTo(38,-16+Math.sin(performance.now()/90)*3, 16,-11+Math.sin(performance.now()/70)*4);
+    ctx.stroke();
+
+    // camera window
+    ctx.fillStyle='#f5c04a';
+    ctx.beginPath(); ctx.ellipse(34,14,9,4.5,0,0,6.29); ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ---------- main loop ---------- */
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(S.mode==='flying') step(dt);
+    stepParticles(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  updateHUD();
+
+  /* ---------- input ---------- */
+  function holdable(el, fn){
+    var iv=null;
+    function startHold(e){ e.preventDefault(); fn(); iv=setInterval(fn,110); }
+    function endHold(){ if(iv){ clearInterval(iv); iv=null; } }
+    el.addEventListener('pointerdown',startHold);
+    el.addEventListener('pointerup',endHold);
+    el.addEventListener('pointerleave',endHold);
+    el.addEventListener('pointercancel',endHold);
+    el.addEventListener('click',function(e){ e.preventDefault(); });
+  }
+  holdable(btns.thrUp, function(){ throttleBy(0.07); });
+  holdable(btns.thrDown, function(){ throttleBy(-0.07); });
+  holdable(btns.climb, function(){ climbBy(1600); });
+  holdable(btns.dive, function(){ climbBy(-1600); });
+  btns.shutter.addEventListener('click', shutter);
+  btns.pause.addEventListener('click', togglePause);
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+  $('soundBtn').addEventListener('click', function(){
+    soundOn=!soundOn;
+    this.textContent='Sound: '+(soundOn?'on':'off');
+    if(!soundOn && jetGain) jetGain.gain.value=0;
+    if(soundOn){ initAudio(); if(AC&&AC.state==='suspended') AC.resume(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.repeat && e.code==='Space') { e.preventDefault(); return; }
+    switch(e.code){
+      case 'ArrowRight': throttleBy(0.07); e.preventDefault(); break;
+      case 'ArrowLeft': throttleBy(-0.07); e.preventDefault(); break;
+      case 'ArrowUp': climbBy(1600); e.preventDefault(); break;
+      case 'ArrowDown': climbBy(-1600); e.preventDefault(); break;
+      case 'Space': shutter(); e.preventDefault(); break;
+      case 'KeyP': togglePause(); break;
+      case 'Enter':
+        if(S.mode==='idle') start();
+        else if(S.mode==='done') start();
+        break;
+    }
+  });
+})();
+</script>
+</body>
+</html>

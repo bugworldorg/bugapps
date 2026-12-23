@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-096 — Ninety-Six Tears</title>
+<style>
+  :root{
+    --bg:#eef6e4; --panel:#fffdf4; --panel2:#f3ecd2; --ink:#26351c; --muted:#5c6b4c;
+    --line:#c9d6ae; --green:#4a7c2f; --green-d:#35601f; --gold:#e9a820; --gold-soft:#fbe3a1;
+    --red:#c8452c; --sky:#bfe3f2; --shadow:0 10px 28px rgba(53,96,31,.16);
+    --btn:#4a7c2f; --btn-ink:#ffffff; --chop:#c8452c; --chop-d:#a8361f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141d10; --panel:#1e2a18; --panel2:#27361e; --ink:#eef4df; --muted:#b3c29c;
+      --line:#3d522c; --green:#8fc46a; --green-d:#a8d68a; --gold:#f2b93b; --gold-soft:#5a4512;
+      --red:#f0856a; --sky:#1d3348; --shadow:0 10px 28px rgba(0,0,0,.45);
+      --btn:#3f6d27; --btn-ink:#ffffff; --chop:#b23c24; --chop-d:#8f2e1a;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141d10; --panel:#1e2a18; --panel2:#27361e; --ink:#eef4df; --muted:#b3c29c;
+    --line:#3d522c; --green:#8fc46a; --green-d:#a8d68a; --gold:#f2b93b; --gold-soft:#5a4512;
+    --red:#f0856a; --sky:#1d3348; --shadow:0 10px 28px rgba(0,0,0,.45);
+    --btn:#3f6d27; --btn-ink:#ffffff; --chop:#b23c24; --chop-d:#8f2e1a;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+    font-size:19px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:20px 16px 34px}
+  header{text-align:center;margin:6px 0 14px}
+  .badge{
+    display:inline-block;background:var(--panel2);border:2px solid var(--line);
+    border-radius:999px;padding:4px 16px;font-size:16px;font-weight:bold;letter-spacing:.04em;
+  }
+  h1{font-size:clamp(38px,8vw,58px);line-height:1.05;margin:10px 0 6px;color:var(--green-d)}
+  h1 .num{color:var(--red)}
+  .intro{max-width:640px;margin:0 auto;color:var(--muted);font-size:20px}
+  .intro strong{color:var(--ink)}
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 10px}
+  .stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;
+    padding:8px 6px 10px;text-align:center;box-shadow:var(--shadow)}
+  .stat .label{font-size:15px;color:var(--muted);font-weight:bold}
+  .stat .value{font-size:clamp(26px,6vw,38px);font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat .value small{font-size:.55em;color:var(--muted)}
+  #statTears .value{color:var(--red)}
+
+  .progressWrap{background:var(--panel);border:2px solid var(--line);border-radius:999px;
+    height:26px;overflow:hidden;position:relative}
+  #progressFill{height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(115deg,#7db8d9 0 14px,#5ea4cc 14px 28px);
+    transition:width .25s ease}
+  .progressWrap span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:bold;text-shadow:0 1px 0 var(--panel),0 -1px 0 var(--panel)}
+
+  #status{
+    margin:12px 0 0;background:var(--panel2);border:2px dashed var(--line);border-radius:14px;
+    padding:14px 16px;text-align:center;font-size:20px;min-height:56px;
+  }
+  #status strong{color:var(--red)}
+
+  .meterBox{margin:16px 0 4px}
+  .meterBox .meterLabel{text-align:center;font-size:17px;color:var(--muted);margin-bottom:6px}
+  .meterBox .meterLabel strong{color:var(--ink)}
+  .meter{position:relative;display:flex;height:44px;border:3px solid var(--line);
+    border-radius:12px;overflow:hidden;font-size:15px;font-weight:bold}
+  .zone{display:flex;align-items:center;justify-content:center;color:#3a2c10}
+  .zone.meh{flex:0 0 22%;background:#d8d2bd}
+  .zone.good{flex:0 0 18%;background:#a9cf8e}
+  .zone.perfect{flex:0 0 20%;background:var(--gold);color:#4a3200;font-size:17px}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .zone.meh{background:#4a4636;color:#e8e2cc}
+    :root:not([data-theme="light"]) .zone.good{background:#4d7038;color:#eaf4da}
+  }
+  :root[data-theme="dark"] .zone.meh{background:#4a4636;color:#e8e2cc}
+  :root[data-theme="dark"] .zone.good{background:#4d7038;color:#eaf4da}
+  #needle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;left:0%;
+    background:var(--red);border-radius:3px;box-shadow:0 0 0 2px var(--panel);pointer-events:none}
+
+  .stageWrap{position:relative;margin-top:14px;border:3px solid var(--line);
+    border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:var(--sky)}
+  canvas{display:block;width:100%;touch-action:none;cursor:pointer}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px;background:rgba(20,30,14,.55);color:#fdfbea;
+  }
+  .overlay[hidden]{display:none}
+  .overlay h2{font-size:clamp(30px,7vw,44px);margin:0 0 8px;line-height:1.1}
+  .overlay p{font-size:20px;max-width:520px;margin:0 0 18px}
+  .overlay .bigBtn{
+    font:inherit;font-size:26px;font-weight:bold;cursor:pointer;border:none;border-radius:16px;
+    background:var(--gold);color:#4a3200;padding:16px 38px;min-height:64px;
+    box-shadow:0 6px 0 #b57f10;
+  }
+  .overlay .bigBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b57f10}
+
+  .controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;margin-top:16px}
+  .controls button{
+    font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:18px;
+    min-height:76px;font-size:24px;color:var(--btn-ink);background:var(--btn);
+    box-shadow:0 6px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .controls button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  #chopBtn{background:var(--chop);font-size:34px;letter-spacing:.03em;box-shadow:0 6px 0 var(--chop-d)}
+  #chopBtn:active{box-shadow:0 2px 0 var(--chop-d)}
+  .controls button small{display:block;font-size:15px;font-weight:normal;opacity:.9}
+  button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+
+  .secondary{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  .secondary button{
+    font:inherit;font-size:18px;font-weight:bold;cursor:pointer;min-height:52px;
+    padding:10px 22px;border-radius:999px;border:2px solid var(--line);
+    background:var(--panel);color:var(--ink);
+  }
+  .secondary button:active{background:var(--panel2)}
+
+  .howto{background:var(--panel);border:2px solid var(--line);border-radius:16px;
+    padding:14px 20px;margin-top:18px}
+  .howto h2{font-size:23px;margin:2px 0 8px;color:var(--green-d)}
+  .howto ul{margin:0;padding-left:24px}
+  .howto li{margin:5px 0}
+  kbd{background:var(--panel2);border:2px solid var(--line);border-bottom-width:4px;
+    border-radius:7px;padding:0 8px;font-family:inherit;font-weight:bold;font-size:.9em}
+
+  footer{text-align:center;margin-top:26px;color:var(--muted);font-size:17px}
+  footer .motto{font-size:26px;font-weight:bold;color:var(--green-d);margin:0 0 6px}
+  footer a{color:var(--green-d);font-weight:bold;padding:6px 2px;display:inline-block}
+
+  @media (max-width:560px){
+    body{font-size:18px}
+    .hud{grid-template-columns:repeat(2,1fr)}
+    .controls{gap:8px}
+    .controls button{font-size:20px;min-height:72px}
+    #chopBtn{font-size:28px}
+    .zone{font-size:13px}
+    .zone.perfect{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">BUGAPP-096 · The Hedgerow Kitchen</span>
+    <h1><span class="num">96</span> Tears</h1>
+    <p class="intro">Chef Ladybird is chopping the hedgerow onions, and oh, the
+      weeping! Slide the <strong>thimble</strong>, time your <strong>chops</strong>,
+      and catch <strong>96 tears</strong> before they splash in the mud.</p>
+  </header>
+
+  <section class="hud" aria-label="Game score">
+    <div class="stat" id="statTears"><div class="label">💧 Tears caught</div>
+      <div class="value"><span id="tearsVal">0</span><small> / 96</small></div></div>
+    <div class="stat"><div class="label">Score</div><div class="value" id="scoreVal">0</div></div>
+    <div class="stat"><div class="label">Streak</div><div class="value" id="streakVal">0</div></div>
+    <div class="stat"><div class="label">Time</div><div class="value" id="timeVal">0:00</div></div>
+  </section>
+
+  <div class="progressWrap" role="progressbar" aria-label="Tears caught out of 96"
+       aria-valuemin="0" aria-valuemax="96" aria-valuenow="0" id="progressBar">
+    <div id="progressFill"></div><span id="progressText">0 of 96 tears in the thimble</span>
+  </div>
+
+  <p id="status" aria-live="polite">Madame Shallot awaits the knife…</p>
+
+  <div class="meterBox">
+    <div class="meterLabel">Chop timing — press <strong>CHOP!</strong> when the needle is in the <strong>gold</strong> for a perfect chop</div>
+    <div class="meter" aria-hidden="true">
+      <div class="zone meh">MEH</div><div class="zone good">GOOD</div>
+      <div class="zone perfect">PERFECT</div><div class="zone good">GOOD</div>
+      <div class="zone meh">MEH</div>
+      <div id="needle"></div>
+    </div>
+  </div>
+
+  <div class="stageWrap">
+    <canvas id="stage" width="800" height="520"
+      aria-label="The hedgerow kitchen: Chef Ladybird chopping an onion on a tree stump while tears rain down. Drag here to slide the thimble."></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">Ready to weep?</h2>
+      <p id="overlayText">Chop the onion, then dash the thimble left and right to catch
+        every tear. Golden tears are worth 50 points. Catch all 96 to win!</p>
+      <button class="bigBtn" id="overlayBtn" type="button">Start chopping</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="leftBtn" type="button" aria-label="Move thimble left (hold)">◀<small>hold · ← or A</small></button>
+    <button id="chopBtn" type="button">CHOP!<small>or press Space</small></button>
+    <button id="rightBtn" type="button" aria-label="Move thimble right (hold)">▶<small>hold · → or D</small></button>
+  </div>
+
+  <div class="secondary">
+    <button id="pauseBtn" type="button">Pause</button>
+    <button id="restartBtn" type="button">Restart</button>
+    <button id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+    <button id="themeBtn" type="button">Switch to dark</button>
+  </div>
+
+  <section class="howto">
+    <h2>How to play</h2>
+    <ul>
+      <li><strong>Chop:</strong> tap <strong>CHOP!</strong> or press <kbd>Space</kbd>. In the gold = perfect chop: 8 tears, one of them golden. Good = 6 tears. Meh = 4 wild tears.</li>
+      <li><strong>Catch:</strong> hold ◀ ▶, use <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>, or drag on the picture to slide the thimble under the falling tears.</li>
+      <li><strong>Score:</strong> 10 points a tear, more as your streak grows. A splash in the mud ends the streak. The tears fall faster as the thimble fills!</li>
+      <li>Every onion survives six chops, then the next weepy customer rolls in. <kbd>P</kbd> pauses, <kbd>R</kbd> restarts.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-096 · Ninety-Six Tears — source code under the Apache-2.0 licence in
+      <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps on GitHub</a>.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var W = 800, H = 520, GROUND = 492, RIM = 448, GOAL = 96;
+  var canvas = document.getElementById("stage");
+  var ctx = canvas.getContext("2d");
+  var tearsVal = document.getElementById("tearsVal");
+  var scoreVal = document.getElementById("scoreVal");
+  var streakVal = document.getElementById("streakVal");
+  var timeVal = document.getElementById("timeVal");
+  var statusEl = document.getElementById("status");
+  var needleEl = document.getElementById("needle");
+  var progressFill = document.getElementById("progressFill");
+  var progressText = document.getElementById("progressText");
+  var progressBar = document.getElementById("progressBar");
+  var overlay = document.getElementById("overlay");
+  var overlayTitle = document.getElementById("overlayTitle");
+  var overlayText = document.getElementById("overlayText");
+  var overlayBtn = document.getElementById("overlayBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var soundBtn = document.getElementById("soundBtn");
+
+  var ONIONS = ["Madame Shallot","Sir Peels-a-Lot","Big Bertha Bulb","The Crying Colonel",
+    "Auntie Allium","Professor Pungent","Lady Leekington","Baron von Blubber",
+    "Dame Dolores Onion","Captain Chiveheart"];
+  var PERFECT_WORDS = ["PERFECT CHOP!","Sublime slicing!","The hedgerow gasps!","A chef's kiss of a chop!"];
+  var GOOD_WORDS = ["A good solid chop.","Nicely diced!","The onion sobs politely."];
+  var MEH_WORDS = ["A wobbly chop…","Meh. Tears everywhere!","The onion is unimpressed."];
+
+  var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  function isDark(){
+    var t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : darkQuery.matches;
+  }
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var state, caught, missed, score, streak, bestStreak, elapsed, onionIndex, chopsOnOnion,
+      thimbleX, thimbleTarget, tears, particles, floaters, needlePhase, chopCooldown,
+      chopAnim, wobble, blinkTimer, soundOn = true, audioCtx = null;
+  var keys = { left:false, right:false };
+  var dragging = false;
+
+  function reset(){
+    state = "ready"; caught = 0; missed = 0; score = 0; streak = 0; bestStreak = 0;
+    elapsed = 0; onionIndex = 0; chopsOnOnion = 0;
+    thimbleX = W/2; thimbleTarget = null;
+    tears = []; particles = []; floaters = [];
+    needlePhase = 0; chopCooldown = 0; chopAnim = 1; wobble = 0; blinkTimer = 2;
+    setStatus("<strong>" + ONIONS[0] + "</strong> awaits the knife…");
+    updateHud();
+  }
+
+  function setStatus(html){ statusEl.innerHTML = html; }
+
+  function fmtTime(s){
+    var m = Math.floor(s/60), sec = Math.floor(s%60);
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+
+  function updateHud(){
+    tearsVal.textContent = caught;
+    scoreVal.textContent = score;
+    streakVal.textContent = streak;
+    timeVal.textContent = fmtTime(elapsed);
+    progressFill.style.width = (caught/GOAL*100) + "%";
+    progressText.textContent = caught + " of 96 tears in the thimble";
+    progressBar.setAttribute("aria-valuenow", caught);
+  }
+
+  /* ---------- sound ---------- */
+  function beep(freq, dur, type, vol, slideTo){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t);
+      if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      gain.gain.setValueAtTime(vol || 0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }catch(e){ /* no sound, no fuss */ }
+  }
+  function sndChop(perfect){
+    beep(160, 0.12, "square", 0.10, 70);
+    if(perfect){ beep(880,0.12,"sine",0.10); setTimeout(function(){beep(1320,0.16,"sine",0.10);},90); }
+  }
+  function sndCatch(golden){
+    if(golden){ beep(1560,0.2,"sine",0.12); setTimeout(function(){beep(2090,0.25,"sine",0.10);},80); }
+    else beep(620 + Math.min(streak,20)*28, 0.09, "sine", 0.08);
+  }
+  function sndSplat(){ beep(220, 0.18, "triangle", 0.10, 80); }
+  function sndWin(){
+    [523,659,784,1047,1319].forEach(function(f,i){
+      setTimeout(function(){ beep(f,0.28,"sine",0.12); }, i*130);
+    });
+  }
+
+  /* ---------- game actions ---------- */
+  function needlePos(){
+    var p = needlePhase % 2;
+    return p < 1 ? p : 2 - p;
+  }
+
+  function chop(){
+    if(state !== "playing" || chopCooldown > 0) return;
+    chopCooldown = 0.55; chopAnim = 0; wobble = 1;
+    var pos = needlePos(), quality, count, spread;
+    if(pos >= 0.40 && pos <= 0.60){ quality = "perfect"; count = 8; spread = 95; score += 25; }
+    else if(pos >= 0.22 && pos <= 0.78){ quality = "good"; count = 6; spread = 145; score += 10; }
+    else { quality = "meh"; count = 4; spread = 205; }
+    var speedUp = 1 + (caught/GOAL) * 0.55;
+    for(var i=0;i<count;i++){
+      var fromBug = (i % 2 === 1);
+      tears.push({
+        x: fromBug ? 292 + (Math.random()*36-18) : 432 + (Math.random()*70-35),
+        y: fromBug ? 168 : 150 + Math.random()*30,
+        vx: (Math.random()*2-1) * spread,
+        vy: -(50 + Math.random()*130),
+        r: 9 + Math.random()*4,
+        golden: quality === "perfect" && i === 0,
+        grav: 500 * speedUp
+      });
+      if(tears[tears.length-1].golden) tears[tears.length-1].r = 14;
+    }
+    chopsOnOnion++;
+    var name = ONIONS[onionIndex % ONIONS.length];
+    var words = quality === "perfect" ? PERFECT_WORDS : quality === "good" ? GOOD_WORDS : MEH_WORDS;
+    var word = words[Math.floor(Math.random()*words.length)];
+    if(chopsOnOnion >= 6){
+      onionIndex++; chopsOnOnion = 0;
+      setStatus("<strong>" + word + "</strong> " + name + " is fully diced! Next: <strong>" +
+        ONIONS[onionIndex % ONIONS.length] + "</strong> rolls in, already sniffling.");
+    } else {
+      setStatus("<strong>" + word + "</strong> " + name + " weeps " + count + " tears — catch them!");
+    }
+    sndChop(quality === "perfect");
+    updateHud();
+  }
+
+  function catchTear(t){
+    caught++; streak++; if(streak > bestStreak) bestStreak = streak;
+    var pts = t.golden ? 50 : 10 + Math.min(streak-1, 10) * 2;
+    score += pts;
+    floaters.push({x:t.x, y:RIM-14, text:"+"+pts, life:0.9, golden:t.golden});
+    for(var i=0;i<(t.golden?14:7);i++){
+      particles.push({x:t.x, y:RIM, vx:(Math.random()*2-1)*130, vy:-(40+Math.random()*130),
+        life:0.5+Math.random()*0.3, golden:t.golden, splash:false});
+    }
+    sndCatch(t.golden);
+    if(caught >= GOAL){ win(); }
+    updateHud();
+  }
+
+  function missTear(t){
+    missed++; streak = 0;
+    for(var i=0;i<8;i++){
+      particles.push({x:t.x, y:GROUND, vx:(Math.random()*2-1)*150, vy:-(30+Math.random()*90),
+        life:0.45, golden:t.golden, splash:true});
+    }
+    if(state === "playing") setStatus("Splash! A tear is lost in the mud. Streak over — <strong>" +
+      (GOAL-caught) + " to go</strong>.");
+    sndSplat();
+    updateHud();
+  }
+
+  function win(){
+    state = "won";
+    var total = caught + missed;
+    var acc = total ? Math.round(caught/total*100) : 100;
+    var title = missed === 0 ? "Not one tear wasted!" :
+                missed <= 8 ? "Thimble of legend!" :
+                missed <= 20 ? "A fine, damp triumph!" : "Soggy, but victorious!";
+    overlayTitle.textContent = title;
+    overlayText.textContent = "96 tears caught in " + fmtTime(elapsed) + " · Score " + score +
+      " · Best streak " + bestStreak + " · Accuracy " + acc + "%. Chef Ladybird dries her eyes and takes a bow.";
+    overlayBtn.textContent = "Chop again";
+    overlay.hidden = false;
+    pauseBtn.textContent = "Pause";
+    setStatus("<strong>96 tears!</strong> The thimble brims over. The hedgerow applauds through its hankies.");
+    sndWin();
+    for(var i=0;i<60;i++){
+      particles.push({x:Math.random()*W, y:-10-Math.random()*120,
+        vx:(Math.random()*2-1)*40, vy:60+Math.random()*90,
+        life:2.2, golden:Math.random()<0.4, splash:false});
+    }
+  }
+
+  function startGame(){
+    if(state === "won" || state === "ready"){
+      var keepSound = soundOn;
+      reset(); soundOn = keepSound;
+    }
+    state = "playing";
+    overlay.hidden = true;
+    pauseBtn.textContent = "Pause";
+    setStatus("<strong>" + ONIONS[onionIndex % ONIONS.length] + "</strong> is on the stump. Time your chop!");
+    updateHud();
+  }
+
+  function togglePause(){
+    if(state === "playing"){
+      state = "paused";
+      overlayTitle.textContent = "Paused for a hanky";
+      overlayText.textContent = caught + " of 96 tears caught so far. The onion waits, trembling.";
+      overlayBtn.textContent = "Resume";
+      overlay.hidden = false;
+      pauseBtn.textContent = "Resume";
+    } else if(state === "paused"){
+      state = "playing";
+      overlay.hidden = true;
+      pauseBtn.textContent = "Pause";
+    }
+  }
+
+  /* ---------- update ---------- */
+  function update(dt){
+    if(state === "playing"){
+      elapsed += dt;
+      needlePhase += dt * (reducedMotion ? 0.55 : 0.8);
+      if(chopCooldown > 0) chopCooldown -= dt;
+      var dir = (keys.right?1:0) - (keys.left?1:0);
+      if(dir !== 0){ thimbleX += dir * 540 * dt; thimbleTarget = null; }
+      else if(thimbleTarget !== null){
+        var diff = thimbleTarget - thimbleX;
+        var step = 1100 * dt;
+        thimbleX += Math.abs(diff) < step ? diff : Math.sign(diff)*step;
+      }
+      thimbleX = Math.max(52, Math.min(W-52, thimbleX));
+      for(var i=tears.length-1;i>=0;i--){
+        var t = tears[i], prevY = t.y;
+        t.vy += t.grav * dt; t.x += t.vx * dt; t.y += t.vy * dt;
+        if(t.x < 16){ t.x = 16; t.vx = Math.abs(t.vx)*0.7; }
+        if(t.x > W-16){ t.x = W-16; t.vx = -Math.abs(t.vx)*0.7; }
+        if(prevY < RIM && t.y >= RIM && Math.abs(t.x - thimbleX) <= 46){
+          tears.splice(i,1); catchTear(t);
+          if(state !== "playing"){ tears = []; break; }
+        } else if(t.y >= GROUND){
+          tears.splice(i,1); missTear(t);
+        }
+      }
+      timeVal.textContent = fmtTime(elapsed);
+    }
+    if(chopAnim < 1) chopAnim = Math.min(1, chopAnim + dt/0.35);
+    if(wobble > 0) wobble = Math.max(0, wobble - dt*2.2);
+    blinkTimer -= dt; if(blinkTimer < -0.14) blinkTimer = 2 + Math.random()*2.5;
+    for(var j=particles.length-1;j>=0;j--){
+      var p = particles[j];
+      p.life -= dt; p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+      if(p.life <= 0) particles.splice(j,1);
+    }
+    for(var k=floaters.length-1;k>=0;k--){
+      floaters[k].life -= dt; floaters[k].y -= 46*dt;
+      if(floaters[k].life <= 0) floaters.splice(k,1);
+    }
+    needleEl.style.left = (needlePos()*100) + "%";
+  }
+
+  /* ---------- drawing ---------- */
+  function palette(){
+    return isDark() ? {
+      sky1:"#16283c", sky2:"#27455e", hedge:"#223d18", hedge2:"#2e5220", leaf:"#3f6d2c",
+      flower:"#e8a2c0", ground:"#2c2114", mud:"#3a2c1a", stump:"#6b4a2a", stumpTop:"#8a653c",
+      board:"#a67c4a", onion:"#e8d7b8", onionLine:"#c4a878", onionTop:"#7fae56",
+      bug:"#c8452c", bugDark:"#8f2e1a", face:"#f6e3c8", hat:"#f2eee2",
+      thimble:"#b9c4cc", thimbleDark:"#7e8b94", tear:"#7ec3e8", gold:"#f2b93b", ink:"#fdfbea"
+    } : {
+      sky1:"#a8dcf2", sky2:"#dff3fb", hedge:"#3c6428", hedge2:"#4d7f34", leaf:"#639c46",
+      flower:"#f2a9c6", ground:"#7a5a36", mud:"#8f6d42", stump:"#8a653c", stumpTop:"#b08854",
+      board:"#c49a62", onion:"#f7ead0", onionLine:"#d9bd8a", onionTop:"#639c46",
+      bug:"#d84f35", bugDark:"#a8361f", face:"#fbeed6", hat:"#fffdf4",
+      thimble:"#cfd8de", thimbleDark:"#93a3ac", tear:"#4aa3d8", gold:"#e9a820", ink:"#26351c"
+    };
+  }
+
+  function ellipse(x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fill(); }
+  function circle(x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+
+  function draw(now){
+    var c = palette();
+    var grad = ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,c.sky1); grad.addColorStop(0.75,c.sky2);
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+
+    /* sun / moon */
+    ctx.fillStyle = isDark() ? "#e8e4d2" : "#ffd94d";
+    circle(712, 66, 34);
+    if(isDark()){ ctx.fillStyle = c.sky1; circle(726, 56, 30); }
+
+    /* hedgerow */
+    var sway = reducedMotion ? 0 : Math.sin(now/1400)*3;
+    ctx.fillStyle = c.hedge;
+    for(var i=0;i<11;i++) circle(20+i*78+sway*(i%2?1:-1), 150+(i%3)*26, 78);
+    ctx.fillRect(0,150,W,GROUND-150);
+    ctx.fillStyle = c.hedge2;
+    for(var j=0;j<12;j++) circle(48+j*68-sway, 205+(j%4)*30, 52);
+    ctx.fillStyle = c.leaf;
+    for(var k=0;k<70;k++){
+      var lx = (k*113)%W, ly = 120 + (k*67)%350;
+      circle(lx, ly, 5+(k%4)*2);
+    }
+    ctx.fillStyle = c.flower;
+    for(var f=0;f<16;f++) circle((f*173+40)%W, 150+(f*89)%320, 6);
+    ctx.fillStyle = "#fff3b0";
+    for(var f2=0;f2<16;f2++) circle((f2*173+40)%W, 150+(f2*89)%320, 2.4);
+
+    /* ground */
+    ctx.fillStyle = c.ground; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.fillStyle = c.mud;
+    ellipse(140,GROUND+16,110,12); ellipse(640,GROUND+18,130,12); ellipse(400,GROUND+22,150,10);
+
+    /* stump + board */
+    ctx.fillStyle = c.stump;
+    ctx.beginPath();
+    ctx.moveTo(268,GROUND); ctx.lineTo(286,318); ctx.lineTo(528,318); ctx.lineTo(548,GROUND);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c.stumpTop; ellipse(407,318,124,20);
+    ctx.fillStyle = c.board;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(258,292,300,26,10); else ctx.rect(258,292,300,26);
+    ctx.fill();
+    ctx.strokeStyle = c.stump; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(300,305); ctx.lineTo(520,305); ctx.stroke();
+
+    /* onion slices already chopped */
+    ctx.fillStyle = c.onion; ctx.strokeStyle = c.onionLine; ctx.lineWidth = 2.5;
+    for(var s=0;s<chopsOnOnion;s++){
+      ctx.beginPath(); ctx.ellipse(508+s*4, 288-s*7, 26, 9, -0.25, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    /* the onion */
+    var scale = 1 - chopsOnOnion*0.055;
+    var squash = 1 + Math.sin(wobble*Math.PI*4)*0.09*wobble;
+    var ox = 432, oy = 292 - 62*scale;
+    ctx.save(); ctx.translate(ox,oy); ctx.scale(scale*squash, scale/squash);
+    ctx.fillStyle = c.onion; circle(0,0,64);
+    ctx.strokeStyle = c.onionLine; ctx.lineWidth = 3.5;
+    [-38,-16,10,36].forEach(function(off){
+      ctx.beginPath(); ctx.ellipse(off*0.55,0,Math.abs(64-Math.abs(off)*1.15),62,0,0,Math.PI*2); ctx.stroke();
+    });
+    /* sprout */
+    ctx.strokeStyle = c.onionTop; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0,-60); ctx.quadraticCurveTo(-8,-92,-26,-104); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-60); ctx.quadraticCurveTo(10,-94,30,-100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-60); ctx.quadraticCurveTo(0,-96,4,-112); ctx.stroke();
+    /* weeping face */
+    ctx.fillStyle = "#3a2c1a";
+    circle(-22,-8,6); circle(22,-8,6);
+    ctx.strokeStyle = "#3a2c1a"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0,34,16,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-34,-26); ctx.lineTo(-12,-18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(34,-26); ctx.lineTo(12,-18); ctx.stroke();
+    ctx.restore();
+
+    /* Chef Ladybird */
+    var bx = 300, by = 292;
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ellipse(bx,by+4,52,9);
+    ctx.fillStyle = c.bug; ellipse(bx,by-58,50,58);
+    ctx.fillStyle = c.bugDark; ellipse(bx,by-58,50,58);
+    ctx.fillStyle = c.bug;
+    ctx.beginPath(); ctx.ellipse(bx,by-58,50,58,0,Math.PI,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#2b2118";
+    [[-26,-86],[24,-92],[-32,-48],[30,-42],[0,-66]].forEach(function(d){ circle(bx+d[0],by+d[1],8); });
+    ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(bx,by-116); ctx.lineTo(bx,by-6); ctx.stroke();
+    /* face */
+    ctx.fillStyle = c.face; circle(bx,by-128,34);
+    var blinking = blinkTimer < 0;
+    ctx.fillStyle = "#2b2118";
+    if(blinking){
+      ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(bx-20,by-132); ctx.lineTo(bx-6,by-132); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx+6,by-132); ctx.lineTo(bx+20,by-132); ctx.stroke();
+    } else {
+      circle(bx-13,by-132,6.5); circle(bx+13,by-132,6.5);
+      ctx.fillStyle = "#ffffff"; circle(bx-11,by-134,2.2); circle(bx+15,by-134,2.2);
+    }
+    /* watering eyes after a chop */
+    if(wobble > 0.25){
+      ctx.fillStyle = c.tear;
+      ellipse(bx-24,by-116,5,9); ellipse(bx+24,by-116,5,9);
+    }
+    ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(bx,by-104,11,Math.PI*0.15,Math.PI*0.85); ctx.stroke();
+    ctx.fillStyle = "#f2a9a0"; circle(bx-24,by-112,7); circle(bx+24,by-112,7);
+    /* chef hat */
+    ctx.fillStyle = c.hat;
+    circle(bx-20,by-162,19); circle(bx+2,by-172,23); circle(bx+23,by-160,18);
+    ctx.fillRect(bx-30,by-162,62,20);
+    ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = 2;
+    ctx.strokeRect(bx-30,by-162,62,20);
+    /* knife arm */
+    var swing = chopAnim < 1 ? Math.sin(chopAnim*Math.PI) : 0;
+    var armAngle = -0.5 - swing*1.15;
+    var handX = bx + 44 + Math.cos(armAngle)*38, handY = by - 78 + Math.sin(armAngle)*38 + swing*46;
+    ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(bx+38,by-78); ctx.lineTo(handX,handY); ctx.stroke();
+    ctx.save(); ctx.translate(handX,handY); ctx.rotate(0.5 - swing*0.9);
+    ctx.fillStyle = "#8a5a33"; ctx.fillRect(-4,-6,26,12);
+    ctx.fillStyle = "#d7dee3";
+    ctx.beginPath(); ctx.moveTo(20,-11); ctx.lineTo(86,-4); ctx.quadraticCurveTo(92,4,80,9);
+    ctx.lineTo(20,9); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#93a3ac"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    /* other arm + feet */
+    ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(bx-40,by-70); ctx.quadraticCurveTo(bx-62,by-46,bx-52,by-26); ctx.stroke();
+    ctx.fillStyle = "#2b2118"; ellipse(bx-24,by+2,17,7); ellipse(bx+24,by+2,17,7);
+
+    /* tears */
+    tears.forEach(function(t){
+      ctx.fillStyle = t.golden ? c.gold : c.tear;
+      ctx.beginPath();
+      ctx.moveTo(t.x, t.y - t.r*1.5);
+      ctx.quadraticCurveTo(t.x + t.r, t.y + t.r*0.4, t.x, t.y + t.r);
+      ctx.quadraticCurveTo(t.x - t.r, t.y + t.r*0.4, t.x, t.y - t.r*1.5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      circle(t.x - t.r*0.32, t.y + t.r*0.1, t.r*0.26);
+      if(t.golden){
+        ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(t.x,t.y,t.r+5,0,Math.PI*2); ctx.stroke();
+      }
+    });
+
+    /* thimble */
+    var tx = thimbleX;
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ellipse(tx,GROUND+8,52,9);
+    var fillH = (caught/GOAL) * 30;
+    ctx.fillStyle = c.thimble;
+    ctx.beginPath();
+    ctx.moveTo(tx-46,RIM); ctx.lineTo(tx-38,GROUND);
+    ctx.quadraticCurveTo(tx,GROUND+10,tx+38,GROUND);
+    ctx.lineTo(tx+46,RIM); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c.thimbleDark; ctx.lineWidth = 3; ctx.stroke();
+    if(fillH > 1){
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tx-46,RIM); ctx.lineTo(tx-38,GROUND);
+      ctx.quadraticCurveTo(tx,GROUND+10,tx+38,GROUND);
+      ctx.lineTo(tx+46,RIM); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = c.tear; ctx.globalAlpha = 0.75;
+      ctx.fillRect(tx-48, GROUND-fillH, 96, fillH+12);
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+    ctx.fillStyle = c.thimbleDark;
+    for(var d=0;d<12;d++) circle(tx-30+(d%4)*20, RIM+14+Math.floor(d/4)*13, 3.2);
+    ctx.fillStyle = c.thimble; ellipse(tx,RIM,46,10);
+    ctx.strokeStyle = c.thimbleDark; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(tx,RIM,46,10,0,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = c.tear; ellipse(tx,RIM,36,6.5);
+
+    /* particles + floaters */
+    particles.forEach(function(p){
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life*1.6));
+      ctx.fillStyle = p.golden ? c.gold : (p.splash ? "#a67c4a" : c.tear);
+      circle(p.x,p.y,p.splash?4:5);
+    });
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "center"; ctx.font = "bold 26px Georgia, serif";
+    floaters.forEach(function(fl){
+      ctx.globalAlpha = Math.max(0, Math.min(1, fl.life*1.4));
+      ctx.fillStyle = fl.golden ? c.gold : c.ink;
+      ctx.fillText(fl.text, fl.x, fl.y);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- sizing + loop ---------- */
+  function resize(){
+    var w = canvas.clientWidth || 800;
+    var h = w * H / W;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.height = h + "px";
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    ctx.setTransform(dpr*w/W, 0, 0, dpr*w/W, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  var last = performance.now();
+  function loop(now){
+    var dt = Math.min(0.033, (now-last)/1000); last = now;
+    update(dt); draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- input ---------- */
+  function holdButton(el, prop){
+    function on(e){ e.preventDefault(); keys[prop] = true; }
+    function off(){ keys[prop] = false; }
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointerleave", off);
+    el.addEventListener("pointercancel", off);
+    el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  }
+  holdButton(document.getElementById("leftBtn"), "left");
+  holdButton(document.getElementById("rightBtn"), "right");
+  document.getElementById("chopBtn").addEventListener("click", function(){
+    if(state === "ready" || state === "won") startGame(); else if(state === "paused") togglePause(); else chop();
+  });
+  overlayBtn.addEventListener("click", function(){
+    if(state === "paused") togglePause(); else startGame();
+  });
+  pauseBtn.addEventListener("click", togglePause);
+  document.getElementById("restartBtn").addEventListener("click", function(){
+    reset(); startGame();
+  });
+  var themeBtn = document.getElementById("themeBtn");
+  function syncThemeBtn(){
+    themeBtn.textContent = isDark() ? "Switch to light" : "Switch to dark";
+  }
+  themeBtn.addEventListener("click", function(){
+    document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", soundOn);
+    if(soundOn) beep(880,0.1,"sine",0.08);
+  });
+
+  function canvasX(e){
+    var rect = canvas.getBoundingClientRect();
+    return (e.clientX - rect.left) / rect.width * W;
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    if(state !== "playing") return;
+    dragging = true; thimbleTarget = canvasX(e);
+    if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(dragging) thimbleTarget = canvasX(e);
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    canvas.addEventListener(ev, function(){ dragging = false; });
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.code === "ArrowLeft" || e.code === "KeyA"){ keys.left = true; e.preventDefault(); }
+    else if(e.code === "ArrowRight" || e.code === "KeyD"){ keys.right = true; e.preventDefault(); }
+    else if(e.code === "Space"){
+      e.preventDefault();
+      if(!e.repeat){
+        if(state === "playing") chop();
+        else if(state === "paused") togglePause();
+        else startGame();
+      }
+    }
+    else if(e.code === "KeyP"){ if(!e.repeat) togglePause(); }
+    else if(e.code === "KeyR"){ if(!e.repeat){ reset(); startGame(); } }
+  });
+  document.addEventListener("keyup", function(e){
+    if(e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+    if(e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+  });
+  window.addEventListener("blur", function(){ keys.left = keys.right = false; });
+
+  reset();
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

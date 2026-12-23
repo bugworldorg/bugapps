@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-067 — The Holmium Magnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7efe4; --panel:#f7faf2; --ink:#15211c; --muted:#4c5f55;
+    --line:#c3d2c2; --accent:#c9332b; --accent-ink:#ffffff;
+    --brass:#a87b1e; --teal:#17635a; --chip:#dde9d8;
+    --shadow:0 18px 40px rgba(21,50,40,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1916; --panel:#13241f; --ink:#eef4ea; --muted:#a9bcb0;
+      --line:#2a423a; --accent:#e0493f; --brass:#d9a83e; --teal:#4fc4b2;
+      --chip:#1b332b; --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+
+  header{display:flex;gap:16px;align-items:center;margin:6px 0 14px}
+  .tile{
+    flex:0 0 auto;width:84px;height:84px;border-radius:14px;position:relative;
+    background:linear-gradient(150deg,#1d7a6c,#0f4a42);color:#eafff6;
+    box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.25);
+  }
+  .tile .num{position:absolute;top:6px;left:10px;font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600}
+  .tile .sym{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800;letter-spacing:.01em;transform:translateY(-7px)}
+  .tile .nm{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  h1{margin:0;font-size:clamp(30px,6vw,52px);line-height:.98;font-weight:800;letter-spacing:-.01em}
+  h1 .red{color:var(--accent)}
+  .sub{margin:6px 0 0;color:var(--muted);font-size:clamp(15px,2.6vw,18px);max-width:62ch;line-height:1.4}
+  .sub strong{color:var(--ink)}
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  .stat .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .stat .value{font-size:28px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat .value small{font-size:16px;color:var(--muted);font-weight:600}
+  .pips{display:flex;gap:4px;margin-top:8px}
+  .pips span{width:14px;height:14px;border-radius:4px;background:var(--chip);border:1px solid var(--line)}
+  .pips span.on{background:var(--accent);border-color:var(--accent)}
+
+  .progress{height:14px;border-radius:99px;background:var(--chip);border:1px solid var(--line);overflow:hidden;margin:4px 0 12px}
+  .progress i{display:block;height:100%;width:0%;border-radius:99px;
+    background:repeating-linear-gradient(90deg,var(--teal) 0 14px,#2b8a7c 14px 28px);
+    transition:width .35s ease}
+
+  .stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+  canvas{display:block;width:100%;height:auto;touch-action:none;background:#17302b}
+  .overlay{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:rgba(8,22,19,.62);backdrop-filter:blur(3px);padding:20px;color:#f2f8ef;
+  }
+  .overlay[hidden]{display:none}
+  .overlay .card{max-width:520px}
+  .overlay h2{margin:0 0 8px;font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.05}
+  .overlay p{margin:0 0 18px;font-size:16px;line-height:1.5;color:#d8e8dc}
+  .bigbtn{
+    background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;
+    padding:14px 30px;font-size:18px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.35);
+  }
+  .bigbtn:active{transform:translateY(1px)}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+  .btn{
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:99px;padding:10px 20px;font-weight:700;font-size:15px;
+  }
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .msg{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--muted);min-height:20px}
+
+  .below{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .panel h3{margin:0 0 10px;font-size:19px;font-weight:800}
+  .panel ol,.panel ul{margin:0;padding-left:22px;line-height:1.55;font-size:15.5px}
+  .panel li{margin:4px 0}
+  .panel .fact{font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.7;color:var(--muted)}
+  .panel .fact b{color:var(--ink)}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+  @media (max-width:680px){
+    .hud{grid-template-columns:repeat(2,1fr)}
+    .below{grid-template-columns:1fr}
+    .tile{width:66px;height:66px}
+    .tile .sym{font-size:29px;transform:translateY(-8px)}
+    .tile .num{font-size:12px;top:4px;left:7px}
+    .tile .nm{font-size:8.5px;bottom:4px;letter-spacing:.08em}
+    .overlay{padding:10px 14px}
+    .overlay h2{font-size:21px;margin-bottom:4px}
+    .overlay p{font-size:13px;line-height:1.35;margin-bottom:10px}
+    .bigbtn{padding:10px 24px;font-size:16px}
+    .msg{margin-left:0;width:100%}
+    .stat .value{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tile" aria-hidden="true">
+      <span class="num">67</span><span class="sym">Ho</span><span class="nm">Holmium</span>
+    </div>
+    <div>
+      <h1>The Holmium <span class="red">Magnet</span></h1>
+      <p class="sub">Element <strong>67</strong> is the most magnetic element there is, so Madame Ho the
+      stag-beetle metallurgist has built the mightiest horseshoe magnet in the hedgerow.
+      Sweep up exactly <strong>67 pieces of iron</strong> from her workbench.</p>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="stat"><div class="label">In the tray</div>
+      <div class="value"><span id="collected">0</span><small> / 67</small></div></div>
+    <div class="stat"><div class="label">Stuck to magnet</div>
+      <div class="pips" id="pips" aria-label="Magnet load"></div></div>
+    <div class="stat"><div class="label">Time</div>
+      <div class="value" id="time">0:00</div></div>
+    <div class="stat"><div class="label">Brass bumps</div>
+      <div class="value" id="bumps">0</div></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+  <div class="stage">
+    <canvas id="game" width="900" height="600" aria-label="Madame Ho's workbench. Move the magnet to gather iron filings."></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h2 id="ovTitle">Sixty-seven pieces of iron</h2>
+        <p id="ovText">Drag the magnet (or use the arrow keys) and iron filings will leap onto it.
+        It holds nine at a time — carry each load to the brass tray in the corner.
+        Heavy bolts need a closer pass, brass discs ignore magnets entirely,
+        and a wet magnet is a weak magnet.</p>
+        <button class="bigbtn" id="ovBtn">Begin gathering</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="pauseBtn">Pause</button>
+    <button class="btn" id="restartBtn">Scatter afresh</button>
+    <button class="btn" id="soundBtn" aria-pressed="true">Sound: on</button>
+    <div class="msg" id="msg" aria-live="polite">Madame Ho is polishing the magnet…</div>
+  </div>
+
+  <div class="below">
+    <section class="panel">
+      <h3>How the workshop works</h3>
+      <ol>
+        <li><b>Sweep</b> — move the magnet near silver filings and they fly to its poles with a clink.</li>
+        <li><b>Nine at a time</b> — when the magnet is full, ferry the load to the brass tray to bank it.</li>
+        <li><b>Bolts are heavy</b> — the ten hex bolts only budge on a close, slow pass.</li>
+        <li><b>Mind the puddles</b> — over water the field shrinks to half strength.</li>
+        <li><b>Brass is a fraud</b> — gold discs are not magnetic. Bumping one costs you a buzz and a bump on the tally.</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h3>About element 67</h3>
+      <p class="fact">
+        <b>Holmium (Ho)</b> — a lanthanide metal, atomic number <b>67</b>.<br>
+        Named after <b>Holmia</b>, the Latin name for Stockholm, and identified in 1878.<br>
+        It has the <b>strongest magnetic moment</b> of any naturally occurring element,
+        which is why Madame Ho named her magnet after it.
+      </p>
+    </section>
+  </div>
+
+  <footer>BUGAPP-067 · Bugs are free !!!</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var W=900,H=600,CAP=9,TOTAL=67;
+  var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+  var overlay=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),
+      ovText=document.getElementById('ovText'),ovBtn=document.getElementById('ovBtn');
+  var elCollected=document.getElementById('collected'),elTime=document.getElementById('time'),
+      elBumps=document.getElementById('bumps'),elBar=document.getElementById('bar'),
+      elMsg=document.getElementById('msg'),pipsEl=document.getElementById('pips');
+  var pauseBtn=document.getElementById('pauseBtn'),soundBtn=document.getElementById('soundBtn');
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var pips=[];
+  for(var i=0;i<CAP;i++){var s=document.createElement('span');pipsEl.appendChild(s);pips.push(s);}
+
+  var tray={x:688,y:466,w:182,h:106};
+  var puddles=[{x:205,y:428,rx:98,ry:34},{x:565,y:138,rx:82,ry:30},{x:400,y:522,rx:88,ry:28}];
+
+  var state='ready'; // ready | playing | paused | won
+  var items=[],brass=[],particles=[];
+  var magnet={x:450,y:300,tx:450,ty:300,vx:0,vy:0,tilt:0};
+  var collected=0,bumps=0,shake=0,elapsed=0,lastTs=0,best=null;
+  var soundOn=true,audio=null,keys={};
+
+  function rand(a,b){return a+Math.random()*(b-a);}
+  function inTray(x,y,pad){return x>tray.x-pad&&x<tray.x+tray.w+pad&&y>tray.y-pad&&y<tray.y+tray.h+pad;}
+  function inPuddle(x,y,scale){
+    for(var i=0;i<puddles.length;i++){var p=puddles[i];
+      var dx=(x-p.x)/(p.rx*scale),dy=(y-p.y)/(p.ry*scale);
+      if(dx*dx+dy*dy<1)return true;}
+    return false;
+  }
+  function scatter(){
+    items=[];brass=[];particles=[];collected=0;bumps=0;elapsed=0;shake=0;
+    magnet.x=magnet.tx=450;magnet.y=magnet.ty=300;magnet.vx=magnet.vy=0;
+    var placed=[];
+    function spot(){
+      for(var t=0;t<200;t++){
+        var x=rand(42,W-42),y=rand(48,H-42);
+        if(inTray(x,y,26)||inPuddle(x,y,1.05))continue;
+        if(Math.hypot(x-450,y-300)<80)continue;
+        var ok=true;
+        for(var j=0;j<placed.length;j++)
+          if(Math.hypot(x-placed[j].x,y-placed[j].y)<36){ok=false;break;}
+        if(ok){placed.push({x:x,y:y});return{x:x,y:y};}
+      }
+      return{x:rand(60,W-60),y:rand(60,380)};
+    }
+    for(var i=0;i<TOTAL;i++){
+      var p=spot();
+      items.push({x:p.x,y:p.y,vx:0,vy:0,rot:rand(0,Math.PI*2),vr:0,
+        type:i<10?'bolt':'filing',state:'loose',slot:-1});
+    }
+    for(var b=0;b<14;b++){
+      var q=spot();
+      brass.push({x:q.x,y:q.y,vx:0,vy:0,cool:0});
+    }
+    updateHUD();
+  }
+  function stuckItems(){return items.filter(function(it){return it.state==='stuck';});}
+  function fmt(t){var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s;}
+  function say(t){elMsg.textContent=t;}
+  function updateHUD(){
+    elCollected.textContent=collected;
+    elBumps.textContent=bumps;
+    elBar.style.width=(collected/TOTAL*100)+'%';
+    var n=stuckItems().length;
+    pips.forEach(function(p,i){p.className=i<n?'on':'';});
+  }
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+    if(audio&&audio.state==='suspended')audio.resume();
+  }
+  function tone(freq,dur,type,vol,when){
+    if(!soundOn||!audio)return;
+    var t=audio.currentTime+(when||0);
+    var o=audio.createOscillator(),g=audio.createGain();
+    o.type=type||'triangle';o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+0.02);
+  }
+  function clink(n){tone(1500+n*140,0.09,'triangle',0.10);tone(2600+n*160,0.05,'sine',0.05);}
+  function buzz(){tone(95,0.16,'sawtooth',0.07);tone(72,0.16,'square',0.04);}
+
+  /* ---------- flow ---------- */
+  function showOverlay(title,text,btn){
+    ovTitle.textContent=title;ovText.textContent=text;ovBtn.textContent=btn;
+    overlay.hidden=false;
+  }
+  function start(){
+    ensureAudio();
+    if(state==='won'||state==='ready'){scatter();}
+    state='playing';overlay.hidden=true;pauseBtn.textContent='Pause';
+    say('Sweep the bench, Madame Ho!');
+  }
+  ovBtn.addEventListener('click',start);
+  pauseBtn.addEventListener('click',function(){
+    if(state==='playing'){
+      state='paused';pauseBtn.textContent='Resume';
+      showOverlay('Magnet at rest','The filings wait patiently. Madame Ho takes a sip of nettle tea.','Back to work');
+    }else if(state==='paused'){start();}
+  });
+  document.getElementById('restartBtn').addEventListener('click',function(){
+    scatter();state='playing';overlay.hidden=true;pauseBtn.textContent='Pause';
+    ensureAudio();say('A fresh scatter of iron across the bench.');
+  });
+  soundBtn.addEventListener('click',function(){
+    soundOn=!soundOn;
+    soundBtn.textContent='Sound: '+(soundOn?'on':'off');
+    soundBtn.setAttribute('aria-pressed',soundOn?'true':'false');
+    if(soundOn)ensureAudio();
+  });
+
+  /* ---------- input ---------- */
+  function toLogical(e){
+    var r=canvas.getBoundingClientRect();
+    return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+  }
+  canvas.addEventListener('pointermove',function(e){
+    var p=toLogical(e);magnet.tx=p.x;magnet.ty=p.y;
+  });
+  canvas.addEventListener('pointerdown',function(e){
+    ensureAudio();
+    var p=toLogical(e);magnet.tx=p.x;magnet.ty=p.y;
+    if(canvas.setPointerCapture)try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  window.addEventListener('keydown',function(e){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key)>=0)e.preventDefault();
+    keys[e.key.toLowerCase()]=true;
+    if(e.key===' '&&(state==='ready'||state==='paused'||state==='won'))start();
+  });
+  window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+
+  /* ---------- simulation ---------- */
+  function burst(x,y,n,color){
+    if(reduced)n=Math.min(n,6);
+    for(var i=0;i<n;i++)particles.push({
+      x:x,y:y,vx:rand(-160,160),vy:rand(-220,20),life:rand(.4,.9),t:0,color:color,r:rand(2,4.5)});
+  }
+  function deposit(){
+    var load=stuckItems();
+    if(!load.length)return;
+    load.forEach(function(it,i){
+      it.state='done';it.slot=-1;
+      tone(900+i*110,0.14,'triangle',0.11,i*0.05);
+    });
+    collected+=load.length;
+    burst(tray.x+tray.w/2,tray.y+30,18,'#ffd970');
+    updateHUD();
+    if(collected>=TOTAL){
+      state='won';
+      if(best===null||elapsed<best)best=elapsed;
+      burst(450,220,70,'#ffd970');burst(300,300,40,'#9fe8d8');burst(620,300,40,'#ff9d8a');
+      [523,659,784,1047].forEach(function(f,i){tone(f,0.35,'triangle',0.13,i*0.13);});
+      say('All 67 in the tray. Ho, ho, ho!');
+      showOverlay('Grand Magneteer of the Hedgerow',
+        'All 67 pieces of iron banked in '+fmt(elapsed)+' with '+bumps+' brass bump'+(bumps===1?'':'s')+
+        '. Best time this visit: '+fmt(best)+'. Madame Ho declares the magnet — and you — irresistible.',
+        'Scatter and play again');
+    }else{
+      say(collected+' of 67 banked. '+(TOTAL-collected)+' still on the bench.');
+    }
+  }
+
+  function step(dt){
+    // keyboard steering
+    var sp=460*dt;
+    if(keys['arrowleft']||keys['a'])magnet.tx-=sp;
+    if(keys['arrowright']||keys['d'])magnet.tx+=sp;
+    if(keys['arrowup']||keys['w'])magnet.ty-=sp;
+    if(keys['arrowdown']||keys['s'])magnet.ty+=sp;
+    magnet.tx=Math.max(46,Math.min(W-46,magnet.tx));
+    magnet.ty=Math.max(56,Math.min(H-56,magnet.ty));
+
+    var px=magnet.x,py=magnet.y;
+    var k=1-Math.pow(0.0001,dt); // smooth follow
+    magnet.x+=(magnet.tx-magnet.x)*k;
+    magnet.y+=(magnet.ty-magnet.y)*k;
+    magnet.vx=(magnet.x-px)/Math.max(dt,0.001);
+    magnet.vy=(magnet.y-py)/Math.max(dt,0.001);
+    var targetTilt=Math.max(-0.28,Math.min(0.28,magnet.vx*0.00045));
+    magnet.tilt+=(targetTilt-magnet.tilt)*Math.min(1,dt*10);
+
+    var wet=inPuddle(magnet.x,magnet.y+26,1);
+    var field=wet?58:118;
+    var load=stuckItems().length;
+    var poles=[{x:magnet.x-27,y:magnet.y+34},{x:magnet.x+27,y:magnet.y+34}];
+
+    items.forEach(function(it){
+      if(it.state!=='loose')return;
+      var best=null,bd=1e9;
+      poles.forEach(function(p){
+        var d=Math.hypot(p.x-it.x,p.y-it.y);
+        if(d<bd){bd=d;best=p;}
+      });
+      var reach=it.type==='bolt'?field*0.62:field;
+      if(bd<reach&&load<CAP){
+        var pull=(it.type==='bolt'?0.55:1)*((1-bd/reach)*1500+320);
+        it.vx+=(best.x-it.x)/Math.max(bd,1)*pull*dt;
+        it.vy+=(best.y-it.y)/Math.max(bd,1)*pull*dt;
+        it.vr+=dt*6;
+      }
+      it.vx*=Math.pow(0.12,dt);it.vy*=Math.pow(0.12,dt);
+      it.x+=it.vx*dt;it.y+=it.vy*dt;it.rot+=it.vr*dt;it.vr*=Math.pow(0.1,dt);
+      if(it.x<18){it.x=18;it.vx*=-0.5;} if(it.x>W-18){it.x=W-18;it.vx*=-0.5;}
+      if(it.y<18){it.y=18;it.vy*=-0.5;} if(it.y>H-18){it.y=H-18;it.vy*=-0.5;}
+      if(bd<34&&load<CAP){
+        it.state='stuck';it.slot=load;load++;
+        clink(load);
+        burst(it.x,it.y,4,'#cfe6ff');
+        updateHUD();
+        if(load>=CAP)say('Magnet full — nine aboard! To the brass tray!');
+      }
+    });
+
+    var now=performance.now();
+    brass.forEach(function(b){
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      b.vx*=Math.pow(0.05,dt);b.vy*=Math.pow(0.05,dt);
+      if(b.x<20){b.x=20;b.vx*=-0.6;} if(b.x>W-20){b.x=W-20;b.vx*=-0.6;}
+      if(b.y<20){b.y=20;b.vy*=-0.6;} if(b.y>H-20){b.y=H-20;b.vy*=-0.6;}
+      var d=Math.hypot(magnet.x-b.x,magnet.y+20-b.y);
+      if(d<42&&now>b.cool){
+        b.cool=now+900;bumps++;buzz();
+        if(!reduced)shake=7;
+        var a=Math.atan2(b.y-(magnet.y+20),b.x-magnet.x);
+        b.vx=Math.cos(a)*260;b.vy=Math.sin(a)*260;
+        say('Clunk! Brass — not magnetic in the slightest.');
+        updateHUD();
+      }
+    });
+
+    if(inTray(magnet.x,magnet.y+20,6))deposit();
+  }
+
+  /* ---------- drawing ---------- */
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  var slotOffsets=[[-30,44],[-15,50],[0,52],[15,50],[30,44],[-40,30],[40,30],[-22,64],[22,64]];
+
+  function drawBench(t){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#1e4038');g.addColorStop(1,'#122a25');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+    for(var y=75;y<H;y+=75){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,0.07)';
+    for(var gx=45;gx<W;gx+=45)for(var gy=45;gy<H;gy+=45){
+      ctx.beginPath();ctx.arc(gx,gy,1.6,0,7);ctx.fill();
+    }
+    // puddles
+    puddles.forEach(function(p){
+      ctx.beginPath();ctx.ellipse(p.x,p.y,p.rx,p.ry,0,0,7);
+      ctx.fillStyle='rgba(90,170,220,0.30)';ctx.fill();
+      ctx.strokeStyle='rgba(160,215,250,0.55)';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(p.x-p.rx*0.3,p.y-p.ry*0.35,p.rx*0.38,p.ry*0.3,-0.2,0,7);
+      ctx.fillStyle='rgba(220,245,255,0.35)';ctx.fill();
+    });
+    ctx.fillStyle='rgba(200,235,255,0.75)';
+    ctx.font='600 12px "IBM Plex Mono",monospace';ctx.textAlign='center';
+    ctx.fillText('WET = WEAK',puddles[0].x,puddles[0].y+4);
+    // tray
+    var load=stuckItems().length;
+    var pulse=(load>=CAP&&state==='playing')?0.5+0.5*Math.sin(t*6):0;
+    ctx.save();
+    if(pulse) {ctx.shadowColor='rgba(255,210,90,'+(0.4+0.5*pulse)+')';ctx.shadowBlur=26;}
+    roundRect(tray.x,tray.y,tray.w,tray.h,14);
+    ctx.fillStyle='#8a6414';ctx.fill();
+    ctx.restore();
+    roundRect(tray.x+7,tray.y+7,tray.w-14,tray.h-14,10);
+    ctx.fillStyle='#3d2f0e';ctx.fill();
+    ctx.strokeStyle='#e8bd55';ctx.lineWidth=2;ctx.stroke();
+    // banked pieces as a dot tally inside the tray
+    ctx.fillStyle='#d7dee6';
+    for(var i=0;i<collected;i++){
+      var cx=tray.x+20+(i%17)*9.4, cy=tray.y+44+Math.floor(i/17)*13;
+      ctx.beginPath();ctx.arc(cx,cy,3,0,7);ctx.fill();
+    }
+    ctx.fillStyle='#ffd970';ctx.font='700 14px "IBM Plex Mono",monospace';
+    ctx.fillText('Ho-67 TRAY · '+collected+'/67',tray.x+tray.w/2,tray.y+28);
+  }
+
+  function drawItem(it,x,y,rot){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+    if(it.type==='bolt'){
+      ctx.beginPath();
+      for(var i=0;i<6;i++){var a=i*Math.PI/3;
+        var vx=Math.cos(a)*10,vy=Math.sin(a)*10;
+        i?ctx.lineTo(vx,vy):ctx.moveTo(vx,vy);}
+      ctx.closePath();
+      ctx.fillStyle='#9aa7b4';ctx.fill();
+      ctx.strokeStyle='#5d6a77';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fillStyle='#46525e';ctx.fill();
+    }else{
+      ctx.lineCap='round';
+      ctx.strokeStyle='#c9d4df';ctx.lineWidth=4.5;
+      ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(-5,-1.2);ctx.lineTo(4,-1.2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMagnet(t){
+    var wet=inPuddle(magnet.x,magnet.y+26,1);
+    var field=wet?58:118;
+    if(state==='playing'||state==='paused'){
+      ctx.save();
+      ctx.strokeStyle=wet?'rgba(140,200,240,0.35)':'rgba(255,150,130,0.30)';
+      ctx.lineWidth=2;ctx.setLineDash([7,9]);ctx.lineDashOffset=-t*36;
+      ctx.beginPath();ctx.arc(magnet.x,magnet.y+34,field,0,7);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // shadow
+    ctx.beginPath();ctx.ellipse(magnet.x+8,magnet.y+72,52,12,0,0,7);
+    ctx.fillStyle='rgba(0,0,0,0.30)';ctx.fill();
+
+    ctx.save();ctx.translate(magnet.x,magnet.y);ctx.rotate(magnet.tilt);
+    // horseshoe body
+    ctx.lineCap='butt';
+    ctx.strokeStyle='#c9332b';ctx.lineWidth=27;
+    ctx.beginPath();
+    ctx.moveTo(-27,34);ctx.lineTo(-27,-8);
+    ctx.arc(0,-8,27,Math.PI,0);
+    ctx.lineTo(27,34);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=7;
+    ctx.beginPath();
+    ctx.moveTo(-32,30);ctx.lineTo(-32,-8);ctx.arc(0,-8,32,Math.PI,Math.PI*1.45);ctx.stroke();
+    // silver pole tips
+    ctx.fillStyle='#d7dee6';
+    ctx.fillRect(-40,20,27,16);ctx.fillRect(13,20,27,16);
+    ctx.fillStyle='#7c8a97';
+    ctx.fillRect(-40,32,27,4);ctx.fillRect(13,32,27,4);
+    ctx.fillStyle='#33404c';ctx.font='800 13px "IBM Plex Mono",monospace';ctx.textAlign='center';
+    ctx.fillText('N',-27,32);ctx.fillText('S',27,32);
+    // Madame Ho riding on top
+    ctx.save();ctx.translate(0,-52);
+    ctx.strokeStyle='#241a2e';ctx.lineWidth=3.4;ctx.lineCap='round';
+    [[-14,8,-26,20],[-4,12,-10,26],[10,12,16,26],[16,6,28,16]].forEach(function(l){
+      ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke();
+    });
+    var bg=ctx.createRadialGradient(-6,-10,3,0,0,26);
+    bg.addColorStop(0,'#6d4a8f');bg.addColorStop(1,'#2c1e40');
+    ctx.beginPath();ctx.ellipse(0,0,21,16,-0.15,0,7);ctx.fillStyle=bg;ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.5)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-18,-4);ctx.quadraticCurveTo(0,2,19,-6);ctx.stroke();
+    ctx.beginPath();ctx.arc(20,-8,8.5,0,7);ctx.fillStyle='#2c1e40';ctx.fill();
+    ctx.strokeStyle='#241a2e';ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.moveTo(24,-14);ctx.quadraticCurveTo(34,-24,42,-22);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,-15);ctx.quadraticCurveTo(26,-28,34,-30);ctx.stroke();
+    ctx.fillStyle='#ffd970';
+    ctx.beginPath();ctx.arc(42,-22,3,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(34,-30,3,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(23,-10,2.6,0,7);ctx.fill();
+    ctx.fillStyle='#15101d';ctx.beginPath();ctx.arc(23.8,-10,1.4,0,7);ctx.fill();
+    // tiny brass goggles strap
+    ctx.strokeStyle='#d9a83e';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(20,-8,8.5,Math.PI*0.9,Math.PI*1.7);ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    // stuck pieces clinging under the poles
+    stuckItems().forEach(function(it){
+      var o=slotOffsets[it.slot]||[0,50];
+      var cs=Math.cos(magnet.tilt),sn=Math.sin(magnet.tilt);
+      drawItem(it,magnet.x+o[0]*cs-o[1]*sn,magnet.y+o[0]*sn+o[1]*cs,it.rot);
+    });
+
+    if(stuckItems().length>=CAP&&state==='playing'){
+      ctx.fillStyle='rgba(10,25,21,0.85)';
+      roundRect(magnet.x-72,magnet.y-118,144,30,15);ctx.fill();
+      ctx.fillStyle='#ffd970';ctx.font='700 14px "IBM Plex Mono",monospace';ctx.textAlign='center';
+      ctx.fillText('FULL → TRAY',magnet.x,magnet.y-98);
+    }
+  }
+
+  function draw(t){
+    ctx.save();
+    if(shake>0){
+      ctx.translate(rand(-shake,shake),rand(-shake,shake));
+      shake*=0.82;if(shake<0.4)shake=0;
+    }
+    drawBench(t);
+    brass.forEach(function(b){
+      ctx.beginPath();ctx.arc(b.x,b.y+3,10,0,7);ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fill();
+      var g=ctx.createRadialGradient(b.x-3,b.y-4,2,b.x,b.y,11);
+      g.addColorStop(0,'#ffe08a');g.addColorStop(1,'#b9861f');
+      ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fillStyle=g;ctx.fill();
+      ctx.strokeStyle='#7d5a10';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.beginPath();ctx.arc(b.x,b.y,5.5,0,7);ctx.stroke();
+    });
+    items.forEach(function(it){
+      if(it.state==='loose')drawItem(it,it.x,it.y,it.rot);
+    });
+    drawMagnet(t);
+    particles.forEach(function(p){
+      ctx.globalAlpha=Math.max(0,1-p.t/p.life);
+      ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    ctx.restore();
+  }
+
+  function frame(ts){
+    requestAnimationFrame(frame);
+    var dt=Math.min(0.033,lastTs?(ts-lastTs)/1000:0.016);
+    lastTs=ts;
+    if(state==='playing'){elapsed+=dt;step(dt);}
+    particles=particles.filter(function(p){
+      p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;
+      return p.t<p.life;
+    });
+    elTime.textContent=fmt(elapsed);
+    draw(ts/1000);
+  }
+
+  // crisp rendering on hi-dpi screens, logical size stays 900x600
+  function fitCanvas(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize',fitCanvas);
+  fitCanvas();
+  scatter();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

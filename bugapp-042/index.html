@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-042 — The Answer Is 42</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  button, input { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0b1026; --bg2:#161d42; --panel:#171e3d; --panel2:#1f2750;
+    --ink:#f2ead2; --muted:#b9b4d6; --line:#3a437a;
+    --amber:#f5b942; --amber2:#ffd97a; --teal:#57d9c5; --rose:#ff8fa3;
+    --screen:#0a2e2a; --screen-ink:#7dffd4;
+    --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#dfe6f7; --bg2:#f3e9cf; --panel:#fbf7ea; --panel2:#f1e8cf;
+      --ink:#23204a; --muted:#5b5680; --line:#c3b98f;
+      --amber:#c47b12; --amber2:#e09a22; --teal:#0d7a68; --rose:#c2435e;
+      --screen:#0a2e2a; --screen-ink:#7dffd4;
+      --shadow:0 18px 40px rgba(60,50,10,.18);
+    }
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Source Serif 4", Georgia, serif;
+    background:
+      radial-gradient(900px 520px at 85% -10%, color-mix(in srgb, var(--amber) 22%, transparent), transparent 60%),
+      radial-gradient(800px 600px at -10% 30%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2) 70%, var(--bg));
+    min-height:100vh;
+  }
+  .stars{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0}
+  .stars i{position:absolute; border-radius:50%; background:var(--amber2); opacity:.7; animation:twinkle 3.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.8)}50%{opacity:.95; transform:scale(1.25)}}
+  @media (prefers-reduced-motion: reduce){ .stars i{animation:none} *{transition:none !important} }
+  main{position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:28px 18px 56px}
+  .kicker{font-family:"IBM Plex Mono",monospace; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase; color:var(--amber); text-align:center; margin:0 0 10px}
+  h1{font-family:"Marcellus",serif; font-weight:400; font-size:clamp(2.6rem,8vw,4.8rem); line-height:1.02; text-align:center; margin:0}
+  h1 .num{color:var(--amber); text-shadow:0 0 34px color-mix(in srgb, var(--amber) 55%, transparent)}
+  .lede{max-width:680px; margin:16px auto 0; text-align:center; font-size:1.12rem; line-height:1.6; color:var(--muted)}
+  .lede strong{color:var(--ink)}
+  .stage{display:grid; grid-template-columns:1.15fr .85fr; gap:22px; margin-top:30px; align-items:stretch}
+  @media (max-width:820px){ .stage{grid-template-columns:1fr} }
+  .card{background:color-mix(in srgb, var(--panel) 92%, transparent); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); padding:22px}
+  .oracle-card{display:flex; flex-direction:column; align-items:center; text-align:center}
+  .beetle-wrap{width:min(420px,92%); }
+  .beetle-wrap svg{width:100%; height:auto; display:block}
+  .thinking .lamp{animation:blink .28s steps(2) infinite}
+  .thinking .lamp:nth-child(2){animation-delay:.09s}.thinking .lamp:nth-child(3){animation-delay:.18s}
+  @keyframes blink{50%{opacity:.15}}
+  .speech{margin-top:6px; min-height:5.2em; max-width:460px}
+  .speech .who{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--teal); margin:0 0 6px}
+  .speech p{margin:0; font-size:1.14rem; line-height:1.5; font-style:italic}
+  .meter-card h2, .dial-card h2, .log-card h2, .free-card h2{
+    font-family:"Marcellus",serif; font-weight:400; font-size:1.45rem; margin:0 0 6px}
+  .meter-card p.sub, .dial-card p.sub, .free-card p.sub{color:var(--muted); line-height:1.55; margin:0 0 16px}
+  .big-score{display:flex; align-items:baseline; gap:10px; margin:4px 0 14px}
+  .big-score .n{font-family:"IBM Plex Mono",monospace; font-size:3.4rem; font-weight:600; color:var(--amber); line-height:1}
+  .big-score .of{font-family:"IBM Plex Mono",monospace; color:var(--muted)}
+  .dots{display:grid; grid-template-columns:repeat(7,1fr); gap:7px; max-width:340px}
+  .dots i{aspect-ratio:1; border-radius:50%; border:1.5px solid var(--line); background:transparent; transition:background .3s, transform .3s}
+  .dots i.on{background:var(--amber); border-color:var(--amber); box-shadow:0 0 10px color-mix(in srgb, var(--amber) 70%, transparent)}
+  .dots i.danger{border-color:var(--rose)}
+  .warn{margin-top:14px; font-family:"IBM Plex Mono",monospace; font-size:.85rem; color:var(--rose); min-height:1.4em}
+  .stats{display:flex; gap:22px; flex-wrap:wrap; margin-top:8px; font-family:"IBM Plex Mono",monospace; font-size:.85rem; color:var(--muted)}
+  .stats b{color:var(--ink); font-size:1.05rem}
+  .dial-card{margin-top:22px}
+  .dials{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:820px){ .dials{grid-template-columns:1fr} }
+  .dial{background:var(--panel2); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center}
+  .dial .label{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--teal)}
+  .dial .word{min-height:3.1em; display:flex; align-items:center; justify-content:center; font-size:1.22rem; line-height:1.3; padding:8px 2px}
+  .dial .controls{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .arrow{width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--amber); font-size:1.15rem; cursor:pointer}
+  .arrow:hover{border-color:var(--amber)}
+  .badge{font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--muted); border:1px dashed var(--line); border-radius:999px; padding:5px 11px}
+  .badge.known{color:var(--screen-ink); background:var(--screen); border-style:solid; border-color:var(--teal)}
+  .preview{margin:20px auto 4px; max-width:720px; text-align:center; font-size:clamp(1.3rem,3.4vw,1.7rem); line-height:1.4; font-style:italic}
+  .preview::before{content:"“"; color:var(--amber)} .preview::after{content:"”"; color:var(--amber)}
+  .actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px}
+  .ask{background:var(--amber); color:#241a02; border:none; border-radius:999px; padding:14px 30px; font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:1rem; letter-spacing:.06em; cursor:pointer; box-shadow:0 10px 26px color-mix(in srgb, var(--amber) 40%, transparent)}
+  .ask:hover{background:var(--amber2)} .ask:disabled{opacity:.55; cursor:wait}
+  .ghost{background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:12px 20px; font-family:"IBM Plex Mono",monospace; font-size:.88rem; cursor:pointer}
+  .ghost:hover{color:var(--ink); border-color:var(--amber)}
+  .lower{display:grid; grid-template-columns:1.15fr .85fr; gap:22px; margin-top:22px; align-items:start}
+  @media (max-width:820px){ .lower{grid-template-columns:1fr} }
+  .log{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+  .log li{border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:color-mix(in srgb, var(--panel2) 65%, transparent)}
+  .log .q{font-style:italic; line-height:1.45}
+  .log .meta{font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:var(--muted); margin-top:6px; display:flex; gap:14px; flex-wrap:wrap}
+  .log .meta .pts{color:var(--amber); font-weight:600}
+  .empty{color:var(--muted); font-style:italic; line-height:1.55}
+  .free-row{display:flex; gap:10px; flex-wrap:wrap}
+  .free-row input{flex:1 1 200px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); padding:12px 18px; font-family:inherit; font-size:1rem}
+  .free-answer{margin-top:14px; font-style:italic; line-height:1.55; min-height:2.6em}
+  .free-answer b{color:var(--amber); font-style:normal; font-family:"IBM Plex Mono",monospace}
+  .win{display:none; margin-top:22px; text-align:center; border-color:var(--amber); background:
+    radial-gradient(500px 220px at 50% 0%, color-mix(in srgb, var(--amber) 26%, transparent), transparent 70%), var(--panel)}
+  .win.show{display:block}
+  .win h2{font-family:"Marcellus",serif; font-weight:400; font-size:clamp(1.8rem,5vw,2.6rem); margin:0 0 8px}
+  .win .final-q{font-style:italic; font-size:1.25rem; line-height:1.5; max-width:620px; margin:10px auto}
+  .win .rank{font-family:"IBM Plex Mono",monospace; color:var(--teal); letter-spacing:.14em; text-transform:uppercase; font-size:.85rem}
+  footer{margin-top:38px; text-align:center; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:.82rem; line-height:1.9}
+  footer .motto{color:var(--amber); letter-spacing:.08em}
+  .shake{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .burst{position:fixed; inset:0; pointer-events:none; z-index:5; overflow:hidden}
+  .burst i{position:absolute; width:9px; height:9px; border-radius:2px; animation:fall 2.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.15}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<main>
+  <p class="kicker">BUGAPP-042 · The Hedgerow Oracle</p>
+  <h1>The Answer Is <span class="num">42</span></h1>
+  <p class="lede">Deep Thought, the great stag-beetle computer of the hedgerow, pondered for
+  seven and a half million years and produced the Answer to Life, the Universe and Everything:
+  <strong>42</strong>. Unfortunately, nobody ever worked out what the Question was.
+  That is now your job. Build questions from the three dials below and gather
+  <strong>exactly 42 points of profundity</strong> — not 41, and heaven help you, not 43.</p>
+
+  <div class="stage">
+    <section class="card oracle-card" id="oracleCard" aria-label="Deep Thought the beetle oracle">
+      <div class="beetle-wrap" aria-hidden="true">
+        <svg viewBox="0 0 420 340" role="img" aria-label="Deep Thought, a stag beetle computer">
+          <!-- legs -->
+          <g stroke="#2c2450" stroke-width="13" stroke-linecap="round" fill="none">
+            <path d="M120 210 L52 250 L38 306"/><path d="M112 250 L58 292 L66 322"/>
+            <path d="M300 210 L368 250 L382 306"/><path d="M308 250 L362 292 L354 322"/>
+          </g>
+          <!-- mandibles -->
+          <path d="M168 92 C128 66 118 30 138 8 C146 44 168 60 186 70 Z" fill="#4a3577"/>
+          <path d="M252 92 C292 66 302 30 282 8 C274 44 252 60 234 70 Z" fill="#4a3577"/>
+          <!-- antennae -->
+          <g stroke="#f5b942" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M188 66 C168 34 146 26 128 30"/><path d="M232 66 C252 34 274 26 292 30"/>
+          </g>
+          <circle cx="126" cy="30" r="7" fill="#57d9c5"/><circle cx="294" cy="30" r="7" fill="#57d9c5"/>
+          <!-- head -->
+          <ellipse cx="210" cy="96" rx="58" ry="44" fill="#3a2a63"/>
+          <circle cx="188" cy="92" r="10" fill="#ffd97a"/><circle cx="232" cy="92" r="10" fill="#ffd97a"/>
+          <circle cx="188" cy="92" r="4.5" fill="#241a02"/><circle cx="232" cy="92" r="4.5" fill="#241a02"/>
+          <path d="M192 118 Q210 128 228 118" stroke="#ffd97a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- body shell -->
+          <path d="M210 128 C118 128 92 196 98 252 C103 306 150 330 210 330 C270 330 317 306 322 252 C328 196 302 128 210 128 Z" fill="#2c2450"/>
+          <path d="M210 128 C150 128 116 168 108 222 C140 190 176 176 210 176 C244 176 280 190 312 222 C304 168 270 128 210 128 Z" fill="#4a3577" opacity=".65"/>
+          <line x1="210" y1="140" x2="210" y2="322" stroke="#171233" stroke-width="5"/>
+          <!-- screen -->
+          <rect x="152" y="196" width="116" height="76" rx="14" fill="#0a2e2a" stroke="#57d9c5" stroke-width="3"/>
+          <text id="screenNum" x="210" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="52" font-weight="600" fill="#7dffd4">42</text>
+          <!-- lamps -->
+          <g class="lamps">
+            <circle class="lamp" cx="150" cy="292" r="8" fill="#ff8fa3"/>
+            <circle class="lamp" cx="210" cy="300" r="8" fill="#f5b942"/>
+            <circle class="lamp" cx="270" cy="292" r="8" fill="#57d9c5"/>
+          </g>
+          <!-- keyboard keys -->
+          <g fill="#171233">
+            <rect x="128" y="160" width="20" height="14" rx="3"/><rect x="156" y="160" width="20" height="14" rx="3"/>
+            <rect x="244" y="160" width="20" height="14" rx="3"/><rect x="272" y="160" width="20" height="14" rx="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="speech" aria-live="polite">
+        <p class="who">Deep Thought speaks</p>
+        <p id="speech">“I have the Answer. It is 42. Now, if you would be so kind as to find me the Question…”</p>
+      </div>
+    </section>
+
+    <section class="card meter-card" aria-label="Profundity meter">
+      <h2>Profundity gathered</h2>
+      <p class="sub">Every phrase on the dials hides a secret profundity value, from 1 to 5.
+      Ask a question and Deep Thought reveals what its phrases were worth. Land on exactly
+      42 to find the Question. Overshoot, and the hedgerow resets in a puff of philosophy.</p>
+      <div class="big-score"><span class="n" id="score">0</span><span class="of">/ 42 points</span></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="warn" id="warn"></p>
+      <div class="stats">
+        <span>Questions asked <b id="asked">0</b></span>
+        <span>Resets <b id="resets">0</b></span>
+        <span>Best finish <b id="best">—</b></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card dial-card" aria-label="Build your question">
+    <h2>Build the Question</h2>
+    <p class="sub">Turn each dial with the arrows. A badge shows a phrase's value once Deep Thought
+    has revealed it; a question mark means it is still a cosmic mystery. The same question
+    cannot be asked twice — the universe gets bored.</p>
+    <div class="dials" id="dials"></div>
+    <p class="preview" id="preview"></p>
+    <div class="actions">
+      <button class="ask" id="askBtn" type="button">ASK THE ORACLE</button>
+      <button class="ghost" id="resetBtn" type="button">Reset profundity</button>
+      <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+    </div>
+  </section>
+
+  <section class="card win" id="winCard" aria-live="polite">
+    <p class="rank" id="rank"></p>
+    <h2>You Found the Question</h2>
+    <p>After seven and a half million years, the hedgerow finally knows what it was asking:</p>
+    <p class="final-q" id="finalQ"></p>
+    <p>And the Answer, of course, is <strong>42</strong>.</p>
+    <div class="actions"><button class="ask" id="againBtn" type="button">PONDER AGAIN</button></div>
+  </section>
+
+  <div class="lower">
+    <section class="card log-card" aria-label="Logbook of questions">
+      <h2>The Logbook of Questions</h2>
+      <ul class="log" id="log"></ul>
+      <p class="empty" id="logEmpty">No questions yet. Deep Thought is tapping all six feet, which for a
+      seven-and-a-half-million-year-old computer counts as impatience.</p>
+    </section>
+
+    <section class="card free-card" aria-label="Ask anything">
+      <h2>Ask Anything Else</h2>
+      <p class="sub">Curious about lunch, the weather, or the meaning of socks? Deep Thought
+      will answer any question you type. The answer may feel familiar.</p>
+      <form class="free-row" id="freeForm">
+        <input id="freeInput" type="text" maxlength="140" placeholder="e.g. What should I have for tea?" aria-label="Your question for Deep Thought">
+        <button class="ask" type="submit">Ask</button>
+      </form>
+      <p class="free-answer" id="freeAnswer" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="motto">BUGS ARE FREE !!!</div>
+    <div>BUGAPP-042 · one of a thousand bug apps · no crumbs were charged for this consultation</div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var BANKS = [
+    { label:"The Opening", words:[
+      "What is the meaning of","Why do we chase","How many crumbs make",
+      "Who first dreamed of","When will we understand","Where does silence hide"
+    ], values:[1,2,3,4,5,2] },
+    { label:"The Subject", words:[
+      "the moonlit hedgerow","a single crumb","the last dewdrop","forty-two fireflies",
+      "the sleeping oak","a lost sock","the dawn chorus"
+    ], values:[1,2,3,4,5,1,3] },
+    { label:"The Ending", words:[
+      "at midnight?","beneath the stars?","in a teacup?","before breakfast?",
+      "under the leaf?","for a small beetle?","and why Tuesday?"
+    ], values:[1,2,3,4,5,2,4] }
+  ];
+  var FREE_ANSWERS = [
+    "42. I checked twice. It is definitely 42.",
+    "The answer is 42. The tea, however, is your own affair.",
+    "42 — though between us, I mostly say that because it took so long to work out.",
+    "After deep computation: 42. Next question.",
+    "42. If that seems unhelpful, imagine waiting seven and a half million years for it.",
+    "The hedgerow has spoken: 42.",
+    "42. Apply it generously, like jam.",
+    "I pondered your question at length. The answer remains, stubbornly, 42."
+  ];
+  var THINKING = [
+    "Hmm. Consulting the stars, the soil, and a passing woodlouse…",
+    "Computing… computing… the fireflies are helping…",
+    "One moment. The universe is thinking it over…",
+    "Deep Thought is deep in thought. This may take several seconds, not millennia…"
+  ];
+  var PRAISE = [
+    "A fine question. The Answer, as ever, is 42.",
+    "Profound. The hedgerow rustles approvingly. The Answer is 42.",
+    "Noted in the great logbook. The Answer is 42.",
+    "The stars approve. The Answer is 42.",
+    "A question worthy of a beetle. The Answer is 42."
+  ];
+
+  var idx = [0,0,0], values = [], known = {}, askedSet = {};
+  var score = 0, asked = 0, resets = 0, best = null, thinking = false, won = false;
+  var soundOn = true, audioCtx = null, freeCount = 0;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var dialsEl=$("dials"), previewEl=$("preview"), speechEl=$("speech"), scoreEl=$("score"),
+      dotsEl=$("dots"), warnEl=$("warn"), logEl=$("log"), logEmpty=$("logEmpty");
+
+  // stars
+  var stars=$("stars");
+  for(var s=0;s<70;s++){
+    var star=document.createElement("i");
+    var sz=(Math.random()*2.4+1.2).toFixed(1);
+    star.style.width=sz+"px"; star.style.height=sz+"px";
+    star.style.left=(Math.random()*100)+"%"; star.style.top=(Math.random()*100)+"%";
+    star.style.animationDelay=(Math.random()*3.4)+"s";
+    stars.appendChild(star);
+  }
+  // 42 dots
+  var dotEls=[];
+  for(var d=0;d<42;d++){ var dot=document.createElement("i"); dotsEl.appendChild(dot); dotEls.push(dot); }
+
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  function newValues(){ values = BANKS.map(function(b){ return shuffle(b.values); }); }
+
+  function buildDials(){
+    dialsEl.innerHTML="";
+    BANKS.forEach(function(bank, di){
+      var wrap=document.createElement("div"); wrap.className="dial";
+      wrap.innerHTML =
+        '<div class="label">'+bank.label+'</div>'+
+        '<div class="word" id="word'+di+'"></div>'+
+        '<div class="controls">'+
+          '<button class="arrow" type="button" data-dial="'+di+'" data-dir="-1" aria-label="Previous '+bank.label+' phrase">&#8592;</button>'+
+          '<span class="badge" id="badge'+di+'">? pts</span>'+
+          '<button class="arrow" type="button" data-dial="'+di+'" data-dir="1" aria-label="Next '+bank.label+' phrase">&#8594;</button>'+
+        '</div>';
+      dialsEl.appendChild(wrap);
+    });
+    dialsEl.querySelectorAll(".arrow").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(thinking || won) return;
+        var di=+btn.getAttribute("data-dial"), dir=+btn.getAttribute("data-dir");
+        var len=BANKS[di].words.length;
+        idx[di]=(idx[di]+dir+len)%len;
+        blip(520+di*90, .06, .04);
+        render();
+      });
+    });
+  }
+
+  function questionText(){
+    return BANKS[0].words[idx[0]]+" "+BANKS[1].words[idx[1]]+" "+BANKS[2].words[idx[2]];
+  }
+  function render(){
+    BANKS.forEach(function(bank, di){
+      $("word"+di).textContent = bank.words[idx[di]];
+      var badge=$("badge"+di), key=di+":"+idx[di];
+      if(known[key]!==undefined){ badge.textContent=known[key]+" pts"; badge.classList.add("known"); }
+      else { badge.textContent="? pts"; badge.classList.remove("known"); }
+    });
+    previewEl.textContent = questionText();
+    scoreEl.textContent = score;
+    dotEls.forEach(function(dot,i){
+      dot.classList.toggle("on", i<score);
+      dot.classList.toggle("danger", score>=40 && score<42 && i>=score);
+    });
+    $("asked").textContent=asked;
+    $("resets").textContent=resets;
+    $("best").textContent = best===null ? "—" : best+" questions";
+    if(won) warnEl.textContent="";
+    else if(score===41) warnEl.textContent="41… one point from glory, and every question is worth at least 3. Tread carefully.";
+    else if(score===40) warnEl.textContent="40… danger. The smallest question is worth 3 points. You may need a reset.";
+    else if(score===39) warnEl.textContent="39… a humble 3-point question would land you exactly on 42.";
+    else if(score>=36) warnEl.textContent="Nearly there. You need exactly "+(42-score)+" more points.";
+    else warnEl.textContent="";
+    $("screenNum").textContent = won ? "42" : (score===0 ? "42" : String(score));
+  }
+
+  function tone(freq, dur, gain, type, delay){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime+(delay||0);
+      var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+      osc.type=type||"sine"; osc.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(gain||.05,t);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t+dur+.02);
+    }catch(e){}
+  }
+  function blip(f,d,g){ tone(f,d,g,"sine",0); }
+  function fanfare(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.5,.07,"triangle",i*.14); }); }
+
+  function say(text){ speechEl.textContent="“"+text+"”"; }
+
+  function addLog(q, parts, total, outcome){
+    logEmpty.style.display="none";
+    var li=document.createElement("li");
+    var meta = parts.map(function(p,i){ return BANKS[i].label.replace("The ","")+": "+p; }).join(" · ");
+    li.innerHTML='<div class="q"></div><div class="meta"><span>'+meta+'</span>'+
+      '<span class="pts">+'+total+' profundity</span><span>'+outcome+'</span></div>';
+    li.querySelector(".q").textContent="“"+q+"”";
+    logEl.insertBefore(li, logEl.firstChild);
+  }
+
+  function burst(){
+    var wrap=document.createElement("div"); wrap.className="burst";
+    var colours=["#f5b942","#57d9c5","#ff8fa3","#ffd97a","#b9b4d6"];
+    for(var i=0;i<90;i++){
+      var p=document.createElement("i");
+      p.style.left=(Math.random()*100)+"%"; p.style.top=(-4-Math.random()*18)+"%";
+      p.style.background=colours[i%colours.length];
+      p.style.animationDelay=(Math.random()*.7)+"s";
+      if(i%3===0) p.style.borderRadius="50%";
+      wrap.appendChild(p);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); }, 3800);
+  }
+
+  function ask(){
+    if(thinking || won) return;
+    var key=idx.join("-");
+    if(askedSet[key]){
+      say("You have asked that one before. The universe remembers, and so do I. The Answer is still 42 — try a different question.");
+      var card=$("oracleCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      tone(196,.25,.05,"sawtooth",0);
+      return;
+    }
+    thinking=true;
+    $("askBtn").disabled=true;
+    $("oracleCard").classList.add("thinking");
+    say(THINKING[Math.floor(Math.random()*THINKING.length)]);
+    tone(110,1.1,.045,"sine",0); tone(165,1.1,.03,"sine",.15); tone(220,1,.025,"sine",.3);
+
+    setTimeout(function(){
+      thinking=false;
+      $("askBtn").disabled=false;
+      $("oracleCard").classList.remove("thinking");
+      askedSet[key]=true; asked++;
+      var parts=[values[0][idx[0]], values[1][idx[1]], values[2][idx[2]]];
+      parts.forEach(function(v,di){ known[di+":"+idx[di]]=v; });
+      var total=parts[0]+parts[1]+parts[2];
+      var q=questionText();
+      var newScore=score+total;
+
+      if(newScore===42){
+        score=42; won=true;
+        say("…42. Wait. Wait. That question — that is THE Question. Seven and a half million years, and a bug app visitor finds it before tea.");
+        addLog(q, parts, total, "landed exactly on 42");
+        if(best===null || asked<best) best=asked;
+        var rank = asked<=3 ? "Cosmic Sage" : asked<=5 ? "Hedgerow Philosopher" :
+                   asked<=8 ? "Seeker of the Question" : "Persistent Ponderer";
+        $("rank").textContent=rank+" · found in "+asked+" questions · "+resets+" resets";
+        $("finalQ").textContent="“"+q+"”";
+        $("winCard").classList.add("show");
+        fanfare(); burst();
+        setTimeout(function(){ $("winCard").scrollIntoView({behavior:"smooth", block:"center"}); }, 350);
+      } else if(newScore>42){
+        addLog(q, parts, total, "overshot to "+newScore+" — the hedgerow reset");
+        say("Too profound! "+newScore+" points of profundity is more than the hedgerow can hold. The Answer is 42, but we must begin the gathering again. Your logbook knowledge remains.");
+        score=0; resets++;
+        tone(392,.4,.05,"triangle",0); tone(311,.4,.05,"triangle",.18); tone(233,.6,.05,"triangle",.36);
+      } else {
+        score=newScore;
+        say(PRAISE[Math.floor(Math.random()*PRAISE.length)]+" That question carried "+total+" points of profundity. You now hold "+score+" of 42.");
+        addLog(q, parts, total, "running total "+score+" / 42");
+        tone(784,.3,.05,"triangle",0); tone(1047,.4,.04,"triangle",.12);
+      }
+      render();
+    }, 1250);
+  }
+
+  function resetScore(manual){
+    if(thinking) return;
+    score=0;
+    if(manual){ say("Profundity set gently back to zero. The Answer remains 42; it is very stubborn that way."); blip(440,.15,.05); }
+    render();
+  }
+
+  function newGame(){
+    idx=[0,0,0]; known={}; askedSet={}; score=0; asked=0; resets=0; won=false;
+    newValues();
+    logEl.innerHTML=""; logEmpty.style.display="";
+    $("winCard").classList.remove("show");
+    say("A new pondering begins. The phrases have shuffled their profundity in the night. The Answer, you will be astonished to hear, is 42.");
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  $("askBtn").addEventListener("click", ask);
+  $("resetBtn").addEventListener("click", function(){ if(!won) resetScore(true); });
+  $("againBtn").addEventListener("click", newGame);
+  $("soundBtn").addEventListener("click", function(){
+    soundOn=!soundOn;
+    this.textContent="Sound: "+(soundOn?"on":"off");
+    this.setAttribute("aria-pressed", String(soundOn));
+    if(soundOn) blip(660,.12,.05);
+  });
+  $("freeForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input=$("freeInput"), q=input.value.trim();
+    if(!q){ $("freeAnswer").innerHTML="Deep Thought waits. Type a question — any question at all."; return; }
+    var ans=FREE_ANSWERS[freeCount % FREE_ANSWERS.length]; freeCount++;
+    $("freeAnswer").innerHTML="";
+    var b=document.createElement("b"); b.textContent="42. ";
+    $("freeAnswer").appendChild(b);
+    $("freeAnswer").appendChild(document.createTextNode(ans.replace(/^42[.\s—-]*/,"")));
+    say("You asked: “"+q+"” My answer, after exhaustive computation, is 42.");
+    tone(880,.35,.05,"triangle",0);
+    input.value="";
+  });
+
+  newValues();
+  buildDials();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-040 · Morgiana and the Forty Jars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --night:#171233; --night2:#0d0a24; --gold:#e9b84c; --gold2:#f6d789;
+    --parch:#f3e6c8; --teal:#2a9d8f; --rose:#e4572e;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--parch);
+    background:
+      radial-gradient(900px 500px at 50% -10%, #33256e 0%, transparent 60%),
+      radial-gradient(700px 420px at 90% 110%, #123b3a 0%, transparent 55%),
+      linear-gradient(180deg, var(--night), var(--night2));
+    min-height:100vh;
+    padding-bottom: max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  .stars{ position:fixed; inset:0; pointer-events:none; opacity:.55; }
+  .wrap{ max-width:880px; margin:0 auto; padding:14px 14px 28px; position:relative; }
+
+  header{ text-align:center; margin:4px 0 10px; }
+  .appno{ letter-spacing:.35em; font-weight:900; font-size:.68rem; color:var(--gold); text-transform:uppercase; }
+  h1{ font-family:"Amiri",serif; font-size:clamp(1.9rem,6vw,3rem); margin:2px 0 2px; line-height:1.05; color:var(--gold2);
+      text-shadow:0 2px 0 #6b4a12, 0 6px 22px rgba(0,0,0,.55); }
+  .sub{ margin:0 auto; max-width:560px; font-size:.95rem; color:#d9cba6; }
+  .sub b{ color:var(--gold2); }
+
+  /* HUD */
+  .hud{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 10px; }
+  .pill{ background:rgba(255,255,255,.06); border:1px solid rgba(233,184,76,.35); border-radius:999px;
+         padding:6px 14px; font-weight:800; font-size:.9rem; display:flex; align-items:center; gap:7px; min-height:36px; }
+  .pill .lab{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:#b9a97e; font-weight:900; }
+  .hearts{ letter-spacing:2px; font-size:1rem; }
+  .hearts .lost{ opacity:.22; filter:grayscale(1); }
+  #comboPill.hot{ background:rgba(228,87,46,.25); border-color:var(--rose); }
+  button.pill{ cursor:pointer; color:var(--parch); font-family:inherit; }
+  button.pill:hover{ background:rgba(255,255,255,.12); }
+
+  .progressWrap{ max-width:640px; margin:0 auto 12px; }
+  .progressLab{ display:flex; justify-content:space-between; font-size:.78rem; font-weight:800; color:#cdbd92; margin-bottom:4px; }
+  .progress{ height:14px; border-radius:999px; background:rgba(255,255,255,.08);
+             border:1px solid rgba(233,184,76,.4); overflow:hidden; }
+  .progress > div{ height:100%; width:0%; border-radius:999px;
+    background:repeating-linear-gradient(45deg,var(--gold) 0 12px,#d99f2e 12px 24px);
+    transition:width .35s ease; }
+
+  /* Cave */
+  .cave{ position:relative; border-radius:26px; padding:26px 12px 16px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #2b1f57 0%, #1b1440 55%, #120d30 100%);
+    border:2px solid rgba(233,184,76,.35);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.65), 0 18px 40px rgba(0,0,0,.45);
+    overflow:hidden;
+  }
+  .stalactites{ position:absolute; top:0; left:0; right:0; height:34px; pointer-events:none; }
+  .torch{ position:absolute; top:44px; width:14px; text-align:center; pointer-events:none; }
+  .torch.left{ left:8px; } .torch.right{ right:8px; }
+  .flame{ width:16px; height:26px; margin:0 auto; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 78%, #fff3b0 0 22%, #ffb703 45%, #e4572e 78%, transparent 80%);
+    animation:flick .5s ease-in-out infinite alternate; transform-origin:50% 90%; }
+  @keyframes flick{ from{ transform:scale(1) rotate(-2.5deg);} to{ transform:scale(1.12,1.22) rotate(2.5deg);} }
+  .torch .stick{ width:5px; height:30px; background:#6b4a2a; margin:0 auto; border-radius:3px; }
+  .torchGlow{ position:absolute; top:18px; width:150px; height:150px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,183,3,.28), transparent 65%); }
+  .torchGlow.left{ left:-40px; } .torchGlow.right{ right:-40px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px 4px; position:relative; z-index:2; }
+  @media (max-width:620px){ .grid{ grid-template-columns:repeat(5,1fr); gap:4px 2px; } }
+
+  .jarCell{ position:relative; aspect-ratio:0.82; cursor:pointer; border:none; background:none; padding:0;
+            font-family:inherit; min-height:44px; }
+  .jarCell:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:14px; }
+  .jarSvg{ position:absolute; inset:auto 4% 0 4%; width:92%; height:78%; z-index:3; pointer-events:none;
+           filter:drop-shadow(0 5px 5px rgba(0,0,0,.5)); }
+  .mouth{ position:absolute; left:50%; bottom:70%; width:52%; height:9%; transform:translateX(-50%);
+          background:#0a0620; border-radius:50%; z-index:2; pointer-events:none;
+          box-shadow:inset 0 3px 6px #000; }
+  .char{ position:absolute; left:50%; bottom:56%; width:74%; z-index:1; pointer-events:none;
+         transform:translate(-50%,58%) scale(.9); opacity:0;
+         transition:transform .16s cubic-bezier(.2,1.6,.4,1), opacity .1s; }
+  .char svg{ width:100%; height:auto; display:block; }
+  .jarCell.up .char{ transform:translate(-50%,0) scale(1); opacity:1; z-index:4; }
+  .jarCell.bonked .char{ transform:translate(-50%,46%) rotate(14deg) scale(.92); opacity:.95; }
+  .jarCell.wobble .jarSvg{ animation:wob .38s ease; }
+  @keyframes wob{ 0%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 55%{transform:rotate(4deg)} 80%{transform:rotate(-2deg)} 100%{transform:rotate(0)} }
+
+  .ladle{ position:absolute; left:58%; bottom:78%; width:52%; z-index:6; pointer-events:none; opacity:0;
+          transform-origin:15% 90%; }
+  .jarCell.bonked .ladle{ opacity:1; animation:bonk .34s ease; }
+  @keyframes bonk{ 0%{transform:rotate(38deg)} 45%{transform:rotate(-24deg)} 100%{transform:rotate(-8deg)} }
+
+  .burst{ position:absolute; left:50%; bottom:86%; z-index:7; pointer-events:none; opacity:0; width:70%;
+          transform:translateX(-50%) scale(.4); }
+  .jarCell.bonked .burst{ opacity:1; animation:burstA .4s ease-out; }
+  @keyframes burstA{ 0%{transform:translateX(-50%) scale(.35) rotate(0); opacity:1}
+                     100%{transform:translateX(-50%) scale(1.25) rotate(24deg); opacity:0} }
+
+  .floater{ position:absolute; left:50%; bottom:92%; z-index:8; pointer-events:none; font-weight:900;
+            font-size:1rem; color:var(--gold2); text-shadow:0 2px 4px #000; opacity:0; white-space:nowrap;
+            transform:translateX(-50%); }
+  .floater.go{ animation:floatUp .85s ease-out forwards; }
+  .floater.bad{ color:#ff9d8a; font-size:.85rem; }
+  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,6px) scale(.8)}
+                      18%{opacity:1; transform:translate(-50%,0) scale(1.12)}
+                      100%{opacity:0; transform:translate(-50%,-38px) scale(1)} }
+
+  .floor{ height:20px; margin:10px -12px -16px; position:relative; z-index:1;
+    background:radial-gradient(60% 160% at 50% 0%, #3a2a12 0%, #241a08 70%);
+    border-top:2px solid rgba(233,184,76,.25); }
+  .coins{ position:absolute; bottom:2px; font-size:0; }
+  .coins i{ display:inline-block; width:13px; height:13px; border-radius:50%; margin-left:-5px;
+    background:radial-gradient(circle at 35% 32%, #ffe9a8, var(--gold) 55%, #9a6d1a);
+    border:1px solid #7c5510; vertical-align:bottom; }
+  .coins.left{ left:16px; } .coins.right{ right:16px; }
+
+  .msg{ min-height:1.5em; text-align:center; font-family:"Amiri",serif; font-size:1.15rem;
+        color:var(--gold2); margin:12px 4px 0; }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:center; margin-top:14px;
+           font-size:.86rem; color:#d9cba6; }
+  .legend span{ display:inline-flex; align-items:center; gap:7px; }
+  .legend svg{ width:30px; height:30px; }
+  footer{ text-align:center; margin-top:16px; font-size:.8rem; color:#8f8163; }
+  footer b{ color:var(--gold); letter-spacing:.08em; }
+
+  /* Overlays */
+  .overlay{ position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+    padding:18px; background:rgba(8,5,26,.78); backdrop-filter:blur(3px); }
+  .overlay[hidden]{ display:none; }
+  .card{ max-width:520px; width:100%; text-align:center; border-radius:24px; padding:26px 24px 22px;
+    background:linear-gradient(180deg,#241a52,#170f3a);
+    border:2px solid rgba(233,184,76,.55);
+    box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.4); position:relative; overflow:hidden; }
+  .card::before{ content:""; position:absolute; inset:8px; border:1px solid rgba(233,184,76,.3);
+                 border-radius:17px; pointer-events:none; }
+  .card h2{ font-family:"Amiri",serif; font-size:2rem; margin:4px 0 8px; color:var(--gold2); line-height:1.1; }
+  .card p{ margin:0 auto 12px; max-width:430px; line-height:1.5; color:#e6d9b8; }
+  .card .cast{ display:flex; justify-content:center; gap:16px; margin:6px 0 14px; }
+  .card .cast figure{ margin:0; width:86px; }
+  .card .cast svg{ width:74px; height:74px; }
+  .card .cast figcaption{ font-size:.74rem; font-weight:800; color:#cdbd92; margin-top:2px; line-height:1.25; }
+  .bigBtn{ font-family:"Amiri",serif; font-size:1.35rem; font-weight:700; cursor:pointer;
+    color:#3a2703; background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#c98f22);
+    border:2px solid #8a5f10; border-radius:999px; padding:12px 34px; min-height:52px;
+    box-shadow:0 6px 0 #7c5510, 0 14px 26px rgba(0,0,0,.45); transition:transform .08s, box-shadow .08s; }
+  .bigBtn:hover{ transform:translateY(-1px); }
+  .bigBtn:active{ transform:translateY(4px); box-shadow:0 2px 0 #7c5510, 0 8px 16px rgba(0,0,0,.45); }
+  .door{ font-size:.8rem; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); font-weight:900; }
+  .stats{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:12px 0 16px; }
+  .stats div{ background:rgba(255,255,255,.06); border:1px solid rgba(233,184,76,.35);
+              border-radius:14px; padding:8px 16px; min-width:96px; }
+  .stats b{ display:block; font-size:1.4rem; color:var(--gold2); }
+  .stats span{ font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:#b9a97e; font-weight:900; }
+  .coinRain{ position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+  .coinRain i{ position:absolute; top:-30px; width:16px; height:16px; border-radius:50%;
+    background:radial-gradient(circle at 35% 32%, #ffe9a8, var(--gold) 55%, #9a6d1a);
+    border:1px solid #7c5510; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(110vh) rotate(560deg); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .flame{ animation:none; } .jarCell.wobble .jarSvg, .jarCell.bonked .ladle{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<svg class="stars" aria-hidden="true"><defs>
+  <pattern id="stp" width="140" height="140" patternUnits="userSpaceOnUse">
+    <circle cx="18" cy="26" r="1.4" fill="#f6d789"/><circle cx="86" cy="12" r="1" fill="#fff"/>
+    <circle cx="120" cy="66" r="1.6" fill="#f6d789"/><circle cx="44" cy="98" r="1" fill="#fff"/>
+    <circle cx="102" cy="122" r="1.2" fill="#cdbd92"/><circle cx="8" cy="130" r="1" fill="#fff"/>
+  </pattern></defs><rect width="100%" height="100%" fill="url(#stp)"/></svg>
+
+<div class="wrap">
+  <header>
+    <div class="appno">Bugapp-040</div>
+    <h1>Morgiana and the Forty Jars</h1>
+    <p class="sub">The forty robber beetles are hiding in Ali Baba's oil jars again.
+      Bonk each thief with the ladle as he pops up — catch all <b>40</b> before the lamp burns out,
+      and whatever you do, <b>don't bonk Morgiana</b>.</p>
+  </header>
+
+  <div class="hud" role="status" aria-live="polite">
+    <div class="pill"><span class="lab">Score</span><span id="score">0</span></div>
+    <div class="pill" id="comboPill"><span class="lab">Combo</span><span id="combo">×1</span></div>
+    <div class="pill"><span class="lab">Lamp</span><span id="time">75</span>s</div>
+    <div class="pill"><span class="lab">Hearts</span><span class="hearts" id="hearts">♥♥♥</span></div>
+    <button class="pill" id="soundBtn" aria-pressed="true">Sound on</button>
+  </div>
+
+  <div class="progressWrap">
+    <div class="progressLab"><span>Thieves bonked</span><span id="caughtLab">0 / 40</span></div>
+    <div class="progress"><div id="progressFill"></div></div>
+  </div>
+
+  <section class="cave" aria-label="The cave of forty jars">
+    <svg class="stalactites" viewBox="0 0 800 34" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 H800 V6 L760 30 L724 8 L690 34 L650 10 L612 26 L575 6 L538 32 L500 9 L462 24 L425 5 L388 33 L350 10 L314 27 L278 6 L240 31 L204 9 L168 25 L132 5 L96 32 L60 10 L28 24 L0 8 Z" fill="#0d0826"/>
+    </svg>
+    <div class="torchGlow left"></div><div class="torchGlow right"></div>
+    <div class="torch left" aria-hidden="true"><div class="flame"></div><div class="stick"></div></div>
+    <div class="torch right" aria-hidden="true"><div class="flame"></div><div class="stick"></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="floor">
+      <span class="coins left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="coins right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </section>
+
+  <p class="msg" id="msg">Say the magic words to open the cave…</p>
+
+  <div class="legend" id="legend"></div>
+  <footer><b>BUGAPP-040</b> · Bugs are free !!! · No thieves were harmed — only bonked.</footer>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="card">
+    <div class="door">✦ The cave door ✦</div>
+    <h2>Open Sesame!</h2>
+    <p>Forty robber beetles have squeezed themselves into forty oil jars, exactly as
+       in the old tale. You are Morgiana, ladle in hand. Bonk every thief who pops up,
+       spare Morgiana herself when she checks the jars, and mind the golden captain —
+       he's worth fifty.</p>
+    <div class="cast" id="cast"></div>
+    <button class="bigBtn" id="startBtn">Open Sesame!</button>
+    <p style="margin-top:14px;font-size:.85rem;color:#b9a97e">75 seconds of lamplight · three hearts · combos multiply your score</p>
+  </div>
+</div>
+
+<div class="overlay" id="endCard" hidden>
+  <div class="card">
+    <div class="door" id="endKicker">✦ The tale ends ✦</div>
+    <h2 id="endTitle">All forty bonked!</h2>
+    <p id="endText"></p>
+    <div class="stats">
+      <div><b id="stCaught">0</b><span>Thieves</span></div>
+      <div><b id="stScore">0</b><span>Score</span></div>
+      <div><b id="stCombo">0</b><span>Best combo</span></div>
+    </div>
+    <button class="bigBtn" id="againBtn">Open Sesame again</button>
+  </div>
+</div>
+
+<div class="coinRain" id="coinRain" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 40, ROUND = 75;
+
+  /* ---------- character artwork (hand-drawn SVG) ---------- */
+  function thiefSVG(golden){
+    var body = golden ? "#e9b84c" : "#4a3b78";
+    var shell = golden ? "#c98f22" : "#372a5e";
+    var turban = golden ? "#e4572e" : "#2a9d8f";
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<path d="M38 22 Q28 6 16 8 M62 22 Q72 6 84 8" stroke="#241a3d" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="15" cy="8" r="5" fill="'+body+'"/><circle cx="85" cy="8" r="5" fill="'+body+'"/>'
+      + '<ellipse cx="50" cy="62" rx="34" ry="34" fill="'+body+'"/>'
+      + '<path d="M50 34 L50 94" stroke="'+shell+'" stroke-width="5"/>'
+      + '<path d="M22 52 Q50 66 78 52 L78 96 Q50 104 22 96 Z" fill="'+shell+'" opacity=".55"/>'
+      + (golden
+          ? '<path d="M30 30 L36 12 L46 24 L50 8 L54 24 L64 12 L70 30 Q50 38 30 30Z" fill="#f6d789" stroke="#9a6d1a" stroke-width="2"/>'
+          : '<path d="M24 34 Q26 12 50 12 Q74 12 76 34 Q50 44 24 34Z" fill="'+turban+'"/>'
+            + '<circle cx="50" cy="20" r="6" fill="#e4572e" stroke="#f6d789" stroke-width="2"/>')
+      + '<rect x="24" y="44" width="52" height="17" rx="8.5" fill="#17102e"/>'
+      + '<circle cx="39" cy="52.5" r="4.6" fill="#fff"/><circle cx="61" cy="52.5" r="4.6" fill="#fff"/>'
+      + '<circle cx="40.5" cy="53.5" r="2.2" fill="#17102e"/><circle cx="62.5" cy="53.5" r="2.2" fill="#17102e"/>'
+      + '<path d="M40 76 Q50 70 60 76" stroke="#17102e" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M16 70 Q6 78 8 88 M84 70 Q94 78 92 88" stroke="#241a3d" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function morgianaSVG(){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<path d="M40 20 Q32 6 22 6 M60 20 Q68 6 78 6" stroke="#3d0f0f" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="21" cy="6" r="5" fill="#c1272d"/><circle cx="79" cy="6" r="5" fill="#c1272d"/>'
+      + '<ellipse cx="50" cy="62" rx="34" ry="34" fill="#c1272d"/>'
+      + '<path d="M50 34 L50 94" stroke="#7d1518" stroke-width="5"/>'
+      + '<circle cx="32" cy="66" r="6" fill="#2b0d0d"/><circle cx="68" cy="66" r="6" fill="#2b0d0d"/>'
+      + '<circle cx="38" cy="84" r="5" fill="#2b0d0d"/><circle cx="62" cy="84" r="5" fill="#2b0d0d"/>'
+      + '<path d="M22 40 Q24 12 50 12 Q76 12 78 40 Q64 30 50 30 Q36 30 22 40Z" fill="#2a9d8f"/>'
+      + '<path d="M74 34 Q86 52 80 72 L68 66 Q72 50 66 38Z" fill="#21867a"/>'
+      + '<circle cx="50" cy="20" r="5.5" fill="#f6d789" stroke="#9a6d1a" stroke-width="1.6"/>'
+      + '<circle cx="39" cy="50" r="5" fill="#fff"/><circle cx="61" cy="50" r="5" fill="#fff"/>'
+      + '<circle cx="39" cy="51" r="2.4" fill="#2b0d0d"/><circle cx="61" cy="51" r="2.4" fill="#2b0d0d"/>'
+      + '<path d="M32 43 l-4-3 M68 43 l4-3" stroke="#2b0d0d" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<circle cx="30" cy="60" r="4.5" fill="#f2a65a" opacity=".75"/><circle cx="70" cy="60" r="4.5" fill="#f2a65a" opacity=".75"/>'
+      + '<path d="M42 64 Q50 70 58 64" stroke="#5c0d10" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function jarSVG(i){
+    var hues = [18, 32, 200, 262, 160, 348, 45, 215];
+    var h = hues[i % hues.length];
+    var body = "hsl(" + h + ",52%," + (34 + (i % 3) * 5) + "%)";
+    var dark = "hsl(" + h + ",55%,24%)";
+    var lite = "hsl(" + h + ",60%,52%)";
+    var band = (i % 3 === 0)
+      ? '<path d="M28 62 l7-8 7 8 7-8 7 8 7-8 7 8" stroke="#f6d789" stroke-width="3" fill="none"/>'
+      : (i % 3 === 1)
+        ? '<circle cx="36" cy="60" r="3.4" fill="#f6d789"/><circle cx="50" cy="60" r="3.4" fill="#f6d789"/><circle cx="64" cy="60" r="3.4" fill="#f6d789"/>'
+        : '<path d="M28 58 h44 M28 66 h44" stroke="#f6d789" stroke-width="3"/>';
+    return '<svg class="jarSvg" viewBox="0 0 100 100" aria-hidden="true">'
+      + '<path d="M36 8 h28 l3 10 q20 8 20 34 q0 40 -37 40 q-37 0 -37 -40 q0 -26 20 -34 Z" fill="' + body + '"/>'
+      + '<path d="M36 8 h28 l2 7 H34 Z" fill="' + dark + '"/>'
+      + '<ellipse cx="50" cy="9" rx="14" ry="3.6" fill="#0a0620"/>'
+      + '<path d="M24 40 q-4 30 14 44 q-16 -6 -20 -26 q-3 -16 6 -24Z" fill="' + lite + '" opacity=".5"/>'
+      + '<path d="M20 46 q30 10 60 0 l-1 9 q-29 9 -58 0Z" fill="' + dark + '" opacity=".65"/>'
+      + band
+      + '<ellipse cx="50" cy="93" rx="26" ry="4" fill="#000" opacity=".35"/>'
+      + '</svg>';
+  }
+  var LADLE = '<svg class="ladle" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<path d="M18 92 L62 34" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>'
+    + '<ellipse cx="74" cy="24" rx="20" ry="15" fill="#c0c8d4" stroke="#7d8798" stroke-width="3" transform="rotate(-38 74 24)"/>'
+    + '<ellipse cx="74" cy="24" rx="12" ry="8" fill="#e8edf4" transform="rotate(-38 74 24)"/></svg>';
+  var BURST = '<svg class="burst" viewBox="0 0 100 60" aria-hidden="true">'
+    + '<path d="M50 4 l4 12 12-7-6 12 14 1-12 7 10 9-14-3 3 13-11-8-11 8 3-13-14 3 10-9-12-7 14-1-6-12 12 7Z" fill="#f6d789" stroke="#e4572e" stroke-width="2.5"/></svg>';
+
+  /* ---------- build the forty jars ---------- */
+  var grid = document.getElementById("grid");
+  var cells = [];
+  for (var i = 0; i < TOTAL; i++){
+    (function(idx){
+      var b = document.createElement("button");
+      b.className = "jarCell";
+      b.type = "button";
+      b.setAttribute("aria-label", "Oil jar " + (idx + 1));
+      b.innerHTML = '<span class="mouth"></span><span class="char"></span>'
+        + jarSVG(idx) + LADLE + BURST + '<span class="floater"></span>';
+      b.addEventListener("pointerdown", function(ev){ ev.preventDefault(); tap(idx); });
+      b.addEventListener("click", function(){ tap(idx); });
+      grid.appendChild(b);
+      cells.push({ el:b, char:b.querySelector(".char"), floater:b.querySelector(".floater"),
+                   kind:null, timer:null, busy:false });
+    })(i);
+  }
+  document.getElementById("legend").innerHTML =
+      '<span>' + thiefSVG(false) + 'Robber beetle — bonk him</span>'
+    + '<span>' + thiefSVG(true) + 'The golden captain — worth 50</span>'
+    + '<span>' + morgianaSVG() + 'Morgiana — never bonk her</span>';
+  document.getElementById("cast").innerHTML =
+      '<figure>' + thiefSVG(false) + '<figcaption>A robber beetle<br>bonk!</figcaption></figure>'
+    + '<figure>' + thiefSVG(true) + '<figcaption>The golden captain<br>worth 50</figcaption></figure>'
+    + '<figure>' + morgianaSVG() + '<figcaption>Morgiana<br>spare her!</figcaption></figure>';
+
+  /* ---------- sound ---------- */
+  var audio = null, soundOn = true;
+  function tone(freq, dur, type, vol, slideTo, delay){
+    if (!soundOn) return;
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var t = audio.currentTime + (delay || 0);
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }catch(e){}
+  }
+  var sfx = {
+    pop:    function(){ tone(520, .09, "sine", .07, 880); },
+    bonk:   function(){ tone(300, .16, "triangle", .22, 70); tone(1200, .06, "square", .05, 700); },
+    gold:   function(){ [880,1174,1568].forEach(function(f,i){ tone(f,.16,"triangle",.14,null,i*.07); }); },
+    oops:   function(){ tone(660, .22, "sawtooth", .08, 330); },
+    sesame: function(){ [392,523,659,784].forEach(function(f,i){ tone(f,.3,"triangle",.13,null,i*.11); }); },
+    win:    function(){ [523,659,784,1046,784,1046,1318].forEach(function(f,i){ tone(f,.34,"triangle",.15,null,i*.13); }); },
+    lose:   function(){ [440,392,330,262].forEach(function(f,i){ tone(f,.36,"triangle",.13,null,i*.16); }); }
+  };
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) sfx.pop();
+  });
+
+  /* ---------- game state ---------- */
+  var playing = false, caught = 0, score = 0, combo = 0, bestCombo = 0,
+      hearts = 3, timeLeft = ROUND, spawnTimer = null, clockTimer = null;
+  var $ = function(id){ return document.getElementById(id); };
+  var quips = ["Bonk! One for the tale-tellers.", "Into the jar with you, sir!",
+    "Morgiana strikes again!", "That'll teach him to hide in oil.",
+    "A ladle well swung!", "Thirty-nine tales of woe to go…",
+    "The cave echoes: bonk!", "Straight back in the jar!"];
+  var morgianaQuips = ["Oi! It's me, Morgiana!", "Mind the headscarf!",
+    "I'm on your side, remember?", "That ladle is meant for thieves!"];
+
+  function mult(){ return 1 + Math.floor(combo / 5); }
+  function render(){
+    $("score").textContent = score;
+    $("combo").textContent = "×" + mult() + (combo > 1 ? "  (" + combo + " in a row)" : "");
+    $("comboPill").className = "pill" + (combo >= 5 ? " hot" : "");
+    $("time").textContent = Math.max(0, timeLeft);
+    $("time").parentNode.style.color = timeLeft <= 10 && playing ? "#ff9d8a" : "";
+    var h = "";
+    for (var k = 0; k < 3; k++) h += '<span class="' + (k < hearts ? "" : "lost") + '">♥</span>';
+    $("hearts").innerHTML = h;
+    $("caughtLab").textContent = caught + " / " + TOTAL;
+    $("progressFill").style.width = (caught / TOTAL * 100) + "%";
+  }
+  function say(t){ $("msg").textContent = t; }
+  function floatText(cell, text, bad){
+    cell.floater.textContent = text;
+    cell.floater.className = "floater" + (bad ? " bad" : "");
+    void cell.floater.offsetWidth;
+    cell.floater.classList.add("go");
+  }
+
+  function difficulty(){
+    var p = caught / TOTAL;                       /* 0 → 1 as you progress */
+    return {
+      spawnEvery: 860 - 430 * p,                  /* ms between pops */
+      stayUp:     1250 - 560 * p,                 /* ms a head stays up */
+      maxUp:      3 + Math.floor(p * 3)           /* 3 → 6 at once */
+    };
+  }
+  function upCount(){
+    return cells.filter(function(c){ return c.kind; }).length;
+  }
+  function spawn(){
+    if (!playing) return;
+    var d = difficulty();
+    if (upCount() < d.maxUp){
+      var free = cells.filter(function(c){ return !c.kind && !c.busy; });
+      if (free.length){
+        var cell = free[Math.floor(Math.random() * free.length)];
+        var roll = Math.random();
+        var kind = roll < 0.17 ? "morgiana" : (roll < 0.24 ? "golden" : "thief");
+        cell.kind = kind;
+        cell.char.innerHTML = kind === "morgiana" ? morgianaSVG() : thiefSVG(kind === "golden");
+        cell.el.classList.add("up");
+        sfx.pop();
+        var stay = d.stayUp * (kind === "golden" ? 0.72 : 1) * (0.85 + Math.random() * 0.3);
+        cell.timer = setTimeout(function(){ duck(cell, true); }, stay);
+      }
+    }
+    spawnTimer = setTimeout(spawn, d.spawnEvery * (0.75 + Math.random() * 0.5));
+  }
+  function duck(cell, escaped){
+    clearTimeout(cell.timer);
+    var was = cell.kind;
+    cell.kind = null;
+    cell.el.classList.remove("up");
+    if (escaped && playing && (was === "thief" || was === "golden")){
+      if (combo >= 5) say("He ducked! The combo is broken.");
+      combo = 0; render();
+    }
+  }
+  function tap(idx){
+    if (!playing) return;
+    var cell = cells[idx];
+    var now = Date.now();
+    if (now - (cell.lastTapAt || 0) < 400) return;  /* pointerdown + click dedupe */
+    cell.lastTapAt = now;
+    if (!cell.kind){
+      cell.el.classList.remove("wobble"); void cell.el.offsetWidth;
+      cell.el.classList.add("wobble");
+      tone(180, .08, "sine", .05, 120);
+      return;
+    }
+    var kind = cell.kind;
+    clearTimeout(cell.timer);
+    cell.kind = null; cell.busy = true;
+    cell.el.classList.remove("up");
+    cell.el.classList.add("bonked");
+    setTimeout(function(){ cell.el.classList.remove("bonked"); cell.busy = false; }, 420);
+
+    if (kind === "morgiana"){
+      hearts--; combo = 0; score = Math.max(0, score - 25);
+      sfx.oops();
+      floatText(cell, "−25  Oi!", true);
+      say(morgianaQuips[Math.floor(Math.random() * morgianaQuips.length)]);
+      render();
+      if (hearts <= 0) endGame(false, "hearts");
+      return;
+    }
+    caught++; combo++; bestCombo = Math.max(bestCombo, combo);
+    var pts = (kind === "golden" ? 50 : 10) * mult();
+    score += pts;
+    if (kind === "golden"){ sfx.gold(); say("The golden captain himself! Fifty points of pure tale."); }
+    else { sfx.bonk(); if (caught % 4 === 0 || caught === 1) say(quips[Math.floor(Math.random() * quips.length)]); }
+    floatText(cell, "+" + pts, false);
+    render();
+    if (caught >= TOTAL) endGame(true);
+    else if (caught === 20) say("Half the gang bonked. They pop up faster now…");
+    else if (caught === 35) say("Five thieves left — the lamp is low, hurry!");
+  }
+
+  function startGame(){
+    caught = 0; score = 0; combo = 0; bestCombo = 0; hearts = 3; timeLeft = ROUND;
+    cells.forEach(function(c){
+      clearTimeout(c.timer); c.kind = null; c.busy = false;
+      c.el.classList.remove("up", "bonked", "wobble");
+    });
+    $("intro").hidden = true; $("endCard").hidden = true;
+    playing = true; render();
+    say("The rock rolls aside… here they come!");
+    sfx.sesame();
+    clearTimeout(spawnTimer); clearInterval(clockTimer);
+    spawnTimer = setTimeout(spawn, 650);
+    clockTimer = setInterval(function(){
+      timeLeft--; render();
+      if (timeLeft === 10) say("Ten seconds of lamplight left!");
+      if (timeLeft <= 0) endGame(false, "time");
+    }, 1000);
+  }
+  function endGame(won, why){
+    if (!playing) return;
+    playing = false;
+    clearTimeout(spawnTimer); clearInterval(clockTimer);
+    cells.forEach(function(c){ clearTimeout(c.timer); c.kind = null; c.el.classList.remove("up"); });
+    var bonus = 0;
+    if (won){
+      bonus = timeLeft * 5 + hearts * 100;
+      score += bonus;
+      sfx.win(); coinRain();
+      $("endKicker").textContent = "✦ The tale ends in triumph ✦";
+      $("endTitle").textContent = "All forty bonked!";
+      $("endText").textContent = "Every last robber beetle is back in his jar with a lump on his head, "
+        + "and Morgiana takes a bow. Time and hearts bonus: +" + bonus + ". "
+        + (hearts === 3 ? "And not one bonk landed on Morgiana — flawless." : "Ali Baba sends his thanks, and a fresh lamp.");
+      say("Forty thieves, forty bonks. The cave is quiet at last.");
+    } else {
+      sfx.lose();
+      $("endKicker").textContent = "✦ The tale pauses ✦";
+      $("endTitle").textContent = why === "hearts" ? "Morgiana has had enough!" : "The lamp has burned out";
+      $("endText").textContent = (why === "hearts"
+          ? "Three bonks on Morgiana herself, and she has confiscated the ladle. "
+          : "Darkness falls on the cave with thieves still at large. ")
+        + "You bonked " + caught + " of the forty — "
+        + (caught >= 35 ? "so close the captain could smell the oil." :
+           caught >= 20 ? "a respectable night's work for any ladle." :
+           "the beetles are still giggling in their jars.");
+      say("The rock door rumbles shut… for now.");
+    }
+    $("stCaught").textContent = caught + " / 40";
+    $("stScore").textContent = score;
+    $("stCombo").textContent = bestCombo;
+    render();
+    setTimeout(function(){ $("endCard").hidden = false; }, won ? 900 : 500);
+  }
+  function coinRain(){
+    var box = $("coinRain"); box.innerHTML = "";
+    for (var i = 0; i < 60; i++){
+      var c = document.createElement("i");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+      c.style.animationDelay = (Math.random() * 0.9) + "s";
+      var s = 10 + Math.random() * 14;
+      c.style.width = s + "px"; c.style.height = s + "px";
+      box.appendChild(c);
+    }
+    setTimeout(function(){ box.innerHTML = ""; }, 4800);
+  }
+
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", startGame);
+  render();
+})();
+</script>
+</body>
+</html>

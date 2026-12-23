@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-078 — 78 RPM: The Gramophone Beetle</title>
+<style>
+  :root{
+    --wall:#cfe0d2; --wall2:#b7cdbd; --ink:#22301f; --muted:#4c5f4a;
+    --card:#f4f1e2; --card-edge:#c9b98a; --brass:#b07d2b; --brass-hi:#e3b45c;
+    --wood:#7a4a26; --wood-dark:#5b3519; --green:#2e7d46; --red:#b3402e;
+    --btn:#7a4a26; --btn-ink:#fff6e0; --gauge-face:#f7efD2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --wall:#16241a; --wall2:#0f1a12; --ink:#e9e4cd; --muted:#a9b39b;
+      --card:#22301f; --card-edge:#5c4d2a; --brass:#d29a3c; --brass-hi:#f0c877;
+      --wood:#5b3519; --wood-dark:#3e2410; --green:#4caf72; --red:#e0705c;
+      --btn:#8a5a2e; --btn-ink:#fff6e0; --gauge-face:#2c3a26;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.045) 46px 48px),
+      linear-gradient(var(--wall), var(--wall2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+  header{text-align:center;margin:6px 0 4px}
+  .kicker{letter-spacing:.28em;font-size:.78rem;text-transform:uppercase;color:var(--muted);margin:0}
+  h1{font-size:clamp(1.9rem,6vw,3rem);margin:.15em 0 .1em;line-height:1.08}
+  h1 .rpm{color:var(--brass);white-space:nowrap}
+  .sub{font-size:1.08rem;color:var(--muted);margin:.2em auto 0;max-width:34em;line-height:1.45}
+  .stage{
+    margin-top:18px;background:var(--card);border:2px solid var(--card-edge);
+    border-radius:18px;padding:18px 14px 14px;
+    box-shadow:0 10px 28px rgba(0,0,0,.18);
+  }
+  .scene{display:flex;align-items:flex-end;justify-content:center;gap:6px;flex-wrap:wrap}
+  svg.gram{width:min(430px,92vw);height:auto;display:block}
+  .side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:190px}
+  .gauge-wrap{text-align:center}
+  .rpm-read{font-size:2.5rem;font-weight:bold;line-height:1;font-variant-numeric:tabular-nums}
+  .rpm-read small{font-size:1rem;color:var(--muted);letter-spacing:.15em}
+  .status{font-size:1.12rem;min-height:1.5em;text-align:center;font-style:italic;color:var(--muted);max-width:15em}
+  .status.good{color:var(--green);font-style:normal;font-weight:bold}
+  .status.bad{color:var(--red);font-style:normal;font-weight:bold}
+  .verses{display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--muted)}
+  .verse-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font-size:.8rem;background:transparent;color:var(--muted)}
+  .verse-dot.done{background:var(--brass);color:#fff6e0}
+  .verse-bar{width:170px;height:12px;border:2px solid var(--card-edge);border-radius:8px;overflow:hidden;background:rgba(0,0,0,.08)}
+  .verse-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--brass),var(--brass-hi));transition:width .25s linear}
+  .controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  button{
+    font:inherit;font-size:1.15rem;font-weight:bold;cursor:pointer;
+    min-height:60px;padding:12px 26px;border-radius:14px;
+    border:2px solid var(--wood-dark);background:var(--btn);color:var(--btn-ink);
+    box-shadow:0 4px 0 var(--wood-dark);touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood-dark)}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  button.wind{background:linear-gradient(180deg,var(--brass-hi),var(--brass));color:#3a2703;border-color:#7a5514;box-shadow:0 4px 0 #7a5514;font-size:1.3rem;padding:12px 38px}
+  button.wind:active{box-shadow:0 1px 0 #7a5514}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--card-edge);box-shadow:none;font-size:1rem;min-height:48px}
+  .how{margin-top:18px;font-size:1.05rem;line-height:1.55;color:var(--muted);max-width:40em;margin-left:auto;margin-right:auto;text-align:center}
+  .how b{color:var(--ink)}
+  .audience{display:flex;justify-content:center;gap:14px;margin-top:6px;min-height:44px}
+  .aud-bug{width:38px;height:44px}
+  footer{text-align:center;margin-top:26px;color:var(--muted);font-size:1rem;letter-spacing:.06em}
+  footer b{color:var(--brass)}
+  .note-float{position:fixed;font-size:26px;color:var(--brass);pointer-events:none;z-index:5;animation:rise 2.2s ease-out forwards;font-family:Georgia,serif}
+  @keyframes rise{0%{opacity:0;transform:translateY(0) rotate(-6deg)}15%{opacity:1}100%{opacity:0;transform:translateY(-150px) rotate(14deg)}}
+  @media (prefers-reduced-motion: reduce){ .note-float{animation:none;opacity:0} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Bugapp-078 &middot; The Parlour Series</p>
+    <h1><span class="rpm">78 RPM</span><br>The Gramophone Beetle</h1>
+    <p class="sub">Maestro Bumble has one shellac disc, a brass horn, and no electricity whatsoever. Drop the needle, then wind the crank to hold the turntable at <b>78</b> — the song only stays in tune in the green.</p>
+  </header>
+
+  <section class="stage" aria-label="Gramophone">
+    <div class="scene">
+      <svg class="gram" viewBox="0 0 440 360" role="img" aria-label="A beetle gramophone with a big brass horn and a spinning shellac record">
+        <!-- horn -->
+        <path d="M118 38 C70 60 52 118 78 168 C92 196 122 210 152 206 L196 200 C214 198 220 178 208 164 C196 150 178 146 160 150 C132 156 112 140 110 112 C108 84 128 62 156 52 Z" fill="var(--brass)" opacity=".92"/>
+        <ellipse cx="122" cy="96" rx="52" ry="66" transform="rotate(-24 122 96)" fill="var(--brass-hi)"/>
+        <ellipse cx="122" cy="96" rx="40" ry="54" transform="rotate(-24 122 96)" fill="#8a5f1c"/>
+        <ellipse cx="122" cy="96" rx="30" ry="42" transform="rotate(-24 122 96)" fill="#5f410f"/>
+        <!-- neck pipe -->
+        <path d="M196 196 C232 210 252 226 262 248" fill="none" stroke="var(--brass)" stroke-width="13" stroke-linecap="round"/>
+        <!-- cabinet -->
+        <rect x="118" y="252" width="250" height="78" rx="10" fill="var(--wood)"/>
+        <rect x="118" y="252" width="250" height="16" rx="8" fill="var(--wood-dark)"/>
+        <rect x="138" y="282" width="210" height="34" rx="6" fill="none" stroke="var(--wood-dark)" stroke-width="3" opacity=".7"/>
+        <circle cx="243" cy="299" r="5" fill="var(--brass-hi)"/>
+        <!-- record -->
+        <g id="record">
+          <circle cx="243" cy="252" r="86" fill="#17171c"/>
+          <circle cx="243" cy="252" r="76" fill="none" stroke="#2c2c34" stroke-width="2"/>
+          <circle cx="243" cy="252" r="64" fill="none" stroke="#2c2c34" stroke-width="2"/>
+          <circle cx="243" cy="252" r="52" fill="none" stroke="#2c2c34" stroke-width="2"/>
+          <circle cx="243" cy="252" r="34" fill="#8e2f22"/>
+          <circle cx="243" cy="252" r="34" fill="none" stroke="var(--brass-hi)" stroke-width="2"/>
+          <text x="243" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#f7e8c8">BUGAPP</text>
+          <text x="243" y="262" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold" fill="#f7e8c8">078</text>
+          <text x="243" y="278" text-anchor="middle" font-family="Georgia,serif" font-size="9" letter-spacing="2" fill="#f0d9a8">78 RPM</text>
+          <circle cx="243" cy="252" r="4" fill="#d9d9d9"/>
+          <circle cx="300" cy="205" r="4" fill="#f7e8c8" opacity=".85"/>
+        </g>
+        <!-- tonearm -->
+        <g id="tonearm" style="transform-origin:352px 196px">
+          <path d="M352 196 L292 232" stroke="var(--brass)" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="352" cy="196" r="13" fill="var(--brass)"/>
+          <circle cx="352" cy="196" r="6" fill="#7a5514"/>
+          <ellipse cx="288" cy="234" rx="13" ry="9" transform="rotate(38 288 234)" fill="#3a3a42"/>
+          <path d="M282 240 L276 250" stroke="#cfcfcf" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- crank -->
+        <g id="crank" style="transform-origin:386px 292px">
+          <path d="M368 292 L386 292 L386 262" fill="none" stroke="#4a4a52" stroke-width="7" stroke-linecap="round"/>
+          <rect x="378" y="240" width="16" height="26" rx="7" fill="var(--wood-dark)"/>
+        </g>
+        <!-- maestro beetle -->
+        <g id="maestro">
+          <ellipse cx="86" cy="300" rx="26" ry="30" fill="#33502e"/>
+          <path d="M86 272 L86 330" stroke="#22371f" stroke-width="4"/>
+          <circle cx="86" cy="262" r="15" fill="#22371f"/>
+          <path d="M76 250 Q64 232 52 230 M96 250 Q108 232 120 230" fill="none" stroke="#22371f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="230" r="5" fill="var(--brass-hi)"/><circle cx="122" cy="230" r="5" fill="var(--brass-hi)"/>
+          <circle cx="80" cy="260" r="3" fill="#fff"/><circle cx="92" cy="260" r="3" fill="#fff"/>
+          <path d="M104 292 Q128 282 138 262" fill="none" stroke="#22371f" stroke-width="6" stroke-linecap="round"/>
+          <path d="M138 262 L152 240" stroke="var(--brass-hi)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M68 292 Q48 300 40 316" fill="none" stroke="#22371f" stroke-width="6" stroke-linecap="round"/>
+          <path d="M74 328 L66 344 M98 328 L106 344" stroke="#22371f" stroke-width="6" stroke-linecap="round"/>
+          <path d="M72 282 L86 290 L100 282 L100 272 L86 280 L72 272 Z" fill="#f4f1e2"/>
+        </g>
+      </svg>
+
+      <div class="side">
+        <div class="gauge-wrap">
+          <svg width="210" height="128" viewBox="0 0 210 128" role="img" aria-label="Speed gauge. The green zone is 74 to 82 revolutions per minute.">
+            <path d="M18 112 A 92 92 0 0 1 192 112" fill="var(--gauge-face)" stroke="var(--card-edge)" stroke-width="2"/>
+            <path id="zoneArc" fill="none" stroke="var(--green)" stroke-width="13" opacity=".75"/>
+            <g id="ticks" font-family="Georgia,serif" font-size="13" fill="var(--muted)"></g>
+            <g id="needle" style="transform-origin:105px 112px">
+              <path d="M105 112 L105 34" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <circle cx="105" cy="112" r="8" fill="var(--brass)"/>
+            <text x="105" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="3" fill="var(--muted)">REVS / MIN</text>
+          </svg>
+          <div class="rpm-read"><span id="rpmNum">0</span> <small>RPM</small></div>
+        </div>
+        <p class="status" id="status">The parlour is hushed. Maestro Bumble raises his baton&hellip;</p>
+        <div class="verses" aria-label="Verses completed">
+          <span>Verse</span>
+          <span class="verse-dot" id="v0">1</span>
+          <span class="verse-dot" id="v1">2</span>
+          <span class="verse-dot" id="v2">3</span>
+        </div>
+        <div class="verse-bar" aria-hidden="true"><div class="verse-fill" id="verseFill"></div></div>
+      </div>
+    </div>
+
+    <div class="audience" id="audience" aria-hidden="true"></div>
+
+    <div class="controls">
+      <button id="dropBtn" type="button">&#9835; Drop the needle</button>
+      <button id="windBtn" class="wind" type="button" disabled>&#8635; WIND!</button>
+      <button id="liftBtn" class="ghost" type="button" disabled>Lift needle</button>
+    </div>
+  </section>
+
+  <p class="how"><b>How to play:</b> drop the needle, then tap <b>WIND!</b> (or hold it, or press the space bar) to spin the turntable up. The spring constantly runs down, so keep winding in little bursts to hold the needle in the <b>green zone, 74&ndash;82 RPM</b>. Too slow and &ldquo;The Hedgerow Hop&rdquo; droops; wind too hard past 98 and the needle skips clean off the groove. Keep her in tune to finish all <b>three verses</b> and earn the encore.</p>
+
+  <footer>BUGAPP-078 &middot; <b>Bugs are free !!!</b></footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var TARGET=78, ZONE_LO=74, ZONE_HI=82, SKIP_AT=98, STALL_AT=34;
+  var VERSE_SECONDS=14, VERSES=3;
+
+  var rpm=0, playing=false, finished=false;
+  var verse=0, verseTime=0, skips=0, inTuneTotal=0;
+  var recordAngle=0, crankAngle=0, lastT=performance.now();
+  var windHeld=false, windPulse=0;
+
+  var rpmNum=document.getElementById('rpmNum'),
+      needle=document.getElementById('needle'),
+      statusEl=document.getElementById('status'),
+      record=document.getElementById('record'),
+      crank=document.getElementById('crank'),
+      tonearm=document.getElementById('tonearm'),
+      maestro=document.getElementById('maestro'),
+      dropBtn=document.getElementById('dropBtn'),
+      windBtn=document.getElementById('windBtn'),
+      liftBtn=document.getElementById('liftBtn'),
+      verseFill=document.getElementById('verseFill');
+
+  /* gauge ticks + green zone */
+  function gaugePoint(v,r){
+    var a=Math.PI*(1-(v/120)); /* 0..120 rpm across the half circle */
+    return [105+r*Math.cos(a), 112-r*Math.sin(a)];
+  }
+  (function buildGauge(){
+    var g=document.getElementById('ticks'), NS='http://www.w3.org/2000/svg';
+    [0,30,60,78,90,120].forEach(function(v){
+      var p1=gaugePoint(v,84), p2=gaugePoint(v,74), pt=gaugePoint(v,60);
+      var line=document.createElementNS(NS,'line');
+      line.setAttribute('x1',p1[0]);line.setAttribute('y1',p1[1]);
+      line.setAttribute('x2',p2[0]);line.setAttribute('y2',p2[1]);
+      line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width',v===78?3:2);
+      g.appendChild(line);
+      var t=document.createElementNS(NS,'text');
+      t.setAttribute('x',pt[0]);t.setAttribute('y',pt[1]+4);
+      t.setAttribute('text-anchor','middle');
+      if(v===78){t.setAttribute('font-weight','bold');t.setAttribute('fill','var(--green)');}
+      t.textContent=v; g.appendChild(t);
+    });
+    var a=gaugePoint(ZONE_LO,83), b=gaugePoint(ZONE_HI,83);
+    document.getElementById('zoneArc').setAttribute('d',
+      'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A 83 83 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1));
+  })();
+
+  /* audience bugs */
+  var audBugs=[];
+  (function buildAudience(){
+    var wrap=document.getElementById('audience');
+    var colours=['#8e2f22','#33502e','#b07d2b','#3c4a7a','#6b3a6e','#2e6b6b','#7a4a26'];
+    colours.forEach(function(c,i){
+      var d=document.createElement('div');
+      d.innerHTML='<svg class="aud-bug" viewBox="0 0 38 44">'
+        +'<path d="M14 8 Q8 0 3 0 M24 8 Q30 0 35 0" fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round"/>'
+        +'<circle cx="19" cy="13" r="7" fill="'+c+'"/>'
+        +'<ellipse cx="19" cy="30" rx="12" ry="13" fill="'+c+'"/>'
+        +'<path d="M19 18 L19 43" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'
+        +'<circle cx="16" cy="12" r="1.8" fill="#fff"/><circle cx="22" cy="12" r="1.8" fill="#fff"/></svg>';
+      wrap.appendChild(d);
+      audBugs.push({el:d,phase:i*0.9});
+    });
+  })();
+
+  /* ---------- audio: an original parlour tune, pitch follows the turntable ---------- */
+  var AC=null, master=null, crackleGain=null;
+  /* "The Hedgerow Hop" — original melody, [semitone from A4, beats] */
+  var TUNE=[
+    [0,1],[4,1],[7,1],[12,1],[11,1],[7,1],[9,2],
+    [7,1],[4,1],[2,1],[4,1],[0,2],[-1,2],
+    [0,1],[4,1],[7,1],[12,1],[14,1],[12,1],[11,2],
+    [9,1],[7,1],[4,1],[2,1],[0,3],[null,1]
+  ];
+  var BASS=[[-12,2],[-5,2],[-12,2],[-5,2],[-10,2],[-3,2],[-12,2],[-5,2],
+            [-12,2],[-5,2],[-8,2],[-1,2],[-12,2],[-5,2],[-12,4]];
+  var noteIdx=0, bassIdx=0, nextNoteAt=0, nextBassAt=0;
+  var BEAT=0.42; /* seconds per beat at 78 rpm */
+
+  function ensureAudio(){
+    if(AC){ if(AC.state==='suspended') AC.resume(); return; }
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) return;
+    AC=new Ctx();
+    master=AC.createGain(); master.gain.value=0.85;
+    /* a whisper of parlour: gentle lowpass like an old horn */
+    var lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3400;
+    master.connect(lp); lp.connect(AC.destination);
+    /* shellac crackle */
+    var len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*0.012; if(Math.random()<0.0006) d[i]+=(Math.random()*2-1)*0.25; }
+    var src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+    var hp=AC.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800;
+    crackleGain=AC.createGain(); crackleGain.gain.value=0;
+    src.connect(hp); hp.connect(crackleGain); crackleGain.connect(master);
+    src.start();
+  }
+  function tone(semi,when,dur,type,vol){
+    if(!AC||semi===null) return;
+    var f=440*Math.pow(2,semi/12)*(rpm/TARGET);
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(Math.max(30,f),when);
+    g.gain.setValueAtTime(0,when);
+    g.gain.linearRampToValueAtTime(vol,when+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,when+dur);
+    o.connect(g); g.connect(master);
+    o.start(when); o.stop(when+dur+0.05);
+  }
+  function scratch(){
+    if(!AC) return;
+    var len=AC.sampleRate*0.35, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len)*0.5;
+    var s=AC.createBufferSource(); s.buffer=buf;
+    var bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=2;
+    var g=AC.createGain(); g.gain.value=0.6;
+    s.connect(bp); bp.connect(g); g.connect(master); s.start();
+  }
+  function applause(){
+    if(!AC) return;
+    for(var i=0;i<70;i++){
+      var when=AC.currentTime+Math.random()*1.6;
+      var len=AC.sampleRate*0.05, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+      for(var j=0;j<len;j++) d[j]=(Math.random()*2-1)*(1-j/len);
+      var s=AC.createBufferSource(); s.buffer=buf;
+      var bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1400+Math.random()*900;
+      var g=AC.createGain(); g.gain.value=0.16;
+      s.connect(bp); bp.connect(g); g.connect(master); s.start(when);
+    }
+  }
+  function scheduleMusic(){
+    if(!AC||!playing) return;
+    var speed=Math.max(0.25,rpm/TARGET);
+    if(nextNoteAt<AC.currentTime) nextNoteAt=AC.currentTime+0.05;
+    if(nextBassAt<AC.currentTime) nextBassAt=AC.currentTime+0.05;
+    while(nextNoteAt<AC.currentTime+0.25){
+      var n=TUNE[noteIdx%TUNE.length];
+      var dur=n[1]*BEAT/speed;
+      if(rpm>12) tone(n[0],nextNoteAt,Math.max(0.12,dur*0.92),'triangle',0.30);
+      if(rpm>12 && n[0]!==null) tone(n[0]+12,nextNoteAt,Math.max(0.1,dur*0.5),'sine',0.05);
+      nextNoteAt+=dur; noteIdx++;
+    }
+    while(nextBassAt<AC.currentTime+0.25){
+      var b=BASS[bassIdx%BASS.length];
+      var bd=b[1]*BEAT/speed;
+      if(rpm>12) tone(b[0],nextBassAt,Math.max(0.15,bd*0.8),'sine',0.20);
+      nextBassAt+=bd; bassIdx++;
+    }
+    if(crackleGain) crackleGain.gain.value = rpm>8 ? 0.5 : 0;
+  }
+
+  /* ---------- game ---------- */
+  function setStatus(msg,cls){
+    statusEl.textContent=msg;
+    statusEl.className='status'+(cls?' '+cls:'');
+  }
+  function floatNote(){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var s=document.createElement('span');
+    s.className='note-float';
+    s.textContent=['\u2669','\u266A','\u266B'][Math.floor(Math.random()*3)];
+    var r=document.querySelector('.gram').getBoundingClientRect();
+    s.style.left=(r.left+r.width*0.28+Math.random()*40-20)+'px';
+    s.style.top=(r.top+r.height*0.18)+'px';
+    document.body.appendChild(s);
+    setTimeout(function(){s.remove();},2300);
+  }
+  var noteTimer=0;
+
+  function startSong(){
+    ensureAudio();
+    playing=true; finished=false;
+    verse=0; verseTime=0; skips=0; inTuneTotal=0;
+    noteIdx=0; bassIdx=0; nextNoteAt=0; nextBassAt=0;
+    for(var i=0;i<VERSES;i++) document.getElementById('v'+i).classList.remove('done');
+    dropBtn.disabled=true; windBtn.disabled=false; liftBtn.disabled=false;
+    tonearm.style.transform='rotate(0deg)';
+    setStatus('The needle is down! Wind, wind — up to 78 she goes!');
+  }
+  function stopSong(msg){
+    playing=false; windHeld=false;
+    dropBtn.disabled=false; windBtn.disabled=true; liftBtn.disabled=true;
+    tonearm.style.transform='rotate(-14deg)';
+    if(crackleGain) crackleGain.gain.value=0;
+    if(msg) setStatus(msg);
+  }
+  function finishSong(){
+    finished=true;
+    stopSong('');
+    applause();
+    for(var i=0;i<10;i++) setTimeout(floatNote,i*160);
+    setStatus('Bravo! All three verses in tune'+(skips?(' (with '+skips+' skip'+(skips>1?'s':'')+' along the way)'):' — not a single skip!')+' The parlour demands an encore.','good');
+    dropBtn.innerHTML='&#9835; Encore — play it again';
+  }
+
+  dropBtn.addEventListener('click',function(){
+    dropBtn.innerHTML='&#9835; Drop the needle';
+    startSong();
+  });
+  liftBtn.addEventListener('click',function(){
+    stopSong('Needle lifted. The disc sighs to a halt — drop it again when ready.');
+  });
+
+  function wind(amount){
+    if(!playing) return;
+    windPulse+=amount;
+    crankAngle+=amount*14;
+  }
+  windBtn.addEventListener('pointerdown',function(e){ e.preventDefault(); windHeld=true; wind(1); });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    windBtn.addEventListener(ev,function(){ windHeld=false; });
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space' && playing){ e.preventDefault(); if(!e.repeat){ windHeld=true; wind(1);} }
+  });
+  document.addEventListener('keyup',function(e){
+    if(e.code==='Space') windHeld=false;
+  });
+
+  tonearm.style.transform='rotate(-14deg)';
+
+  function frame(now){
+    var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+
+    if(playing){
+      if(windHeld) wind(dt*3.2);
+      /* winding torque vs spring rundown */
+      rpm+=windPulse*11; windPulse=0;
+      rpm-=dt*(3.8+rpm*0.045);           /* friction + governor */
+      if(rpm<0)rpm=0;
+
+      if(rpm>SKIP_AT){
+        skips++; rpm=62; scratch();
+        verseTime=Math.max(0,verseTime-3);
+        setStatus('SKIP! Too much winding — the needle leapt the groove!','bad');
+      } else if(rpm>=ZONE_LO&&rpm<=ZONE_HI){
+        verseTime+=dt; inTuneTotal+=dt;
+        noteTimer+=dt;
+        if(noteTimer>0.55){ noteTimer=0; floatNote(); }
+        if(verseTime>=VERSE_SECONDS){
+          document.getElementById('v'+verse).classList.add('done');
+          verse++; verseTime=0;
+          if(verse>=VERSES){ finishSong(); }
+          else setStatus('Verse '+verse+' complete! The audience hums along — keep her at 78!','good');
+        } else if(statusEl.className.indexOf('good')<0){
+          setStatus('Perfectly in tune at 78. Maestro Bumble beams.','good');
+        }
+      } else if(rpm>ZONE_HI){
+        setStatus('Too fast — the Hop is turning into a squeak. Ease off the crank!','bad');
+      } else if(rpm>STALL_AT){
+        setStatus('Drooping… the tune is sagging flat. Wind a little more!');
+      } else if(rpm>4){
+        setStatus('Barely turning! Wind, for pity\u2019s sake, wind!');
+      } else {
+        setStatus('Silence. The spring has run right down — wind her up!');
+      }
+      scheduleMusic();
+    } else {
+      rpm=Math.max(0,rpm-dt*(6+rpm*0.08));
+    }
+
+    /* visuals */
+    recordAngle=(recordAngle+rpm*6*dt)%360;
+    record.setAttribute('transform','rotate('+recordAngle.toFixed(1)+' 243 252)');
+    crank.setAttribute('transform','rotate('+(crankAngle%360).toFixed(1)+' 386 292)');
+    var needleDeg=-90+(Math.min(120,rpm)/120)*180;
+    needle.style.transform='rotate('+needleDeg.toFixed(1)+'deg)';
+    rpmNum.textContent=Math.round(rpm);
+    verseFill.style.width=(playing?Math.min(100,verseTime/VERSE_SECONDS*100):(finished?100:0))+'%';
+    var bobAmp=playing?Math.min(9,rpm/78*8):0;
+    var t=now/1000;
+    audBugs.forEach(function(b){
+      var y=Math.abs(Math.sin(t*(2+rpm/26)+b.phase))*bobAmp;
+      b.el.style.transform='translateY('+(-y).toFixed(1)+'px)';
+    });
+    maestro.setAttribute('transform','rotate('+(Math.sin(t*2.2)*(playing?4:1)).toFixed(2)+' 86 344)');
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

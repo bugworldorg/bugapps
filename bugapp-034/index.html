@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-034 — The Thirty-Four Spirals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dcebc4; --bg2:#cfe3ae; --panel:#f4f8e6; --panel2:#eaf2d2;
+    --ink:#22391c; --muted:#54683f; --line:#a9bf83;
+    --gold:#e9a812; --gold2:#f6c945; --brown:#5b3a17; --seed:#7a4d1d;
+    --red:#c0392b; --accent:#2e6b2e; --accent-ink:#f4f8e6;
+    --chip:#ffffff88; --shadow:0 18px 40px #3a5a2233;
+    --disc:#503711;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12200f; --bg2:#0c180a; --panel:#1c2f16; --panel2:#243a1b;
+      --ink:#ecf3d8; --muted:#b3c493; --line:#3d5a2c;
+      --gold:#f0b41e; --gold2:#ffd35c; --brown:#e8c98f; --seed:#caa06a;
+      --red:#e0654f; --accent:#8fce62; --accent-ink:#14240d;
+      --chip:#ffffff14; --shadow:0 18px 40px #00000066;
+      --disc:#2a1d0a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"DM Sans",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, var(--bg2), transparent 60%),
+      radial-gradient(900px 700px at -10% 110%, var(--bg2), transparent 55%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:44px; color:inherit}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 56px}
+
+  header{max-width:820px}
+  .kicker{font-family:"DM Mono",monospace; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  h1{font-family:"DM Serif Display",Georgia,serif; font-weight:400; font-size:clamp(2.4rem,6.5vw,4.4rem); line-height:1.02; margin:0 0 14px}
+  h1 .n{color:var(--gold); -webkit-text-stroke:1px #00000022}
+  .lede{font-size:clamp(1.02rem,2.4vw,1.22rem); line-height:1.55; color:var(--muted); margin:0; max-width:65ch}
+  .lede strong{color:var(--ink)}
+
+  .fibstrip{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:26px 0 6px}
+  .fib{font-family:"DM Mono",monospace; font-size:1rem; padding:9px 13px; border:1.5px solid var(--line); border-radius:999px; background:var(--chip)}
+  .fib.plus{border:none; background:none; padding:9px 0; color:var(--muted)}
+  .fib.hot{background:var(--gold); border-color:var(--gold); color:#2a1d05; font-weight:700; box-shadow:0 6px 18px #e9a81255}
+  .fibcap{width:100%; font-size:.92rem; color:var(--muted); margin:2px 0 0}
+
+  .stage{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:26px; margin-top:26px; align-items:start}
+  .flowercard{background:var(--panel); border:1.5px solid var(--line); border-radius:26px; padding:18px; box-shadow:var(--shadow); position:sticky; top:18px}
+  .canvasbox{position:relative; aspect-ratio:1; width:100%}
+  canvas{width:100%; height:100%; display:block}
+  .readout{display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between; align-items:baseline; padding:12px 4px 2px; border-top:1.5px dashed var(--line); margin-top:8px}
+  .readout .big{font-family:"DM Mono",monospace; font-size:clamp(1.3rem,3.4vw,1.8rem); font-weight:500}
+  .readout .lab{font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); display:block}
+  .scorebar{height:12px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; margin-top:10px}
+  .scorefill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--red),var(--gold) 55%,var(--accent)); transition:width .35s ease}
+  .scorelab{display:flex; justify-content:space-between; font-size:.86rem; color:var(--muted); margin-top:6px}
+  .scorelab b{color:var(--ink); font-family:"DM Mono",monospace}
+
+  .side{display:flex; flex-direction:column; gap:18px}
+  .card{background:var(--panel); border:1.5px solid var(--line); border-radius:22px; padding:20px; box-shadow:var(--shadow)}
+  .card h2{font-family:"DM Serif Display",Georgia,serif; font-weight:400; font-size:1.55rem; margin:0 0 6px}
+  .card p{line-height:1.55; color:var(--muted); margin:0 0 12px}
+  .card p strong{color:var(--ink)}
+
+  .fifi{display:flex; gap:16px; align-items:flex-start}
+  .fifi svg{flex:0 0 74px; width:74px; height:74px}
+  .bubble{position:relative; background:var(--panel2); border:1.5px solid var(--line); border-radius:16px; padding:13px 15px; line-height:1.5; font-size:1rem; flex:1}
+  .bubble::before{content:""; position:absolute; left:-9px; top:26px; width:14px; height:14px; background:var(--panel2); border-left:1.5px solid var(--line); border-bottom:1.5px solid var(--line); transform:rotate(45deg)}
+  .bubble b{color:var(--ink)}
+  .who{font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:0 0 4px}
+
+  label.ctl{display:block; font-weight:700; margin:16px 0 4px}
+  label.ctl:first-of-type{margin-top:4px}
+  .ctlrow{display:flex; align-items:center; gap:10px}
+  .ctlrow output{font-family:"DM Mono",monospace; font-size:.95rem; min-width:86px; text-align:right}
+  input[type=range]{flex:1; min-width:0; height:44px; accent-color:var(--gold); cursor:pointer}
+  .hint{font-size:.88rem; color:var(--muted); margin:2px 0 0; line-height:1.45}
+
+  .btnrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .btn{border:1.5px solid var(--line); background:var(--chip); border-radius:999px; padding:9px 15px; font-weight:700; font-size:.94rem; transition:transform .12s ease, background .12s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .btn.golden{background:var(--gold); border-color:var(--gold); color:#2a1d05}
+  .btn[aria-pressed="true"]{background:var(--ink); color:var(--panel); border-color:var(--ink)}
+  .fine{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .fine .btn{font-family:"DM Mono",monospace; font-weight:500; padding:8px 12px}
+
+  .quests{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:10px}
+  .quests li{display:flex; gap:12px; align-items:flex-start; background:var(--panel2); border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; line-height:1.45}
+  .quests .tick{flex:0 0 28px; width:28px; height:28px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-weight:900; color:transparent; background:var(--panel); margin-top:1px}
+  .quests li.done{border-color:var(--accent)}
+  .quests li.done .tick{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .quests small{display:block; color:var(--muted)}
+
+  .banner{display:none; text-align:center; background:var(--gold); color:#2a1d05; border-radius:22px; padding:22px; box-shadow:var(--shadow)}
+  .banner.show{display:block}
+  .banner h2{font-family:"DM Serif Display",Georgia,serif; font-weight:400; font-size:1.9rem; margin:0 0 6px}
+  .banner p{margin:0; line-height:1.5}
+
+  .explain{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:26px}
+  .explain .card p:last-child{margin-bottom:0}
+  .explain .num{font-family:"DM Serif Display",Georgia,serif; font-size:2.2rem; color:var(--gold); line-height:1; display:block; margin-bottom:8px}
+
+  footer{margin-top:34px; text-align:center; color:var(--muted); font-size:.95rem; line-height:1.6}
+  footer .motto{font-family:"DM Serif Display",Georgia,serif; font-size:1.5rem; color:var(--ink); display:block; margin-bottom:4px}
+
+  .petal{position:fixed; top:-30px; width:16px; height:24px; border-radius:80% 0 80% 0; background:var(--gold2); pointer-events:none; z-index:50; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(560deg)}}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .petal{display:none}
+    .btn,.scorefill{transition:none}
+  }
+  @media (max-width:880px){
+    .stage{grid-template-columns:1fr}
+    .flowercard{position:static}
+    .explain{grid-template-columns:1fr}
+    .wrap{padding:20px 14px 48px}
+    .fifi svg{flex-basis:60px; width:60px; height:60px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Bugapp-034 · The Hedgerow Mathematics Society</p>
+    <h1>The <span class="n">Thirty-Four</span> Spirals</h1>
+    <p class="lede">Fifi the Fibonacci ladybird has one job: plant a sunflower. Every new seed turns by the same angle from the last — and only one angle in the whole universe packs them perfectly. Dial it in, and count the spirals: <strong>there will be thirty-four of them.</strong></p>
+    <div class="fibstrip" aria-label="The Fibonacci sequence: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55">
+      <span class="fib">1</span><span class="fib">1</span><span class="fib">2</span><span class="fib">3</span>
+      <span class="fib">5</span><span class="fib">8</span><span class="fib">13</span><span class="fib">21</span>
+      <span class="fib plus" aria-hidden="true">13 + 21 =</span><span class="fib hot">34</span><span class="fib">55</span>
+      <p class="fibcap">Each number is the sum of the two before it. Thirty-four is where our sunflower lives.</p>
+    </div>
+  </header>
+
+  <div class="stage">
+    <section class="flowercard" aria-label="The sunflower">
+      <div class="canvasbox">
+        <canvas id="flower" width="900" height="900" role="img" aria-label="A sunflower head whose seeds are planted one by one, each turned by the chosen angle from the previous seed."></canvas>
+      </div>
+      <div class="readout">
+        <div><span class="lab">Turn between seeds</span><span class="big" id="angleOut">140.000°</span></div>
+        <div><span class="lab">Seeds planted</span><span class="big" id="seedOut">377</span></div>
+        <div><span class="lab">Spirals showing</span><span class="big" id="armOut">—</span></div>
+      </div>
+      <div class="scorebar" aria-hidden="true"><div class="scorefill" id="scoreFill"></div></div>
+      <div class="scorelab"><span>Packing quality — how evenly the seeds share the space</span><b id="scoreOut">0 / 100</b></div>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <div class="fifi">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <ellipse cx="50" cy="56" rx="34" ry="38" fill="#c0392b"/>
+            <path d="M50 20 V94" stroke="#2b2b2b" stroke-width="4"/>
+            <circle cx="35" cy="42" r="7" fill="#2b2b2b"/><circle cx="66" cy="38" r="6" fill="#2b2b2b"/>
+            <circle cx="33" cy="68" r="6" fill="#2b2b2b"/><circle cx="67" cy="66" r="7" fill="#2b2b2b"/>
+            <circle cx="50" cy="80" r="5" fill="#2b2b2b"/>
+            <circle cx="50" cy="18" r="14" fill="#2b2b2b"/>
+            <circle cx="45" cy="16" r="3" fill="#fff"/><circle cx="56" cy="16" r="3" fill="#fff"/>
+            <path d="M42 7 Q34 -4 27 2 M58 7 Q66 -4 73 2" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <circle cx="26" cy="2" r="4" fill="#e9a812"/><circle cx="74" cy="2" r="4" fill="#e9a812"/>
+          </svg>
+          <div class="bubble">
+            <p class="who">Fifi, head gardener</p>
+            <span id="fifiSay">Right. Each seed I plant, I turn a little, plant the next, turn again. At <b>140°</b> they queue up in spokes and waste half the flower. The magic angle is somewhere near <b>137½°</b> — help me find it exactly.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Planting controls">
+        <h2>The planting dial</h2>
+        <label class="ctl" for="angle">Turn angle between seeds</label>
+        <div class="ctlrow">
+          <input type="range" id="angle" min="0" max="180" step="0.001" value="140" aria-describedby="angleHint">
+          <output id="angleVal" for="angle">140.000°</output>
+        </div>
+        <p class="hint" id="angleHint">Slide for big moves, then nudge with the fine buttons. The golden angle hides at 137.508°…</p>
+        <div class="fine" role="group" aria-label="Fine angle adjustments">
+          <button class="btn" data-nudge="-0.5">−0.5°</button>
+          <button class="btn" data-nudge="-0.05">−0.05°</button>
+          <button class="btn" data-nudge="-0.005">−0.005°</button>
+          <button class="btn" data-nudge="0.005">+0.005°</button>
+          <button class="btn" data-nudge="0.05">+0.05°</button>
+          <button class="btn" data-nudge="0.5">+0.5°</button>
+        </div>
+        <div class="btnrow" role="group" aria-label="Angle presets">
+          <button class="btn" data-preset="90">90° · the spokes disaster</button>
+          <button class="btn" data-preset="137.5">137.5° · nearly</button>
+          <button class="btn golden" data-preset="137.508">137.508° · the golden angle</button>
+          <button class="btn" data-preset="180">180° · two queues</button>
+        </div>
+
+        <label class="ctl" for="seeds">How many seeds?</label>
+        <div class="ctlrow">
+          <input type="range" id="seeds" min="34" max="610" step="1" value="377">
+          <output id="seedVal" for="seeds">377 seeds</output>
+        </div>
+        <div class="btnrow" role="group" aria-label="Fibonacci seed counts">
+          <button class="btn" data-seeds="144">144</button>
+          <button class="btn" data-seeds="233">233</button>
+          <button class="btn" data-seeds="377">377</button>
+          <button class="btn" data-seeds="610">610</button>
+          <button class="btn primary" id="growBtn">↻ Grow it again</button>
+        </div>
+
+        <label class="ctl">Colour the spiral families</label>
+        <div class="btnrow" role="group" aria-label="Highlight spiral families" style="margin-top:4px">
+          <button class="btn" data-arms="0" aria-pressed="true">Plain seeds</button>
+          <button class="btn" data-arms="21" aria-pressed="false">21 arms</button>
+          <button class="btn" data-arms="34" aria-pressed="false">34 arms</button>
+          <button class="btn" data-arms="55" aria-pressed="false">55 arms</button>
+        </div>
+        <p class="hint">Colouring every 34th seed the same shade traces one spiral arm. At the golden angle, all 34 arms appear at once — count them.</p>
+      </section>
+
+      <section class="card" aria-label="Fifi's challenges">
+        <h2>Fifi's four challenges</h2>
+        <ul class="quests">
+          <li id="q1"><span class="tick" aria-hidden="true">✓</span><span><strong>Find the golden angle.</strong><small>Dial to within 0.05° of 137.508° and watch the spokes melt away.</small></span></li>
+          <li id="q2"><span class="tick" aria-hidden="true">✓</span><span><strong>Reveal the thirty-four.</strong><small>At the golden angle, switch on the 34-arm colours.</small></span></li>
+          <li id="q3"><span class="tick" aria-hidden="true">✓</span><span><strong>Cause a disaster.</strong><small>Try exactly 90° or 180° and see the seeds line up in queues.</small></span></li>
+          <li id="q4"><span class="tick" aria-hidden="true">✓</span><span><strong>Grow the giant.</strong><small>Plant all 610 seeds — the next Fibonacci number up.</small></span></li>
+        </ul>
+      </section>
+
+      <div class="banner" id="banner" role="status">
+        <h2>🌻 Head Gardener, First Class</h2>
+        <p>All four challenges complete. You found the angle sunflowers, pinecones and pineapples have quietly used for millions of years — and counted its thirty-four spirals. Fifi is doing a little dance on a petal.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="explain" aria-label="Why thirty-four">
+    <div class="card">
+      <span class="num">137.508°</span>
+      <h2>The golden angle</h2>
+      <p>It comes from the golden ratio, φ ≈ 1.618 — the same number the Fibonacci sequence creeps towards. Turning by this angle means no seed ever lines up behind another, so none is shaded and none is squashed.</p>
+    </div>
+    <div class="card">
+      <span class="num">21 · 34 · 55</span>
+      <h2>Why Fibonacci counts?</h2>
+      <p>Your eye picks out spiral families whose counts are neighbours in the sequence. A real sunflower head commonly shows 34 spirals one way and 55 the other. Count a pinecone's scales and you'll usually find 8 and 13.</p>
+    </div>
+    <div class="card">
+      <span class="num">90°</span>
+      <h2>The disaster angles</h2>
+      <p>Any tidy fraction of a full turn — a quarter, a third, a half — makes seeds queue in straight spokes with great empty wedges between. Nature avoids tidy fractions like Fifi avoids a hosepipe.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="motto">Bugs are free !!!</span>
+    BUGAPP-034 · Planted by Fifi the Fibonacci ladybird, who turns 137.508° between every seed and never once gets dizzy.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var GOLDEN = 137.50776405003785;
+  var canvas = document.getElementById('flower');
+  var ctx = canvas.getContext('2d');
+  var angleInput = document.getElementById('angle');
+  var seedInput = document.getElementById('seeds');
+  var angleOut = document.getElementById('angleOut');
+  var angleVal = document.getElementById('angleVal');
+  var seedOut = document.getElementById('seedOut');
+  var seedVal = document.getElementById('seedVal');
+  var armOut = document.getElementById('armOut');
+  var scoreFill = document.getElementById('scoreFill');
+  var scoreOut = document.getElementById('scoreOut');
+  var fifiSay = document.getElementById('fifiSay');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var state = { angle: 140, seeds: 377, arms: 0, shown: 0, anim: null };
+  var quests = { q1:false, q2:false, q3:false, q4:false };
+  var celebrated = false;
+
+  function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function seedPoints(n, angleDeg){
+    var pts = [], rad = angleDeg * Math.PI / 180;
+    for (var i = 0; i < n; i++){
+      var r = Math.sqrt((i + 0.5) / n);
+      var t = i * rad;
+      pts.push([r * Math.cos(t), r * Math.sin(t)]);
+    }
+    return pts;
+  }
+
+  function packingScore(n, angleDeg){
+    var pts = seedPoints(n, angleDeg), nn = [], i, j;
+    for (i = 0; i < n; i++){
+      var best = Infinity;
+      for (j = 0; j < n; j++){
+        if (i === j) continue;
+        var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
+        var d = dx*dx + dy*dy;
+        if (d < best) best = d;
+      }
+      nn.push(Math.sqrt(best));
+    }
+    var mean = nn.reduce(function(a,b){return a+b;},0) / n;
+    var sd = Math.sqrt(nn.reduce(function(a,b){return a + (b-mean)*(b-mean);},0) / n);
+    var cv = mean > 0 ? sd / mean : 1;
+    var score = 100 * (mean * Math.sqrt(n) / 1.71) * (1 - cv);
+    return Math.max(0, Math.min(100, Math.round(score)));
+  }
+
+  function draw(){
+    var W = canvas.width, H = canvas.height, cx = W/2, cy = H/2;
+    var gold = cssVar('--gold'), gold2 = cssVar('--gold2'), disc = cssVar('--disc');
+    ctx.clearRect(0,0,W,H);
+
+    // petals
+    var petalR = W * 0.465;
+    for (var p = 0; p < 34; p++){
+      var a = (p / 34) * Math.PI * 2 + 0.09;
+      ctx.save();
+      ctx.translate(cx + Math.cos(a) * petalR * 0.86, cy + Math.sin(a) * petalR * 0.86);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, W*0.085, W*0.028, 0, 0, Math.PI*2);
+      ctx.fillStyle = (p % 2 === 0) ? gold2 : gold;
+      ctx.fill();
+      ctx.restore();
+    }
+    // disc
+    ctx.beginPath();
+    ctx.arc(cx, cy, W*0.385, 0, Math.PI*2);
+    ctx.fillStyle = disc;
+    ctx.fill();
+
+    // seeds
+    var pts = seedPoints(state.seeds, state.angle);
+    var scale = W * 0.372;
+    var baseR = Math.max(2.6, (W * 0.36) / Math.sqrt(state.seeds) * 0.62);
+    var count = Math.min(state.shown, state.seeds);
+    for (var i = 0; i < count; i++){
+      var x = cx + pts[i][0] * scale;
+      var y = cy + pts[i][1] * scale;
+      var frac = i / state.seeds;
+      var r = baseR * (0.55 + 0.65 * frac);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI*2);
+      if (state.arms > 0){
+        var hue = (i % state.arms) * (360 / state.arms);
+        ctx.fillStyle = 'hsl(' + hue + ', 78%, ' + (46 + 16*frac) + '%)';
+      } else {
+        // ripening gradient: dark centre to amber rim
+        var l = 32 + 28 * frac;
+        ctx.fillStyle = 'hsl(' + (34 + 10*frac) + ', 78%, ' + l + '%)';
+      }
+      ctx.fill();
+      if (i === count - 1 && count < state.seeds){
+        ctx.beginPath();
+        ctx.arc(x, y, r + 5, 0, Math.PI*2);
+        ctx.strokeStyle = gold2;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+    }
+    // Fifi riding the newest seed while growing
+    if (count > 0 && count < state.seeds){
+      var lx = cx + pts[count-1][0] * scale, ly = cy + pts[count-1][1] * scale;
+      ctx.beginPath(); ctx.arc(lx, ly - 14, 11, 0, Math.PI*2);
+      ctx.fillStyle = '#c0392b'; ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly - 24, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#2b2b2b'; ctx.fill();
+      ctx.fillStyle = '#2b2b2b';
+      ctx.beginPath(); ctx.arc(lx-4, ly-16, 2.4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx+4, ly-12, 2.4, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function grow(){
+    if (state.anim) cancelAnimationFrame(state.anim);
+    if (reduced){ state.shown = state.seeds; draw(); return; }
+    state.shown = 0;
+    var step = Math.max(1, Math.round(state.seeds / 70));
+    function frame(){
+      state.shown = Math.min(state.seeds, state.shown + step);
+      draw();
+      if (state.shown < state.seeds) state.anim = requestAnimationFrame(frame);
+      else state.anim = null;
+    }
+    state.anim = requestAnimationFrame(frame);
+  }
+
+  function setQuest(id, done){
+    if (done && !quests[id]){
+      quests[id] = true;
+      document.getElementById(id).classList.add('done');
+      if (quests.q1 && quests.q2 && quests.q3 && quests.q4 && !celebrated){
+        celebrated = true;
+        document.getElementById('banner').classList.add('show');
+        petalShower();
+      }
+    }
+  }
+
+  function petalShower(){
+    if (reduced) return;
+    for (var i = 0; i < 42; i++){
+      var el = document.createElement('div');
+      el.className = 'petal';
+      el.style.left = (Math.random() * 100) + 'vw';
+      el.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
+      el.style.animationDelay = (Math.random() * 0.9) + 's';
+      el.style.opacity = 0.75 + Math.random() * 0.25;
+      document.body.appendChild(el);
+      (function(node){ setTimeout(function(){ node.remove(); }, 6000); })(el);
+    }
+  }
+
+  function fifiComment(){
+    var diff = Math.abs(state.angle - GOLDEN);
+    var msg;
+    if (diff <= 0.005){
+      msg = "<b>THAT'S IT.</b> 137.508° — the golden angle itself. Every seed in its own patch of sunshine, not one queue, not one gap. Now switch on the <b>34 arms</b> and count the spirals with me.";
+    } else if (diff <= 0.05){
+      msg = "Ooh, <b>so close</b> — within a whisker of the golden angle. See how evenly they share? Nudge a hair more and the packing score will sing.";
+    } else if (diff <= 0.6){
+      msg = "Warm… warm… The spokes are dissolving into spirals. The magic is at <b>137.508°</b> — you're nearly standing on it.";
+    } else if (Math.abs(state.angle - 90) < 0.001){
+      msg = "<b>DISASTER.</b> Ninety degrees: four straight queues and great empty wedges. A sunflower planted like this would starve. (Challenge complete, though.)";
+    } else if (Math.abs(state.angle - 180) < 0.001){
+      msg = "<b>Two queues</b>, back to back, and the rest of the flower empty. One hundred and eighty degrees is tidiness taken far too far.";
+    } else if (Math.abs(state.angle - 137.5) < 0.001){
+      msg = "137.5° — the angle in all the picture books. Nearly perfect… but watch the faint curves bending one way. The true golden angle is <b>137.508°</b>, a hair further.";
+    } else if (state.angle < 20){
+      msg = "Barely turning at all — the seeds march out in one long conga line. Give that dial a proper twist, somewhere past <b>130°</b>.";
+    } else {
+      msg = "Hmm, at <b>" + state.angle.toFixed(2) + "°</b> they still bunch and queue. The sweet spot is near <b>137½°</b> — slide towards it and watch the packing score climb.";
+    }
+    fifiSay.innerHTML = msg;
+  }
+
+  var scoreTimer = null;
+  function refresh(regrow){
+    angleOut.textContent = state.angle.toFixed(3) + '°';
+    angleVal.textContent = state.angle.toFixed(3) + '°';
+    seedOut.textContent = state.seeds;
+    seedVal.textContent = state.seeds + ' seeds';
+    armOut.textContent = state.arms > 0 ? state.arms : '—';
+    if (document.activeElement !== angleInput) angleInput.value = state.angle;
+    if (document.activeElement !== seedInput) seedInput.value = state.seeds;
+    if (regrow) grow(); else { state.shown = state.seeds; draw(); }
+    fifiComment();
+
+    var diff = Math.abs(state.angle - GOLDEN);
+    if (diff <= 0.05) setQuest('q1', true);
+    if (diff <= 0.05 && state.arms === 34) setQuest('q2', true);
+    if (Math.abs(state.angle - 90) < 0.001 || Math.abs(state.angle - 180) < 0.001) setQuest('q3', true);
+    if (state.seeds >= 610) setQuest('q4', true);
+
+    clearTimeout(scoreTimer);
+    scoreTimer = setTimeout(function(){
+      var s = packingScore(state.seeds, state.angle);
+      scoreFill.style.width = s + '%';
+      scoreOut.textContent = s + ' / 100';
+    }, 60);
+  }
+
+  angleInput.addEventListener('input', function(){
+    state.angle = parseFloat(angleInput.value);
+    refresh(false);
+  });
+  seedInput.addEventListener('input', function(){
+    state.seeds = parseInt(seedInput.value, 10);
+    refresh(false);
+  });
+
+  document.querySelectorAll('[data-nudge]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = state.angle + parseFloat(btn.getAttribute('data-nudge'));
+      state.angle = Math.max(0, Math.min(180, Math.round(v * 1000) / 1000));
+      refresh(false);
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.angle = parseFloat(btn.getAttribute('data-preset'));
+      refresh(true);
+    });
+  });
+  document.querySelectorAll('[data-seeds]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.seeds = parseInt(btn.getAttribute('data-seeds'), 10);
+      refresh(true);
+    });
+  });
+  document.querySelectorAll('[data-arms]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.arms = parseInt(btn.getAttribute('data-arms'), 10);
+      document.querySelectorAll('[data-arms]').forEach(function(b){
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      refresh(false);
+    });
+  });
+  document.getElementById('growBtn').addEventListener('click', function(){ grow(); });
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', draw);
+  }
+
+  refresh(true);
+})();
+</script>
+</body>
+</html>

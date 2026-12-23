@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-085 — Element 85: Asta's Vanishing Atoms</title>
+<style>
+  :root{
+    --bg:#eef3f1; --panel:#ffffff; --ink:#16241f; --muted:#4c6157;
+    --line:#c9d8d1; --accent:#0e7a63; --accent-ink:#ffffff;
+    --atom:#0e7a63; --atom-core:#b8f0dd; --warn:#b3540e;
+    --chamber:#dcebe4; --chamber-line:#b7d2c6;
+    --tile:#0e7a63; --tile-ink:#eafff6;
+    --shadow:0 10px 28px rgba(14,60,48,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1512; --panel:#12211b; --ink:#e7f4ee; --muted:#a7c2b5;
+      --line:#27443a; --accent:#2fd6a8; --accent-ink:#06231a;
+      --atom:#2fd6a8; --atom-core:#d8fff1; --warn:#ffb26b;
+      --chamber:#0d1d17; --chamber-line:#27443a;
+      --tile:#123c30; --tile-ink:#c9ffe9;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:18px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+  button{font:inherit;min-height:44px;cursor:pointer}
+  .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.08;margin:0 0 10px;font-weight:700}
+  h1 .num{color:var(--accent)}
+  .lede{font-size:1.14rem;color:var(--muted);max-width:62ch;margin:0 0 26px}
+  .lede strong{color:var(--ink)}
+
+  .layout{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:760px){.layout{grid-template-columns:1.65fr 1fr;align-items:start}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:20px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 8px;font-size:1.35rem}
+  .card p{margin:0 0 12px;color:var(--muted)}
+  .card p strong{color:var(--ink)}
+
+  /* score strip */
+  .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:0 0 14px}
+  .score{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+  .score .v{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:1.5rem;font-weight:700;line-height:1.15}
+  .score .l{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+  .progress{height:14px;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:0 0 6px;background:var(--chamber)}
+  .progress > div{height:100%;width:0%;background:var(--accent);transition:width .25s ease}
+  .progress-label{font-size:.95rem;color:var(--muted);margin:0 0 14px}
+  .progress-label strong{color:var(--ink)}
+
+  /* the chamber */
+  #chamber{position:relative;height:min(56vh,420px);min-height:300px;border-radius:16px;
+    background:var(--chamber);border:1px solid var(--chamber-line);overflow:hidden;touch-action:manipulation}
+  #chamber .idle-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;
+    align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted)}
+  #chamber .idle-msg .big{font-size:1.3rem;color:var(--ink)}
+  .atom{position:absolute;border:none;border-radius:50%;padding:0;min-height:0;
+    background:radial-gradient(circle at 38% 35%,var(--atom-core),var(--atom) 62%,transparent 78%);
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 18px 4px color-mix(in srgb,var(--atom) 55%,transparent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--accent-ink);
+    animation:pulse 1s ease-in-out infinite alternate}
+  .atom:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+  @keyframes pulse{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
+  @media (prefers-reduced-motion: reduce){.atom{animation:none}.progress>div{transition:none}}
+  .pop{position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--accent);
+    animation:rise .8s ease-out forwards}
+  @keyframes rise{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-42px}}
+  @media (prefers-reduced-motion: reduce){.pop{animation:none;opacity:0}}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{border:1px solid var(--accent);border-radius:99px;padding:10px 22px;
+    background:var(--accent);color:var(--accent-ink);font-weight:700}
+  .btn.secondary{background:transparent;color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  #verdict{margin:14px 0 0;font-size:1.08rem;min-height:1.6em}
+  #verdict strong{color:var(--accent)}
+
+  /* periodic tile */
+  .tile{background:var(--tile);color:var(--tile-ink);border-radius:16px;padding:18px;
+    display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin-bottom:16px}
+  .tile .sym{font-size:3.4rem;font-weight:700;line-height:1;grid-row:span 2}
+  .tile .no{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.2rem}
+  .tile .nm{font-size:1.25rem}
+  .tile .meta{grid-column:1/-1;font-size:.95rem;opacity:.88}
+
+  ul.facts{margin:0;padding-left:1.15em;color:var(--muted)}
+  ul.facts li{margin-bottom:9px}
+  ul.facts strong{color:var(--ink)}
+
+  /* half-life explorer */
+  .hl-out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05rem;margin:10px 0 4px}
+  .hl-out strong{color:var(--accent);font-size:1.35rem}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
+  .hl-scale{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .hl-bar{height:16px;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--chamber);margin-top:12px}
+  .hl-bar>div{height:100%;background:var(--accent);width:100%}
+
+  footer{margin-top:34px;color:var(--muted);font-size:.95rem;text-align:center}
+  footer .motto{font-size:1.1rem;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BUGAPP-085 · The Bugworld Collection</p>
+  <h1>Element <span class="num">85</span>: Asta&rsquo;s Vanishing Atoms</h1>
+  <p class="lede">Asta the astatine ant keeps the rarest element on Earth in her hedgerow
+    laboratory — but astatine atoms <strong>decay and vanish within hours</strong>, so nobody has
+    ever seen a lump of it. Help her catch them before they disappear. Catch
+    <strong>85 atoms</strong> to fill the jar!</p>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="game-h">
+      <h2 id="game-h">The Decay Chamber</h2>
+      <p>Atoms pop into the chamber and shrink as they decay. <strong>Tap or click an atom
+        before it vanishes</strong> to bottle it. Quick catches build a combo worth extra points.
+        You have <strong>85 seconds</strong>.</p>
+
+      <div class="scores" role="status" aria-label="Game score">
+        <div class="score"><span class="v" id="s-caught">0</span><span class="l">Caught</span></div>
+        <div class="score"><span class="v" id="s-decayed">0</span><span class="l">Decayed</span></div>
+        <div class="score"><span class="v" id="s-combo">×1</span><span class="l">Combo</span></div>
+        <div class="score"><span class="v" id="s-points">0</span><span class="l">Points</span></div>
+        <div class="score"><span class="v" id="s-time">85</span><span class="l">Seconds</span></div>
+      </div>
+
+      <div class="progress" aria-hidden="true"><div id="jar-fill"></div></div>
+      <p class="progress-label">The jar: <strong id="jar-label">0 of 85 atoms</strong></p>
+
+      <div id="chamber">
+        <div class="idle-msg" id="idle-msg">
+          <span class="big">The chamber is quiet… for now.</span>
+          <span>Press <strong>Start catching</strong> and grab every atom you can.</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btn-start" type="button">Start catching</button>
+        <button class="btn secondary" id="btn-pause" type="button" disabled>Pause</button>
+        <button class="btn secondary" id="btn-reset" type="button" disabled>Reset</button>
+      </div>
+      <p id="verdict" aria-live="polite"></p>
+    </section>
+
+    <div>
+      <section class="card" aria-labelledby="tile-h" style="margin-bottom:20px">
+        <h2 id="tile-h" class="kicker" style="margin-bottom:12px">From the periodic table</h2>
+        <div class="tile">
+          <span class="sym">At</span>
+          <span class="no">85</span>
+          <span class="nm">Astatine</span>
+          <span class="meta">Group 17 · a halogen, cousin to chlorine and iodine ·
+            85 = 5 × 17, if Asta is showing off</span>
+        </div>
+        <ul class="facts">
+          <li><strong>Rarest of the rare.</strong> Less than about 25 grams of astatine is
+            thought to exist in the whole of Earth&rsquo;s crust at any one moment.</li>
+          <li><strong>Named for vanishing.</strong> <em>Astatine</em> comes from the Greek
+            <em>astatos</em> — &ldquo;unstable&rdquo;. Every one of its isotopes is radioactive.</li>
+          <li><strong>Made, not mined.</strong> It was first produced in 1940 at the University
+            of California, Berkeley, by Dale Corson, Kenneth MacKenzie and Emilio Segr&egrave;.</li>
+          <li><strong>Blink and it&rsquo;s gone.</strong> Its longest-lived isotope, astatine-210,
+            has a half-life of about 8.1 hours — half of any sample is gone by teatime.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="hl-h">
+        <h2 id="hl-h">The Half-Life Clock</h2>
+        <p>Suppose Asta bottles a sample of astatine-210 at breakfast. Drag the slider to
+          see how much is left as the hours pass.</p>
+        <label for="hl-range" style="font-weight:700">Hours since bottling:
+          <span id="hl-hours">0</span></label>
+        <input type="range" id="hl-range" min="0" max="48" step="1" value="0"
+               aria-describedby="hl-result" />
+        <div class="hl-scale" aria-hidden="true"><span>0h</span><span>12h</span><span>24h</span><span>36h</span><span>48h</span></div>
+        <div class="hl-bar" aria-hidden="true"><div id="hl-fill"></div></div>
+        <p class="hl-out" id="hl-result">Remaining: <strong>100%</strong></p>
+        <p id="hl-note" style="margin-bottom:0">A full jar. Enjoy it while it lasts.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-085 of the first hundred — every one different.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var GOAL = 85, ROUND = 85;
+  var chamber = document.getElementById('chamber');
+  var idleMsg = document.getElementById('idle-msg');
+  var elCaught = document.getElementById('s-caught');
+  var elDecayed = document.getElementById('s-decayed');
+  var elCombo = document.getElementById('s-combo');
+  var elPoints = document.getElementById('s-points');
+  var elTime = document.getElementById('s-time');
+  var jarFill = document.getElementById('jar-fill');
+  var jarLabel = document.getElementById('jar-label');
+  var verdict = document.getElementById('verdict');
+  var btnStart = document.getElementById('btn-start');
+  var btnPause = document.getElementById('btn-pause');
+  var btnReset = document.getElementById('btn-reset');
+
+  var running=false, paused=false, caught=0, decayed=0, score=0;
+  var combo=1, lastCatch=0, timeLeft=ROUND, elapsed=0;
+  var atoms=[];           // {el, born, life, size}
+  var spawnTimer=null, tickTimer=null, lastTick=0, atomSeq=0;
+
+  function now(){ return performance.now(); }
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+  function render(){
+    elCaught.textContent = caught;
+    elDecayed.textContent = decayed;
+    elCombo.textContent = '×' + combo;
+    elPoints.textContent = score;
+    elTime.textContent = Math.max(0, Math.ceil(timeLeft));
+    var pct = Math.min(100, caught/GOAL*100);
+    jarFill.style.width = pct + '%';
+    jarLabel.textContent = caught + ' of ' + GOAL + ' atoms';
+  }
+
+  function spawn(){
+    if(!running || paused) return;
+    if(atoms.length >= 7){ spawnTimer = setTimeout(spawn, 350); return; }
+    var rect = chamber.getBoundingClientRect();
+    // Atoms get quicker and a touch smaller as the round goes on.
+    var pace = Math.min(1, elapsed/ROUND);
+    var size = rand(64, 92) - pace*16;
+    var life = rand(2400, 3400) - pace*900;
+    var x = rand(size/2+6, Math.max(size/2+7, rect.width - size/2 - 6));
+    var y = rand(size/2+6, Math.max(size/2+7, rect.height - size/2 - 6));
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'atom';
+    b.textContent = 'At';
+    atomSeq++;
+    b.setAttribute('aria-label', 'Catch astatine atom ' + atomSeq);
+    b.style.left = x+'px'; b.style.top = y+'px';
+    b.style.width = size+'px'; b.style.height = size+'px';
+    b.style.fontSize = Math.round(size*0.34)+'px';
+    var atom = {el:b, born:now(), life:life, size:size, x:x, y:y};
+    b.addEventListener('pointerdown', function(ev){
+      ev.preventDefault();
+      catchAtom(atom);
+    });
+    // Keyboard: Enter/Space on a focused atom fires click, not pointerdown.
+    // catchAtom ignores atoms already removed, so no double-counting.
+    b.addEventListener('click', function(){ catchAtom(atom); });
+    chamber.appendChild(b);
+    atoms.push(atom);
+    // Next atom: brisker as time passes, never overwhelming.
+    var gap = rand(520, 900) - pace*260;
+    spawnTimer = setTimeout(spawn, Math.max(240, gap));
+  }
+
+  function removeAtom(atom){
+    var i = atoms.indexOf(atom);
+    if(i >= 0) atoms.splice(i,1);
+    if(atom.el.parentNode) atom.el.parentNode.removeChild(atom.el);
+  }
+
+  function catchAtom(atom){
+    if(!running || paused) return;
+    if(atoms.indexOf(atom) < 0) return;
+    var t = now();
+    combo = (lastCatch && t - lastCatch < 1600) ? Math.min(8, combo+1) : 1;
+    lastCatch = t;
+    caught++;
+    score += 10 * combo;
+    var pop = document.createElement('span');
+    pop.className = 'pop';
+    pop.textContent = '+' + (10*combo);
+    pop.style.left = atom.x+'px'; pop.style.top = atom.y+'px';
+    chamber.appendChild(pop);
+    setTimeout(function(){ if(pop.parentNode) pop.parentNode.removeChild(pop); }, 850);
+    removeAtom(atom);
+    if(caught >= GOAL){ endRound(true); return; }
+    render();
+  }
+
+  function tick(){
+    if(!running) return;
+    var t = now();
+    var dt = (t - lastTick)/1000;
+    lastTick = t;
+    if(dt > 0.5){
+      // Tab was hidden or the device slept: treat it as a pause, not mass decay.
+      atoms.forEach(function(a){ a.born += dt*1000; });
+      if(lastCatch) lastCatch += dt*1000;
+      dt = 0;
+    }
+    if(!paused){
+      elapsed += dt;
+      timeLeft -= dt;
+      // Shrink atoms; decay the ones whose time is up.
+      for(var i = atoms.length-1; i >= 0; i--){
+        var a = atoms[i];
+        var frac = 1 - (t - a.born)/a.life;
+        if(frac <= 0){
+          removeAtom(a);
+          decayed++;
+          combo = 1;
+        } else {
+          var s = Math.max(30, a.size * (0.35 + 0.65*frac));
+          a.el.style.width = s+'px'; a.el.style.height = s+'px';
+          a.el.style.fontSize = Math.round(s*0.34)+'px';
+          a.el.style.opacity = 0.45 + 0.55*frac;
+        }
+      }
+      if(timeLeft <= 0){ timeLeft = 0; render(); endRound(false); return; }
+      render();
+    }
+    tickTimer = requestAnimationFrame(tick);
+  }
+
+  function clearAtoms(){
+    atoms.slice().forEach(removeAtom);
+    atoms = [];
+  }
+
+  function startRound(){
+    clearAtoms();
+    caught=0; decayed=0; score=0; combo=1; lastCatch=0;
+    timeLeft=ROUND; elapsed=0; running=true; paused=false;
+    idleMsg.style.display='none';
+    verdict.textContent='';
+    btnStart.disabled=true; btnStart.textContent='Catching…';
+    btnPause.disabled=false; btnPause.textContent='Pause';
+    btnReset.disabled=false;
+    render();
+    lastTick = now();
+    spawn();
+    tickTimer = requestAnimationFrame(tick);
+  }
+
+  function endRound(filled){
+    running=false; paused=false;
+    clearTimeout(spawnTimer);
+    if(tickTimer) cancelAnimationFrame(tickTimer);
+    clearAtoms();
+    btnStart.disabled=false; btnStart.textContent='Play again';
+    btnPause.disabled=true; btnReset.disabled=false;
+    var rank;
+    if(filled) rank = 'The jar is full — all 85 atoms bottled! Asta is doing a little dance on the lab bench.';
+    else if(caught >= 60) rank = 'A splendid haul. Asta reckons that is more astatine than most laboratories ever hold.';
+    else if(caught >= 35) rank = 'A respectable bottleful. The atoms that got away send their regards.';
+    else if(caught >= 15) rank = 'A modest catch — astatine is famously uncooperative. Another go?';
+    else rank = 'The atoms mostly won that round. They are, after all, professional vanishers.';
+    verdict.innerHTML = '<strong>' + caught + ' caught, ' + decayed + ' decayed, ' +
+      score + ' points.</strong> ' + rank;
+    idleMsg.style.display='flex';
+    idleMsg.querySelector('.big').textContent = filled ? 'Jar full — 85 of 85!' : 'Round over.';
+    idleMsg.lastElementChild.innerHTML = 'Press <strong>Play again</strong> for another 85 seconds.';
+    render();
+  }
+
+  btnStart.addEventListener('click', startRound);
+  btnPause.addEventListener('click', function(){
+    if(!running) return;
+    paused = !paused;
+    btnPause.textContent = paused ? 'Resume' : 'Pause';
+    if(paused){
+      clearTimeout(spawnTimer);
+      verdict.textContent = 'Paused. The atoms are holding their breath.';
+    } else {
+      // Give surviving atoms a fresh-ish start so none decay instantly.
+      atoms.forEach(function(a){ a.born = now() - (a.life * 0.25); });
+      verdict.textContent = '';
+      lastTick = now();
+      spawnTimer = setTimeout(spawn, 400);
+    }
+  });
+  btnReset.addEventListener('click', function(){
+    running=false; paused=false;
+    clearTimeout(spawnTimer);
+    if(tickTimer) cancelAnimationFrame(tickTimer);
+    clearAtoms();
+    caught=0; decayed=0; score=0; combo=1; timeLeft=ROUND; elapsed=0;
+    btnStart.disabled=false; btnStart.textContent='Start catching';
+    btnPause.disabled=true; btnPause.textContent='Pause';
+    btnReset.disabled=true;
+    verdict.textContent='';
+    idleMsg.style.display='flex';
+    idleMsg.querySelector('.big').textContent='The chamber is quiet… for now.';
+    idleMsg.lastElementChild.innerHTML='Press <strong>Start catching</strong> and grab every atom you can.';
+    render();
+  });
+
+  render();
+
+  /* ---- Half-life clock ---- */
+  var range = document.getElementById('hl-range');
+  var hlHours = document.getElementById('hl-hours');
+  var hlResult = document.getElementById('hl-result');
+  var hlNote = document.getElementById('hl-note');
+  var hlFill = document.getElementById('hl-fill');
+  var HALF_LIFE = 8.1;
+  function updateHalfLife(){
+    var h = parseInt(range.value, 10);
+    var pct = Math.pow(0.5, h/HALF_LIFE) * 100;
+    hlHours.textContent = h;
+    hlFill.style.width = pct + '%';
+    var shown = pct >= 10 ? pct.toFixed(0) : pct.toFixed(1);
+    hlResult.innerHTML = 'Remaining: <strong>' + shown + '%</strong>';
+    var note;
+    if(h === 0) note = 'A full jar. Enjoy it while it lasts.';
+    else if(h <= 8) note = 'Roughly one half-life (8.1 hours) — about half the atoms have decayed into other elements.';
+    else if(h <= 16) note = 'Two half-lives: only about a quarter remains. Asta is topping up the jar.';
+    else if(h <= 24) note = 'A day on, and barely an eighth is left.';
+    else if(h <= 40) note = 'Nearly all of it has decayed away. This is why nobody owns a lump of astatine.';
+    else note = 'Two days later: a whisper of astatine, and mostly memories.';
+    hlNote.textContent = note;
+  }
+  range.addEventListener('input', updateHalfLife);
+  updateHalfLife();
+})();
+</script>
+</body>
+</html>

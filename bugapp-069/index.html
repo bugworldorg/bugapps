@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-069 — The 69 Flip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #e7efe0;
+        --panel: #fbfdf6;
+        --panel-2: #eef4e2;
+        --ink: #1e2b1c;
+        --ink-soft: #4c5c48;
+        --line: #c3d2b4;
+        --red: #c62f22;
+        --red-deep: #9c2115;
+        --gold: #d9a441;
+        --gold-soft: #f3dfae;
+        --cell: #ffffff;
+        --cell-line: #cfdcbf;
+        --good: #2e7d32;
+        --bad: #b3261e;
+        --shadow: 0 10px 28px rgba(30, 43, 28, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1810;
+          --panel: #18251a;
+          --panel-2: #1e2f20;
+          --ink: #eef4e4;
+          --ink-soft: #a9bda0;
+          --line: #33502f;
+          --red: #e05244;
+          --red-deep: #f0766a;
+          --gold: #e3b45c;
+          --gold-soft: #4a3a17;
+          --cell: #101c11;
+          --cell-line: #2c472a;
+          --good: #7cc47f;
+          --bad: #f28b82;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(217, 164, 65, 0.20), transparent 34rem),
+          radial-gradient(circle at 88% 92%, rgba(198, 47, 34, 0.14), transparent 30rem),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      #lab {
+        max-width: 62rem;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 2.5rem;
+        transition: transform 1.1s cubic-bezier(0.6, -0.1, 0.25, 1.1);
+      }
+      #lab.flipped { transform: rotate(180deg); }
+
+      /* ---------- header ---------- */
+      header { text-align: center; padding: 0.5rem 0 0.25rem; }
+      .bugpair { width: 7.5rem; height: 7.5rem; }
+      .bugpair .ring { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 3 5; }
+      .bugpair .body { fill: var(--red); stroke: var(--ink); stroke-width: 2; }
+      .bugpair .head { fill: var(--ink); }
+      .bugpair .spot { fill: var(--ink); }
+      .bugpair .seam { stroke: var(--ink); stroke-width: 2; }
+      .bugpair .antenna { stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round; }
+      .bugpair .eye { fill: var(--panel); }
+      h1 {
+        margin: 0.1rem 0 0;
+        font-size: clamp(2.4rem, 8vw, 4.2rem);
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.02;
+      }
+      h1 .n69 { color: var(--red); font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+      .subtitle { margin: 0.35rem auto 0; max-width: 34rem; color: var(--ink-soft); font-size: 1.05rem; }
+      .subtitle strong { color: var(--ink); }
+      .demo69 {
+        display: inline-flex; gap: 1.4rem; align-items: baseline; margin-top: 0.7rem;
+        font-family: "IBM Plex Mono", monospace; font-size: 1.6rem; font-weight: 700;
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 0.3rem 1.2rem; box-shadow: var(--shadow);
+      }
+      .demo69 .upside { display: inline-block; transform: rotate(180deg); color: var(--red); }
+      .demo69 .arrow { color: var(--gold); font-size: 1.1rem; }
+
+      /* ---------- score strip ---------- */
+      .score-strip {
+        margin-top: 1.4rem; background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 1.1rem; padding: 0.9rem 1.1rem; box-shadow: var(--shadow);
+      }
+      .score-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: baseline; justify-content: space-between; }
+      .score-main { font-size: 1.15rem; font-weight: 700; }
+      .score-main .pts { font-family: "IBM Plex Mono", monospace; color: var(--red); font-size: 1.5rem; }
+      .score-meta { color: var(--ink-soft); font-size: 0.95rem; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+      .score-meta b { color: var(--ink); font-family: "IBM Plex Mono", monospace; }
+      .progress { margin-top: 0.6rem; height: 0.85rem; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; position: relative; }
+      .progress .fill {
+        height: 100%; width: 0%; border-radius: 999px;
+        background: repeating-linear-gradient(45deg, var(--red) 0 14px, var(--red-deep) 14px 28px);
+        transition: width 0.6s ease;
+      }
+      .progress .goal { position: absolute; right: 0.45rem; top: 50%; transform: translateY(-50%); font-family: "IBM Plex Mono", monospace; font-size: 0.62rem; font-weight: 700; color: var(--ink-soft); }
+
+      /* ---------- game ---------- */
+      .game {
+        margin-top: 1.1rem; background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 1.1rem; padding: 1.1rem; box-shadow: var(--shadow); position: relative; overflow: hidden;
+      }
+      .howto { margin: 0 0 1rem; color: var(--ink-soft); }
+      .howto strong { color: var(--ink); }
+      .boards { display: flex; gap: 1.4rem; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+      .board-wrap { text-align: center; }
+      .board-label { font-weight: 700; margin-bottom: 0.5rem; font-size: 1rem; }
+      .board-label .who { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.85rem; }
+      .board {
+        display: grid; gap: 5px; padding: 8px; border-radius: 0.9rem;
+        background: var(--panel-2); border: 1.5px solid var(--line);
+        width: min(78vw, 19rem); aspect-ratio: 1; margin: 0 auto;
+      }
+      .board.topsy { transform: rotate(0deg); }
+      .cell {
+        border: 1.5px solid var(--cell-line); background: var(--cell); border-radius: 22%;
+        display: grid; place-items: center; padding: 0; position: relative; min-height: 0;
+      }
+      button.cell { cursor: pointer; font: inherit; }
+      button.cell:hover:not(:disabled) { border-color: var(--gold); }
+      button.cell:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .dot {
+        width: 62%; height: 62%; border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #4a4a4a, var(--ink) 62%);
+        transform: scale(0); transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+      }
+      .cell.on .dot { transform: scale(1); }
+      .player .cell.on .dot {
+        background: radial-gradient(circle at 50% 50%, var(--ink) 0 26%, var(--red) 30% 100%);
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,0.18);
+      }
+      .cell.extra { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--cell)); }
+      .cell.extra::after {
+        content: "✕"; position: absolute; inset: 0; display: grid; place-items: center;
+        color: var(--bad); font-weight: 800; font-size: 1.1rem; pointer-events: none;
+      }
+      .cell.missing { border-style: dashed; border-color: var(--gold); }
+      .cell.missing .dot { transform: scale(0.55); opacity: 0.45; }
+      .cell.hinted { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+      .flip-arrow {
+        align-self: center; font-size: 2rem; color: var(--gold); font-weight: 800;
+        display: grid; place-items: center; min-width: 2.2rem;
+      }
+      .flip-arrow span { display: inline-block; animation: spin180 3.2s ease-in-out infinite; }
+      @keyframes spin180 {
+        0%, 30% { transform: rotate(0deg); }
+        55%, 85% { transform: rotate(180deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @media (max-width: 640px) {
+        .boards { flex-direction: column; align-items: center; gap: 0.4rem; }
+        .flip-arrow span { transform: rotate(90deg); animation: none; }
+      }
+      .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.1rem; }
+      .btn {
+        font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        padding: 0.55rem 1.15rem; min-height: 2.75rem;
+      }
+      .btn:hover:not(:disabled) { border-color: var(--gold); }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btn.primary { background: var(--red); border-color: var(--red-deep); color: #fff; }
+      .btn.primary:hover:not(:disabled) { background: var(--red-deep); }
+      .btn.gold { background: var(--gold-soft); border-color: var(--gold); }
+      .feedback {
+        margin: 1rem auto 0; max-width: 36rem; text-align: center; min-height: 3.2rem;
+        font-size: 1.05rem;
+      }
+      .feedback .topsy { display: block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.15rem; }
+      .feedback.good { color: var(--good); font-weight: 700; }
+      .feedback.bad { color: var(--bad); }
+
+      .win-banner {
+        display: none; margin-top: 1.1rem; text-align: center; border-radius: 1.1rem;
+        border: 2px solid var(--gold); background: var(--gold-soft); padding: 1.2rem 1rem;
+        box-shadow: var(--shadow);
+      }
+      .win-banner.show { display: block; }
+      .win-banner h2 { margin: 0.2rem 0; font-size: clamp(1.6rem, 5vw, 2.3rem); font-weight: 800; }
+      .win-banner .medal { font-family: "IBM Plex Mono", monospace; font-size: 2.6rem; font-weight: 700; color: var(--red); }
+      .win-banner p { margin: 0.3rem auto 0.9rem; max-width: 30rem; color: var(--ink); }
+
+      /* ---------- explorer ---------- */
+      .explorer {
+        margin-top: 1.1rem; background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 1.1rem; padding: 1.1rem; box-shadow: var(--shadow);
+      }
+      .explorer h2 { margin: 0 0 0.3rem; font-size: 1.45rem; font-weight: 800; }
+      .explorer p { margin: 0 0 0.9rem; color: var(--ink-soft); }
+      .explorer .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+      .explorer input {
+        font: inherit; font-family: "IBM Plex Mono", monospace; font-size: 1.15rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.12em; text-align: center;
+        padding: 0.55rem 0.8rem; border-radius: 0.8rem; border: 1.5px solid var(--line);
+        background: var(--cell); color: var(--ink); width: 12rem; max-width: 100%;
+      }
+      .flip-out {
+        font-family: "IBM Plex Mono", monospace; font-size: 1.7rem; font-weight: 700;
+        min-width: 8rem; text-align: center; padding: 0.35rem 0.9rem;
+        border: 1.5px dashed var(--gold); border-radius: 0.8rem; color: var(--red);
+        overflow-wrap: anywhere;
+      }
+      .verdict { font-weight: 700; }
+      .verdict.yes { color: var(--good); }
+      .verdict.no { color: var(--ink-soft); font-weight: 500; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+      .chip {
+        font: inherit; font-family: "IBM Plex Mono", monospace; font-weight: 700; cursor: pointer;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 999px; padding: 0.3rem 0.85rem; min-height: 2.25rem;
+      }
+      .chip:hover { border-color: var(--gold); }
+
+      .lab-flip-row { text-align: center; margin-top: 1.3rem; }
+      footer { text-align: center; margin-top: 1.6rem; color: var(--ink-soft); font-size: 0.92rem; }
+      footer .motto { font-weight: 800; color: var(--red); font-size: 1.05rem; }
+      footer .appno { font-family: "IBM Plex Mono", monospace; }
+
+      .burst-dot {
+        position: absolute; width: 12px; height: 12px; border-radius: 50%;
+        pointer-events: none; z-index: 5;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #lab { transition: none; }
+        .flip-arrow span { animation: none; }
+        .dot { transition: none; }
+        .progress .fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lab">
+      <header>
+        <svg class="bugpair" viewBox="0 0 120 120" role="img" aria-label="Two ladybirds head to tail in a circle, one upside down">
+          <circle class="ring" cx="60" cy="60" r="56" />
+          <g id="onebug">
+            <path class="antenna" d="M54 16 Q46 6 40 5" />
+            <path class="antenna" d="M66 16 Q74 6 80 5" />
+            <ellipse class="body" cx="60" cy="40" rx="18" ry="21" />
+            <circle class="head" cx="60" cy="17" r="10" />
+            <circle class="eye" cx="56" cy="15" r="2.2" />
+            <circle class="eye" cx="64" cy="15" r="2.2" />
+            <line class="seam" x1="60" y1="24" x2="60" y2="61" />
+            <circle class="spot" cx="50" cy="36" r="4" />
+            <circle class="spot" cx="70" cy="36" r="4" />
+            <circle class="spot" cx="52" cy="50" r="3.4" />
+            <circle class="spot" cx="68" cy="50" r="3.4" />
+          </g>
+          <g transform="rotate(180 60 60)">
+            <path class="antenna" d="M54 16 Q46 6 40 5" />
+            <path class="antenna" d="M66 16 Q74 6 80 5" />
+            <ellipse class="body" cx="60" cy="40" rx="18" ry="21" />
+            <circle class="head" cx="60" cy="17" r="10" />
+            <circle class="eye" cx="56" cy="15" r="2.2" />
+            <circle class="eye" cx="64" cy="15" r="2.2" />
+            <line class="seam" x1="60" y1="24" x2="60" y2="61" />
+            <circle class="spot" cx="50" cy="36" r="4" />
+            <circle class="spot" cx="70" cy="36" r="4" />
+            <circle class="spot" cx="52" cy="50" r="3.4" />
+            <circle class="spot" cx="68" cy="50" r="3.4" />
+          </g>
+        </svg>
+        <h1>The <span class="n69">69</span> Flip</h1>
+        <p class="subtitle">
+          Professor Topsy the ladybird runs the Hedgerow's only Rotational Symmetry Lab,
+          devoted to the number that <strong>reads exactly the same upside down</strong> — 6 becomes 9, 9 becomes 6, and 69 stays 69.
+        </p>
+        <div class="demo69" aria-label="69 rotated 180 degrees is still 69">
+          <span>69</span><span class="arrow">⟳ 180°</span><span class="upside">69</span>
+        </div>
+      </header>
+
+      <section class="score-strip" aria-label="Score">
+        <div class="score-row">
+          <div class="score-main"><span class="pts" id="score">0</span> / 69 points</div>
+          <div class="score-meta">
+            <span>Pattern <b id="round">1</b></span>
+            <span>Streak <b id="streak">0</b></span>
+            <span>Grid <b id="gridSize">4×4</b></span>
+          </div>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Progress to 69 points" aria-valuemin="0" aria-valuemax="69" aria-valuenow="0" id="progress">
+          <div class="fill" id="progressFill"></div>
+          <span class="goal">69</span>
+        </div>
+      </section>
+
+      <section class="game" id="gameCard">
+        <p class="howto">
+          <strong>How to play:</strong> Topsy arranges her spots on the left. On the right, tap the cells to draw
+          the same pattern <strong>rotated 180°</strong> — as if the whole board had been flipped upside down.
+          A correct flip earns a point per spot, plus a streak bonus. Reach <strong>69 points</strong> to be
+          crowned Grand Flipper of the Hedgerow. The grids grow as you go.
+        </p>
+        <div class="boards">
+          <div class="board-wrap">
+            <div class="board-label">Topsy's pattern<span class="who">this way up</span></div>
+            <div class="board topsy" id="topsyBoard" aria-label="Topsy's spot pattern"></div>
+          </div>
+          <div class="flip-arrow" aria-hidden="true"><span>⟳</span></div>
+          <div class="board-wrap">
+            <div class="board-label">Your flip<span class="who">tap cells to place spots</span></div>
+            <div class="board player" id="playerBoard" aria-label="Your flipped pattern"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="checkBtn" type="button">Check my flip</button>
+          <button class="btn" id="clearBtn" type="button">Clear</button>
+          <button class="btn gold" id="hintBtn" type="button">Hint (−2 pts)</button>
+          <button class="btn" id="skipBtn" type="button">Skip pattern</button>
+          <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite">
+          <span class="topsy">Professor Topsy</span>
+          <span id="feedbackText">Right then, apprentice. Flip my spots upside down — mind you don't just copy them!</span>
+        </p>
+      </section>
+
+      <section class="win-banner" id="winBanner" aria-live="polite">
+        <div class="medal">69</div>
+        <h2>Grand Flipper of the Hedgerow!</h2>
+        <p id="winText">Sixty-nine points, and every one of them earned upside down. Topsy is so pleased
+          she has flipped clean over — which, for her, looks exactly the same.</p>
+        <div class="controls">
+          <button class="btn primary" id="keepBtn" type="button">Keep flipping</button>
+          <button class="btn" id="restartBtn" type="button">Start again</button>
+        </div>
+      </section>
+
+      <section class="explorer">
+        <h2>The Upside-Down Word Machine</h2>
+        <p>Type a word or number and Topsy's machine flips it 180°. Some read exactly the same afterwards —
+          69 does, and so does SWIMS. Calculator-style digits count: 2 and 5 survive the flip too.</p>
+        <div class="row">
+          <label for="wordInput" class="board-label" style="margin:0">Your word</label>
+          <input id="wordInput" type="text" maxlength="14" value="69" autocomplete="off" spellcheck="false" />
+          <span aria-hidden="true" style="font-size:1.4rem;color:var(--gold);font-weight:800">⟳</span>
+          <output class="flip-out" id="flipOut" for="wordInput">69</output>
+          <span class="verdict yes" id="verdict">Reads the same upside down!</span>
+        </div>
+        <div class="chips" id="chips" aria-label="Try these"></div>
+      </section>
+
+      <div class="lab-flip-row">
+        <button class="btn gold" id="labFlipBtn" type="button">⟳ Flip the whole laboratory upside down</button>
+      </div>
+
+      <footer>
+        <div class="motto">Bugs are free !!!</div>
+        <div><span class="appno">BUGAPP-069</span> · The 69 Flip · Professor Topsy's Rotational Symmetry Lab</div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var GOAL = 69;
+        var state = {
+          score: 0, round: 1, streak: 0, won: false,
+          size: 4, spots: [], player: {}, attempts: 0, hints: 0,
+          locked: false, sound: true
+        };
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var $ = function (id) { return document.getElementById(id); };
+        var topsyBoard = $("topsyBoard"), playerBoard = $("playerBoard");
+        var feedback = $("feedback"), feedbackText = $("feedbackText");
+
+        /* ---------- tiny sounds ---------- */
+        var audioCtx = null;
+        function beep(freq, dur, type, vol) {
+          if (!state.sound) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type || "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch (e) { /* silent lab */ }
+        }
+        function popSound(on) { beep(on ? 620 : 380, 0.09, "triangle", 0.06); }
+        function goodSound() { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { beep(f, 0.22, "triangle", 0.07); }, i * 90); }); }
+        function badSound() { beep(196, 0.25, "sawtooth", 0.04); setTimeout(function () { beep(165, 0.3, "sawtooth", 0.04); }, 130); }
+
+        /* ---------- pattern generation ---------- */
+        function levelFor(round) {
+          if (round <= 3) return { size: 4, spots: 4 };
+          if (round <= 6) return { size: 5, spots: 6 };
+          if (round <= 10) return { size: 6, spots: 8 };
+          return { size: 6, spots: 10 };
+        }
+        function rotatedIndex(idx, size) {
+          var r = Math.floor(idx / size), c = idx % size;
+          return (size - 1 - r) * size + (size - 1 - c);
+        }
+        function newPattern() {
+          var lvl = levelFor(state.round);
+          state.size = lvl.size;
+          var total = lvl.size * lvl.size, tries = 0, spots;
+          do {
+            spots = {};
+            while (Object.keys(spots).length < lvl.spots) {
+              spots[Math.floor(Math.random() * total)] = true;
+            }
+            // Reject patterns that look identical flipped (too easy: just copy).
+            var symmetric = Object.keys(spots).every(function (k) {
+              return spots[rotatedIndex(Number(k), lvl.size)];
+            });
+            tries++;
+          } while (symmetric && tries < 60);
+          state.spots = Object.keys(spots).map(Number);
+          state.player = {};
+          state.attempts = 0;
+          state.hints = 0;
+          state.locked = false;
+          renderBoards();
+          updateScoreStrip();
+          $("checkBtn").textContent = "Check my flip";
+          $("checkBtn").disabled = false;
+          $("clearBtn").disabled = false;
+          $("hintBtn").disabled = false;
+          $("skipBtn").disabled = false;
+        }
+
+        function cellEl(isButton, idx) {
+          var el = document.createElement(isButton ? "button" : "div");
+          el.className = "cell";
+          if (isButton) {
+            el.type = "button";
+            var r = Math.floor(idx / state.size) + 1, c = (idx % state.size) + 1;
+            el.setAttribute("aria-label", "Row " + r + ", column " + c);
+            el.setAttribute("aria-pressed", "false");
+            el.dataset.idx = idx;
+            el.addEventListener("click", function () { toggleCell(idx, el); });
+          }
+          var dot = document.createElement("span");
+          dot.className = "dot";
+          el.appendChild(dot);
+          return el;
+        }
+        function renderBoards() {
+          var size = state.size, total = size * size, i;
+          topsyBoard.style.gridTemplateColumns = "repeat(" + size + ", 1fr)";
+          playerBoard.style.gridTemplateColumns = "repeat(" + size + ", 1fr)";
+          topsyBoard.innerHTML = ""; playerBoard.innerHTML = "";
+          var spotSet = {};
+          state.spots.forEach(function (s) { spotSet[s] = true; });
+          for (i = 0; i < total; i++) {
+            var t = cellEl(false, i);
+            if (spotSet[i]) t.classList.add("on");
+            topsyBoard.appendChild(t);
+            var p = cellEl(true, i);
+            if (state.player[i]) { p.classList.add("on"); p.setAttribute("aria-pressed", "true"); }
+            playerBoard.appendChild(p);
+          }
+        }
+        function playerCells() { return playerBoard.querySelectorAll(".cell"); }
+
+        function toggleCell(idx, el) {
+          if (state.locked) return;
+          if (state.player[idx]) { delete state.player[idx]; el.classList.remove("on"); el.setAttribute("aria-pressed", "false"); popSound(false); }
+          else { state.player[idx] = true; el.classList.add("on"); el.setAttribute("aria-pressed", "true"); popSound(true); }
+          el.classList.remove("extra", "missing");
+        }
+
+        function say(text, mood) {
+          feedbackText.textContent = text;
+          feedback.className = "feedback" + (mood ? " " + mood : "");
+        }
+        function updateScoreStrip() {
+          $("score").textContent = state.score;
+          $("round").textContent = state.round;
+          $("streak").textContent = state.streak;
+          $("gridSize").textContent = state.size + "×" + state.size;
+          var pct = Math.min(100, (state.score / GOAL) * 100);
+          $("progressFill").style.width = pct + "%";
+          $("progress").setAttribute("aria-valuenow", Math.min(GOAL, state.score));
+        }
+
+        var praises = [
+          "Flawless flip! Every spot landed exactly where upside-down says it should.",
+          "Beautiful. Somewhere, a 6 just became a 9 and applauded.",
+          "That's the ticket — rotated, not mirrored. Mirroring is for amateurs and ponds.",
+          "Splendid! You think in half-turns now. There's no going back. Or is there? Flip again and see.",
+          "Perfect. Topsy is doing a little somersault of joy, which looks like standing still."
+        ];
+        var praiseIdx = 0;
+
+        function burst() {
+          if (reducedMotion) return;
+          var card = $("gameCard");
+          var colors = ["#c62f22", "#d9a441", "#2e7d32", "#1e2b1c"];
+          for (var i = 0; i < 26; i++) {
+            var d = document.createElement("span");
+            d.className = "burst-dot";
+            d.style.background = colors[i % colors.length];
+            d.style.left = "50%"; d.style.top = "38%";
+            card.appendChild(d);
+            var angle = (i / 26) * Math.PI * 2;
+            var dist = 90 + Math.random() * 150;
+            d.animate([
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+              { transform: "translate(" + (Math.cos(angle) * dist - 6) + "px," + (Math.sin(angle) * dist - 6) + "px) scale(0.3)", opacity: 0 }
+            ], { duration: 750 + Math.random() * 350, easing: "cubic-bezier(0.17,0.67,0.35,1)" }).onfinish = (function (el) {
+              return function () { el.remove(); };
+            })(d);
+          }
+        }
+
+        function resolveRound(nextLabel) {
+          state.locked = true;
+          $("clearBtn").disabled = true;
+          $("hintBtn").disabled = true;
+          $("skipBtn").disabled = true;
+          var check = $("checkBtn");
+          check.disabled = false;
+          check.textContent = nextLabel;
+        }
+
+        function checkFlip() {
+          if (state.locked) { // acts as "next pattern"
+            state.round++;
+            newPattern();
+            say("Pattern " + state.round + ". " + (state.size > 4 && state.round === 4 ? "The board grows — 5×5 now. Mind the middle spot: it flips onto itself!" :
+              state.round === 7 ? "6×6, apprentice. Serious flipping." : "Same again, but upside down. Off you go."));
+            return;
+          }
+          var size = state.size;
+          var answer = {};
+          state.spots.forEach(function (s) { answer[rotatedIndex(s, size)] = true; });
+          var cells = playerCells();
+          var extra = [], missing = [];
+          Object.keys(state.player).forEach(function (k) { if (!answer[k]) extra.push(Number(k)); });
+          Object.keys(answer).forEach(function (k) { if (!state.player[k]) missing.push(Number(k)); });
+
+          if (extra.length === 0 && missing.length === 0) {
+            var base = state.spots.length;
+            var streakBonus = Math.min(state.streak, 5);
+            var award = Math.max(2, base + streakBonus - state.hints * 2 - (state.attempts > 0 ? 2 : 0));
+            state.score += award;
+            state.streak++;
+            updateScoreStrip();
+            goodSound(); burst();
+            var msg = praises[praiseIdx++ % praises.length] + " +" + award + " points" +
+              (streakBonus ? " (including +" + streakBonus + " streak bonus)" : "") + ".";
+            if (state.score >= GOAL && !state.won) {
+              state.won = true;
+              $("winText").textContent = "Sixty-nine points reached on pattern " + state.round +
+                ", and every one of them earned upside down. Topsy is so pleased she has flipped clean over — which, for her, looks exactly the same.";
+              $("winBanner").classList.add("show");
+              msg += " And that, apprentice, is SIXTY-NINE!";
+              setTimeout(function () { $("winBanner").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" }); }, 650);
+            }
+            say(msg, "good");
+            resolveRound("Next pattern ⟳");
+          } else {
+            state.attempts++;
+            badSound();
+            if (state.attempts === 1) {
+              extra.forEach(function (i) { cells[i].classList.add("extra"); });
+              missing.forEach(function (i) { cells[i].classList.add("missing"); });
+              say("Not quite — " + extra.length + " spot" + (extra.length === 1 ? "" : "s") + " where none should be, " +
+                missing.length + " missing. The dashed cells are where spots belong; ✕ marks the strays. " +
+                "Fix them and check again (a second-try flip earns 2 fewer points).", "bad");
+            } else {
+              state.streak = 0;
+              // reveal the true flip
+              for (var i = 0; i < cells.length; i++) {
+                cells[i].classList.remove("extra", "missing", "on");
+                if (answer[i]) cells[i].classList.add("on");
+                cells[i].setAttribute("aria-pressed", answer[i] ? "true" : "false");
+              }
+              updateScoreStrip();
+              say("Ah well — here is the true flip, spots and all. Study it: top-left becomes bottom-right, " +
+                "top-right becomes bottom-left. The next pattern is yours to conquer.", "bad");
+              resolveRound("Next pattern ⟳");
+            }
+          }
+        }
+
+        $("checkBtn").addEventListener("click", checkFlip);
+        $("clearBtn").addEventListener("click", function () {
+          if (state.locked) return;
+          state.player = {};
+          renderBoards();
+          popSound(false);
+        });
+        $("hintBtn").addEventListener("click", function () {
+          if (state.locked) return;
+          var size = state.size, answer = {};
+          state.spots.forEach(function (s) { answer[rotatedIndex(s, size)] = true; });
+          var missing = Object.keys(answer).map(Number).filter(function (k) { return !state.player[k]; });
+          if (!missing.length) { say("Every spot you need is already placed — check your flip!"); return; }
+          var pick = missing[Math.floor(Math.random() * missing.length)];
+          state.player[pick] = true;
+          state.hints++;
+          var cell = playerCells()[pick];
+          cell.classList.add("on", "hinted");
+          cell.classList.remove("missing");
+          cell.setAttribute("aria-pressed", "true");
+          beep(880, 0.15, "triangle", 0.06);
+          say("Topsy nudges one spot into place for you. (" + state.hints + " hint" + (state.hints === 1 ? "" : "s") + " used this pattern.)");
+        });
+        $("skipBtn").addEventListener("click", function () {
+          if (state.locked) return;
+          state.streak = 0;
+          state.round++;
+          newPattern();
+          say("Skipped, no hard feelings. Streak reset — fresh pattern, fresh flip.");
+        });
+        $("soundBtn").addEventListener("click", function () {
+          state.sound = !state.sound;
+          this.textContent = "Sound: " + (state.sound ? "on" : "off");
+          this.setAttribute("aria-pressed", String(state.sound));
+          if (state.sound) popSound(true);
+        });
+        $("keepBtn").addEventListener("click", function () {
+          $("winBanner").classList.remove("show");
+          say("Onwards and upside-downwards! How far past 69 can you flip?");
+        });
+        $("restartBtn").addEventListener("click", function () {
+          state.score = 0; state.round = 1; state.streak = 0; state.won = false;
+          $("winBanner").classList.remove("show");
+          newPattern();
+          say("Back to nought — which, you'll notice, also reads the same upside down. Begin again!");
+          window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        });
+
+        /* ---------- upside-down word machine ---------- */
+        var FLIP = {
+          "0": "0", "1": "1", "2": "2", "5": "5", "6": "9", "8": "8", "9": "6",
+          "H": "H", "I": "I", "N": "N", "O": "O", "S": "S", "X": "X", "Z": "Z",
+          "M": "W", "W": "M", "A": "∀", "E": "Ǝ", "h": "y", "y": "h"
+        };
+        function flipWord(raw) {
+          var clean = raw.toUpperCase().replace(/[^A-Z0-9 ]/g, "");
+          var out = "", survives = clean.trim().length > 0;
+          for (var i = clean.length - 1; i >= 0; i--) {
+            var ch = clean[i];
+            if (ch === " ") { out += " "; continue; }
+            if (FLIP[ch]) out += FLIP[ch];
+            else { out += "·"; survives = false; }
+          }
+          return { text: out.trim() || "—", same: survives && out.trim() === clean.trim() };
+        }
+        var wordInput = $("wordInput"), flipOut = $("flipOut"), verdict = $("verdict");
+        function updateWord() {
+          var r = flipWord(wordInput.value);
+          flipOut.textContent = r.text;
+          if (!wordInput.value.trim()) {
+            verdict.textContent = "Type something to flip it.";
+            verdict.className = "verdict no";
+          } else if (r.same) {
+            verdict.textContent = "Reads the same upside down!";
+            verdict.className = "verdict yes";
+          } else {
+            verdict.textContent = "Doesn't survive the flip — but 69 does.";
+            verdict.className = "verdict no";
+          }
+        }
+        wordInput.addEventListener("input", updateWord);
+        ["69", "1961", "SWIMS", "NOON", "808", "MOM", "WOW", "SOS", "2026", "SHS"].forEach(function (w) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = w;
+          b.addEventListener("click", function () { wordInput.value = w; updateWord(); popSound(true); });
+          $("chips").appendChild(b);
+        });
+        updateWord();
+
+        /* ---------- flip the whole lab ---------- */
+        var labFlipped = false;
+        $("labFlipBtn").addEventListener("click", function () {
+          labFlipped = !labFlipped;
+          $("lab").classList.toggle("flipped", labFlipped);
+          this.textContent = labFlipped ? "⟳ Flip the laboratory back the right way up" : "⟳ Flip the whole laboratory upside down";
+          beep(labFlipped ? 440 : 660, 0.3, "triangle", 0.06);
+        });
+
+        newPattern();
+      })();
+    </script>
+  </body>
+</html>

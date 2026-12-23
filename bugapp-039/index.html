@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-039 — The Thirty-Nine Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e0c8; --panel:#f4edd8; --ink:#26231a; --muted:#6d6450;
+    --accent:#a83226; --amber:#b97a1a; --teal:#1f5c57; --line:#c9bb96;
+    --stone:#d8caa4; --stone-done:#8a7a52; --shadow:rgba(38,35,26,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161a; --panel:#1a2229; --ink:#ece4cf; --muted:#a79c82;
+      --accent:#e05545; --amber:#e0a83e; --teal:#4fb3a9; --line:#39434c;
+      --stone:#2b353e; --stone-done:#7a6a44; --shadow:rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:14px 0 4px}
+  .file-no{font-family:"Special Elite",monospace;color:var(--accent);letter-spacing:.18em;font-size:.8rem}
+  h1{font-family:"Special Elite",monospace;font-weight:400;font-size:clamp(2rem,7vw,3.4rem);margin:.15em 0 .1em;line-height:1.05}
+  .sub{color:var(--muted);max-width:560px;margin:0 auto;line-height:1.5}
+  .stamp{
+    display:inline-block;margin-top:12px;border:3px double var(--accent);color:var(--accent);
+    font-family:"Special Elite",monospace;padding:4px 14px;transform:rotate(-3deg);
+    letter-spacing:.22em;font-size:.85rem;border-radius:3px;
+  }
+  .brief{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;margin:22px 0;box-shadow:0 6px 18px var(--shadow);line-height:1.55;
+  }
+  .brief b{color:var(--accent)}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+  .hud .cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+  .hud .k{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .hud .v{font-family:"Special Elite",monospace;font-size:1.35rem;margin-top:2px}
+  .alertbar{height:12px;background:var(--stone);border-radius:99px;overflow:hidden;margin-top:6px}
+  .alertfill{height:100%;width:12%;background:linear-gradient(90deg,var(--teal),var(--amber) 60%,var(--accent));transition:width .5s ease}
+  .patrol{
+    display:flex;align-items:center;gap:10px;background:var(--panel);border:1px dashed var(--line);
+    border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.95rem;
+  }
+  .patrol .eye{font-size:1.4rem}
+  .patrol b{font-family:"Special Elite",monospace;font-weight:400}
+  .stairs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 6px 18px var(--shadow)}
+  .stairs h2{font-family:"Special Elite",monospace;font-weight:400;margin:0 0 4px;font-size:1.1rem}
+  .stairs p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
+  .step{
+    aspect-ratio:1;border-radius:6px;background:var(--stone);display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;font-family:"Special Elite",monospace;color:var(--muted);position:relative;transition:all .3s;
+  }
+  .step.done{background:var(--stone-done);color:#fff}
+  .step.check{outline:2px solid var(--amber);outline-offset:-2px}
+  .step.here{background:var(--accent);color:#fff;transform:scale(1.18);z-index:2;box-shadow:0 4px 10px var(--shadow)}
+  .step .moth{position:absolute;top:-14px;font-size:1rem;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:.82rem;color:var(--muted)}
+  .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+  @media(min-width:640px){.actions{grid-template-columns:repeat(4,1fr)}}
+  button{
+    font-family:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);padding:14px 10px;min-height:64px;text-align:left;
+    transition:transform .12s,border-color .12s;
+  }
+  button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--amber)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button .t{display:block;font-weight:800;font-size:1rem}
+  button .d{display:block;color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.35}
+  .event{
+    display:none;background:var(--panel);border:2px solid var(--accent);border-radius:12px;
+    padding:18px;margin:16px 0;box-shadow:0 8px 22px var(--shadow);
+  }
+  .event.show{display:block}
+  .event h3{font-family:"Special Elite",monospace;font-weight:400;margin:0 0 8px;color:var(--accent)}
+  .event p{line-height:1.55;margin:0 0 14px}
+  .event .choices{display:grid;gap:10px}
+  @media(min-width:640px){.event .choices{grid-template-columns:1fr 1fr}}
+  .log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+  .log h2{font-family:"Special Elite",monospace;font-weight:400;font-size:1.05rem;margin:0 0 10px}
+  .log ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .log li{font-family:"Special Elite",monospace;font-size:.92rem;line-height:1.45;border-bottom:1px dotted var(--line);padding-bottom:8px}
+  .log li:last-child{border-bottom:none;padding-bottom:0}
+  .fragments{display:flex;gap:8px;justify-content:center;margin:14px 0 2px;flex-wrap:wrap}
+  .frag{
+    font-family:"Special Elite",monospace;border:1px dashed var(--line);border-radius:6px;
+    padding:6px 14px;color:var(--muted);letter-spacing:.15em;
+  }
+  .frag.got{border-style:solid;border-color:var(--teal);color:var(--teal)}
+  .finale{display:none;text-align:center;background:var(--panel);border:2px solid var(--teal);border-radius:14px;padding:28px 20px;margin:18px 0}
+  .finale.show{display:block}
+  .finale h2{font-family:"Special Elite",monospace;font-weight:400;font-size:1.8rem;margin:0 0 8px}
+  .finale .code{font-family:"Special Elite",monospace;font-size:clamp(1.3rem,5vw,2rem);color:var(--accent);letter-spacing:.12em;margin:14px 0}
+  .finale button{text-align:center;font-weight:800}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px;font-family:"Special Elite",monospace}
+  @media(max-width:560px){.hud{grid-template-columns:repeat(2,1fr)}.step{font-size:.58rem;border-radius:4px}.grid{gap:3px}}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="file-no">HEDGEROW INTELLIGENCE · FILE Nº 039</div>
+    <h1>The Thirty-Nine Steps</h1>
+    <p class="sub">A moth. A spiral stair inside the hollow oak. A secret worth climbing for — and Sergeant Stag Beetle on patrol below.</p>
+    <span class="stamp">TOP SECRET</span>
+  </header>
+
+  <section class="brief">
+    <strong>Your orders, Agent Moth:</strong> climb all <b>39 steps</b> to the Canopy Safe and recover the three fragments of the Pollen Code.
+    Sneak quietly, dash when the guard looks away, hide in the shadows, or spend a pebble to throw him off your scent.
+    If suspicion reaches <b>100</b>, you're caught and dragged back to the last landing. Landings wait at steps <b>13</b> and <b>26</b>.
+    <div class="fragments" id="fragments">
+      <span class="frag" data-f="0">FRAGMENT I · ?????</span>
+      <span class="frag" data-f="1">FRAGMENT II · ???</span>
+      <span class="frag" data-f="2">FRAGMENT III · ????</span>
+    </div>
+  </section>
+
+  <div class="hud">
+    <div class="cell"><div class="k">Step</div><div class="v" id="hStep">0 / 39</div></div>
+    <div class="cell"><div class="k">Suspicion</div><div class="v" id="hAlert">12</div><div class="alertbar"><div class="alertfill" id="alertFill"></div></div></div>
+    <div class="cell"><div class="k">Pebbles</div><div class="v" id="hPebbles">● ● ●</div></div>
+    <div class="cell"><div class="k">Turns</div><div class="v" id="hTurns">0</div></div>
+  </div>
+
+  <div class="patrol"><span class="eye" id="patrolEye">👀</span><span id="patrolText"></span></div>
+
+  <section class="stairs">
+    <h2>The Spiral Stair</h2>
+    <p>Thirty-nine creaking steps, winding up the inside of the oak. Gold rings mark the landings.</p>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span>🦋 you, Agent Moth</span><span>◎ landing (steps 13 &amp; 26)</span><span>🔐 step 39 — the Canopy Safe</span></div>
+  </section>
+
+  <div class="actions" id="actions">
+    <button id="btnSneak"><span class="t">🐛 Sneak</span><span class="d">Up 1 step. Barely a whisper of suspicion.</span></button>
+    <button id="btnDash"><span class="t">💨 Dash</span><span class="d">Up 3 steps. Fast — and loud. Best when he looks away.</span></button>
+    <button id="btnHide"><span class="t">🌑 Hide</span><span class="d">Stay put in shadow. Suspicion cools off.</span></button>
+    <button id="btnPebble"><span class="t">🪨 Throw a pebble</span><span class="d">Clatter below! Suspicion plunges. Only 3 pebbles.</span></button>
+  </div>
+
+  <section class="event" id="eventBox">
+    <h3 id="eventTitle"></h3>
+    <p id="eventText"></p>
+    <div class="choices" id="eventChoices"></div>
+  </section>
+
+  <section class="finale" id="finale">
+    <h2>🔐 The Canopy Safe Opens</h2>
+    <p id="finaleText"></p>
+    <div class="code">“BUGS ARE FREE !!!”</div>
+    <p id="rankText"></p>
+    <button id="btnAgain">↻ Run the mission again</button>
+  </section>
+
+  <section class="log">
+    <h2>Field report</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <footer>BUGAPP-039 · hedgerow intelligence · burn after reading</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 39;
+  var state, eventsFired;
+  var grid = document.getElementById('grid');
+  var logEl = document.getElementById('log');
+
+  // Serpentine layout: row 0 left->right (1-13), row 1 right->left (14-26), row 2 left->right (27-39)
+  var order = [];
+  for (var r = 0; r < 3; r++){
+    var row = [];
+    for (var c = 1; c <= 13; c++) row.push(r*13 + c);
+    if (r === 1) row.reverse();
+    order = order.concat(row);
+  }
+  var cells = {};
+  order.forEach(function(n){
+    var d = document.createElement('div');
+    d.className = 'step' + ((n===13||n===26) ? ' check' : '');
+    d.innerHTML = (n===39 ? '🔐' : n);
+    grid.appendChild(d);
+    cells[n] = d;
+  });
+
+  var PATROLS = [
+    {eye:'😴', label:'Sergeant Stag is dozing', hint:'Dashing is almost safe right now.', dash:0.35, sneak:0.5},
+    {eye:'👀', label:'Sergeant Stag is scanning the stair', hint:'Normal caution, Agent.', dash:1, sneak:1},
+    {eye:'🔦', label:'Torchlight sweeps the steps!', hint:'Dash now and he will surely hear you. Hide, or creep.', dash:1.8, sneak:1.3},
+    {eye:'👀', label:'Sergeant Stag is scanning the stair', hint:'Normal caution, Agent.', dash:1, sneak:1},
+    {eye:'🦉', label:'An owl hoots outside — he turns to the window', hint:'Now! Dash while his back is turned.', dash:0.25, sneak:0.4}
+  ];
+
+  var EVENTS = [
+    {at:6, title:'Step 6 — The Creaking Board',
+     text:'One board ahead is famous in the oak: step on it and it sings like a violin. A narrow ledge runs beside it, over a long drop into the root cellar.',
+     choices:[
+       {t:'Take the ledge', d:'Slow and steady. 75% chance of a clean crossing.', run:function(){ return gamble(0.75, 'You edge along the ledge, wings flat. Not a sound.', 0, 'A wing brushes the wall — a soft thump echoes down.', 16); }},
+       {t:'Stride over the board', d:'One long step. 50% chance — but glorious if it works.', run:function(){ return gamble(0.5, 'A perfect stride! The board never knows you passed.', -4, 'CREEEAK. Below, Sergeant Stag stops chewing.', 24); }}
+     ]},
+    {at:13, title:'Step 13 — The First Landing',
+     text:'A landing, a lantern, and — tucked behind a portrait of the old Oak King — a slip of bark with writing on it. Fragment I of the Pollen Code.',
+     choices:[
+       {t:'Take the fragment', d:'“BUGS …” it reads. One down.', run:function(){ getFragment(0); return {msg:'Fragment I recovered: “BUGS …”', alert:2}; }}
+     ]},
+    {at:19, title:'Step 19 — Mrs Woodlouse, Insomniac',
+     text:'A door creaks open. Mrs Woodlouse peers out in her nightcap. “Who\'s there? Is that you, Harold?” Harold, presumably, is not a moth in a trench coat.',
+     choices:[
+       {t:'Impersonate Harold', d:'“Only me, dear.” 60% chance she buys it.', run:function(){ return gamble(0.6, '“Mind the step, Harold.” The door closes. Harold, wherever he is, owes you one.', -6, '“Harold doesn\'t have antennae!” she shrieks.', 22); }},
+       {t:'Freeze against the wall', d:'Become wallpaper. Safe, but slow — suspicion rises a little while you wait.', run:function(){ return {msg:'You hold your breath for a full minute. She shrugs and shuffles back to bed.', alert:8}; }}
+     ]},
+    {at:26, title:'Step 26 — The Second Landing',
+     text:'Behind a loose knot in the wood: another slip of bark. Fragment II. Below, boots on the stair — Sergeant Stag is doing his rounds early.',
+     choices:[
+       {t:'Grab it and press into the alcove', d:'“… ARE …” The code is taking shape.', run:function(){ getFragment(1); return {msg:'Fragment II recovered: “… ARE …” You melt into the alcove as boots pass.', alert:6}; }}
+     ]},
+    {at:32, title:'Step 32 — The Spider\'s Toll',
+     text:'A silk thread spans the stair, and at its centre sits Madame Orbweaver, wide awake. “A toll, little moth. A secret, or a struggle.”',
+     choices:[
+       {t:'Trade a secret', d:'Tell her where Harold really goes on Thursdays. She will love it.', run:function(){ return {msg:'Madame Orbweaver cackles with delight and lifts the thread. “Pass, darling.”', alert:-10}; }},
+       {t:'Duck under the thread', d:'70% chance of a clean duck.', run:function(){ return gamble(0.7, 'You limbo under the silk without touching a strand.', 0, 'A strand sticks to your wing — the whole web hums.', 18); }}
+     ]},
+    {at:37, title:'Step 37 — Two Steps From Glory',
+     text:'The Canopy Safe glints above. But Sergeant Stag has stopped below, head cocked, listening to the silence — which has suddenly become suspicious.',
+     choices:[
+       {t:'Hold perfectly still', d:'Let the silence convince him. Suspicion falls.', run:function(){ return {msg:'“…Probably the wind,” he mutters, and moves on.', alert:-14}; }},
+       {t:'Make a break for it', d:'Bold. Suspicion spikes, but the safe is right there.', run:function(){ return {msg:'Wings out! You burst up the last steps in a flutter of dust.', alert:20}; }}
+     ]}
+  ];
+
+  function gamble(p, winMsg, winAlert, loseMsg, loseAlert){
+    return Math.random() < p ? {msg:winMsg, alert:winAlert} : {msg:loseMsg, alert:loseAlert};
+  }
+  function getFragment(i){
+    state.fragments[i] = true;
+    var el = document.querySelector('.frag[data-f="'+i+'"]');
+    el.classList.add('got');
+    el.textContent = ['FRAGMENT I · BUGS','FRAGMENT II · ARE','FRAGMENT III · FREE'][i];
+  }
+  function patrol(){ return PATROLS[state.turns % PATROLS.length]; }
+  function checkpoint(){ return state.step >= 26 ? 26 : (state.step >= 13 ? 13 : 0); }
+
+  function log(msg){
+    var li = document.createElement('li');
+    li.textContent = msg;
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 7) logEl.removeChild(logEl.lastChild);
+  }
+
+  function render(){
+    document.getElementById('hStep').textContent = state.step + ' / ' + TOTAL;
+    document.getElementById('hAlert').textContent = Math.round(state.alert);
+    document.getElementById('alertFill').style.width = Math.min(100, state.alert) + '%';
+    document.getElementById('hPebbles').textContent = state.pebbles > 0 ? '● '.repeat(state.pebbles).trim() : '— none —';
+    document.getElementById('hTurns').textContent = state.turns;
+    var p = patrol();
+    document.getElementById('patrolEye').textContent = p.eye;
+    document.getElementById('patrolText').innerHTML = '<b>' + p.label + '.</b> ' + p.hint;
+    for (var n = 1; n <= TOTAL; n++){
+      var d = cells[n];
+      d.classList.toggle('done', n < state.step || (n === state.step && state.step === TOTAL));
+      d.classList.toggle('here', n === state.step && state.step < TOTAL);
+      var moth = d.querySelector('.moth');
+      if (n === state.step && state.step > 0 && state.step < TOTAL){
+        if (!moth){ moth = document.createElement('span'); moth.className='moth'; moth.textContent='🦋'; d.appendChild(moth); }
+      } else if (moth){ moth.remove(); }
+    }
+    document.getElementById('btnPebble').disabled = state.pebbles <= 0 || state.busy || state.over;
+    ['btnSneak','btnDash','btnHide'].forEach(function(id){
+      document.getElementById(id).disabled = state.busy || state.over;
+    });
+  }
+
+  function checkCaught(){
+    if (state.alert >= 100 && !state.over){
+      var cp = checkpoint();
+      state.step = cp;
+      state.alert = 40;
+      log('🚨 CAUGHT! Sergeant Stag hauls you back to ' + (cp === 0 ? 'the foot of the stair' : 'the landing at step ' + cp) + '. “And stay there, moth.”');
+      return true;
+    }
+    return false;
+  }
+
+  function maybeEvent(){
+    for (var i = 0; i < EVENTS.length; i++){
+      var ev = EVENTS[i];
+      if (state.step >= ev.at && !eventsFired[ev.at] && state.step < TOTAL){
+        eventsFired[ev.at] = true;
+        showEvent(ev);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function showEvent(ev){
+    state.busy = true;
+    document.getElementById('eventTitle').textContent = ev.title;
+    document.getElementById('eventText').textContent = ev.text;
+    var box = document.getElementById('eventChoices');
+    box.innerHTML = '';
+    ev.choices.forEach(function(ch){
+      var b = document.createElement('button');
+      b.innerHTML = '<span class="t"></span><span class="d"></span>';
+      b.querySelector('.t').textContent = ch.t;
+      b.querySelector('.d').textContent = ch.d;
+      b.addEventListener('click', function(){
+        var res = ch.run();
+        state.alert = Math.max(0, Math.min(100, state.alert + res.alert));
+        log(res.msg + (res.alert ? ' (suspicion ' + (res.alert > 0 ? '+' : '') + res.alert + ')' : ''));
+        document.getElementById('eventBox').classList.remove('show');
+        state.busy = false;
+        if (!checkCaught()) maybeEvent();
+        render();
+      });
+      box.appendChild(b);
+    });
+    document.getElementById('eventBox').classList.add('show');
+    render();
+  }
+
+  function win(){
+    state.over = true;
+    getFragment(2);
+    var score = state.turns + Math.round(state.alert / 2);
+    var rank = score <= 30 ? '🏆 Master of the Hedgerow — a flawless ascent. They will sing of this in the root cellar.'
+      : score <= 45 ? '🥈 Senior Agent — smooth work, barely a creak.'
+      : score <= 65 ? '🥉 Field Agent — noisy, but the code is ours.'
+      : '🎖️ Agent (barely) — Sergeant Stag is still telling the story. But you made it.';
+    document.getElementById('finaleText').textContent =
+      'Thirty-nine steps, ' + state.turns + ' turns, and suspicion never quite caught you. The final fragment completes the Pollen Code:';
+    document.getElementById('rankText').textContent = rank;
+    document.getElementById('finale').classList.add('show');
+    log('🔐 Step 39. The Canopy Safe swings open. Mission complete, Agent Moth.');
+    render();
+    document.getElementById('finale').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function move(steps, baseAlert, verb){
+    if (state.busy || state.over) return;
+    var p = patrol();
+    var mult = steps > 1 ? p.dash : p.sneak;
+    var gain = Math.round((baseAlert + Math.random() * baseAlert * 0.7) * mult);
+    state.step = Math.min(TOTAL, state.step + steps);
+    state.alert = Math.max(0, Math.min(100, state.alert + gain));
+    state.turns++;
+    log(verb + ' — now on step ' + state.step + '. (suspicion +' + gain + ')');
+    if (state.step >= TOTAL){ win(); return; }
+    if (!checkCaught()) maybeEvent();
+    render();
+  }
+
+  document.getElementById('btnSneak').addEventListener('click', function(){ move(1, 4, '🐛 You creep up one step'); });
+  document.getElementById('btnDash').addEventListener('click', function(){ move(3, 13, '💨 You dash up three steps'); });
+  document.getElementById('btnHide').addEventListener('click', function(){
+    if (state.busy || state.over) return;
+    state.turns++;
+    state.alert = Math.max(0, state.alert - 16);
+    log('🌑 You flatten into the shadow of a knot-hole and wait. (suspicion −16)');
+    render();
+  });
+  document.getElementById('btnPebble').addEventListener('click', function(){
+    if (state.busy || state.over || state.pebbles <= 0) return;
+    state.pebbles--; state.turns++;
+    state.alert = Math.max(0, state.alert - 30);
+    log('🪨 Clatter-clatter below! “Who\'s there?!” Sergeant Stag charges the wrong way. (suspicion −30)');
+    render();
+  });
+  document.getElementById('btnAgain').addEventListener('click', reset);
+
+  function reset(){
+    state = {step:0, alert:12, pebbles:3, turns:0, busy:false, over:false, fragments:[false,false,false]};
+    eventsFired = {};
+    logEl.innerHTML = '';
+    document.getElementById('finale').classList.remove('show');
+    document.getElementById('eventBox').classList.remove('show');
+    document.querySelectorAll('.frag').forEach(function(el, i){
+      el.classList.remove('got');
+      el.textContent = ['FRAGMENT I · ?????','FRAGMENT II · ???','FRAGMENT III · ????'][i];
+    });
+    log('🌙 Midnight. You slip through the knot-hole door. Thirty-nine steps above you, the Canopy Safe waits.');
+    render();
+  }
+  reset();
+})();
+</script>
+</body>
+</html>

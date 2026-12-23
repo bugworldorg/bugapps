@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-023 — The Twenty-Three Pairs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efe6; --panel:#f7faf3; --panel2:#dde7d8; --ink:#1d2b1f; --muted:#5a6d5d;
+  --line:#b9c9b2; --accent:#b3232a; --teal:#0f766e; --amber:#b45309; --gold:#f5c542;
+  --chip:#ffffff; --shadow:0 10px 30px rgba(29,43,31,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101812;--panel:#182219;--panel2:#1f2d20;--ink:#e7f0e3;--muted:#a7bba4;--line:#334735;--accent:#f0716b;--teal:#2dd4bf;--amber:#fbbf24;--chip:#121c13;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+header{text-align:center;padding:18px 0 6px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(2.2rem,7vw,4rem);line-height:1.02;margin:.25em 0 .2em}
+h1 em{color:var(--accent);font-style:normal}
+.lede{max-width:640px;margin:0 auto;color:var(--muted);font-size:1.05rem;line-height:1.55}
+.stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem}
+.stat b{font-family:"IBM Plex Mono",monospace}
+.challenge{max-width:680px;margin:14px auto 0;background:var(--panel);border:1.5px dashed var(--amber);border-radius:16px;padding:12px 18px;text-align:center;line-height:1.5}
+.challenge.done{border-style:solid;border-color:var(--teal)}
+.parents{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:22px}
+.parent{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.parent h2{margin:0;font-family:"DM Serif Display",serif;font-weight:400;font-size:1.6rem}
+.parent .role{color:var(--muted);font-size:.9rem;margin-top:2px}
+.stage{display:flex;justify-content:center;padding:10px 0 4px;min-height:170px;align-items:center}
+.pheno{text-align:center;color:var(--muted);font-size:.92rem;min-height:1.4em}
+.traits{margin-top:12px;display:grid;gap:8px}
+.trait{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:12px;padding:6px 8px 6px 12px}
+.trait .tname{font-size:.92rem;font-weight:700}
+.trait .tdesc{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.alleles{display:flex;gap:6px}
+.allele{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem;padding:0}
+.allele.dom{border-color:var(--accent);color:var(--accent)}
+.allele:active{transform:scale(.94)}
+.parent .tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.btn:hover{border-color:var(--teal)}
+.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.heart{font-size:2rem;color:var(--accent);line-height:1}
+.breed{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:14px 26px;font-size:1.1rem;font-weight:900;box-shadow:var(--shadow);white-space:nowrap}
+@media (prefers-color-scheme:dark){.breed{color:#1a0b0b}}
+.breed:active{transform:scale(.97)}
+.hint{font-size:.82rem;color:var(--muted);text-align:center;max-width:180px;line-height:1.45}
+section{margin-top:34px}
+h2.sec{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.9rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.clutch{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.baby{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center;position:relative}
+.baby.rare{border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+.baby .badge{position:absolute;top:10px;right:10px;background:var(--gold);color:#4a3200;font-size:.7rem;font-weight:900;border-radius:999px;padding:3px 9px;text-transform:uppercase;letter-spacing:.06em}
+.baby h3{margin:6px 0 2px;font-size:1.05rem}
+.baby .geno{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--teal);font-weight:700;letter-spacing:.04em}
+.baby .look{color:var(--muted);font-size:.83rem;line-height:1.45;margin:6px 0 10px;min-height:3.6em}
+.baby .promote{display:flex;gap:6px;justify-content:center}
+.baby .promote button{flex:1;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;font-size:.82rem;font-weight:700;padding:6px 4px}
+.baby .promote button:hover{border-color:var(--accent)}
+.empty{border:1.5px dashed var(--line);border-radius:18px;padding:34px 20px;text-align:center;color:var(--muted);line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pill{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.pill[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.pill[aria-pressed="true"]{color:#06231f}}
+.punnett-wrap{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+table.punnett{border-collapse:separate;border-spacing:6px;font-family:"IBM Plex Mono",monospace}
+table.punnett th,table.punnett td{width:74px;height:64px;text-align:center;border-radius:12px;font-size:1.15rem;font-weight:700}
+table.punnett th{background:var(--panel2);color:var(--muted);font-size:1rem}
+table.punnett td{background:var(--chip);border:1.5px solid var(--line)}
+table.punnett td.domcell{border-color:var(--accent)}
+.punnett-note{line-height:1.6;color:var(--muted)}
+.punnett-note b{color:var(--ink)}
+.odds{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.odd{background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.odd b{font-family:"IBM Plex Mono",monospace;font-size:1.1rem;display:block}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;line-height:1.55;color:var(--muted);font-size:.95rem}
+.rule h3{margin:0 0 6px;color:var(--ink);font-size:1.02rem}
+.rule .mono{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:700}
+footer{text-align:center;color:var(--muted);margin-top:44px;line-height:1.7}
+footer .free{font-family:"DM Serif Display",serif;font-size:1.5rem;color:var(--accent)}
+@media (max-width:760px){
+  .parents{grid-template-columns:1fr}
+  .vs{flex-direction:row;flex-wrap:wrap;padding:4px 0}
+  .hint{max-width:none;flex-basis:100%}
+  .clutch{grid-template-columns:repeat(2,1fr)}
+  .punnett-wrap{grid-template-columns:1fr;justify-items:center}
+  .rules{grid-template-columns:1fr}
+  table.punnett th,table.punnett td{width:62px;height:56px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">BUGAPP-023 · The Hedgerow Genetics Laboratory</div>
+  <h1>The Twenty-Three <em>Pairs</em></h1>
+  <p class="lede">You carry twenty-three pairs of chromosomes, and so — in spirit, at least — do
+  our beetles. Set each parent's genes, breed a clutch of eight, and see which traits turn up,
+  which hide, and which skip a generation entirely.</p>
+  <div class="stats">
+    <span class="stat">Generation <b id="stGen">1</b></span>
+    <span class="stat">Clutches bred <b id="stClutch">0</b></span>
+    <span class="stat">Beetles born <b id="stBorn">0</b></span>
+    <span class="stat">Glowing babies <b id="stGlow">0</b></span>
+  </div>
+  <div class="challenge" id="challenge">
+    <b>The breeder's challenge:</b> produce a <b>teal, spotted, glowing</b> beetle.
+    Teal and glowing are recessive, so both parents must secretly carry <b>r</b> and <b>g</b> —
+    and at least one must pass on a dominant <b>S</b> for the spots.
+    <span id="challengeState"></span>
+  </div>
+</header>
+
+<div class="parents">
+  <article class="parent" id="mumCard"></article>
+  <div class="vs">
+    <div class="heart" aria-hidden="true">♥</div>
+    <button class="breed" id="breedBtn">Breed a clutch of 8</button>
+    <p class="hint">Tap any letter tile to flip that gene between its dominant (capital) and recessive (small) form.</p>
+  </div>
+  <article class="parent" id="dadCard"></article>
+</div>
+
+<section aria-live="polite">
+  <h2 class="sec">The clutch</h2>
+  <p class="sub" id="clutchSub">No eggs yet. When you're happy with the parents, press the big red button.</p>
+  <div id="clutchArea"><div class="empty">Eight eggs are waiting under the dock leaf…<br>They just need two parents and a little encouragement.</div></div>
+</section>
+
+<section>
+  <h2 class="sec">The Punnett square</h2>
+  <p class="sub">Pick a trait to see every way the parents' genes can combine. Each box is equally likely for every baby.</p>
+  <div class="pills" id="traitPills"></div>
+  <div class="punnett-wrap">
+    <div id="punnettTable"></div>
+    <div>
+      <p class="punnett-note" id="punnettNote"></p>
+      <div class="odds" id="odds"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">How inheritance works here</h2>
+  <p class="sub">Five traits, two copies of each gene — one from Mum, one from Dad.</p>
+  <div class="rules">
+    <div class="rule"><h3>Dominant genes shout</h3>
+      A capital letter wins whenever it's present. <span class="mono">RR</span> and <span class="mono">Rr</span>
+      both give a crimson shell — you can't tell them apart by looking.</div>
+    <div class="rule"><h3>Recessive genes whisper</h3>
+      A small letter only shows when both copies agree. Teal needs <span class="mono">rr</span>,
+      plain needs <span class="mono">ss</span>, and a glow needs <span class="mono">gg</span>.</div>
+    <div class="rule"><h3>Carriers keep secrets</h3>
+      A crimson beetle with <span class="mono">Rr</span> carries teal invisibly and can pass it on.
+      That's how a trait can vanish for a generation, then pop back up.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="free">bugs are free !!!</div>
+  BUGAPP-023 · No beetles were consulted; several were invented.
+</footer>
+</div>
+
+<script>
+var TRAITS=[
+ {key:"shell", name:"Shell colour", dom:"R", rec:"r", domLabel:"crimson", recLabel:"teal",
+  desc:"R crimson · r teal"},
+ {key:"spots", name:"Spots", dom:"S", rec:"s", domLabel:"spotted", recLabel:"plain",
+  desc:"S spotted · s plain"},
+ {key:"antennae", name:"Antennae", dom:"A", rec:"a", domLabel:"long curly antennae", recLabel:"short antennae",
+  desc:"A long & curly · a short"},
+ {key:"glow", name:"Glow", dom:"G", rec:"g", domLabel:"no glow", recLabel:"glowing",
+  desc:"G no glow · g glows (recessive!)"},
+ {key:"size", name:"Size", dom:"B", rec:"b", domLabel:"big", recLabel:"small",
+  desc:"B big · b small"}
+];
+var NAMES=["Bramble","Clover","Dewdrop","Fern","Hazel","Ivy","Juniper","Knapweed","Lichen","Moss",
+ "Nettle","Poppy","Rowan","Sorrel","Tansy","Thistle","Vetch","Willow","Yarrow","Bracken",
+ "Campion","Dock","Elder","Fennel","Gorse","Heather","Mallow","Primrose","Ragwort","Sedge"];
+
+function randAllele(t){return Math.random()<0.5?t.dom:t.rec;}
+function randomGenome(){var g={};TRAITS.forEach(function(t){g[t.key]=[randAllele(t),randAllele(t)];});return g;}
+function cloneGenome(g){var o={};TRAITS.forEach(function(t){o[t.key]=g[t.key].slice();});return o;}
+function isDom(t,g){return g[t.key].indexOf(t.dom)>-1;}
+function pheno(t,g){return isDom(t,g)?t.domLabel:t.recLabel;}
+function genoString(g){return TRAITS.map(function(t){
+  var a=g[t.key].slice().sort(function(x,y){return x===t.dom?-1:1;});return a.join("");
+}).join(" ");}
+
+var mum={name:"Mabel",role:"Mother",genome:{shell:["R","r"],spots:["S","s"],antennae:["A","a"],glow:["G","g"],size:["B","b"]}};
+var dad={name:"Reginald",role:"Father",genome:{shell:["R","r"],spots:["S","s"],antennae:["A","A"],glow:["G","g"],size:["B","B"]}};
+var generation=1, clutches=0, born=0, glowingBorn=0, challengeDone=false;
+var punnettTrait="shell";
+var babies=[];
+
+function beetleSVG(g,px){
+  var shell=isDom(TRAITS[0],g)?"#b3232a":"#0f766e";
+  var shellDark=isDom(TRAITS[0],g)?"#7c161c":"#0a4f49";
+  var spotted=isDom(TRAITS[1],g);
+  var longAnt=isDom(TRAITS[2],g);
+  var glow=!isDom(TRAITS[3],g);
+  var big=isDom(TRAITS[4],g);
+  var s=big?1:0.78;
+  var spots="";
+  if(spotted){
+    var pts=[[42,58],[58,52],[38,78],[62,76],[50,88],[34,66],[66,64]];
+    spots=pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.6" fill="#1d2b1f" opacity="0.85"/>';}).join("");
+  }
+  var ant=longAnt
+    ? '<path d="M44 26 C30 8, 16 10, 14 2" fill="none" stroke="#1d2b1f" stroke-width="3" stroke-linecap="round"/>'+
+      '<path d="M56 26 C70 8, 84 10, 86 2" fill="none" stroke="#1d2b1f" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="14" cy="3" r="4" fill="'+shell+'"/><circle cx="86" cy="3" r="4" fill="'+shell+'"/>'
+    : '<path d="M45 27 L38 16" stroke="#1d2b1f" stroke-width="3" stroke-linecap="round"/>'+
+      '<path d="M55 27 L62 16" stroke="#1d2b1f" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="37" cy="15" r="3.4" fill="'+shell+'"/><circle cx="63" cy="15" r="3.4" fill="'+shell+'"/>';
+  var halo=glow?'<circle cx="50" cy="62" r="46" fill="#f5c542" opacity="0.28"/><circle cx="50" cy="62" r="36" fill="#f5c542" opacity="0.22"/>':"";
+  var legs="";
+  [48,64,80].forEach(function(y){
+    legs+='<path d="M28 '+y+' L12 '+(y+6)+'" stroke="#1d2b1f" stroke-width="3.4" stroke-linecap="round"/>';
+    legs+='<path d="M72 '+y+' L88 '+(y+6)+'" stroke="#1d2b1f" stroke-width="3.4" stroke-linecap="round"/>';
+  });
+  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 100 112" role="img" aria-label="beetle">'+
+    '<g transform="translate(50 56) scale('+s+') translate(-50 -56)">'+halo+legs+ant+
+    '<ellipse cx="50" cy="66" rx="25" ry="31" fill="'+shell+'"/>'+
+    '<path d="M50 36 L50 97" stroke="'+shellDark+'" stroke-width="2.6"/>'+spots+
+    '<ellipse cx="41" cy="52" rx="7" ry="13" fill="#ffffff" opacity="0.20"/>'+
+    '<circle cx="50" cy="32" r="12" fill="#1d2b1f"/>'+
+    '<circle cx="45.5" cy="30" r="2.6" fill="#fff"/><circle cx="54.5" cy="30" r="2.6" fill="#fff"/>'+
+    '</g></svg>';
+}
+
+function lookLine(g){
+  return TRAITS.map(function(t){return pheno(t,g);}).join(" · ");
+}
+
+function renderParent(el,parent,who){
+  var rows=TRAITS.map(function(t){
+    var btns=parent.genome[t.key].map(function(a,i){
+      var dom=a===t.dom;
+      return '<button class="allele'+(dom?" dom":"")+'" data-who="'+who+'" data-trait="'+t.key+'" data-i="'+i+'" '+
+        'aria-label="'+parent.name+' '+t.name+' gene '+(i+1)+': '+a+'. Tap to flip.">'+a+'</button>';
+    }).join("");
+    return '<div class="trait"><span class="tname">'+t.name+'<span class="tdesc">'+t.desc+' → <b>'+pheno(t,parent.genome)+'</b></span></span>'+
+      '<span class="alleles">'+btns+'</span></div>';
+  }).join("");
+  el.innerHTML='<h2>'+parent.name+'</h2><div class="role">'+parent.role+' · genotype '+
+    '<span style="font-family:\'IBM Plex Mono\',monospace">'+genoString(parent.genome)+'</span></div>'+
+    '<div class="stage">'+beetleSVG(parent.genome,150)+'</div>'+
+    '<div class="pheno">'+lookLine(parent.genome)+'</div>'+
+    '<div class="traits">'+rows+'</div>'+
+    '<div class="tools"><button class="btn" data-random="'+who+'">Random genes</button>'+
+    '<button class="btn" data-carrier="'+who+'">Make a secret carrier</button></div>';
+}
+
+function renderParents(){
+  renderParent(document.getElementById("mumCard"),mum,"mum");
+  renderParent(document.getElementById("dadCard"),dad,"dad");
+  renderPunnett();
+}
+
+function renderPills(){
+  document.getElementById("traitPills").innerHTML=TRAITS.map(function(t){
+    return '<button class="pill" data-pill="'+t.key+'" aria-pressed="'+(t.key===punnettTrait)+'">'+t.name+'</button>';
+  }).join("");
+}
+
+function renderPunnett(){
+  renderPills();
+  var t=TRAITS.filter(function(x){return x.key===punnettTrait;})[0];
+  var m=mum.genome[t.key], d=dad.genome[t.key];
+  var cells=[], domCount=0;
+  m.forEach(function(ma){ d.forEach(function(da){
+    var pair=[ma,da].sort(function(x,y){return x===t.dom?-1:1;}).join("");
+    var dom=pair.indexOf(t.dom)>-1;
+    if(dom)domCount++;
+    cells.push({pair:pair,dom:dom});
+  });});
+  document.getElementById("punnettTable").innerHTML=
+    '<table class="punnett" aria-label="Punnett square for '+t.name+'">'+
+    '<tr><th></th><th>'+d[0]+' (Dad)</th><th>'+d[1]+' (Dad)</th></tr>'+
+    '<tr><th>'+m[0]+' (Mum)</th>'+cells.slice(0,2).map(cellHtml).join("")+'</tr>'+
+    '<tr><th>'+m[1]+' (Mum)</th>'+cells.slice(2,4).map(cellHtml).join("")+'</tr></table>';
+  function cellHtml(c){return '<td class="'+(c.dom?"domcell":"")+'">'+c.pair+'</td>';}
+  var domPct=domCount*25, recPct=100-domPct;
+  document.getElementById("punnettNote").innerHTML=
+    '<b>'+t.name+':</b> '+mum.name+' is <b>'+m.join("")+'</b> ('+pheno(t,mum.genome)+') and '+
+    dad.name+' is <b>'+d.join("")+'</b> ('+pheno(t,dad.genome)+'). '+
+    'A capital <b>'+t.dom+'</b> means “'+t.domLabel+'” and wins whenever present; '+
+    '“'+t.recLabel+'” only appears with two small letters, <b>'+t.rec+t.rec+'</b>.';
+  document.getElementById("odds").innerHTML=
+    '<div class="odd"><b>'+domPct+'%</b>'+t.domLabel+'</div>'+
+    '<div class="odd"><b>'+recPct+'%</b>'+t.recLabel+'</div>';
+}
+
+function breed(){
+  clutches++;
+  babies=[];
+  var usedNames={};
+  for(var i=0;i<8;i++){
+    var g={};
+    TRAITS.forEach(function(t){
+      g[t.key]=[ mum.genome[t.key][Math.random()<0.5?0:1],
+                 dad.genome[t.key][Math.random()<0.5?0:1] ];
+    });
+    var name;
+    do{ name=NAMES[Math.floor(Math.random()*NAMES.length)]; }while(usedNames[name]);
+    usedNames[name]=true;
+    babies.push({name:name,genome:g});
+    born++;
+    if(!isDom(TRAITS[3],g)) glowingBorn++;
+  }
+  var rareCount=0;
+  var html=babies.map(function(b,i){
+    var teal=!isDom(TRAITS[0],b.genome), spotted=isDom(TRAITS[1],b.genome), glow=!isDom(TRAITS[3],b.genome);
+    var rare=teal&&spotted&&glow;
+    if(rare)rareCount++;
+    return '<article class="baby'+(rare?" rare":"")+'">'+(rare?'<span class="badge">★ challenge!</span>':"")+
+      beetleSVG(b.genome,104)+
+      '<h3>'+b.name+'</h3><div class="geno">'+genoString(b.genome)+'</div>'+
+      '<p class="look">'+lookLine(b.genome)+'</p>'+
+      '<div class="promote"><button data-promote="mum" data-i="'+i+'">→ New Mum</button>'+
+      '<button data-promote="dad" data-i="'+i+'">→ New Dad</button></div></article>';
+  }).join("");
+  document.getElementById("clutchArea").innerHTML='<div class="clutch">'+html+'</div>';
+  var glowN=babies.filter(function(b){return !isDom(TRAITS[3],b.genome);}).length;
+  var tealN=babies.filter(function(b){return !isDom(TRAITS[0],b.genome);}).length;
+  document.getElementById("clutchSub").textContent=
+    "Clutch "+clutches+" hatched: "+tealN+" teal, "+(8-tealN)+" crimson, "+glowN+" glowing. "+
+    "Promote any baby to parent to start the next generation — that's how hidden genes get concentrated.";
+  if(rareCount>0&&!challengeDone){
+    challengeDone=true;
+    var c=document.getElementById("challenge");
+    c.classList.add("done");
+    document.getElementById("challengeState").innerHTML=
+      "<br><b>✓ Done!</b> A teal, spotted, glowing beetle has hatched. The hedgerow applauds.";
+  }
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById("stGen").textContent=generation;
+  document.getElementById("stClutch").textContent=clutches;
+  document.getElementById("stBorn").textContent=born;
+  document.getElementById("stGlow").textContent=glowingBorn;
+}
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("button");
+  if(!el)return;
+  if(el.id==="breedBtn"){breed();return;}
+  if(el.dataset.who){
+    var parent=el.dataset.who==="mum"?mum:dad;
+    var t=TRAITS.filter(function(x){return x.key===el.dataset.trait;})[0];
+    var i=+el.dataset.i;
+    parent.genome[t.key][i]=parent.genome[t.key][i]===t.dom?t.rec:t.dom;
+    renderParents();return;
+  }
+  if(el.dataset.random){
+    var p=el.dataset.random==="mum"?mum:dad;
+    p.genome=randomGenome();renderParents();return;
+  }
+  if(el.dataset.carrier){
+    var p2=el.dataset.carrier==="mum"?mum:dad;
+    TRAITS.forEach(function(t){p2.genome[t.key]=[t.dom,t.rec];});
+    renderParents();return;
+  }
+  if(el.dataset.pill){punnettTrait=el.dataset.pill;renderPunnett();return;}
+  if(el.dataset.promote){
+    var baby=babies[+el.dataset.i];
+    if(!baby)return;
+    var target=el.dataset.promote==="mum"?mum:dad;
+    target.name=baby.name;
+    target.genome=cloneGenome(baby.genome);
+    generation++;
+    updateStats();renderParents();
+    document.getElementById("clutchSub").textContent=
+      baby.name+" is now the "+target.role.toLowerCase()+" of generation "+generation+
+      ". Breed again to see what the family genes do next.";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+});
+
+renderParents();
+updateStats();
+</script>
+</body>
+</html>

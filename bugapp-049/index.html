@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-049 — The Forty-Nine Gold Bugs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efd9a7; --paper2:#e6c98c; --ink:#3d2410; --ink-soft:#6b4423;
+    --red:#9c2b1b; --gold:#c9920e; --gold-bright:#f2c531; --pan:#5b4a38;
+    --pan-rim:#7d6750; --water:#8fb8a8; --card:#f7ead0; --line:#b98d4f;
+    --btn:#9c2b1b; --btn-ink:#f7ead0; --shadow:rgba(61,36,16,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#241708; --paper2:#1a1005; --ink:#f0dcae; --ink-soft:#c9a86a;
+      --red:#e07856; --gold:#e0aa2e; --gold-bright:#ffd94d; --pan:#3a2c1c;
+      --pan-rim:#5d4830; --water:#2e5a4c; --card:#2e1e0c; --line:#7a5a2e;
+      --btn:#b03a22; --btn-ink:#f7ead0; --shadow:rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Special Elite", "Courier New", monospace;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% -10%, var(--paper) 0%, var(--paper2) 70%);
+    min-height:100vh;
+  }
+  main{max-width:880px; margin:0 auto; padding:20px 16px 48px;}
+  .poster{
+    border:3px double var(--ink-soft); outline:1px solid var(--line); outline-offset:6px;
+    padding:22px 18px 26px; background:color-mix(in srgb, var(--card) 55%, transparent);
+  }
+  .kicker{text-align:center; letter-spacing:.35em; font-size:.78rem; color:var(--ink-soft); margin:0;}
+  h1{
+    font-family:"Rye", serif; font-weight:400; text-align:center;
+    font-size:clamp(1.9rem, 6.5vw, 3.4rem); line-height:1.08; margin:.35em 0 .1em;
+    color:var(--ink); text-shadow:2px 2px 0 color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+  .sub{text-align:center; margin:0 0 4px; color:var(--red); font-size:clamp(.95rem,3vw,1.15rem);}
+  .rule{display:flex; align-items:center; gap:12px; margin:14px 6px; color:var(--ink-soft);}
+  .rule::before,.rule::after{content:""; flex:1; border-top:2px solid var(--line);}
+  .rule span{font-size:1.1rem;}
+
+  .scene{display:grid; grid-template-columns:1fr; gap:18px; align-items:start;}
+  @media (min-width:720px){ .scene{grid-template-columns:300px 1fr;} }
+
+  .lou{text-align:center;}
+  .lou svg{width:min(210px,55vw); height:auto; filter:drop-shadow(3px 5px 4px var(--shadow));}
+  .bubble{
+    position:relative; margin:10px auto 0; max-width:300px; background:var(--card);
+    border:2px solid var(--ink-soft); border-radius:14px; padding:12px 14px;
+    font-size:.98rem; line-height:1.45; min-height:4.6em;
+  }
+  .bubble::before{
+    content:""; position:absolute; top:-11px; left:50%; width:18px; height:18px;
+    background:var(--card); border-left:2px solid var(--ink-soft); border-top:2px solid var(--ink-soft);
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .lou-name{margin:10px 0 0; color:var(--ink-soft); font-size:.85rem; letter-spacing:.12em;}
+
+  .creek{text-align:center;}
+  .pan-wrap{position:relative; width:min(88vw,430px); aspect-ratio:1; margin:0 auto;}
+  .pan{
+    position:absolute; inset:0; border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%, var(--water) 0 58%, color-mix(in srgb, var(--water) 55%, var(--pan)) 72%, var(--pan) 84%, var(--pan-rim) 92%, var(--pan) 100%);
+    box-shadow: inset 0 10px 30px rgba(0,0,0,.45), inset 0 -6px 14px rgba(255,255,255,.12), 0 14px 28px var(--shadow);
+    overflow:hidden;
+  }
+  .pan.swirling{animation:swirl .7s ease-in-out;}
+  @keyframes swirl{
+    0%{transform:rotate(0) scale(1);} 25%{transform:rotate(7deg) scale(.985) translateX(4px);}
+    55%{transform:rotate(-7deg) scale(.985) translateX(-4px);} 80%{transform:rotate(3deg);}
+    100%{transform:rotate(0) scale(1);}
+  }
+  .ripple{
+    position:absolute; border:2px solid rgba(255,255,255,.5); border-radius:50%;
+    pointer-events:none; animation:ripple .8s ease-out forwards;
+  }
+  @keyframes ripple{from{transform:scale(.3); opacity:.9;} to{transform:scale(1.6); opacity:0;}}
+  .pebble{
+    position:absolute; transform:translate(-50%,-50%) rotate(var(--rot));
+    border-radius:46% 54% 58% 42% / 52% 44% 56% 48%;
+    box-shadow:inset -2px -3px 5px rgba(0,0,0,.35), inset 2px 2px 4px rgba(255,255,255,.25);
+    transition:opacity .55s ease, translate .55s ease; pointer-events:none;
+  }
+  .pebble.washed{opacity:0; translate:var(--dx) var(--dy);}
+  .nugget{
+    position:absolute; transform:translate(-50%,-50%); width:44px; height:44px;
+    border:0; background:transparent; cursor:pointer; padding:0; z-index:3;
+    animation:nuggetIn .45s ease;
+  }
+  @keyframes nuggetIn{from{opacity:0; scale:.4;} to{opacity:1; scale:1;}}
+  .nugget .rock{
+    display:block; margin:auto; width:26px; height:22px;
+    border-radius:42% 58% 55% 45% / 58% 46% 54% 42%;
+    background:radial-gradient(circle at 32% 28%, #fff3b0 0%, var(--gold-bright) 38%, var(--gold) 72%, #8a5f06 100%);
+    box-shadow:0 0 0 2px rgba(138,95,6,.35), 0 3px 6px rgba(0,0,0,.4), 0 0 14px rgba(242,197,49,.75);
+    animation:glint 1.6s ease-in-out infinite;
+  }
+  .nugget.big .rock{width:38px; height:32px;}
+  .nugget.pyrite .rock{
+    background:radial-gradient(circle at 32% 28%, #fdf6c8 0%, #d9c25a 45%, #9a8438 100%);
+    border-radius:8px; transform:rotate(18deg);
+  }
+  .nugget.beetle .rock{
+    background:radial-gradient(circle at 35% 30%, #b8e6c8 0%, #2e8b57 55%, #14532d 100%);
+    border-radius:50% 50% 46% 46%; box-shadow:0 3px 6px rgba(0,0,0,.4);
+    animation:none;
+  }
+  @keyframes glint{0%,100%{filter:brightness(1);}50%{filter:brightness(1.35);}}
+  .nugget.collected{transition:all .55s cubic-bezier(.5,-0.2,.6,1); opacity:0; pointer-events:none;}
+  .float-label{
+    position:absolute; z-index:6; transform:translate(-50%,-50%); pointer-events:none;
+    font-family:"Rye",serif; color:var(--gold); text-shadow:1px 1px 0 var(--ink);
+    animation:floatUp 1.1s ease-out forwards; white-space:nowrap;
+  }
+  @keyframes floatUp{from{opacity:1; margin-top:0;} to{opacity:0; margin-top:-52px;}}
+
+  .controls{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:18px;}
+  button.action{
+    font-family:"Rye",serif; font-size:1.05rem; letter-spacing:.03em;
+    min-height:52px; padding:12px 22px; border-radius:10px; cursor:pointer;
+    border:2px solid var(--ink-soft); background:var(--btn); color:var(--btn-ink);
+    box-shadow:0 4px 0 var(--shadow); transition:transform .08s ease, box-shadow .08s ease, opacity .2s;
+  }
+  button.action:active{transform:translateY(3px); box-shadow:0 1px 0 var(--shadow);}
+  button.action.secondary{background:var(--card); color:var(--ink);}
+  button.action:disabled{opacity:.45; cursor:default;}
+  button.action.pulse{animation:pulse 1.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 4px 0 var(--shadow);}50%{box-shadow:0 4px 0 var(--shadow),0 0 0 6px color-mix(in srgb, var(--gold) 45%, transparent);}}
+
+  .pouch{margin:22px auto 0; max-width:560px; text-align:center;}
+  .pouch-line{font-size:1.05rem; margin:0 0 8px;}
+  .pouch-line strong{font-family:"Rye",serif; font-weight:400; color:var(--red); font-size:1.5rem;}
+  .stake{
+    height:20px; border:2px solid var(--ink-soft); border-radius:11px; overflow:hidden;
+    background:color-mix(in srgb, var(--pan) 30%, transparent); position:relative;
+  }
+  .stake-fill{
+    height:100%; width:0%; transition:width .6s cubic-bezier(.4,1.4,.5,1);
+    background:repeating-linear-gradient(45deg, var(--gold-bright) 0 12px, var(--gold) 12px 24px);
+  }
+  .rank{margin:8px 0 0; color:var(--ink-soft); font-size:.95rem;}
+  .rank b{color:var(--ink); font-weight:400; font-family:"Rye",serif;}
+
+  .ledger{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+    max-width:560px; margin:20px auto 0; text-align:center;
+  }
+  .ledger div{border:1.5px dashed var(--line); border-radius:10px; padding:10px 6px; background:color-mix(in srgb, var(--card) 60%, transparent);}
+  .ledger .num{font-family:"Rye",serif; font-size:1.4rem; display:block;}
+  .ledger .lab{font-size:.75rem; letter-spacing:.08em; color:var(--ink-soft); text-transform:uppercase;}
+
+  .how{max-width:620px; margin:24px auto 0; line-height:1.6; font-size:.98rem;}
+  .how h2{font-family:"Rye",serif; font-weight:400; font-size:1.25rem; text-align:center; margin:0 0 8px;}
+  .how p{margin:0 0 10px;}
+  footer{text-align:center; color:var(--ink-soft); font-size:.85rem; margin-top:26px; line-height:1.6;}
+
+  .certificate{
+    display:none; margin:26px auto 0; max-width:560px; text-align:center;
+    border:3px double var(--gold); border-radius:6px; padding:24px 18px;
+    background:var(--card); box-shadow:0 10px 30px var(--shadow);
+  }
+  .certificate.show{display:block; animation:certIn .7s cubic-bezier(.3,1.5,.5,1);}
+  @keyframes certIn{from{transform:scale(.85) rotate(-2deg); opacity:0;} to{transform:scale(1) rotate(-.6deg); opacity:1;}}
+  .certificate h2{font-family:"Rye",serif; font-weight:400; margin:.1em 0; font-size:1.7rem; color:var(--red);}
+  .certificate p{line-height:1.6; margin:.5em 0;}
+  .seal{
+    width:74px; height:74px; margin:12px auto 4px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e06a4d, var(--red) 65%, #6e1a0e);
+    color:#f7ead0; display:flex; align-items:center; justify-content:center;
+    font-family:"Rye",serif; font-size:1.5rem; transform:rotate(-8deg);
+    box-shadow:inset 0 0 0 3px rgba(247,234,208,.5), 0 4px 10px var(--shadow);
+  }
+  .dust{position:fixed; top:-16px; z-index:50; pointer-events:none; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff3b0, var(--gold-bright) 60%, var(--gold));
+    animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.15;}}
+  @media (prefers-reduced-motion: reduce){
+    .pan.swirling,.nugget .rock,button.action.pulse{animation:none;}
+    .dust{display:none;}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="poster">
+    <p class="kicker">BUGAPP-049 &nbsp;·&nbsp; EST. 1849</p>
+    <h1>The Forty-Nine<br>Gold Bugs</h1>
+    <p class="sub">Gold discovered in Hedgerow Creek! Every bug for itself!</p>
+    <div class="rule"><span>⛏</span></div>
+
+    <div class="scene">
+      <div class="lou">
+        <!-- Lucky Lou the ladybird prospector -->
+        <svg viewBox="0 0 220 230" role="img" aria-label="Lucky Lou the ladybird prospector, wearing a wide-brimmed hat and holding a pickaxe">
+          <g stroke="#2b1a0c" stroke-width="7" stroke-linecap="round">
+            <path d="M62 150 L34 178"/><path d="M58 172 L30 196"/>
+            <path d="M158 150 L186 178"/><path d="M162 172 L190 196"/>
+          </g>
+          <g fill="#5b3a1a">
+            <ellipse cx="30" cy="182" rx="13" ry="7"/><ellipse cx="26" cy="200" rx="13" ry="7"/>
+            <ellipse cx="190" cy="182" rx="13" ry="7"/><ellipse cx="194" cy="200" rx="13" ry="7"/>
+          </g>
+          <ellipse cx="110" cy="138" rx="62" ry="58" fill="#b02a1a"/>
+          <path d="M110 84 L110 196" stroke="#2b1a0c" stroke-width="4"/>
+          <g fill="#2b1a0c">
+            <circle cx="80" cy="118" r="11"/><circle cx="140" cy="118" r="11"/>
+            <circle cx="72" cy="158" r="9"/><circle cx="148" cy="158" r="9"/>
+            <circle cx="92" cy="176" r="8"/><circle cx="128" cy="176" r="8"/>
+          </g>
+          <path d="M82 92 L138 92 L110 126 Z" fill="#2e6b8a"/>
+          <circle cx="110" cy="94" r="7" fill="#1f4c63"/>
+          <circle cx="110" cy="66" r="34" fill="#2b1a0c"/>
+          <circle cx="97" cy="62" r="6.5" fill="#fff"/><circle cx="123" cy="62" r="6.5" fill="#fff"/>
+          <circle cx="98" cy="63" r="3" fill="#2b1a0c"/><circle cx="122" cy="63" r="3" fill="#2b1a0c"/>
+          <path d="M98 80 Q110 89 122 80" stroke="#f7ead0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="84" cy="74" r="5" fill="#e07856" opacity=".8"/><circle cx="136" cy="74" r="5" fill="#e07856" opacity=".8"/>
+          <ellipse cx="110" cy="44" rx="64" ry="13" fill="#8a5a2b"/>
+          <path d="M76 44 Q78 8 110 8 Q142 8 144 44 Z" fill="#a06a33"/>
+          <path d="M77 38 Q110 48 143 38 L144 46 Q110 56 76 46 Z" fill="#5b3a1a"/>
+          <circle cx="110" cy="40" r="5" fill="#f2c531"/>
+          <path d="M164 128 Q196 112 198 84" stroke="#2b1a0c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <g transform="rotate(24 198 70)">
+            <rect x="194" y="34" width="8" height="64" rx="4" fill="#8a5a2b"/>
+            <path d="M160 40 Q198 18 236 40 Q198 30 160 40 Z" fill="#9aa3ab"/>
+          </g>
+          <path d="M56 128 Q26 118 20 92" stroke="#2b1a0c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="88" r="7" fill="#2b1a0c"/>
+        </svg>
+        <div class="bubble" id="bubble" aria-live="polite">Howdy, partner! I'm Lucky Lou. Swirl that pan, wash the gravel away, and tap every nugget that glints. Forty-nine nuggets stakes our claim!</div>
+        <p class="lou-name">— LUCKY LOU, PROSPECTOR —</p>
+      </div>
+
+      <div class="creek">
+        <div class="pan-wrap">
+          <div class="pan" id="pan" aria-label="A prospector's pan full of creek gravel"></div>
+        </div>
+        <div class="controls">
+          <button class="action" id="swirlBtn">🌀 Swirl the pan</button>
+          <button class="action secondary" id="scoopBtn">Scoop fresh gravel</button>
+        </div>
+
+        <div class="pouch">
+          <p class="pouch-line">Your pouch holds <strong id="count">0</strong> of <strong>49</strong> nuggets</p>
+          <div class="stake" role="progressbar" aria-label="Progress toward 49 nuggets" aria-valuemin="0" aria-valuemax="49" aria-valuenow="0" id="stakeBar">
+            <div class="stake-fill" id="stakeFill"></div>
+          </div>
+          <p class="rank">Standing at the assayer's office: <b id="rank">Tenderfoot</b></p>
+        </div>
+
+        <div class="ledger">
+          <div><span class="num" id="statPans">1</span><span class="lab">Pans panned</span></div>
+          <div><span class="num" id="statPyrite">0</span><span class="lab">Fool's gold</span></div>
+          <div><span class="num" id="statBeetles">0</span><span class="lab">Beetles disturbed</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="certificate" id="certificate">
+      <p style="letter-spacing:.3em; font-size:.75rem; margin:0;">HEDGEROW CREEK ASSAYER'S OFFICE</p>
+      <h2>Claim No. 49 — Staked!</h2>
+      <p>Be it known that this bug, having panned <b>forty-nine nuggets</b> of true
+      Hedgerow gold (fool's gold not counted, beetles apologised to), is hereby
+      granted the finest claim on the creek, with full rights to crumbs, dew,
+      and one (1) polished thimble.</p>
+      <div class="seal">49</div>
+      <p style="font-size:.9rem;">Signed, <i>Assayer Ant</i> · Witnessed by Lucky Lou</p>
+      <button class="action" id="againBtn">Pan for another 49</button>
+    </div>
+
+    <div class="how">
+      <h2>How to strike it rich</h2>
+      <p><b>Swirl the pan</b> to wash the gravel away — each swirl carries off a load of pebbles and may uncover something glinting underneath. <b>Tap a nugget</b> to drop it in your pouch. A great big chunk is worth <b>seven</b>.</p>
+      <p>Beware <b>fool's gold</b> — pyrite glints just as bright and buys precisely nothing. And mind the <b>jewel beetles</b> asleep in the gravel; they were here first, and they will tell you so.</p>
+      <p>When the pan runs clean, scoop fresh gravel from the creek. Reach <b>49 nuggets</b> and the claim is yours.</p>
+    </div>
+
+    <footer>
+      No real gold, no real money — crumbs and glory only.<br>
+      Bugs are free !!!
+    </footer>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var pan = document.getElementById('pan');
+  var bubble = document.getElementById('bubble');
+  var swirlBtn = document.getElementById('swirlBtn');
+  var scoopBtn = document.getElementById('scoopBtn');
+  var countEl = document.getElementById('count');
+  var fillEl = document.getElementById('stakeFill');
+  var barEl = document.getElementById('stakeBar');
+  var rankEl = document.getElementById('rank');
+  var cert = document.getElementById('certificate');
+
+  var GOAL = 49;
+  var pouch = 0, pans = 0, pyrite = 0, beetles = 0;
+  var swirlsThisPan = 0, nuggetsLeft = 0, won = false, pending = [];
+  var audio = null;
+
+  var RANKS = [
+    [0,"Tenderfoot"],[7,"Creek Crawler"],[14,"Gravel Gobbler"],
+    [21,"Halfway to Rich"],[28,"Nugget Rustler"],[35,"Gold Bug"],
+    [42,"Nearly a Forty-Niner"],[49,"Forty-Niner, Claim Owner"]
+  ];
+  var SWIRL_LINES = [
+    "Round and round she goes… watch for the glint!",
+    "That's the way — let the creek do the heavy lifting.",
+    "Gold is heavy, partner. It sinks and stays. Gravel's just visiting.",
+    "Easy does it. Swirl too wild and you'll splash the good stuff out.",
+    "I can smell it. Well — I can smell creek. But still!",
+    "My grandmother panned this creek with a thimble and sheer spite."
+  ];
+  var GOLD_LINES = [
+    "Yeehaw! Into the pouch with you!",
+    "That's the stuff dreams are made of!",
+    "Shiny! The assayer's going to love us.",
+    "Another one! We're rich — well, richer.",
+    "Look at that glint. Nature's way of winking."
+  ];
+  var BIG_LINES = [
+    "SEVEN nuggets in one chunk?! The mother lode's near, I swear it!",
+    "Well butter my antennae — that's a whopper!"
+  ];
+  var PYRITE_LINES = [
+    "Pyrite. Fool's gold. Pretty, worthless, and smug about it.",
+    "Fooled again! That one's going in the garden as an ornament.",
+    "All glint, no gold. Story of my first marriage."
+  ];
+  var BEETLE_LINES = [
+    "Oi! Some of us are trying to sleep in this gravel!",
+    "Excuse me. This is my bath. Was my bath.",
+    "A jewel beetle! Apologise nicely and let her scuttle off."
+  ];
+  var EMPTY_LINES = [
+    "Pan's clean as a whistle. Scoop us some fresh gravel!",
+    "Nothing left but creek water and optimism. Scoop again!"
+  ];
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function say(t){ bubble.textContent = t; }
+
+  function tone(freq, dur, type, gain){
+    try{
+      if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if(audio.state === 'suspended') audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(gain || 0.08, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + dur);
+    }catch(e){}
+  }
+  function clink(big){
+    tone(big ? 1320 : 1760, .25, 'triangle', .09);
+    setTimeout(function(){ tone(big ? 880 : 2349, .3, 'sine', .06); }, 70);
+    if(big) setTimeout(function(){ tone(2637, .4, 'sine', .07); }, 150);
+  }
+  function splash(){
+    tone(320 + Math.random()*120, .35, 'sine', .045);
+    setTimeout(function(){ tone(210, .4, 'sine', .035); }, 120);
+  }
+
+  function polar(maxR){
+    var a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*maxR;
+    return { x: 50 + Math.cos(a)*r, y: 50 + Math.sin(a)*r };
+  }
+  var PEBBLE_COLOURS = ['#8d8578','#a39a89','#6f6a5e','#b3a48c','#7c7264','#96826a','#5f594e','#c0b096'];
+
+  function newPan(first){
+    pan.innerHTML = '';
+    swirlsThisPan = 0;
+    pans++;
+    document.getElementById('statPans').textContent = pans;
+
+    var i, p, el;
+    var goldCount = 4 + Math.floor(Math.random()*4);
+    var hasBig = Math.random() < 0.22;
+    var hasPyrite = Math.random() < 0.65;
+    var hasBeetle = Math.random() < 0.4;
+    nuggetsLeft = goldCount + (hasBig ? 1 : 0);
+
+    pending = [];
+    function addNugget(kind, value){
+      var pos = polar(34);
+      pending.push({ kind: kind, value: value, x: pos.x, y: pos.y,
+                     reveal: 1 + Math.floor(Math.random()*4) });
+    }
+    for(i = 0; i < goldCount; i++) addNugget('gold', 1);
+    if(hasBig) addNugget('big', 7);
+    if(hasPyrite) addNugget('pyrite', 0);
+    if(hasBeetle) addNugget('beetle', 0);
+
+    for(i = 0; i < 52; i++){
+      p = polar(40);
+      el = document.createElement('div');
+      el.className = 'pebble';
+      var s = 16 + Math.random()*26;
+      el.style.width = s + 'px'; el.style.height = (s*0.78) + 'px';
+      el.style.left = p.x + '%'; el.style.top = p.y + '%';
+      el.style.background = pick(PEBBLE_COLOURS);
+      el.style.setProperty('--rot', Math.floor(Math.random()*360) + 'deg');
+      var ang = Math.atan2(p.y - 50, p.x - 50);
+      el.style.setProperty('--dx', Math.cos(ang)*46 + 'px');
+      el.style.setProperty('--dy', Math.sin(ang)*46 + 'px');
+      el.style.zIndex = 2;
+      pan.appendChild(el);
+    }
+    scoopBtn.classList.remove('pulse');
+    if(!first) say("Fresh gravel, fresh hope. Swirl away, partner!");
+  }
+
+  function floatLabel(x, y, text){
+    var f = document.createElement('div');
+    f.className = 'float-label';
+    f.textContent = text;
+    f.style.left = x; f.style.top = y;
+    pan.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 1150);
+  }
+
+  function updatePouch(){
+    countEl.textContent = pouch;
+    fillEl.style.width = Math.min(100, pouch/GOAL*100) + '%';
+    barEl.setAttribute('aria-valuenow', Math.min(pouch, GOAL));
+    var rank = RANKS[0][1];
+    for(var i = 0; i < RANKS.length; i++) if(pouch >= RANKS[i][0]) rank = RANKS[i][1];
+    rankEl.textContent = rank;
+  }
+
+  function collect(b){
+    if(b.classList.contains('collected')) return;
+    var kind = b.dataset.kind, value = parseInt(b.dataset.value, 10);
+    var startLeft = b.style.left;
+    b.classList.add('collected');
+    b.style.left = '50%'; b.style.top = '104%'; b.style.transform = 'translate(-50%,-50%) scale(.4)';
+    setTimeout(function(){ b.remove(); }, 600);
+
+    if(kind === 'pyrite'){
+      pyrite++;
+      document.getElementById('statPyrite').textContent = pyrite;
+      floatLabel(startLeft, '40%', "fool's gold!");
+      tone(520, .2, 'square', .03);
+      say(pick(PYRITE_LINES));
+      return;
+    }
+    if(kind === 'beetle'){
+      beetles++;
+      document.getElementById('statBeetles').textContent = beetles;
+      floatLabel(startLeft, '40%', 'sorry!');
+      tone(740, .15, 'sine', .05);
+      say(pick(BEETLE_LINES));
+      return;
+    }
+    pouch += value;
+    nuggetsLeft--;
+    clink(kind === 'big');
+    floatLabel('50%', '46%', '+' + value + (value > 1 ? ' nuggets!' : ' nugget!'));
+    updatePouch();
+    if(pouch >= GOAL && !won){ win(); return; }
+    say(kind === 'big' ? pick(BIG_LINES) : pick(GOLD_LINES));
+    if(nuggetsLeft <= 0){
+      say(pick(EMPTY_LINES));
+      scoopBtn.classList.add('pulse');
+    }
+  }
+
+  function swirl(){
+    swirlsThisPan++;
+    splash();
+    pan.classList.remove('swirling');
+    void pan.offsetWidth;
+    pan.classList.add('swirling');
+
+    for(var r = 0; r < 2; r++){
+      var rip = document.createElement('div');
+      rip.className = 'ripple';
+      var size = 40 + Math.random()*30;
+      rip.style.width = size + '%'; rip.style.height = size + '%';
+      rip.style.left = (50 - size/2) + '%'; rip.style.top = (50 - size/2) + '%';
+      rip.style.animationDelay = (r*0.18) + 's';
+      pan.appendChild(rip);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(rip), 1200);
+    }
+
+    var pebbles = pan.querySelectorAll('.pebble:not(.washed)');
+    var wash = Math.ceil(pebbles.length * (swirlsThisPan >= 4 ? 1 : 0.42));
+    var list = Array.prototype.slice.call(pebbles);
+    list.sort(function(){ return Math.random() - 0.5; });
+    list.slice(0, wash).forEach(function(el, i){
+      setTimeout(function(){ el.classList.add('washed'); }, i * 18);
+      setTimeout(function(){ el.remove(); }, 900 + i * 18);
+    });
+
+    var revealed = 0;
+    pending = pending.filter(function(n){
+      if(n.reveal > swirlsThisPan) return true;
+      var b = document.createElement('button');
+      b.className = 'nugget revealed' + (n.kind === 'big' ? ' big' : n.kind === 'pyrite' ? ' pyrite' : n.kind === 'beetle' ? ' beetle' : '');
+      b.style.left = n.x + '%'; b.style.top = n.y + '%';
+      b.dataset.kind = n.kind; b.dataset.value = n.value;
+      b.setAttribute('aria-label',
+        n.kind === 'beetle' ? 'A sleeping jewel beetle' :
+        n.kind === 'pyrite' ? 'Something glinting in the gravel' :
+        n.kind === 'big' ? 'A great big gold nugget' : 'A gold nugget');
+      b.innerHTML = '<span class="rock"></span>';
+      b.addEventListener('click', function(){ collect(b); });
+      pan.appendChild(b);
+      revealed++;
+      return false;
+    });
+
+    if(nuggetsLeft > 0 && pan.querySelectorAll('.nugget.revealed').length === 0){
+      say("Nothing glinting yet… keep swirling, the gold's shy.");
+    } else if(revealed > 0 && nuggetsLeft > 0){
+      say("There! Something glints! Tap it before the creek takes it back!");
+    } else if(nuggetsLeft <= 0){
+      say(pick(EMPTY_LINES));
+      scoopBtn.classList.add('pulse');
+    } else {
+      say(pick(SWIRL_LINES));
+    }
+  }
+
+  function win(){
+    won = true;
+    say("FORTY-NINE! Partner, we've done it! The claim is ours — Assayer Ant, fetch the big stamp!");
+    cert.classList.add('show');
+    cert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    clink(true);
+    setTimeout(function(){ clink(true); }, 350);
+    for(var i = 0; i < 90; i++){
+      var d = document.createElement('div');
+      d.className = 'dust';
+      var s = 5 + Math.random()*9;
+      d.style.width = s + 'px'; d.style.height = s + 'px';
+      d.style.left = Math.random()*100 + 'vw';
+      d.style.animationDuration = (2.2 + Math.random()*2.4) + 's';
+      d.style.animationDelay = (Math.random()*0.9) + 's';
+      document.body.appendChild(d);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(d), 6000);
+    }
+  }
+
+  swirlBtn.addEventListener('click', swirl);
+  scoopBtn.addEventListener('click', function(){ newPan(false); splash(); });
+  document.getElementById('againBtn').addEventListener('click', function(){
+    pouch = 0; pans = 0; pyrite = 0; beetles = 0; won = false;
+    document.getElementById('statPyrite').textContent = '0';
+    document.getElementById('statBeetles').textContent = '0';
+    cert.classList.remove('show');
+    updatePouch();
+    newPan(true);
+    say("Back to the creek! There's always another forty-nine in her.");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  updatePouch();
+  newPan(true);
+})();
+</script>
+</body>
+</html>

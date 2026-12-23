@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-048 — Forty-Eight Exposures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#171410; --panel:#221d16; --panel2:#2b241a; --line:#4a3d2a;
+    --amber:#e8a33d; --amber2:#f6c453; --paper:#f3e9d2; --paper-dim:#cbbd9c;
+    --red:#c8432b; --green:#7fae4c;
+  }
+  html{ background:var(--ink); }
+  body{
+    margin:0; color:var(--paper);
+    font-family:"Libre Franklin", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(232,163,61,.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(200,67,43,.10), transparent 60%),
+      var(--ink);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button{ min-height:2.75rem; font:inherit; cursor:pointer; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+
+  header{ display:flex; flex-wrap:wrap; gap:14px 28px; align-items:flex-end; justify-content:space-between; margin-bottom:14px; }
+  .tag{
+    display:inline-block; font-family:"Special Elite", monospace; font-size:.8rem; letter-spacing:.14em;
+    color:var(--ink); background:var(--amber); padding:3px 10px 2px; border-radius:3px; transform:rotate(-1.2deg);
+  }
+  h1{
+    font-family:"Special Elite", monospace; font-weight:400; margin:8px 0 4px;
+    font-size:clamp(1.9rem, 5.5vw, 3.4rem); line-height:1.02; color:var(--paper);
+  }
+  h1 .n{ color:var(--amber2); }
+  .sub{ margin:0; color:var(--paper-dim); max-width:56ch; line-height:1.5; font-size:.98rem; }
+  .sub b{ color:var(--paper); }
+  .vera{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px;
+    max-width:340px; font-size:.92rem; line-height:1.5; color:var(--paper-dim);
+  }
+  .vera b{ color:var(--amber2); font-family:"Special Elite", monospace; font-weight:400; }
+
+  .layout{ display:grid; grid-template-columns: minmax(0,1fr) 300px; gap:16px; align-items:start; }
+  @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+
+  .camera{
+    background:linear-gradient(180deg,#33291b,#241c12);
+    border:1px solid var(--line); border-radius:18px; padding:14px;
+    box-shadow:0 24px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,196,83,.25);
+  }
+  .stage{
+    position:relative; border-radius:10px; overflow:hidden; touch-action:none;
+    outline:3px solid #100d09; outline-offset:-1px; background:#bfe3f2;
+  }
+  canvas#scene{ display:block; width:100%; height:auto; aspect-ratio:8/5; }
+  .vf{
+    position:absolute; border:2px solid rgba(255,255,255,.95); border-radius:6px;
+    box-shadow:0 0 0 9999px rgba(10,8,5,.38), inset 0 0 0 1px rgba(0,0,0,.35);
+    pointer-events:none; transform:translate(-50%,-50%);
+    transition:width .25s ease, height .25s ease;
+  }
+  .vf::before,.vf::after{ content:""; position:absolute; background:rgba(255,255,255,.9); }
+  .vf::before{ left:50%; top:-9px; width:2px; height:14px; transform:translateX(-50%); box-shadow:0 calc(100% + 0px) 0 transparent; }
+  .vf .cross{ position:absolute; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); }
+  .vf .cross::before,.vf .cross::after{ content:""; position:absolute; background:rgba(255,255,255,.85); }
+  .vf .cross::before{ left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+  .vf .cross::after{ top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
+  .vf .focusring{
+    position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%;
+    transform:translate(-50%,-50%); border:3px solid rgba(255,255,255,.35);
+  }
+  .vf.locked{ border-color:var(--amber2); }
+  .vf.locked .focusring{ border-color:var(--amber2); }
+  .flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  .hintbar{
+    position:absolute; left:10px; top:10px; pointer-events:none;
+    font-family:"Special Elite", monospace; font-size:.82rem; color:#fff;
+    background:rgba(16,13,9,.62); padding:5px 10px; border-radius:6px; max-width:78%;
+  }
+  .hintbar:empty{ display:none; }
+
+  .controls{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:14px; }
+  .lens{ display:flex; background:#171208; border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .lens button{
+    border:0; background:transparent; color:var(--paper-dim); padding:6px 14px; border-radius:999px;
+    font-weight:600; font-size:.9rem; min-height:2.5rem;
+  }
+  .lens button[aria-pressed="true"]{ background:var(--amber); color:var(--ink); }
+  .focusbox{ flex:1 1 150px; min-width:140px; }
+  .focusbox label{ display:flex; justify-content:space-between; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--paper-dim); margin-bottom:5px; }
+  .focusbox label b{ color:var(--amber2); }
+  .meter{ height:10px; background:#171208; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .meter i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--red),var(--amber),var(--green)); transition:width .12s linear; }
+  .frames{ text-align:center; }
+  .frames .big{ font-family:"Special Elite", monospace; font-size:1.9rem; line-height:1; color:var(--amber2); }
+  .frames .lab{ font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-dim); }
+  .shutter{
+    width:78px; height:78px; border-radius:50%; border:4px solid #100d09; flex:0 0 auto;
+    background:radial-gradient(circle at 35% 30%, #f0836a, var(--red) 62%, #8f2c1a);
+    color:#fff; font-family:"Special Elite", monospace; font-size:.78rem; letter-spacing:.06em;
+    box-shadow:0 6px 0 #100d09, 0 12px 22px rgba(0,0,0,.5);
+  }
+  .shutter:active{ transform:translateY(4px); box-shadow:0 2px 0 #100d09; }
+  .shutter:disabled{ filter:grayscale(.8) brightness(.6); cursor:default; }
+  .develop{
+    background:transparent; color:var(--amber2); border:2px solid var(--amber); border-radius:999px;
+    padding:8px 18px; font-weight:800;
+  }
+  .develop:disabled{ opacity:.35; cursor:default; }
+  .develop:not(:disabled):hover{ background:var(--amber); color:var(--ink); }
+
+  .filmstrip{ display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; padding:8px; background:#100d09; border-radius:8px; }
+  .filmstrip i{ width:14px; height:20px; border-radius:2px; background:#3a2f1e; border:1px solid #55452c; }
+  .filmstrip i.used{ background:var(--amber); border-color:var(--amber2); }
+  .filmstrip i.best{ background:var(--red); border-color:#f0836a; }
+
+  aside .card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  aside h2{ font-family:"Special Elite", monospace; font-weight:400; font-size:1.05rem; margin:0 0 10px; color:var(--amber2); }
+  .lastshot img{ width:100%; border-radius:6px; border:4px solid var(--paper); transform:rotate(-1.4deg); display:block; background:#000; }
+  .lastshot .cap{ font-family:"Special Elite", monospace; font-size:.88rem; line-height:1.45; margin:10px 2px 0; color:var(--paper); }
+  .lastshot .pts{ color:var(--amber2); }
+  .empty-note{ color:var(--paper-dim); font-size:.92rem; line-height:1.55; margin:0; }
+  ul.species{ list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:.93rem; }
+  ul.species li{ display:flex; justify-content:space-between; gap:10px; color:var(--paper-dim); }
+  ul.species li .pts{ font-family:"Special Elite", monospace; font-size:.82rem; }
+  ul.species li.got{ color:var(--paper); }
+  ul.species li.got .name::before{ content:"✓ "; color:var(--green); font-weight:800; }
+  ul.species li:not(.got) .name::before{ content:"○ "; opacity:.6; }
+  .score-line{ display:flex; justify-content:space-between; font-size:.95rem; padding:4px 0; color:var(--paper-dim); }
+  .score-line b{ color:var(--paper); font-family:"Special Elite", monospace; font-weight:400; }
+
+  .sheet{ display:none; margin-top:22px; background:var(--paper); color:#2a2114; border-radius:14px; padding:22px; box-shadow:0 24px 50px rgba(0,0,0,.5); }
+  .sheet.show{ display:block; }
+  .sheet h2{ font-family:"Special Elite", monospace; font-weight:400; margin:0 0 4px; font-size:clamp(1.4rem,4vw,2rem); }
+  .sheet .verdict{ margin:0 0 16px; line-height:1.55; max-width:70ch; }
+  .sheet .stats{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+  .sheet .stat{ background:#e9dcbc; border:1px dashed #b39b62; border-radius:10px; padding:8px 14px; font-size:.9rem; }
+  .sheet .stat b{ font-family:"Special Elite", monospace; font-weight:400; font-size:1.15rem; display:block; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+  figure.frame{ margin:0; background:#fffdf4; padding:7px 7px 9px; border-radius:4px; box-shadow:0 3px 10px rgba(42,33,20,.25); position:relative; }
+  figure.frame img{ width:100%; display:block; border-radius:2px; background:#000; }
+  figure.frame figcaption{ font-family:"Special Elite", monospace; font-size:.74rem; line-height:1.4; margin-top:7px; color:#4a3b22; }
+  figure.frame .no{ color:#a03a24; }
+  figure.frame.best{ outline:3px solid var(--amber); transform:rotate(-1deg) scale(1.02); }
+  figure.frame .rosette{
+    position:absolute; top:-12px; right:-8px; background:var(--red); color:#fff; font-size:.68rem; font-weight:800;
+    padding:5px 9px; border-radius:999px; transform:rotate(6deg); letter-spacing:.05em;
+  }
+  .again{
+    margin-top:20px; background:var(--ink); color:var(--amber2); border:0; border-radius:999px;
+    padding:12px 24px; font-weight:800; font-size:1rem;
+  }
+  .again:hover{ background:#33291b; }
+  footer{ margin-top:26px; color:var(--paper-dim); font-size:.85rem; line-height:1.6; }
+  footer .mono{ font-family:"Special Elite", monospace; }
+  @media (max-width:560px){
+    .controls{ justify-content:center; }
+    .shutter{ width:88px; height:88px; }
+    .vera{ max-width:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="tag">BUGAPP-048 · BUGS ARE FREE !!!</span>
+      <h1>Forty-Eight <span class="n">Exposures</span></h1>
+      <p class="sub">One roll of film. <b>48 frames.</b> A hedgerow full of extremely uncooperative models.
+      Aim the viewfinder, hold still to focus, and shoot — dead-centre, sharply focused bugs earn the most.
+      Rare species earn more, and something <b>golden</b> crosses the garden now and then…</p>
+    </div>
+    <div class="vera"><b>Vera the Dragonfly</b>, Camera Club president (30,000 eyes, all of them judging your composition):
+      “Any fool can photograph an ant, darling. Photograph her <em>beautifully</em>.”</div>
+  </header>
+
+  <div class="layout">
+    <section class="camera" aria-label="Camera">
+      <div class="stage" id="stage">
+        <canvas id="scene" width="960" height="600" aria-label="A sunny hedgerow garden with bugs wandering about"></canvas>
+        <div class="vf" id="vf"><span class="focusring"></span><span class="cross"></span></div>
+        <div class="flash" id="flash"></div>
+        <div class="hintbar" id="hint" role="status"></div>
+      </div>
+
+      <div class="controls">
+        <div class="lens" role="group" aria-label="Lens">
+          <button type="button" data-lens="wide" aria-pressed="false">Wide</button>
+          <button type="button" data-lens="std" aria-pressed="true">Standard</button>
+          <button type="button" data-lens="tele" aria-pressed="false">Telephoto</button>
+        </div>
+        <div class="focusbox">
+          <label for="focusMeter"><span>Focus</span><b id="focusWord">hunting…</b></label>
+          <div class="meter" id="focusMeter" role="meter" aria-label="Focus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="focusFill"></i></div>
+        </div>
+        <div class="frames"><div class="big" id="framesLeft">48</div><div class="lab">frames left</div></div>
+        <button class="shutter" id="shutter" type="button">SHOOT</button>
+        <button class="develop" id="develop" type="button" disabled>Develop roll</button>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-hidden="true"></div>
+    </section>
+
+    <aside>
+      <div class="card lastshot" id="lastCard">
+        <h2>Latest frame</h2>
+        <p class="empty-note" id="lastEmpty">Nothing yet. Move over the garden to aim — on a phone, drag to aim, then tap the big red button. On a keyboard, arrow keys aim and Space shoots.</p>
+        <div id="lastBody" hidden>
+          <img id="lastImg" alt="Your most recent photograph">
+          <p class="cap" id="lastCap"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Roll so far</h2>
+        <div class="score-line"><span>Total score</span><b id="totalScore">0</b></div>
+        <div class="score-line"><span>Best frame</span><b id="bestScore">—</b></div>
+        <div class="score-line"><span>Species photographed</span><b id="speciesCount">0 / 8</b></div>
+      </div>
+      <div class="card">
+        <h2>Field guide</h2>
+        <ul class="species" id="speciesList"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sheet" id="sheet" aria-label="Developed contact sheet">
+    <h2>The contact sheet</h2>
+    <p class="verdict" id="verdict"></p>
+    <div class="stats" id="sheetStats"></div>
+    <div class="grid" id="sheetGrid"></div>
+    <button class="again" id="again" type="button">Load a fresh roll of 48</button>
+  </section>
+
+  <footer>
+    <span class="mono">BUGAPP-048</span> · No bugs were posed, bribed, or asked to say “cheese”. The snail declined to hurry.
+    A telephoto frame is harder to fill but centres your subject for bigger bonuses; a wide frame catches whole groups.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var W = 960, H = 600, TOTAL = 48;
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+  var stage = document.getElementById('stage');
+  var vf = document.getElementById('vf');
+  var flash = document.getElementById('flash');
+  var hint = document.getElementById('hint');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var speedScale = reduced ? 0.45 : 1;
+
+  var SPECIES = {
+    ant:        { name:'Ant',            pts:10,  size:16 },
+    snail:      { name:'Snail',          pts:15,  size:24 },
+    ladybird:   { name:'Ladybird',       pts:20,  size:22 },
+    bee:        { name:'Bee',            pts:25,  size:22 },
+    moth:       { name:'Moth',           pts:30,  size:26 },
+    butterfly:  { name:'Butterfly',      pts:35,  size:30 },
+    grasshopper:{ name:'Grasshopper',    pts:40,  size:30 },
+    golden:     { name:'Golden Beetle',  pts:100, size:26 }
+  };
+  var CAPTIONS = {
+    ant:['An ant, mid-errand, unbothered.','Six legs, zero vanity. A professional.'],
+    snail:['The snail, arriving eventually.','Motion blur was not a risk.'],
+    ladybird:['A ladybird, spots arranged just so.','Scarlet against the green. Vera approves.'],
+    bee:['A bee, between appointments.','Wings at full blur. Splendid.'],
+    moth:['A moth, out past its bedtime.','Velvet wings in broad daylight. Scandalous.'],
+    butterfly:['A butterfly, showing off.','Wings open like a tiny theatre curtain.'],
+    grasshopper:['A grasshopper, caught between hops.','All knees and confidence.'],
+    golden:['THE GOLDEN BEETLE. Frame it. Insure it.','Solid gold, allegedly. Vera is speechless.']
+  };
+  var EMPTY = [
+    'A lovely photograph of absolutely nothing.',
+    'The hedgerow, unaccompanied.',
+    'Minimalism. Or a miss. Vera declines to say.',
+    'Grass, in its natural habitat.'
+  ];
+
+  /* ---------- scenery (fixed, seeded-ish) ---------- */
+  var flowers = [], grass = [], clouds = [];
+  (function seed(){
+    var cols = ['#e4572e','#f6c453','#e88bb0','#ffffff','#9b7ede','#e8436b'];
+    var i, x;
+    for(i=0;i<46;i++){
+      flowers.push({ x: 20+Math.random()*(W-40), y: 400+Math.random()*180,
+        r: 7+Math.random()*9, c: cols[i%cols.length], ph: Math.random()*6.28 });
+    }
+    for(i=0;i<130;i++){
+      grass.push({ x: Math.random()*W, y: 430+Math.random()*170, h: 22+Math.random()*38, ph: Math.random()*6.28 });
+    }
+    for(i=0;i<5;i++){ clouds.push({ x: Math.random()*W, y: 34+Math.random()*110, s: .7+Math.random()*.9, v: 4+Math.random()*7 }); }
+  })();
+
+  /* ---------- bugs ---------- */
+  function bug(type, x, y){
+    return { type:type, x:x, y:y, vx:0, vy:0, ph:Math.random()*6.28,
+             dir: Math.random()<.5?-1:1, t: Math.random()*4, hop:0, gone:false };
+  }
+  var bugs = [];
+  function stockGarden(){
+    bugs = [
+      bug('ant', 180, 545), bug('ant', 700, 560), bug('ant', 480, 575),
+      bug('snail', 300, 552), bug('snail', 820, 565),
+      bug('ladybird', 240, 470), bug('ladybird', 640, 500),
+      bug('bee', 420, 300), bug('bee', 760, 240),
+      bug('moth', 150, 200),
+      bug('butterfly', 560, 260), bug('butterfly', 120, 330),
+      bug('grasshopper', 520, 540)
+    ];
+  }
+  stockGarden();
+  var goldenTimer = 9 + Math.random()*10;
+
+  function updateBugs(dt, now){
+    var i, b;
+    for(i=bugs.length-1;i>=0;i--){
+      b = bugs[i]; b.t -= dt; b.ph += dt*6;
+      if(b.type==='ant'){
+        if(b.t<0){ b.t = 1.5+Math.random()*3; if(Math.random()<.4) b.dir*=-1; }
+        b.x += b.dir*46*speedScale*dt; b.y += Math.sin(now*7+b.ph)*8*dt;
+      } else if(b.type==='snail'){
+        if(b.t<0){ b.t = 4+Math.random()*5; if(Math.random()<.35) b.dir*=-1; }
+        b.x += b.dir*7*speedScale*dt;
+      } else if(b.type==='ladybird'){
+        if(b.t<0){ b.t = 2+Math.random()*3; b.dir = Math.random()<.5?-1:1; b.vy = (Math.random()-.5)*22; }
+        b.x += b.dir*26*speedScale*dt; b.y += b.vy*speedScale*dt;
+        b.y = Math.max(420, Math.min(560, b.y));
+      } else if(b.type==='grasshopper'){
+        b.hop -= dt;
+        if(b.hop<0){ b.hop = 1.6+Math.random()*2.4; b.vx = (Math.random()<.5?-1:1)*(120+Math.random()*130); b.vy = -(190+Math.random()*120); b.dir = b.vx>0?1:-1; }
+        if(b.y < 548 || b.vy<0){ b.x += b.vx*speedScale*dt; b.y += b.vy*speedScale*dt; b.vy += 620*dt; }
+        if(b.y>=548){ b.y=548; b.vy=0; b.vx=0; }
+      } else if(b.type==='golden'){
+        b.x += b.dir*150*speedScale*dt;
+        b.y += Math.sin(now*3.2+b.ph)*46*dt;
+        if(b.x<-70 || b.x>W+70){ bugs.splice(i,1); goldenTimer = 16+Math.random()*16; continue; }
+      } else { /* fliers */
+        if(b.t<0){
+          b.t = 1.2+Math.random()*2.2;
+          var sp = b.type==='bee'?120 : b.type==='butterfly'?78 : 58;
+          var a = Math.random()*6.28;
+          b.vx = Math.cos(a)*sp; b.vy = Math.sin(a)*sp*.55;
+          if(b.vx) b.dir = b.vx>0?1:-1;
+        }
+        b.x += b.vx*speedScale*dt;
+        b.y += (b.vy + Math.sin(now*(b.type==='butterfly'?9:13)+b.ph)*(b.type==='butterfly'?42:26))*speedScale*dt;
+        b.y = Math.max(90, Math.min(430, b.y));
+      }
+      if(b.type!=='golden'){
+        if(b.x<36){ b.x=36; b.dir=1; b.vx=Math.abs(b.vx); }
+        if(b.x>W-36){ b.x=W-36; b.dir=-1; b.vx=-Math.abs(b.vx); }
+      }
+    }
+    goldenTimer -= dt;
+    if(goldenTimer<0 && !bugs.some(function(x){return x.type==='golden';})){
+      var fromLeft = Math.random()<.5;
+      var g = bug('golden', fromLeft?-50:W+50, 200+Math.random()*180);
+      g.dir = fromLeft?1:-1;
+      bugs.push(g);
+      say('Something golden is crossing the garden…', 3200);
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function ellipse(x,y,rx,ry,rot,fill){
+    ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.29);
+    if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  }
+  function drawBug(b, now){
+    var s = SPECIES[b.type].size, flap = Math.sin(now*22+b.ph);
+    ctx.save(); ctx.translate(b.x,b.y); ctx.scale(b.dir,1);
+    ctx.fillStyle='rgba(40,60,20,.25)'; ellipse(0, s*.95, s*.8, s*.22, 0, 'rgba(40,60,20,.25)');
+    if(b.type==='ladybird'){
+      ellipse(0,0,s*.95,s*.8,0,'#c22f1d');
+      ctx.strokeStyle='#57150c'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(-s*.9,0); ctx.lineTo(s*.75,0); ctx.stroke();
+      ellipse(s*.78,0,s*.34,s*.34,0,'#241a12');
+      [[-.45,-.35],[-.1,.38],[.3,-.42],[.35,.3],[-.55,.25]].forEach(function(p){ ellipse(p[0]*s,p[1]*s,s*.14,s*.14,0,'#241a12'); });
+      ctx.strokeStyle='#241a12'; ctx.lineWidth=2;
+      [-.5,0,.5].forEach(function(o){ ctx.beginPath(); ctx.moveTo(o*s,s*.6); ctx.lineTo(o*s-4,s*1.05); ctx.stroke();
+                                     ctx.beginPath(); ctx.moveTo(o*s,-s*.6); ctx.lineTo(o*s-4,-s*1.0); ctx.stroke(); });
+    } else if(b.type==='ant'){
+      ctx.strokeStyle='#3a2415'; ctx.lineWidth=2;
+      [-.4,0,.4].forEach(function(o){ ctx.beginPath(); ctx.moveTo(o*s,s*.2); ctx.lineTo(o*s-5,s*.95); ctx.stroke();
+                                     ctx.beginPath(); ctx.moveTo(o*s,-s*.2); ctx.lineTo(o*s-5,-s*.9); ctx.stroke(); });
+      ellipse(-s*.75,0,s*.62,s*.5,0,'#5a3a1e');
+      ellipse(0,0,s*.42,s*.36,0,'#6e4725');
+      ellipse(s*.62,0,s*.4,s*.38,0,'#5a3a1e');
+      ctx.beginPath(); ctx.moveTo(s*.85,-s*.25); ctx.quadraticCurveTo(s*1.3,-s*.8,s*1.5,-s*.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s*.85,s*.1); ctx.quadraticCurveTo(s*1.35,-s*.2,s*1.55,s*.05); ctx.stroke();
+    } else if(b.type==='snail'){
+      ellipse(0,s*.55,s*1.25,s*.34,0,'#a8b87a');
+      ellipse(-s*.35,-s*.1,s*.85,s*.85,0,'#d98a4b');
+      ctx.strokeStyle='#9c5a26'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(-s*.35,-s*.1,s*.55,0,6.29); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-s*.35,-s*.1,s*.3,0,6.29); ctx.stroke();
+      ellipse(-s*.35,-s*.1,s*.12,s*.12,0,'#9c5a26');
+      ctx.strokeStyle='#8fa364'; ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.moveTo(s*.95,s*.3); ctx.lineTo(s*1.15,-s*.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s*.75,s*.3); ctx.lineTo(s*.8,-s*.6); ctx.stroke();
+      ellipse(s*1.15,-s*.62,s*.13,s*.13,0,'#3c4a26');
+      ellipse(s*.8,-s*.67,s*.13,s*.13,0,'#3c4a26');
+    } else if(b.type==='bee'){
+      ellipse(-s*.15,-s*.75,s*.62,s*.3,-.5-flap*.25,'rgba(255,255,255,.75)');
+      ellipse(-s*.3,s*.55,s*.5,s*.24,.6+flap*.2,'rgba(255,255,255,.55)');
+      ellipse(0,0,s*.95,s*.72,0,'#f2b62c');
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0,0,s*.95,s*.72,0,0,6.29); ctx.clip();
+      ctx.fillStyle='#2b2114';
+      [-.55,-.08,.42].forEach(function(o){ ctx.fillRect(o*s,-s,s*.3,2*s); });
+      ctx.restore();
+      ellipse(s*.85,-s*.1,s*.3,s*.3,0,'#2b2114');
+      ctx.fillStyle='#fff'; ellipse(s*.95,-s*.2,s*.09,s*.09,0,'#fff');
+    } else if(b.type==='butterfly' || b.type==='moth'){
+      var wing = b.type==='butterfly' ? '#7a4fd0' : '#c9b18c';
+      var edge = b.type==='butterfly' ? '#4b2a86' : '#8f7a55';
+      var open = .45 + Math.abs(Math.sin(now*10+b.ph))*.55;
+      [-1,1].forEach(function(side){
+        ctx.save(); ctx.scale(1,side*open);
+        ellipse(-s*.15,-s*.72,s*.95,s*.62,-.55,wing);
+        ellipse(-s*.55,-s*.28,s*.62,s*.45,-.2,wing);
+        ctx.strokeStyle=edge; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(-s*.15,-s*.72,s*.95,s*.62,-.55,0,6.29); ctx.stroke();
+        if(b.type==='butterfly'){
+          ellipse(-s*.45,-s*.85,s*.2,s*.2,0,'#f6c453');
+          ellipse(s*.25,-s*.55,s*.14,s*.14,0,'#f3e9d2');
+        } else {
+          ellipse(-s*.3,-s*.7,s*.16,s*.16,0,'#6e5a3a');
+        }
+        ctx.restore();
+      });
+      ellipse(0,0,s*.85,s*.26,0, b.type==='butterfly' ? '#33241a' : '#7a6440');
+      ellipse(s*.85,0,s*.26,s*.26,0,'#33241a');
+      ctx.strokeStyle='#33241a'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(s*.95,-s*.15); ctx.quadraticCurveTo(s*1.35,-s*.6,s*1.55,-s*.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s*.95,s*.15); ctx.quadraticCurveTo(s*1.35,s*.6,s*1.55,s*.5); ctx.stroke();
+    } else if(b.type==='grasshopper'){
+      ctx.strokeStyle='#4e7a2e'; ctx.lineWidth=4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-s*.2,s*.2); ctx.lineTo(-s*1.05,-s*.55); ctx.lineTo(-s*1.15,s*.75); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s*.45,s*.35); ctx.lineTo(s*.75,s*.9); ctx.stroke();
+      ellipse(-s*.1,0,s*1.15,s*.42,-.12,'#6fa843');
+      ellipse(-s*.35,-s*.28,s*.95,s*.3,-.3,'#8fbf5f');
+      ellipse(s*.95,-s*.22,s*.4,s*.42,0,'#5c8f38');
+      ellipse(s*1.05,-s*.38,s*.13,s*.13,0,'#20300f');
+      ctx.strokeStyle='#4e7a2e'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(s*1.15,-s*.5); ctx.quadraticCurveTo(s*1.7,-s*1.1,s*2.05,-s*1.05); ctx.stroke();
+    } else if(b.type==='golden'){
+      ellipse(-s*.2,-s*.8,s*.7,s*.3,-.5-flap*.3,'rgba(255,240,190,.85)');
+      var grad = ctx.createRadialGradient(-s*.3,-s*.4,2,0,0,s*1.3);
+      grad.addColorStop(0,'#ffe98a'); grad.addColorStop(.55,'#e8a33d'); grad.addColorStop(1,'#9c6414');
+      ellipse(0,0,s*1.0,s*.82,0,grad);
+      ctx.strokeStyle='#7a4d0d'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(-s*.95,0); ctx.lineTo(s*.8,0); ctx.stroke();
+      ellipse(s*.85,0,s*.36,s*.36,0,'#8a5a10');
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      var tw = .5+.5*Math.sin(now*9+b.ph);
+      ellipse(-s*.35,-s*.4,3+3*tw,3+3*tw,0,'rgba(255,255,255,.9)');
+      ellipse(s*.3,s*.35,2+2.5*tw,2+2.5*tw,0,'rgba(255,255,255,.8)');
+    }
+    ctx.restore();
+  }
+
+  function drawScene(now, dt){
+    var sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#8fd0ee'); sky.addColorStop(.55,'#cdeef7'); sky.addColorStop(.72,'#e8f6df'); sky.addColorStop(1,'#b7dd8e');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    /* sun */
+    var sg = ctx.createRadialGradient(838,84,8,838,84,120);
+    sg.addColorStop(0,'rgba(255,236,160,.95)'); sg.addColorStop(.35,'rgba(246,196,83,.75)'); sg.addColorStop(1,'rgba(246,196,83,0)');
+    ctx.fillStyle=sg; ctx.fillRect(700,-40,280,280);
+    ellipse(838,84,42,42,0,'#ffd95e');
+    /* clouds */
+    ctx.fillStyle='rgba(255,255,255,.92)';
+    clouds.forEach(function(c){
+      c.x += c.v*speedScale*dt; if(c.x>W+130) c.x=-130;
+      ellipse(c.x,c.y,52*c.s,20*c.s,0,'rgba(255,255,255,.92)');
+      ellipse(c.x-34*c.s,c.y+6*c.s,36*c.s,15*c.s,0,'rgba(255,255,255,.92)');
+      ellipse(c.x+38*c.s,c.y+5*c.s,40*c.s,16*c.s,0,'rgba(255,255,255,.92)');
+    });
+    /* distant hedge */
+    ctx.fillStyle='#5d8f43';
+    ctx.beginPath(); ctx.moveTo(0,408);
+    for(var x=0;x<=W;x+=40){ ctx.quadraticCurveTo(x+20, 352+((x/40)%3)*14, x+40, 398); }
+    ctx.lineTo(W,470); ctx.lineTo(0,470); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.14)';
+    for(var i=0;i<26;i++){ ellipse((i*173)%W, 386+((i*67)%44), 16, 7, 0, 'rgba(255,255,255,.14)'); }
+    /* meadow */
+    var mg = ctx.createLinearGradient(0,430,0,H);
+    mg.addColorStop(0,'#8fc45e'); mg.addColorStop(1,'#5d9440');
+    ctx.fillStyle=mg; ctx.fillRect(0,438,W,H-438);
+    /* flowers */
+    flowers.forEach(function(f){
+      var sway = Math.sin(now*1.6+f.ph)*3;
+      ctx.strokeStyle='#4e7a2e'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(f.x,f.y+16); ctx.quadraticCurveTo(f.x+sway,f.y+6,f.x+sway*1.4,f.y); ctx.stroke();
+      for(var p=0;p<6;p++){
+        var a=p/6*6.28;
+        ellipse(f.x+sway*1.4+Math.cos(a)*f.r*.75, f.y+Math.sin(a)*f.r*.75, f.r*.62, f.r*.45, a, f.c);
+      }
+      ellipse(f.x+sway*1.4, f.y, f.r*.42, f.r*.42, 0, '#f6c453');
+    });
+    /* grass */
+    ctx.strokeStyle='rgba(62,110,40,.8)'; ctx.lineWidth=2; ctx.lineCap='round';
+    grass.forEach(function(g){
+      var sway = Math.sin(now*2+g.ph)*5;
+      ctx.beginPath(); ctx.moveTo(g.x,g.y);
+      ctx.quadraticCurveTo(g.x+sway*.4, g.y-g.h*.6, g.x+sway, g.y-g.h); ctx.stroke();
+    });
+    /* bugs, ground ones last-ish by y */
+    bugs.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(b){ drawBug(b, now); });
+  }
+
+  /* ---------- game state ---------- */
+  var LENSES = { wide:{w:.46,h:.52}, std:{w:.34,h:.42}, tele:{w:.225,h:.31} };
+  var lens = 'std';
+  var aim = { x:.5, y:.45 };           /* fraction of stage */
+  var focus = 0, lastAim = {x:.5,y:.45}, aimSpeed = 0;
+  var framesUsed = 0, shots = [], gotSpecies = {}, developed = false;
+  var hintTimer = null;
+  function say(msg, ms){
+    hint.textContent = msg;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ hint.textContent=''; }, ms||2600);
+  }
+
+  var strip = document.getElementById('filmstrip');
+  var cells = [];
+  for(var i=0;i<TOTAL;i++){ var c=document.createElement('i'); strip.appendChild(c); cells.push(c); }
+
+  var speciesList = document.getElementById('speciesList');
+  Object.keys(SPECIES).forEach(function(k){
+    var li=document.createElement('li'); li.id='sp-'+k;
+    li.innerHTML = '<span class="name"></span><span class="pts"></span>';
+    li.querySelector('.name').textContent = SPECIES[k].name;
+    li.querySelector('.pts').textContent = SPECIES[k].pts+' pts';
+    speciesList.appendChild(li);
+  });
+
+  function layoutVF(){
+    var r = stage.getBoundingClientRect();
+    var w = r.width*LENSES[lens].w, h = r.height*LENSES[lens].h;
+    aim.x = Math.max(w/2/r.width, Math.min(1-w/2/r.width, aim.x));
+    aim.y = Math.max(h/2/r.height, Math.min(1-h/2/r.height, aim.y));
+    vf.style.width = w+'px'; vf.style.height = h+'px';
+    vf.style.left = (aim.x*r.width)+'px'; vf.style.top = (aim.y*r.height)+'px';
+  }
+  window.addEventListener('resize', layoutVF);
+
+  function setAimFromEvent(e){
+    var r = stage.getBoundingClientRect();
+    aim.x = (e.clientX-r.left)/r.width;
+    aim.y = (e.clientY-r.top)/r.height;
+    layoutVF();
+  }
+  stage.addEventListener('pointermove', setAimFromEvent);
+  stage.addEventListener('pointerdown', function(e){
+    setAimFromEvent(e);
+    if(e.pointerType==='mouse'){ shoot(); }
+  });
+  document.addEventListener('keydown', function(e){
+    var step = e.shiftKey ? .012 : .035, used = true;
+    if(e.key==='ArrowLeft') aim.x -= step;
+    else if(e.key==='ArrowRight') aim.x += step;
+    else if(e.key==='ArrowUp') aim.y -= step;
+    else if(e.key==='ArrowDown') aim.y += step;
+    else if(e.key===' '){ shoot(); }
+    else used = false;
+    if(used){ e.preventDefault(); layoutVF(); }
+  });
+  document.querySelectorAll('.lens button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      lens = btn.getAttribute('data-lens');
+      document.querySelectorAll('.lens button').forEach(function(b){ b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+      focus = Math.min(focus, .25);
+      layoutVF();
+      say(lens==='tele' ? 'Telephoto fitted. Small frame, big bonuses.' :
+          lens==='wide' ? 'Wide lens fitted. Catch the whole gang.' : 'Standard lens fitted.', 2200);
+    });
+  });
+
+  /* ---------- sound ---------- */
+  var audio = null;
+  function click(freq, dur, gain){
+    try{
+      if(!audio) audio = new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume();
+      var t = audio.currentTime;
+      var osc = audio.createOscillator(), g = audio.createGain();
+      osc.type='square'; osc.frequency.value=freq;
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+      osc.connect(g); g.connect(audio.destination);
+      osc.start(t); osc.stop(t+dur+.02);
+    }catch(err){ /* silent camera */ }
+  }
+  function shutterSound(good){
+    click(2400,.05,.12);
+    setTimeout(function(){ click(1500,.06,.1); }, 70);
+    if(good) setTimeout(function(){ click(880,.16,.07); click(1318,.22,.05); }, 180);
+  }
+
+  /* ---------- shooting ---------- */
+  var framesLeftEl = document.getElementById('framesLeft');
+  var shutterBtn = document.getElementById('shutter');
+  var developBtn = document.getElementById('develop');
+  shutterBtn.addEventListener('click', shoot);
+  developBtn.addEventListener('click', develop);
+  document.getElementById('again').addEventListener('click', resetRoll);
+
+  function frameRectCanvas(){
+    var w = W*LENSES[lens].w, h = H*LENSES[lens].h;
+    return { x: aim.x*W-w/2, y: aim.y*H-h/2, w:w, h:h, cx: aim.x*W, cy: aim.y*H };
+  }
+  function grade(score, count){
+    if(count===0) return 'A study in green';
+    if(score>=130) return 'Masterpiece';
+    if(score>=75) return 'Gallery piece';
+    if(score>=42) return 'Postcard-worthy';
+    if(score>=20) return 'Charming snapshot';
+    return 'Slightly blurry, still loved';
+  }
+  function shoot(){
+    if(developed || framesUsed>=TOTAL) return;
+    var fr = frameRectCanvas();
+    var inside = bugs.filter(function(b){
+      return b.x>=fr.x && b.x<=fr.x+fr.w && b.y>=fr.y && b.y<=fr.y+fr.h;
+    });
+    var score = 0, names = [];
+    inside.forEach(function(b){
+      var dx=(b.x-fr.cx)/(fr.w/2), dy=(b.y-fr.cy)/(fr.h/2);
+      var d = Math.min(1, Math.sqrt(dx*dx+dy*dy));
+      var centre = .7 + .8*(1-d);
+      var sharp = .6 + .6*focus;
+      score += Math.round(SPECIES[b.type].pts * centre * sharp);
+      if(names.indexOf(SPECIES[b.type].name)<0) names.push(SPECIES[b.type].name);
+      gotSpecies[b.type] = true;
+    });
+    if(inside.length>1) score += (inside.length-1)*15;
+    var caption;
+    if(inside.length===0) caption = EMPTY[Math.floor(Math.random()*EMPTY.length)];
+    else {
+      var best = inside.slice().sort(function(a,b){ return SPECIES[b.type].pts-SPECIES[a.type].pts; })[0];
+      var pool = CAPTIONS[best.type];
+      caption = pool[Math.floor(Math.random()*pool.length)];
+      if(inside.length>1) caption += ' ('+inside.length+' bugs in frame!)';
+    }
+    /* thumbnail from the live canvas */
+    var thumb = document.createElement('canvas');
+    thumb.width = 360; thumb.height = Math.round(360*fr.h/fr.w);
+    thumb.getContext('2d').drawImage(canvas, fr.x, fr.y, fr.w, fr.h, 0, 0, thumb.width, thumb.height);
+    var shot = { n: framesUsed+1, img: thumb.toDataURL('image/jpeg', .85),
+                 score: score, caption: caption, grade: grade(score, inside.length),
+                 species: names, focus: Math.round(focus*100) };
+    shots.push(shot); framesUsed++;
+    focus = Math.min(focus, .3);
+    shutterSound(score>=75);
+    flash.style.transition='none'; flash.style.opacity='.85';
+    requestAnimationFrame(function(){
+      flash.style.transition='opacity .38s ease'; flash.style.opacity='0';
+    });
+    updateHUD(shot);
+    if(framesUsed>=TOTAL){
+      say('That was frame 48 — roll finished! Developing…', 3000);
+      setTimeout(develop, 900);
+    } else if(score>=130) say('MASTERPIECE! Vera is fanning herself.', 3000);
+    else if(inside.length===0) say('Nothing in frame. The grass sends its regards.', 2400);
+  }
+
+  function updateHUD(shot){
+    framesLeftEl.textContent = TOTAL-framesUsed;
+    var best = shots.reduce(function(m,s){ return Math.max(m,s.score); }, 0);
+    shots.forEach(function(s,idx){
+      cells[idx].className = 'used' + (s.score===best && best>0 ? ' best' : '');
+    });
+    document.getElementById('totalScore').textContent =
+      shots.reduce(function(m,s){ return m+s.score; }, 0);
+    document.getElementById('bestScore').textContent = shots.length ? best+' pts' : '—';
+    var got = Object.keys(gotSpecies).length;
+    document.getElementById('speciesCount').textContent = got+' / 8';
+    Object.keys(SPECIES).forEach(function(k){
+      document.getElementById('sp-'+k).className = gotSpecies[k] ? 'got' : '';
+    });
+    developBtn.disabled = shots.length===0 || developed;
+    shutterBtn.disabled = developed || framesUsed>=TOTAL;
+    if(shot){
+      document.getElementById('lastEmpty').hidden = true;
+      document.getElementById('lastBody').hidden = false;
+      var img = document.getElementById('lastImg');
+      img.src = shot.img;
+      img.alt = 'Frame '+shot.n+': '+shot.caption;
+      document.getElementById('lastCap').innerHTML =
+        '<span class="pts">Frame '+shot.n+' · '+shot.score+' pts · '+shot.grade+'</span><br>';
+      document.getElementById('lastCap').appendChild(document.createTextNode(shot.caption));
+    }
+  }
+
+  function develop(){
+    if(developed || shots.length===0) return;
+    developed = true;
+    updateHUD(null);
+    var total = shots.reduce(function(m,s){ return m+s.score; }, 0);
+    var best = shots.slice().sort(function(a,b){ return b.score-a.score; })[0];
+    var got = Object.keys(gotSpecies).length;
+    var empties = shots.filter(function(s){ return s.species.length===0; }).length;
+    var title, verdict;
+    if(got===8 && total>=900){ title='President of the Camera Club'; verdict='All eight species, including the golden one, and a score Vera calls “suspiciously professional”. She is retiring and handing you the good tripod.'; }
+    else if(total>=750){ title='Hedgerow Laureate'; verdict='Vera has pinned your contact sheet above the clubhouse kettle, the highest honour available. The butterfly has asked for copies.'; }
+    else if(total>=450){ title='Gallery Regular'; verdict='Sharp, centred, and only mildly showing off. Vera nods once, which from her is a standing ovation.'; }
+    else if(total>=220){ title='Happy Snapper'; verdict='A cheerful roll with some real keepers. Vera suggests holding still a breath longer before shooting — focus is free points.'; }
+    else { title='Grass Correspondent'; verdict='A bold documentary series about lawns, with occasional bug cameos. Vera has framed the best one anyway. She believes in you.'; }
+    document.getElementById('verdict').textContent =
+      'Vera’s verdict — “'+title+'.” '+verdict;
+    document.getElementById('sheetStats').innerHTML =
+      '<div class="stat"><b>'+total+'</b>total points</div>'+
+      '<div class="stat"><b>'+shots.length+' / 48</b>frames used</div>'+
+      '<div class="stat"><b>'+got+' / 8</b>species photographed</div>'+
+      '<div class="stat"><b>'+best.score+' pts</b>best frame (No. '+best.n+')</div>'+
+      '<div class="stat"><b>'+empties+'</b>portraits of grass</div>';
+    var grid = document.getElementById('sheetGrid');
+    grid.innerHTML = '';
+    shots.forEach(function(s){
+      var fig = document.createElement('figure');
+      fig.className = 'frame' + (s===best && best.score>0 ? ' best' : '');
+      var img = document.createElement('img');
+      img.src = s.img; img.alt = 'Frame '+s.n+': '+s.caption;
+      var cap = document.createElement('figcaption');
+      cap.innerHTML = '<span class="no">No. '+s.n+'</span> · '+s.score+' pts · '+s.grade+'<br>';
+      cap.appendChild(document.createTextNode(s.caption));
+      fig.appendChild(img); fig.appendChild(cap);
+      if(s===best && best.score>0){
+        var r = document.createElement('span'); r.className='rosette'; r.textContent='BEST IN SHOW';
+        fig.appendChild(r);
+      }
+      grid.appendChild(fig);
+    });
+    var sheet = document.getElementById('sheet');
+    sheet.classList.add('show');
+    sheet.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'start' });
+    click(660,.18,.06); setTimeout(function(){ click(990,.24,.05); },160);
+  }
+
+  function resetRoll(){
+    framesUsed = 0; shots = []; gotSpecies = {}; developed = false; focus = 0;
+    cells.forEach(function(c){ c.className=''; });
+    document.getElementById('sheet').classList.remove('show');
+    document.getElementById('lastEmpty').hidden = false;
+    document.getElementById('lastBody').hidden = true;
+    stockGarden(); goldenTimer = 9+Math.random()*10;
+    updateHUD(null);
+    say('Fresh roll loaded. 48 frames. Make Vera proud.', 2800);
+    window.scrollTo({ top:0, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- main loop ---------- */
+  var focusFill = document.getElementById('focusFill');
+  var focusWord = document.getElementById('focusWord');
+  var focusMeter = document.getElementById('focusMeter');
+  var lastT = performance.now();
+  function loop(t){
+    var dt = Math.min(.05, (t-lastT)/1000); lastT = t;
+    var now = t/1000;
+    updateBugs(dt, now);
+    drawScene(now, dt);
+    /* focus: builds while aim is steady, spoils when whipping about */
+    var dx = aim.x-lastAim.x, dy = aim.y-lastAim.y;
+    var speed = Math.sqrt(dx*dx+dy*dy)/Math.max(dt,.001);
+    aimSpeed = aimSpeed*.8 + speed*.2;
+    lastAim = { x:aim.x, y:aim.y };
+    if(aimSpeed < .06) focus = Math.min(1, focus + dt*.85);
+    else if(aimSpeed > .45) focus = Math.max(0, focus - dt*2.2);
+    else focus = Math.max(0, focus - dt*.25);
+    var pct = Math.round(focus*100);
+    focusFill.style.width = pct+'%';
+    focusMeter.setAttribute('aria-valuenow', pct);
+    focusWord.textContent = focus>.92 ? 'pin sharp!' : focus>.65 ? 'nearly there' : focus>.3 ? 'getting warmer' : 'hunting…';
+    vf.classList.toggle('locked', focus>.92);
+    requestAnimationFrame(loop);
+  }
+  layoutVF();
+  updateHUD(null);
+  say('Drag or move to aim. Hold still to focus, then SHOOT.', 4200);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

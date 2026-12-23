@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-073 — 73: Best Regards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --night:#14101f; --panel:#241b3a; --panel2:#2c2147;
+    --wood:#5a3d22; --wood2:#7a5430; --amber:#ffb84d; --amber2:#ffd58a;
+    --cream:#f5ead6; --dim:#c9b995; --faint:#9a8bb5;
+    --green:#7ee08a; --red:#ff7a6b; --line:#3d2f5e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 500px at 50% -120px, #33245c 0%, transparent 60%),
+      radial-gradient(700px 400px at 90% 110%, #2a1c44 0%, transparent 55%),
+      var(--night);
+    color:var(--cream);
+    font-family:"Zilla Slab", Georgia, serif;
+    min-height:100vh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:1020px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{display:flex;gap:18px;align-items:center;margin:4px 0 18px}
+  .tilly{flex:0 0 auto;width:104px;height:104px}
+  h1{font-size:clamp(30px,5.4vw,46px);line-height:1.02;margin:0 0 6px;font-weight:700}
+  h1 .num{color:var(--amber)}
+  .lede{margin:0;color:var(--dim);font-size:clamp(15px,2.4vw,18px);line-height:1.45;max-width:62ch}
+  .lede b{color:var(--cream)}
+  @media (max-width:560px){ header{align-items:flex-start} .tilly{width:76px;height:76px} }
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:820px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:18px;
+    box-shadow:0 14px 34px rgba(0,0,0,.38);
+  }
+  .card + .card{margin-top:16px}
+  .card h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:.02em}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- radio face ---------- */
+  .radio{
+    background:
+      linear-gradient(180deg, rgba(255,184,77,.10), rgba(0,0,0,.18) 55%),
+      linear-gradient(180deg,#3a2a52,#2a1f42);
+    border:1px solid #4c3a75;border-radius:16px;padding:16px 16px 12px;
+  }
+  .dialrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .dial{flex:0 0 auto;width:196px;max-width:56vw}
+  .signalbox{flex:1 1 180px;min-width:170px}
+  .signal-label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+  .signal-num{font-family:"IBM Plex Mono",monospace;font-size:44px;font-weight:600;color:var(--amber2);line-height:1.05}
+  .signal-num small{font-size:18px;color:var(--dim)}
+  .meter{height:12px;border-radius:99px;background:#17102a;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+  .meter-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#e08a2e,var(--amber),var(--green));transition:width .5s ease}
+  .station-now{margin-top:10px;color:var(--dim);font-size:15px;line-height:1.4}
+  .station-now b{color:var(--cream)}
+  canvas#trace{display:block;width:100%;height:56px;margin-top:12px;background:#120c22;border:1px solid var(--line);border-radius:10px}
+
+  /* ---------- message tiles ---------- */
+  .tiles{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;justify-content:center}
+  .tile{
+    width:52px;height:62px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:#1a1330;border:2px solid var(--line);font-family:"IBM Plex Mono",monospace;
+  }
+  .tile .ch{font-size:26px;font-weight:600;line-height:1}
+  .tile .code{font-size:12px;color:var(--faint);letter-spacing:.14em;min-height:15px}
+  .tile.current{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,184,77,.22),0 0 18px rgba(255,184,77,.25)}
+  .tile.done{border-color:#3f7a4a;background:#17301f}
+  .tile.done .ch{color:var(--green)}
+  .tile.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @media (prefers-reduced-motion:reduce){ .tile.shake{animation:none} .meter-fill{transition:none} }
+
+  .buffer{
+    text-align:center;font-family:"IBM Plex Mono",monospace;font-size:34px;letter-spacing:.3em;
+    min-height:48px;color:var(--amber2);padding-left:.3em;
+  }
+  .buffer .ghost{color:var(--faint)}
+  .status{text-align:center;min-height:26px;color:var(--dim);font-size:16px;margin:2px 0 12px}
+  .status.good{color:var(--green)} .status.bad{color:var(--red)}
+
+  /* ---------- the key ---------- */
+  .keywrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .keybase{
+    width:min(420px,100%);padding:14px 18px 18px;border-radius:16px;text-align:center;
+    background:linear-gradient(180deg,var(--wood2),var(--wood));
+    border:1px solid #8a6538;box-shadow:inset 0 1px 0 rgba(255,220,170,.35),0 10px 22px rgba(0,0,0,.4);
+  }
+  #key{
+    width:100%;min-height:92px;border-radius:14px;cursor:pointer;
+    border:1px solid #a97c2f;color:#3a2703;
+    background:linear-gradient(180deg,#ffe1a1,#f2b64f 55%,#d99a33);
+    font-family:"Zilla Slab",serif;font-size:21px;font-weight:700;letter-spacing:.04em;
+    box-shadow:0 8px 0 #8a5f1c,0 14px 24px rgba(0,0,0,.45);
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    transition:transform .05s ease, box-shadow .05s ease;
+  }
+  #key.down{transform:translateY(6px);box-shadow:0 2px 0 #8a5f1c,0 6px 12px rgba(0,0,0,.45);
+    background:linear-gradient(180deg,#fff0c4,#ffc95e 55%,#eda83c)}
+  #key:focus-visible{outline:3px solid var(--amber2);outline-offset:3px}
+  .keyhint{color:#f0d9ae;font-size:14px;margin-top:12px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn{
+    min-height:44px;padding:10px 18px;border-radius:12px;cursor:pointer;
+    background:#1a1330;color:var(--cream);border:1px solid var(--line);
+    font-family:"Zilla Slab",serif;font-size:16px;font-weight:600;
+  }
+  .btn:hover{border-color:var(--amber);color:var(--amber2)}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#3a2703}
+  .btn.primary:hover{background:var(--amber2)}
+  .btn[hidden]{display:none}
+
+  /* ---------- reply / finale ---------- */
+  .reply{
+    margin-top:16px;border:1px dashed #6b559e;border-radius:14px;padding:14px 16px;
+    background:rgba(255,184,77,.07);font-size:16px;line-height:1.5;color:var(--dim);
+  }
+  .reply b{color:var(--amber2)}
+  .reply[hidden]{display:none}
+  .finale{text-align:center;padding:8px 4px 2px}
+  .finale .big{font-size:clamp(40px,8vw,64px);font-weight:700;color:var(--amber);line-height:1}
+  .finale p{color:var(--dim);line-height:1.55;max-width:52ch;margin:10px auto}
+  .finale .rating{font-family:"IBM Plex Mono",monospace;color:var(--green);font-size:17px}
+
+  /* ---------- side column ---------- */
+  .howto{margin:0;padding-left:20px;color:var(--dim);line-height:1.55;font-size:15.5px}
+  .howto li{margin:5px 0}
+  .howto b{color:var(--cream)}
+  .log{list-style:none;margin:0;padding:0}
+  .log li{
+    display:flex;justify-content:space-between;gap:10px;padding:9px 2px;
+    border-bottom:1px solid var(--line);font-size:15.5px;color:var(--faint);
+  }
+  .log li:last-child{border-bottom:none}
+  .log li.done{color:var(--cream)}
+  .log li.now{color:var(--amber2)}
+  .log .msg{font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.12em}
+  .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px;margin-top:12px}
+  .chart[hidden]{display:none}
+  .chart div{
+    background:#1a1330;border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center;
+    font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--dim);
+  }
+  .chart b{color:var(--cream);font-size:15px;margin-right:5px}
+  footer{margin-top:22px;text-align:center;color:var(--faint);font-size:14px;line-height:1.5}
+  footer .mono{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="tilly" viewBox="0 0 120 120" role="img" aria-label="Tilly the Telegraph Beetle wearing headphones">
+      <ellipse cx="60" cy="72" rx="34" ry="36" fill="#3f2d63"/>
+      <ellipse cx="60" cy="72" rx="34" ry="36" fill="none" stroke="#6b559e" stroke-width="2"/>
+      <path d="M60 38 L60 106" stroke="#6b559e" stroke-width="2"/>
+      <circle cx="44" cy="62" r="5" fill="#ffb84d"/><circle cx="76" cy="62" r="5" fill="#ffb84d"/>
+      <circle cx="40" cy="86" r="4" fill="#ffb84d"/><circle cx="80" cy="86" r="4" fill="#ffb84d"/>
+      <circle cx="60" cy="34" r="17" fill="#2c2147" stroke="#6b559e" stroke-width="2"/>
+      <circle cx="53" cy="32" r="3.2" fill="#f5ead6"/><circle cx="67" cy="32" r="3.2" fill="#f5ead6"/>
+      <path d="M54 42 Q60 47 66 42" fill="none" stroke="#f5ead6" stroke-width="2" stroke-linecap="round"/>
+      <path d="M48 22 Q40 6 28 4" fill="none" stroke="#9a8bb5" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M72 22 Q80 6 92 4" fill="none" stroke="#9a8bb5" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="27" cy="4" r="4" fill="#ffb84d"/><circle cx="93" cy="4" r="4" fill="#ffb84d"/>
+      <path d="M41 30 Q60 8 79 30" fill="none" stroke="#ffb84d" stroke-width="4" stroke-linecap="round"/>
+      <rect x="34" y="26" width="11" height="18" rx="5" fill="#ffb84d"/>
+      <rect x="75" y="26" width="11" height="18" rx="5" fill="#ffb84d"/>
+      <path d="M80 44 Q92 52 86 62" fill="none" stroke="#ffb84d" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="85" cy="64" r="3.5" fill="#ffd58a"/>
+    </svg>
+    <div>
+      <h1><span class="num">73</span> — Best Regards</h1>
+      <p class="lede">In wireless code, <b>73 means “best regards”</b> — the sign-off every operator sends at the end of a chat.
+      Tilly the Telegraph Beetle runs the Hedgerow Wireless Society from a hollow oak, and tonight she has
+      <b>seven transmissions</b> to send before dawn. Work her brass key, build the signal up to <b>73</b>, and finish with the famous sign-off itself.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ main radio ============ -->
+    <section class="card" aria-label="Telegraph set">
+      <div class="radio">
+        <div class="dialrow">
+          <svg class="dial" viewBox="0 0 200 118" role="img" aria-label="Signal strength dial">
+            <path d="M14 104 A 92 92 0 0 1 186 104" fill="#17102a" stroke="#4c3a75" stroke-width="2"/>
+            <g id="ticks" stroke="#9a8bb5" stroke-width="2"></g>
+            <g font-family="IBM Plex Mono, monospace" font-size="13" fill="#c9b995" text-anchor="middle">
+              <text x="26" y="98">0</text><text x="100" y="30">36</text><text x="172" y="98" fill="#ffb84d" font-weight="600">73</text>
+            </g>
+            <g id="needle">
+              <line x1="100" y1="104" x2="100" y2="34" stroke="#ffb84d" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="100" cy="104" r="7" fill="#ffb84d"/>
+          </svg>
+          <div class="signalbox">
+            <div class="signal-label">Signal strength</div>
+            <div class="signal-num"><span id="score">0</span><small> / 73</small></div>
+            <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+            <p class="station-now" id="stationNow"></p>
+          </div>
+        </div>
+        <canvas id="trace" width="880" height="112" aria-hidden="true"></canvas>
+      </div>
+
+      <div id="playArea">
+        <div class="tiles" id="tiles" aria-label="Message to send"></div>
+        <div class="buffer" id="buffer" aria-hidden="true">&nbsp;</div>
+        <p class="status" id="status" aria-live="polite">Tap the key for a dot, hold it for a dash. Pause, and the letter sends itself.</p>
+
+        <div class="keywrap">
+          <div class="keybase">
+            <button id="key" type="button" aria-label="Telegraph key. Press briefly for a dot, hold for a dash.">— THE KEY —</button>
+            <div class="keyhint">Tap = <b>·</b> dot &nbsp;·&nbsp; Hold = <b>−</b> dash &nbsp;·&nbsp; Spacebar works too</div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="hintBtn" type="button">Hint for this letter</button>
+            <button class="btn" id="clearBtn" type="button">Clear</button>
+            <button class="btn" id="sendBtn" type="button">Send letter now</button>
+            <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+          </div>
+        </div>
+
+        <div class="reply" id="reply" hidden>
+          <div id="replyText"></div>
+          <p style="margin:12px 0 0"><button class="btn primary" id="nextBtn" type="button">Next transmission</button></p>
+        </div>
+      </div>
+
+      <div id="finale" hidden></div>
+    </section>
+
+    <!-- ============ side ============ -->
+    <div>
+      <section class="card" aria-label="How to send">
+        <h2>How to work the key</h2>
+        <ol class="howto">
+          <li><b>Tap</b> the brass key for a dot, <b>hold</b> it for a dash.</li>
+          <li>Stop keying for a moment and the letter <b>sends itself</b> — or press “Send letter now”.</li>
+          <li>A clean first try earns <b>4 signal points</b>; a retry earns 2, and a hint costs 1.</li>
+          <li>Reach <b>73</b> by the end of the night and Tilly earns her sign-off.</li>
+        </ol>
+        <p style="margin:14px 0 0">
+          <button class="btn" id="chartBtn" type="button" aria-expanded="false">Show the Morse chart</button>
+        </p>
+        <div class="chart" id="chart" hidden></div>
+      </section>
+
+      <section class="card" aria-label="Station log">
+        <h2>Tonight’s station log</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span class="mono">− − · · · &nbsp;· · · − −</span> — that’s 73 in Morse. Bugs are free !!!
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MORSE = {
+    A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+    K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+    U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+    "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....",
+    "6":"-....","7":"--...","8":"---..","9":"----."
+  };
+  var REVERSE = {};
+  Object.keys(MORSE).forEach(function(k){ REVERSE[MORSE[k]] = k; });
+
+  var TRANSMISSIONS = [
+    { station:"Old Oak Relay", who:"anyone listening", msg:"CQ",
+      reply:"<b>Old Oak Relay answers:</b> “Hearing you loud and clear, Tilly. The whole hedgerow is awake now.”" },
+    { station:"Lamp Post Lane", who:"Mabel the Moth", msg:"HELLO",
+      reply:"<b>Mabel the Moth replies:</b> “Hello yourself! Mind you don’t dazzle me with that dial lamp.”" },
+    { station:"Night School Roof", who:"Professor Hoot", msg:"MOON",
+      reply:"<b>Professor Hoot replies:</b> “Quite right. Full and splendid. Class dismissed — go and look at it.”" },
+    { station:"Honeycomb Hill", who:"Queen Bea", msg:"HONEY",
+      reply:"<b>Queen Bea replies:</b> “A jar is on its way by drone. No charge for the Wireless Society.”" },
+    { station:"Rain Gauge Rock", who:"Captain Puddle", msg:"RAIN",
+      reply:"<b>Captain Puddle replies:</b> “None due, thank goodness. The gauge and I are having a night off.”" },
+    { station:"Dawn Chorus HQ", who:"the first blackbird", msg:"DAWN",
+      reply:"<b>Dawn Chorus HQ replies:</b> “Nearly time. Warming up the pipes. One more transmission, Tilly…”" },
+    { station:"Everywhere", who:"every bug who ever listened", msg:"73",
+      reply:"" }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var tilesEl=$("tiles"), bufferEl=$("buffer"), statusEl=$("status"), scoreEl=$("score"),
+      meterFill=$("meterFill"), stationNow=$("stationNow"), logEl=$("log"),
+      keyEl=$("key"), replyEl=$("reply"), replyText=$("replyText"), nextBtn=$("nextBtn"),
+      playArea=$("playArea"), finaleEl=$("finale"), needle=$("needle");
+
+  /* dial ticks */
+  (function(){
+    var g=$("ticks"), ns="http://www.w3.org/2000/svg";
+    for(var i=0;i<=10;i++){
+      var a=Math.PI-(i/10)*Math.PI, r1=80, r2=(i%5===0)?66:72;
+      var l=document.createElementNS(ns,"line");
+      l.setAttribute("x1",100+Math.cos(a)*r1); l.setAttribute("y1",104-Math.sin(a)*r1);
+      l.setAttribute("x2",100+Math.cos(a)*r2); l.setAttribute("y2",104-Math.sin(a)*r2);
+      if(i===10) l.setAttribute("stroke","#ffb84d");
+      g.appendChild(l);
+    }
+  })();
+
+  /* chart */
+  (function(){
+    var chart=$("chart");
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("").forEach(function(ch){
+      var d=document.createElement("div");
+      d.innerHTML="<b>"+ch+"</b>"+MORSE[ch].replace(/\./g,"·").replace(/-/g,"−");
+      chart.appendChild(d);
+    });
+    $("chartBtn").addEventListener("click",function(){
+      var open=chart.hidden;
+      chart.hidden=!open;
+      this.textContent=open?"Hide the Morse chart":"Show the Morse chart";
+      this.setAttribute("aria-expanded",String(open));
+    });
+  })();
+
+  /* ---------- audio ---------- */
+  var audioCtx=null, osc=null, gain=null, soundOn=true;
+  function ensureAudio(){
+    if(audioCtx || !soundOn) return;
+    try{
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      osc=audioCtx.createOscillator(); gain=audioCtx.createGain();
+      osc.type="sine"; osc.frequency.value=620; gain.gain.value=0;
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+    }catch(e){ audioCtx=null; }
+  }
+  function tone(on){
+    if(!audioCtx) return;
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setTargetAtTime(on?0.16:0, t, 0.008);
+  }
+  function blip(freq,dur,delay){
+    if(!soundOn) return; ensureAudio(); if(!audioCtx) return;
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0);
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.14,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.05);
+  }
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent="Sound: "+(soundOn?"on":"off");
+    this.setAttribute("aria-pressed",String(soundOn));
+    if(!soundOn) tone(false);
+  });
+
+  /* ---------- signal trace ---------- */
+  var trace=$("trace"), tctx=trace.getContext("2d"), events=[];
+  function drawTrace(){
+    var W=trace.width,H=trace.height,now=performance.now(),span=9000;
+    tctx.clearRect(0,0,W,H);
+    tctx.strokeStyle="rgba(154,139,181,.35)"; tctx.lineWidth=2;
+    tctx.beginPath(); tctx.moveTo(0,H/2); tctx.lineTo(W,H/2); tctx.stroke();
+    while(events.length && events[0].t<now-span-2000) events.shift();
+    tctx.strokeStyle="#ffb84d"; tctx.lineWidth=9; tctx.lineCap="round";
+    var down=false,startX=null;
+    function x(t){ return W-((now-t)/span)*W; }
+    for(var i=0;i<events.length;i++){
+      var e=events[i];
+      if(e.down && !down){ down=true; startX=x(e.t); }
+      if(!e.down && down){
+        down=false;
+        tctx.beginPath(); tctx.moveTo(Math.max(startX,0),H/2);
+        tctx.lineTo(Math.max(x(e.t),startX+4),H/2); tctx.stroke();
+      }
+    }
+    if(down){ tctx.beginPath(); tctx.moveTo(Math.max(startX,0),H/2); tctx.lineTo(W,H/2); tctx.stroke(); }
+    requestAnimationFrame(drawTrace);
+  }
+  requestAnimationFrame(drawTrace);
+
+  /* ---------- game state ---------- */
+  var txIndex=0, letterIndex=0, score=0, buffer="", letterDirty=false, hintUsed=false,
+      awaitingNext=false, finished=false;
+
+  function pretty(code){ return code.replace(/\./g,"·").replace(/-/g,"−"); }
+  function currentTx(){ return TRANSMISSIONS[txIndex]; }
+  function currentLetter(){ return currentTx().msg[letterIndex]; }
+
+  function setStatus(text,cls){
+    statusEl.textContent=text;
+    statusEl.className="status"+(cls?" "+cls:"");
+  }
+  function renderScore(){
+    scoreEl.textContent=score;
+    var frac=Math.min(score/73,1);
+    meterFill.style.width=(frac*100)+"%";
+    needle.setAttribute("transform","rotate("+(-90+frac*180)+" 100 104)");
+  }
+  function renderLog(){
+    logEl.innerHTML="";
+    TRANSMISSIONS.forEach(function(tx,i){
+      var li=document.createElement("li");
+      li.className = finished||i<txIndex ? "done" : (i===txIndex ? "now" : "");
+      var mark = finished||i<txIndex ? "✓ " : (i===txIndex ? "▸ " : "· ");
+      li.innerHTML="<span>"+mark+tx.station+"</span><span class='msg'>"+tx.msg+"</span>";
+      logEl.appendChild(li);
+    });
+  }
+  function renderTiles(){
+    tilesEl.innerHTML="";
+    currentTx().msg.split("").forEach(function(ch,i){
+      var d=document.createElement("div");
+      d.className="tile"+(i<letterIndex?" done":i===letterIndex?" current":"");
+      var code = i<letterIndex ? pretty(MORSE[ch]) : (i===letterIndex&&hintUsed ? pretty(MORSE[ch]) : "");
+      d.innerHTML="<span class='ch'>"+ch+"</span><span class='code'>"+code+"</span>";
+      tilesEl.appendChild(d);
+    });
+  }
+  function renderBuffer(liveDash){
+    var shown=pretty(buffer);
+    if(liveDash) shown+="<span class='ghost'>−</span>";
+    bufferEl.innerHTML=shown||"&nbsp;";
+  }
+  function renderStation(){
+    var tx=currentTx();
+    stationNow.innerHTML="Transmission <b>"+(txIndex+1)+" of 7</b> — to <b>"+tx.who+"</b>, "+tx.station+".";
+  }
+  function renderAll(){ renderScore(); renderLog(); renderTiles(); renderBuffer(false); renderStation(); }
+
+  /* ---------- keying ---------- */
+  var keyDownAt=null, sendTimer=null, dashTimer=null;
+  var DASH_MS=220, SEND_PAUSE_MS=1050;
+
+  function armSendTimer(){
+    clearTimeout(sendTimer);
+    sendTimer=setTimeout(function(){ if(buffer) submitLetter(); }, SEND_PAUSE_MS);
+  }
+  function pressStart(){
+    if(finished||awaitingNext||keyDownAt!==null) return;
+    ensureAudio(); tone(true);
+    keyDownAt=performance.now();
+    keyEl.classList.add("down");
+    events.push({t:keyDownAt,down:true});
+    clearTimeout(sendTimer);
+    dashTimer=setTimeout(function(){ renderBuffer(true); }, DASH_MS);
+  }
+  function pressEnd(){
+    if(keyDownAt===null) return;
+    var held=performance.now()-keyDownAt;
+    keyDownAt=null;
+    tone(false);
+    keyEl.classList.remove("down");
+    events.push({t:performance.now(),down:false});
+    clearTimeout(dashTimer);
+    if(finished||awaitingNext) return;
+    buffer += held>=DASH_MS ? "-" : ".";
+    renderBuffer(false);
+    if(buffer.length>=6){ submitLetter(); }
+    else armSendTimer();
+  }
+  keyEl.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    try{ keyEl.setPointerCapture(e.pointerId); }catch(err){}
+    pressStart();
+  });
+  keyEl.addEventListener("pointerup",function(e){ e.preventDefault(); pressEnd(); });
+  keyEl.addEventListener("pointercancel",pressEnd);
+  keyEl.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  document.addEventListener("keydown",function(e){
+    if(e.code==="Space"){ e.preventDefault(); if(!e.repeat) pressStart(); }
+  });
+  document.addEventListener("keyup",function(e){
+    if(e.code==="Space"){ e.preventDefault(); pressEnd(); }
+  });
+
+  function submitLetter(){
+    clearTimeout(sendTimer);
+    if(!buffer||finished||awaitingNext) return;
+    var target=currentLetter(), want=MORSE[target];
+    if(buffer===want){
+      var pts=letterDirty?2:4;
+      if(hintUsed) pts=Math.max(1,pts-1);
+      score+=pts;
+      blip(880,0.16,0); blip(1318,0.22,0.1);
+      buffer=""; letterIndex++; letterDirty=false; hintUsed=false;
+      if(letterIndex>=currentTx().msg.length){
+        messageComplete();
+      }else{
+        setStatus("“"+target+"” received, +"+pts+" signal. Next letter: "+currentLetter()+".","good");
+        renderAll();
+      }
+    }else{
+      var sent=REVERSE[buffer];
+      letterDirty=true;
+      blip(196,0.3,0);
+      var tile=tilesEl.children[letterIndex];
+      if(tile){ tile.classList.remove("shake"); void tile.offsetWidth; tile.classList.add("shake"); }
+      setStatus(sent
+        ? "That was “"+sent+"” ("+pretty(buffer)+") — the letter wanted is “"+target+"”. Try again."
+        : pretty(buffer)+" isn’t a letter on the chart. The letter wanted is “"+target+"” — try again.","bad");
+      buffer="";
+      renderBuffer(false); renderScore();
+    }
+  }
+
+  function messageComplete(){
+    renderAll();
+    if(txIndex===TRANSMISSIONS.length-1){ finish(); return; }
+    awaitingNext=true;
+    setStatus("Message sent: "+currentTx().msg+" ✓","good");
+    replyText.innerHTML=currentTx().reply;
+    nextBtn.textContent="Next transmission: "+TRANSMISSIONS[txIndex+1].msg+" to "+TRANSMISSIONS[txIndex+1].station;
+    replyEl.hidden=false;
+    nextBtn.focus();
+  }
+  nextBtn.addEventListener("click",function(){
+    txIndex++; letterIndex=0; buffer=""; letterDirty=false; hintUsed=false;
+    awaitingNext=false; replyEl.hidden=true;
+    setStatus(txIndex===TRANSMISSIONS.length-1
+      ? "Last one. Send the famous sign-off: 7, then 3."
+      : "Key up! Send “"+currentTx().msg+"” to "+currentTx().who+".");
+    renderAll();
+  });
+
+  $("hintBtn").addEventListener("click",function(){
+    if(finished||awaitingNext) return;
+    if(!hintUsed){ hintUsed=true; renderTiles(); }
+    setStatus("“"+currentLetter()+"” is "+pretty(MORSE[currentLetter()])+" — hint noted (−1 point for this letter).");
+  });
+  $("clearBtn").addEventListener("click",function(){
+    buffer=""; clearTimeout(sendTimer); renderBuffer(false);
+    setStatus("Cleared. Letter “"+currentLetter()+"” again, from the top.");
+  });
+  $("sendBtn").addEventListener("click",function(){ submitLetter(); });
+
+  function finish(){
+    finished=true;
+    playArea.hidden=true;
+    var won=score>=73;
+    var rating = score>=98 ? "A legendary fist — operators will talk about tonight for years."
+      : score>=86 ? "A beautiful fist. Clean, crisp, unmistakable."
+      : score>=73 ? "A fine fist. Every station copied you."
+      : "The signal faded a little — the hedgerow heard most of it, but not quite 73’s worth.";
+    finaleEl.innerHTML=
+      "<div class='finale'>"+
+      "<div class='big'>"+(won?"73!":"…73?")+"</div>"+
+      "<p>"+(won
+        ? "Best regards, sent and received. Tilly hangs up her headphones as the first blackbird starts up outside the oak. Signal strength <b>"+score+"</b> — past the magic 73."
+        : "Tilly’s signal reached <b>"+score+"</b> — short of the magic 73. A taller aerial, a steadier paw, and one more try before dawn?")+"</p>"+
+      "<p class='rating'>"+rating+"</p>"+
+      "<p><button class='btn primary' id='againBtn' type='button'>"+(won?"Send it all again":"Boost the aerial &amp; retransmit")+"</button></p>"+
+      "</div>";
+    finaleEl.hidden=false;
+    renderScore(); renderLog();
+    stationNow.innerHTML=won
+      ? "All seven transmissions complete. <b>73, best regards.</b>"
+      : "All seven sent, but the signal needs strengthening.";
+    if(won){ blip(659,0.2,0); blip(880,0.2,0.16); blip(1175,0.34,0.32); }
+    $("againBtn").addEventListener("click",restart);
+    $("againBtn").focus();
+  }
+  function restart(){
+    txIndex=0; letterIndex=0; score=0; buffer="";
+    letterDirty=false; hintUsed=false; awaitingNext=false; finished=false;
+    finaleEl.hidden=true; finaleEl.innerHTML="";
+    playArea.hidden=false; replyEl.hidden=true;
+    setStatus("A new night, a charged battery. First call: CQ — “is anyone listening?”");
+    renderAll();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

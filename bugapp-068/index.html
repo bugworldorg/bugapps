@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-068 — The Sixty-Eight Storeys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --bg:#dce6da; --panel:#f6f1e2; --panel2:#efe6cf; --ink:#17352f; --ink-soft:#46635a;
+    --brass:#a97b1f; --brass-bright:#c9972f; --burgundy:#7a2434; --burgundy-deep:#5c1826;
+    --teal:#1e4a41; --shaft:#24473f; --wall:#e9dfc6; --wall-alt:#e2d5b4; --carpet:#7a2434;
+    --line:rgba(23,53,47,.22); --good:#2e7d4f; --bad:#b03a2e; --shadow:0 14px 34px rgba(23,53,47,.22);
+    --car-light:#ffe9b0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1e1a; --panel:#152e28; --panel2:#1b3830; --ink:#f0e6cf; --ink-soft:#b9c6b4;
+      --brass:#d9a441; --brass-bright:#efc15e; --burgundy:#a63a4d; --burgundy-deep:#6e2233;
+      --teal:#2a5a4f; --shaft:#081511; --wall:#1d3a32; --wall-alt:#183129; --carpet:#6e2233;
+      --line:rgba(240,230,207,.22); --good:#6fce97; --bad:#ff9a8a; --shadow:0 14px 34px rgba(0,0,0,.5);
+      --car-light:#ffdf8e;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(201,151,47,.20), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(122,36,52,.16), transparent 60%),
+      var(--bg);
+    color:var(--ink); font-family:"Jost", system-ui, sans-serif; line-height:1.45;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 34px}
+  header.top{text-align:center;padding:6px 0 14px}
+  .eyebrow{letter-spacing:.34em;font-size:.72rem;font-weight:600;color:var(--brass);text-transform:uppercase}
+  h1{font-family:"Poiret One", serif;font-weight:400;font-size:clamp(2.1rem,6vw,3.6rem);margin:.08em 0 .05em;line-height:1.05}
+  h1 .num{color:var(--burgundy)}
+  .deco-rule{display:flex;align-items:center;gap:12px;max-width:520px;margin:10px auto 8px;color:var(--brass)}
+  .deco-rule::before,.deco-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+  .deco-rule span{font-size:.9rem}
+  .sub{max-width:680px;margin:0 auto;color:var(--ink-soft);font-size:1.02rem}
+  .sub strong{color:var(--ink)}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;align-items:start;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .stage-card{overflow:hidden}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px 10px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .stat{text-align:center}
+  .stat .v{font-size:1.28rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .stat .v.warn{color:var(--bad)}
+  .progress{height:10px;margin:0 14px 12px;background:color-mix(in srgb, var(--ink) 12%, transparent);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .progress i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--brass-bright) 0 10px,var(--brass) 10px 20px);border-radius:99px;transition:width .5s ease}
+
+  /* ---------- Tower ---------- */
+  .tower{position:relative;height:560px;overflow:hidden;background:var(--wall)}
+  .world{position:absolute;left:0;right:0;bottom:0;will-change:transform}
+  .floor-row{position:absolute;left:0;right:0;border-top:2px solid color-mix(in srgb, var(--brass) 55%, transparent);
+    background:
+      radial-gradient(circle at 12% 30%, rgba(201,151,47,.16) 0 5px, transparent 6px),
+      radial-gradient(circle at 88% 30%, rgba(201,151,47,.16) 0 5px, transparent 6px),
+      linear-gradient(var(--wall), var(--wall-alt));
+  }
+  .floor-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:
+    repeating-linear-gradient(90deg, var(--carpet) 0 26px, color-mix(in srgb, var(--carpet) 78%, #000) 26px 52px);
+    border-top:2px solid var(--brass)}
+  .floor-row.flash{outline:3px solid var(--brass-bright);outline-offset:-3px;z-index:3}
+  .landing{position:absolute;left:0;bottom:9px;width:31%;height:52px;display:flex;align-items:flex-end;gap:2px;padding-left:8px}
+  .plate{position:absolute;right:30px;bottom:13px;width:28%;text-align:right;z-index:4}
+  .plate .no{font-family:"Poiret One",serif;font-size:1.35rem;color:var(--burgundy);line-height:1}
+  .plate .nm{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);line-height:1.25}
+  .shaft{position:absolute;top:0;bottom:0;left:33%;width:34%;background:
+    linear-gradient(90deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35)),
+    var(--shaft);
+    border-left:3px solid var(--brass);border-right:3px solid var(--brass)}
+  .shaft::before,.shaft::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:rgba(240,230,207,.35)}
+  .shaft::before{left:38%}.shaft::after{right:38%}
+  .counterweight{position:absolute;right:5px;bottom:0;width:12px;height:44px;border-radius:3px;
+    background:repeating-linear-gradient(180deg,#3a3a3a 0 9px,#222 9px 11px);border:1px solid var(--brass);z-index:2}
+  .car{position:absolute;left:33.6%;width:32.8%;bottom:0;height:60px;z-index:5;will-change:transform}
+  .car-body{position:relative;height:100%;border:3px solid var(--brass);border-bottom-width:5px;border-radius:7px 7px 3px 3px;
+    background:linear-gradient(180deg, var(--car-light), #f7cf7d 55%, #e8b45a);overflow:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 22px rgba(122,36,52,.35)}
+  .car-sign{position:absolute;top:1px;left:50%;transform:translateX(-50%);z-index:4;background:var(--burgundy-deep);color:#ffe9b0;
+    font-family:"Poiret One",serif;font-size:.72rem;letter-spacing:.18em;padding:0 8px;border-radius:0 0 7px 7px;border:1px solid var(--brass);border-top:none}
+  .car-riders{position:absolute;left:3px;right:3px;bottom:2px;display:flex;align-items:flex-end;gap:1px;z-index:2}
+  .car-riders .operator{flex:0 0 auto;text-align:center}
+  .car-riders .operator svg{width:26px;height:26px;display:block}
+  .car-riders .operator i{display:block;font-style:normal;font-size:.5rem;letter-spacing:.08em;color:#5c1826;font-weight:700;line-height:1}
+  .car-doors{position:absolute;inset:0;z-index:3;pointer-events:none}
+  .door{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .45s ease;
+    background:
+      repeating-linear-gradient(90deg, rgba(217,164,65,.85) 0 3px, rgba(92,24,38,.25) 3px 13px),
+      linear-gradient(180deg, rgba(122,36,52,.42), rgba(92,24,38,.55));
+    border-right:2px solid var(--brass)}
+  .door.r{right:0;left:auto;border-right:none;border-left:2px solid var(--brass)}
+  .car.open .door.l{transform:translateX(-92%)}
+  .car.open .door.r{transform:translateX(92%)}
+  .tip-float{position:absolute;z-index:6;left:50%;bottom:64px;transform:translateX(-50%);font-weight:700;color:var(--brass-bright);
+    text-shadow:0 1px 3px rgba(0,0,0,.6);animation:floatUp 1.4s ease forwards;pointer-events:none;white-space:nowrap}
+  @keyframes floatUp{from{opacity:0;transform:translate(-50%,6px)}25%{opacity:1}to{opacity:0;transform:translate(-50%,-30px)}}
+
+  .guest{position:relative;flex:0 0 auto;text-align:center;width:38px}
+  .guest svg{width:34px;height:34px;display:block;margin:0 auto}
+  .guest .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--teal);color:#ffe9b0;
+    font-size:.66rem;font-weight:700;padding:0 6px;border-radius:99px;border:1px solid var(--brass);line-height:1.5;white-space:nowrap}
+  .guest .badge::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:3px solid transparent;border-top-color:var(--teal);border-bottom:none}
+  .guest .patience{height:4px;border-radius:99px;background:rgba(0,0,0,.25);margin-top:1px;overflow:hidden}
+  .guest .patience i{display:block;height:100%;background:var(--good);border-radius:99px}
+  .guest.urgent .badge{background:var(--bad);animation:pulse .7s ease-in-out infinite alternate}
+  .guest.urgent .patience i{background:var(--bad)}
+  @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.16)}}
+  .guest.aboard{width:27px}
+  .guest.aboard svg{width:24px;height:24px}
+  .guest.aboard .badge{top:-11px;font-size:.58rem;padding:0 4px}
+  .guest.aboard .patience{display:none}
+  .guest.mayor .badge{background:var(--brass);color:#3a2703}
+  .overflow-chip{align-self:center;background:var(--burgundy);color:#ffe9b0;font-size:.7rem;font-weight:700;border-radius:99px;padding:2px 8px;border:1px solid var(--brass)}
+
+  .minimap{position:absolute;top:10px;right:10px;bottom:10px;width:16px;z-index:8;background:color-mix(in srgb, var(--panel) 72%, transparent);
+    border:1px solid var(--line);border-radius:99px;backdrop-filter:blur(2px)}
+  .minimap .dot{position:absolute;left:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,50%)}
+  .minimap .dot.call{background:var(--burgundy);border:1px solid #ffe9b0}
+  .minimap .dot.dest{background:var(--good);border:1px solid #ffe9b0}
+  .minimap .lift-marker{position:absolute;left:50%;width:13px;height:13px;transform:translate(-50%,50%) rotate(45deg);
+    background:var(--brass-bright);border:2px solid var(--burgundy-deep);border-radius:3px;z-index:2}
+  .minimap .cap{position:absolute;left:50%;transform:translateX(-50%);font-size:.55rem;font-weight:700;color:var(--ink-soft)}
+  .minimap .cap.t{top:-1px}.minimap .cap.b{bottom:-1px}
+
+  .ticker{min-height:52px;display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--panel2);border-top:1px solid var(--line)}
+  .ticker .who{flex:0 0 auto;width:36px;height:36px}
+  .ticker p{margin:0;font-size:.98rem}
+  .ticker p strong{color:var(--burgundy)}
+
+  /* ---------- Panel ---------- */
+  .panel{display:grid;gap:14px}
+  .dial-card{padding:14px 16px;text-align:center;background:
+    radial-gradient(240px 120px at 50% 0%, rgba(201,151,47,.22), transparent 70%), var(--panel)}
+  .dial-label{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft)}
+  .dial-no{font-family:"Poiret One",serif;font-size:3.4rem;line-height:1.05;color:var(--burgundy)}
+  .dial-no .arrow{font-size:1.5rem;color:var(--brass);vertical-align:middle}
+  .dial-name{font-size:.95rem;color:var(--ink-soft);min-height:1.4em}
+  .controls-card{padding:14px}
+  .controls{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px}
+  button{font-family:inherit;cursor:pointer}
+  .ctl{border:2px solid var(--brass);background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--ink);
+    border-radius:14px;padding:10px 6px;font-size:1rem;font-weight:600;min-height:64px;transition:transform .08s ease, background .15s}
+  .ctl small{display:block;font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .ctl .big{font-size:1.5rem;line-height:1.1;display:block}
+  .ctl:active{transform:scale(.97)}
+  .ctl.active{background:linear-gradient(180deg,var(--brass-bright),var(--brass));color:#2c1e04}
+  .ctl.active small{color:#5c4310}
+  .ctl.doors{background:linear-gradient(180deg,var(--burgundy),var(--burgundy-deep));color:#ffe9b0;border-color:var(--brass)}
+  .ctl.doors small{color:#f3cf9a}
+  .ctl:disabled{opacity:.45;cursor:default}
+  .ctl.shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .sub-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .sub-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:7px 4px;font-size:.86rem;font-weight:600;min-height:40px}
+  .sub-btn[aria-pressed="true"]{background:var(--teal);color:#ffe9b0;border-color:var(--brass)}
+  .keys-hint{text-align:center;font-size:.78rem;color:var(--ink-soft);margin:10px 0 0}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-family:inherit;font-size:.78em}
+
+  .manifest-card{padding:14px 16px}
+  .manifest-card h2{font-family:"Poiret One",serif;font-weight:400;font-size:1.25rem;margin:0 0 4px}
+  .manifest-card h3{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:38px}
+  .chip{border:1px solid var(--brass);background:var(--panel2);color:var(--ink);border-radius:99px;padding:5px 11px;font-size:.86rem;font-weight:600;min-height:36px}
+  .chip.dest{border-color:var(--good)}
+  .chip.urgent{border-color:var(--bad);color:var(--bad)}
+  .chip.mayor{background:var(--brass);color:#2c1e04}
+  .empty{color:var(--ink-soft);font-size:.9rem;align-self:center}
+  details.how{padding:12px 16px}
+  details.how summary{cursor:pointer;font-weight:600;padding:4px 0}
+  details.how ul{margin:8px 0 4px;padding-left:1.15em}
+  details.how li{margin:.35em 0}
+  footer{text-align:center;color:var(--ink-soft);font-size:.85rem;margin-top:20px}
+  footer .motto{font-family:"Poiret One",serif;font-size:1.05rem;color:var(--brass);letter-spacing:.06em}
+
+  /* ---------- Overlay ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:rgba(10,25,21,.62);backdrop-filter:blur(3px)}
+  .overlay[hidden]{display:none}
+  .sheet{max-width:520px;width:100%;background:var(--panel);border:2px solid var(--brass);border-radius:20px;box-shadow:var(--shadow);
+    padding:26px 26px 22px;text-align:center;max-height:calc(100dvh - 40px);overflow:auto}
+  .sheet .portrait{width:92px;height:92px;margin:0 auto}
+  .sheet h2{font-family:"Poiret One",serif;font-weight:400;font-size:2rem;margin:.15em 0 .1em;line-height:1.1}
+  .sheet p{color:var(--ink-soft);margin:.5em 0}
+  .sheet p strong{color:var(--ink)}
+  .sheet .rules{text-align:left;margin:14px auto 4px;max-width:420px;padding-left:1.2em}
+  .sheet .rules li{margin:.4em 0}
+  .sheet .stats-line{display:flex;justify-content:center;gap:22px;margin:14px 0 4px;flex-wrap:wrap}
+  .sheet .stats-line div{text-align:center}
+  .sheet .stats-line .v{font-size:1.4rem;font-weight:700}
+  .sheet .stats-line .k{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+  .start-btn{margin-top:16px;background:linear-gradient(180deg,var(--burgundy),var(--burgundy-deep));color:#ffe9b0;
+    border:2px solid var(--brass);border-radius:14px;font-size:1.12rem;font-weight:700;padding:13px 30px;min-height:54px}
+  .start-btn:active{transform:scale(.98)}
+  .key-art{width:120px;margin:4px auto 0;display:block}
+  .sparkle{position:fixed;z-index:60;width:9px;height:9px;pointer-events:none;border-radius:2px;
+    background:var(--brass-bright);animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105dvh) rotate(560deg);opacity:.15}}
+  @media (prefers-reduced-motion: reduce){
+    .sparkle{display:none}
+    .guest.urgent .badge{animation:none}
+    .door{transition:none}
+  }
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    .tower{height:470px}
+    .plate .nm{font-size:.62rem}
+    .plate{width:29%}
+    .landing{width:29%}
+    .guest{width:32px}.guest svg{width:28px;height:28px}
+    .controls-card{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);z-index:20}
+    .keys-hint{display:none}
+    .hud{grid-template-columns:repeat(4,1fr);padding:10px 8px 8px}
+    .stat .v{font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Bugapp-068 · Grand Hollow Oak Hotel</div>
+    <h1>The <span class="num">Sixty-Eight</span> Storeys</h1>
+    <div class="deco-rule"><span>◆</span></div>
+    <p class="sub">You are <strong>Buttons the woodlouse</strong>, lift attendant of Lift No.&nbsp;68.
+      Sixty-eight floors, sixty-eight guests, one very patient brass cage.
+      Deliver every guest — and mind the last one: <strong>the Mayor</strong>, bound for the Twig Penthouse.</p>
+  </header>
+
+  <main class="layout">
+    <section class="card stage-card" aria-label="The lift shaft">
+      <div class="hud">
+        <div class="stat"><div class="v" id="hudDelivered">0 / 68</div><div class="k">Delivered</div></div>
+        <div class="stat"><div class="v" id="hudAboard">0 / 5</div><div class="k">Aboard</div></div>
+        <div class="stat"><div class="v" id="hudTips">0</div><div class="k">Tip jar · buttons</div></div>
+        <div class="stat"><div class="v" id="hudStormed">♥♥♥</div><div class="k">Good humour</div></div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+
+      <div class="tower" id="tower">
+        <div class="world" id="world">
+          <div class="shaft" id="shaft"><div class="counterweight" id="counterweight"></div></div>
+          <div class="car" id="car">
+            <div class="car-body">
+              <div class="car-riders" id="riders"></div>
+              <div class="car-doors"><div class="door l"></div><div class="door r"></div></div>
+              <div class="car-sign">LIFT 68</div>
+            </div>
+          </div>
+        </div>
+        <div class="minimap" id="minimap" aria-hidden="true">
+          <span class="cap t">68</span><span class="cap b">1</span>
+          <div class="lift-marker" id="liftMarker"></div>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="who" id="tickerFace" aria-hidden="true"></div>
+        <p id="tickerText" aria-live="polite">Buttons polishes his brass buttons and waits for the shift to begin…</p>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card dial-card" aria-label="Floor indicator">
+        <div class="dial-label">Now passing</div>
+        <div class="dial-no"><span class="arrow" id="dialArrow">◆</span> <span id="dialNo">1</span></div>
+        <div class="dial-name" id="dialName">Grand Lobby</div>
+      </section>
+
+      <section class="card controls-card" aria-label="Lift controls">
+        <div class="controls">
+          <button class="ctl" id="btnDown" type="button"><span class="big">▼</span><small>Down</small></button>
+          <button class="ctl doors" id="btnDoors" type="button"><span class="big">◧◨</span><small>Stop &amp; doors</small></button>
+          <button class="ctl" id="btnUp" type="button"><span class="big">▲</span><small>Up</small></button>
+        </div>
+        <div class="sub-controls">
+          <button class="sub-btn" id="btnExpress" type="button" aria-pressed="false">Express</button>
+          <button class="sub-btn" id="btnPause" type="button" aria-pressed="false">Pause</button>
+          <button class="sub-btn" id="btnSound" type="button" aria-pressed="true">Sound on</button>
+        </div>
+        <p class="keys-hint"><kbd>↑</kbd> up · <kbd>↓</kbd> down · <kbd>Space</kbd> stop &amp; doors</p>
+      </section>
+
+      <section class="card manifest-card" aria-label="Guest manifest">
+        <h2>The Manifest</h2>
+        <h3>Aboard — tap to peek at a floor</h3>
+        <div class="chips" id="aboardChips"><span class="empty">Nobody aboard yet.</span></div>
+        <h3>Waiting calls</h3>
+        <div class="chips" id="callChips"><span class="empty">No calls. Suspiciously quiet…</span></div>
+      </section>
+
+      <details class="card how">
+        <summary>How to run Lift No. 68</summary>
+        <ul>
+          <li><strong>▲ / ▼</strong> set the lift moving. <strong>Stop &amp; doors</strong> levels the car at the nearest landing and opens the gates — press it dead-on a floor for a <em>silky stop</em> bonus.</li>
+          <li>Guests wait on landings with a badge showing the floor they want. The car holds <strong>five guests</strong> plus Buttons.</li>
+          <li>Patient guests tip generously in brass buttons. A guest whose patience runs out storms off — lose <strong>three</strong> and the shift ends in disgrace.</li>
+          <li><strong>Express</strong> is twice as fast and twice as easy to overshoot with.</li>
+          <li>Deliver all <strong>68 guests</strong>. Guest number 68 is the Mayor, travelling from the lobby to the Twig Penthouse on floor 68.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    <div>BUGAPP-068 · one of a thousand bug apps · mind the gap between the car and the landing</div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="sheetArt"></div>
+    <h2 id="sheetTitle">Good evening. Going up?</h2>
+    <div id="sheetBody"></div>
+    <button class="start-btn" id="sheetBtn" type="button">Begin the shift</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var FLOORS = 68, FLOOR_H = 66, CAPACITY = 5, TOTAL_GUESTS = 68;
+var FLOOR_NAMES = [
+  /* 1–10 */ "Grand Lobby","Cloakroom of Tiny Hats","Boot & Brolly Room","Breakfast Conservatory","The Honey Bar",
+  "Postcards & Postage Stamps","Dewdrop Baths","Library of Small Print","The Fern Parlour","Ten-Pin Acorn Alley",
+  /* 11–20 */ "Marmalade Tasting Room","The Button Museum","Velvet Moth Ballroom","Rainwater Tearoom","The Clockwork Aviary",
+  "The Mushroom Pantry","Spider-Silk Weaving Loft","The Night-Light Gallery","Pollen Patisserie","Twenty Windows Lounge",
+  /* 21–30 */ "The Telescope Cupboard","Bramble Billiards","The Quiet Floor — shhh","Clover Card Room","The Raindrop Recital Hall",
+  "Snail Racing Stables","The Gilded Gnat Gallery","Firefly Lantern Workshop","Picnic Blanket Stores","Halfway Hammock Deck",
+  /* 31–40 */ "Dew-Collecting Balcony","Beetle Bootblack Parlour","The Honeycomb Suites","Umbrella Mending Atelier","Midnight Snack Pantry",
+  "Ladybird Laundry","The Whistling Kettle Room","Moss Carpet Showroom","Seven-League Shoe Shop","The Forty Winks Nap Room",
+  /* 41–50 */ "The Extra Wink Suite","The Question Room","The Velvet Antler Bar","Switchboard Salon","The Sunbeam Solarium",
+  "Alpine Postcard Office","Silver Link Jewellery","Camera Club Darkroom","Gold Leaf Vault","The Cricket Pavilion",
+  /* 51–60 */ "The Star-Chart Room","Piano Tuners' Workshop","Mirror-Ball Mezzanine","The Velvet Rope Club","Domino Parlour",
+  "Modem & Telegram Office","Pickle Pantry Annexe","Sauce Tasting Laboratory","Moon-Step Terrace","The Sixtieth-Second Clock Room",
+  /* 61–68 */ "Umbrella-Parachute School","Cloud-Collecting Deck","Kite Repair Loft","Chessboard Terrace","Sixty-Five Petal Conservatory",
+  "Route-Map Reading Room","The Penultimate Parlour","The Twig Penthouse"
+];
+var FIRST_NAMES = ["Bertie","Mabel","Clover","Percy","Prudence","Stanley","Violet","Horace","Agnes","Felix",
+  "Rosa","Edmund","Clara","Basil","Opal","Rupert","Ivy","Wilbur","Pearl","Cyril","Hazel","Ambrose",
+  "Lottie","Ernest","Maud","Sidney","Flora","Walter","Beatrix","Reginald","Poppy","Algernon","Daphne","Tobias"];
+var SPECIES = ["ladybird","bee","beetle","moth","ant","snail","grasshopper","spider"];
+var SPECIES_LABEL = {ladybird:"Ladybird",bee:"Bee",beetle:"Beetle",moth:"Moth",ant:"Ant",snail:"Snail",grasshopper:"Grasshopper",spider:"Spider",woodlouse:"Woodlouse",mayor:"Mayor Moth"};
+
+/* ---------- little drawn bugs ---------- */
+function bugSVG(species, variant){
+  var v = variant || 0;
+  var palettes = {
+    ladybird:["#c0392b","#e74c3c","#922b21"], bee:["#f1c40f","#f39c12","#2c2c2c"],
+    beetle:["#148f77","#1abc9c","#0e6251"], moth:["#b8a2d6","#d5c6ee","#6c3483"],
+    ant:["#935116","#b9770e","#6e2c00"], snail:["#58d68d","#82e0aa","#b03a2e"],
+    grasshopper:["#229954","#58d68d","#145a32"], spider:["#5d6d7e","#85929e","#2e4053"],
+    woodlouse:["#7d6608","#b7950b","#5c1826"], mayor:["#d9a441","#f5d67b","#5c1826"]
+  };
+  var p = palettes[species] || palettes.beetle;
+  var main = p[v % 2], dark = p[2];
+  var s = '<svg viewBox="0 0 48 48" aria-hidden="true">';
+  function legs(c){ return '<path d="M14 34 L7 42 M20 37 L16 45 M30 37 L34 45 M36 34 L43 42" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" fill="none"/>'; }
+  function antennae(c){ return '<path d="M21 12 Q16 4 11 4 M27 12 Q32 4 37 4" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="11" cy="4" r="2.2" fill="'+c+'"/><circle cx="37" cy="4" r="2.2" fill="'+c+'"/>'; }
+  function face(){ return '<circle cx="20.5" cy="16" r="1.9" fill="#1b1b1b"/><circle cx="27.5" cy="16" r="1.9" fill="#1b1b1b"/><path d="M21 20.5 Q24 22.5 27 20.5" stroke="#1b1b1b" stroke-width="1.6" fill="none" stroke-linecap="round"/>'; }
+  if(species==="moth" || species==="mayor"){
+    s += '<ellipse cx="11" cy="27" rx="10" ry="14" fill="'+p[1]+'" opacity=".85" transform="rotate(24 11 27)"/>';
+    s += '<ellipse cx="37" cy="27" rx="10" ry="14" fill="'+p[1]+'" opacity=".85" transform="rotate(-24 37 27)"/>';
+    s += legs(dark) + '<ellipse cx="24" cy="30" rx="8" ry="13" fill="'+main+'"/>';
+    s += '<circle cx="24" cy="16" r="7" fill="'+main+'"/>' + antennae(dark) + face();
+    if(species==="mayor") s += '<path d="M17 11 L19 3 L24 9 L29 3 L31 11 Z" fill="#f1c40f" stroke="#a97b1f" stroke-width="1.2"/><rect x="15" y="34" width="18" height="5" rx="2" fill="#5c1826"/><circle cx="24" cy="36.5" r="2.4" fill="#f1c40f"/>';
+  } else if(species==="snail"){
+    s += '<path d="M6 42 Q6 34 16 33 L38 33 Q44 33 44 38 Q44 42 38 42 Z" fill="'+main+'"/>';
+    s += '<circle cx="21" cy="24" r="13" fill="'+dark+'"/><path d="M21 24 m-8 0 a8 8 0 1 1 8 8 a5 5 0 1 0 -5 -5" stroke="#f5cba7" stroke-width="2.4" fill="none"/>';
+    s += '<path d="M38 33 Q40 24 44 20 M34 33 Q34 25 37 20" stroke="'+main+'" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="44" cy="19" r="2.6" fill="'+main+'"/><circle cx="37" cy="19" r="2.6" fill="'+main+'"/><circle cx="44" cy="19" r="1.1" fill="#1b1b1b"/><circle cx="37" cy="19" r="1.1" fill="#1b1b1b"/>';
+  } else if(species==="ant"){
+    s += legs(dark) + '<ellipse cx="24" cy="38" rx="9" ry="7.5" fill="'+main+'"/><ellipse cx="24" cy="27" rx="6" ry="6" fill="'+main+'"/>';
+    s += '<circle cx="24" cy="16" r="7.5" fill="'+main+'"/>' + antennae(dark) + face();
+    s += '<path d="M15 38 h18 M16 42 h16" stroke="'+dark+'" stroke-width="1.6"/>';
+  } else if(species==="spider"){
+    s += '<path d="M15 26 L4 20 M14 32 L3 32 M15 38 L6 45 M33 26 L44 20 M34 32 L45 32 M33 38 L42 45" stroke="'+dark+'" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+    s += '<circle cx="24" cy="33" r="12" fill="'+main+'"/><circle cx="24" cy="18" r="7.5" fill="'+main+'"/>' + face();
+    s += '<circle cx="24" cy="33" r="4" fill="'+p[1]+'"/>';
+  } else if(species==="woodlouse"){
+    s += legs(dark) + '<ellipse cx="24" cy="31" rx="12" ry="13" fill="'+main+'"/>';
+    s += '<path d="M13 25 Q24 20 35 25 M12.5 31 Q24 26 35.5 31 M14 37 Q24 32 34 37" stroke="'+dark+'" stroke-width="1.8" fill="none"/>';
+    s += '<circle cx="24" cy="15" r="7" fill="'+main+'"/>' + antennae(dark) + face();
+    s += '<circle cx="18" cy="27" r="1.8" fill="#f1c40f"/><circle cx="30" cy="27" r="1.8" fill="#f1c40f"/><circle cx="24" cy="33" r="1.8" fill="#f1c40f"/>';
+  } else {
+    s += legs(dark) + '<ellipse cx="24" cy="31" rx="12.5" ry="13" fill="'+main+'"/>';
+    s += '<circle cx="24" cy="15" r="7.5" fill="'+dark+'"/>' + antennae(dark);
+    s += '<circle cx="21" cy="14" r="1.8" fill="#fff"/><circle cx="27" cy="14" r="1.8" fill="#fff"/><circle cx="21" cy="14" r=".9" fill="#1b1b1b"/><circle cx="27" cy="14" r=".9" fill="#1b1b1b"/>';
+    if(species==="ladybird"){
+      s += '<path d="M24 19 V44" stroke="#1b1b1b" stroke-width="2"/>';
+      s += '<circle cx="17" cy="27" r="2.6" fill="#1b1b1b"/><circle cx="31" cy="27" r="2.6" fill="#1b1b1b"/><circle cx="18" cy="37" r="2.2" fill="#1b1b1b"/><circle cx="30" cy="37" r="2.2" fill="#1b1b1b"/>';
+    } else if(species==="bee"){
+      s += '<path d="M12.5 27 Q24 23 35.5 27 L35.5 32 Q24 28 12.5 32 Z" fill="#2c2c2c"/><path d="M14 38 Q24 34.5 34 38 L32.5 42.5 Q24 39.5 15.5 42.5 Z" fill="#2c2c2c"/>';
+      s += '<ellipse cx="10" cy="22" rx="7" ry="4" fill="#d6eaf8" opacity=".8" transform="rotate(-30 10 22)"/><ellipse cx="38" cy="22" rx="7" ry="4" fill="#d6eaf8" opacity=".8" transform="rotate(30 38 22)"/>';
+    } else if(species==="grasshopper"){
+      s += '<path d="M13 36 L4 26 L9 44 M35 36 L44 26 L39 44" stroke="'+dark+'" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<path d="M24 19 V44" stroke="'+dark+'" stroke-width="2"/><circle cx="18" cy="30" r="2" fill="'+p[1]+'"/><circle cx="30" cy="30" r="2" fill="'+p[1]+'"/>';
+    } else { /* beetle */
+      s += '<path d="M24 19 V44" stroke="'+dark+'" stroke-width="2.2"/>';
+      s += '<path d="M15 25 Q24 21 33 25 M14 34 Q24 30 34 34" stroke="'+p[1]+'" stroke-width="2" fill="none"/>';
+      s += '<path d="M19 9 Q24 3 29 9" stroke="'+dark+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    }
+  }
+  return s + '</svg>';
+}
+
+/* ---------- state ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var tower=$("tower"), world=$("world"), car=$("car"), riders=$("riders"),
+    counterweight=$("counterweight"), minimap=$("minimap"), liftMarker=$("liftMarker");
+var state;
+function freshState(){
+  return {
+    phase:"ready", /* ready | playing | paused | won | lost */
+    pos:1, dir:0, levelling:null, doorsBusy:false, express:false,
+    guests:[], nextId:1, spawned:0, delivered:0, tips:0, stormed:0,
+    silky:0, spawnTimer:2.5, elapsed:0, lastFloorInt:1, sound:true, mayorAnnounced:false
+  };
+}
+state = freshState();
+
+/* ---------- build tower ---------- */
+var landingEls = {}, rowEls = {};
+(function buildTower(){
+  world.style.height = (FLOORS*FLOOR_H)+"px";
+  for(var f=1; f<=FLOORS; f++){
+    var row = document.createElement("div");
+    row.className = "floor-row";
+    row.style.bottom = ((f-1)*FLOOR_H)+"px";
+    row.style.height = FLOOR_H+"px";
+    row.innerHTML =
+      '<div class="landing" aria-hidden="true"></div>'+
+      '<div class="plate"><div class="no">'+f+'</div><div class="nm">'+FLOOR_NAMES[f-1]+'</div></div>';
+    world.appendChild(row);
+    rowEls[f]=row;
+    landingEls[f]=row.querySelector(".landing");
+  }
+  world.appendChild($("shaft")); /* keep shaft + car above rows */
+  world.appendChild(car);
+})();
+$("tickerFace").innerHTML = bugSVG("woodlouse",0);
+riders.innerHTML = '<div class="operator">'+bugSVG("woodlouse",0)+'<i>BUTTONS</i></div>';
+
+/* ---------- sound ---------- */
+var audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+}
+function tone(freq, dur, type, gain, when, slideTo){
+  if(!state.sound || !audioCtx) return;
+  var t = audioCtx.currentTime + (when||0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(gain||0.08,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t+dur+0.02);
+}
+function sndDing(){ tone(1568,.5,"sine",.09); tone(2093,.7,"sine",.06,.09); }
+function sndTick(){ tone(1180,.035,"sine",.018); }
+function sndCoin(){ tone(1568,.12,"square",.035); tone(2093,.2,"square",.035,.08); }
+function sndGrumble(){ tone(196,.4,"sawtooth",.05,0,130); }
+function sndDoors(){ tone(320,.35,"triangle",.05,0,180); }
+function sndFanfare(){ [523,659,784,1047,784,1047].forEach(function(f,i){ tone(f,.34,"triangle",.09,i*.16); }); }
+
+/* ---------- helpers ---------- */
+function rand(a,b){ return a + Math.random()*(b-a); }
+function randInt(a,b){ return Math.floor(rand(a,b+1)); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function say(html){ $("tickerText").innerHTML = html; }
+function fmtTime(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return m+":"+(ss<10?"0":"")+ss; }
+function aboard(){ return state.guests.filter(function(g){return g.status==="aboard";}); }
+function waiting(){ return state.guests.filter(function(g){return g.status==="waiting";}); }
+
+var guestEls = {}; /* id -> element (waiting or aboard) */
+function guestElement(g, isAboard){
+  var el = document.createElement("div");
+  el.className = "guest"+(isAboard?" aboard":"")+(g.species==="mayor"?" mayor":"");
+  el.title = g.name+" "+SPECIES_LABEL[g.species]+" → floor "+g.dest;
+  el.innerHTML = '<span class="badge">'+g.dest+'</span>'+bugSVG(g.species,g.variant)+
+                 '<div class="patience"><i style="width:100%"></i></div>';
+  guestEls[g.id]=el;
+  return el;
+}
+function renderGuests(){
+  var f, i;
+  for(f=1;f<=FLOORS;f++) landingEls[f].innerHTML="";
+  riders.innerHTML = '<div class="operator">'+bugSVG("woodlouse",0)+'<i>BUTTONS</i></div>';
+  guestEls = {};
+  var byFloor = {};
+  waiting().forEach(function(g){ (byFloor[g.origin]=byFloor[g.origin]||[]).push(g); });
+  Object.keys(byFloor).forEach(function(floor){
+    var list = byFloor[floor];
+    list.slice(0,3).forEach(function(g){ landingEls[floor].appendChild(guestElement(g,false)); });
+    if(list.length>3){
+      var chip=document.createElement("span"); chip.className="overflow-chip";
+      chip.textContent="+"+(list.length-3); landingEls[floor].appendChild(chip);
+    }
+  });
+  aboard().forEach(function(g){ riders.appendChild(guestElement(g,true)); });
+  renderManifest(); renderMinimap(); updatePatienceBars();
+}
+function chipFor(g, kind){
+  var b=document.createElement("button"); b.type="button";
+  b.className="chip "+kind+(g.species==="mayor"?" mayor":"")+((g.patience/g.maxPatience)<0.3&&kind==="call"?" urgent":"");
+  b.textContent = kind==="call"
+    ? g.origin+" "+(g.dest>g.origin?"▲":"▼")+" "+g.name
+    : "→ "+g.dest+" "+g.name;
+  b.title = g.name+" "+SPECIES_LABEL[g.species]+": floor "+g.origin+" to floor "+g.dest;
+  b.addEventListener("click",function(){ peekFloor(kind==="call"?g.origin:g.dest, g); });
+  return b;
+}
+function renderManifest(){
+  var a=$("aboardChips"), c=$("callChips");
+  a.innerHTML=""; c.innerHTML="";
+  var ab=aboard().sort(function(x,y){return x.dest-y.dest;});
+  var wa=waiting().sort(function(x,y){return x.origin-y.origin;});
+  if(!ab.length) a.innerHTML='<span class="empty">Nobody aboard yet.</span>';
+  ab.forEach(function(g){ a.appendChild(chipFor(g,"dest")); });
+  if(!wa.length) c.innerHTML='<span class="empty">'+(state.spawned>=TOTAL_GUESTS?"Every guest is accounted for.":"No calls. Suspiciously quiet…")+'</span>';
+  wa.forEach(function(g){ c.appendChild(chipFor(g,"call")); });
+}
+function renderMinimap(){
+  Array.prototype.slice.call(minimap.querySelectorAll(".dot")).forEach(function(d){ d.remove(); });
+  function addDot(floor, cls){
+    var d=document.createElement("div"); d.className="dot "+cls;
+    d.style.bottom = ((floor-1)/(FLOORS-1)*100)+"%";
+    minimap.appendChild(d);
+  }
+  var seenCall={}, seenDest={};
+  waiting().forEach(function(g){ if(!seenCall[g.origin]){ seenCall[g.origin]=1; addDot(g.origin,"call"); } });
+  aboard().forEach(function(g){ if(!seenDest[g.dest]){ seenDest[g.dest]=1; addDot(g.dest,"dest"); } });
+}
+function updatePatienceBars(){
+  state.guests.forEach(function(g){
+    var el=guestEls[g.id]; if(!el) return;
+    var frac=clamp(g.patience/g.maxPatience,0,1);
+    var bar=el.querySelector(".patience i");
+    if(bar) bar.style.width=(frac*100)+"%";
+    el.classList.toggle("urgent", g.status==="waiting" && frac<0.3);
+  });
+}
+function updateHUD(){
+  $("hudDelivered").textContent = state.delivered+" / "+TOTAL_GUESTS;
+  $("hudAboard").textContent = aboard().length+" / "+CAPACITY;
+  $("hudTips").textContent = state.tips;
+  var hearts=""; for(var i=0;i<3;i++) hearts += i<3-state.stormed ? "♥" : "♡";
+  var h=$("hudStormed"); h.textContent=hearts; h.classList.toggle("warn", state.stormed>=2);
+  $("progressFill").style.width = (state.delivered/TOTAL_GUESTS*100)+"%";
+  $("btnUp").classList.toggle("active", state.dir>0);
+  $("btnDown").classList.toggle("active", state.dir<0);
+}
+var peekUntil = 0, peekFloorNo = null;
+function peekFloor(floor, g){
+  peekFloorNo=floor; peekUntil=performance.now()+1600;
+  Object.keys(rowEls).forEach(function(f){ rowEls[f].classList.toggle("flash", +f===floor); });
+  if(g) say("<strong>"+g.name+" "+SPECIES_LABEL[g.species]+"</strong> — floor "+g.origin+" ("+FLOOR_NAMES[g.origin-1]+") to floor "+g.dest+" ("+FLOOR_NAMES[g.dest-1]+").");
+  setTimeout(function(){ if(rowEls[floor]) rowEls[floor].classList.remove("flash"); },1700);
+}
+
+/* ---------- guests ---------- */
+function spawnGuest(forced){
+  if(state.spawned>=TOTAL_GUESTS) return null;
+  var isMayor = (state.spawned===TOTAL_GUESTS-1);
+  var g;
+  if(isMayor){
+    g={species:"mayor",name:"Mayor Moth",origin:1,dest:68,variant:0,maxPatience:240};
+    if(!state.mayorAnnounced){
+      state.mayorAnnounced=true;
+      say("<strong>The Mayor has arrived in the lobby!</strong> Guest number 68, bound for the Twig Penthouse. Buttons stands very straight indeed.");
+      sndDing();
+    }
+  } else if(forced){
+    g=forced;
+  } else {
+    var origin;
+    if(Math.random()<0.45){ origin=clamp(Math.round(state.pos)+randInt(-16,16),1,FLOORS); }
+    else origin=randInt(1,FLOORS);
+    var dist=randInt(3,26)*(Math.random()<0.5?-1:1);
+    var dest=clamp(origin+dist,1,FLOORS);
+    if(dest===origin) dest = origin<FLOORS?origin+1:origin-1;
+    var patience = Math.max(62, 98 - state.delivered*0.35) + rand(0,22);
+    g={species:SPECIES[randInt(0,SPECIES.length-1)],
+       name:FIRST_NAMES[randInt(0,FIRST_NAMES.length-1)],
+       origin:origin,dest:dest,variant:randInt(0,1),maxPatience:patience};
+  }
+  g.id=state.nextId++; g.status="waiting"; g.patience=g.maxPatience;
+  state.guests.push(g); state.spawned++;
+  return g;
+}
+function seedGuests(){
+  spawnGuest({species:"ladybird",name:"Mabel",origin:1,dest:9,variant:0,maxPatience:120});
+  spawnGuest({species:"bee",name:"Bertie",origin:1,dest:14,variant:0,maxPatience:120});
+  spawnGuest({species:"snail",name:"Prudence",origin:3,dest:11,variant:0,maxPatience:130});
+  spawnGuest({species:"moth",name:"Violet",origin:6,dest:2,variant:0,maxPatience:110});
+}
+
+/* ---------- lift operation ---------- */
+function setDir(d){
+  if(state.phase!=="playing" || state.doorsBusy) return;
+  ensureAudio();
+  state.levelling=null;
+  state.dir=d;
+  updateHUD();
+}
+function pressDoors(){
+  if(state.phase!=="playing" || state.doorsBusy) return;
+  ensureAudio();
+  var nearest=clamp(Math.round(state.pos),1,FLOORS);
+  var off=Math.abs(state.pos-nearest);
+  if(state.dir!==0 && off<=0.14){
+    state.silky++; state.tips+=3;
+    say("<strong>Silky stop!</strong> Level to the whisker. +3 buttons in the jar.");
+    tone(1760,.25,"sine",.07);
+  }
+  state.dir=0;
+  if(off<0.02){ state.pos=nearest; openDoors(nearest); }
+  else state.levelling=nearest;
+  updateHUD();
+}
+function openDoors(floor){
+  state.doorsBusy=true; state.levelling=null; state.dir=0;
+  car.classList.add("open"); sndDoors(); sndDing();
+  updateHUD();
+  setTimeout(function(){
+    if(state.phase!=="playing" && state.phase!=="paused") return;
+    exchange(floor);
+  },420);
+  setTimeout(function(){
+    car.classList.remove("open"); sndDoors();
+    state.doorsBusy=false; updateHUD();
+  },1250);
+}
+function exchange(floor){
+  var msgs=[], tipTotal=0;
+  /* alight */
+  var leaving=aboard().filter(function(g){return g.dest===floor;});
+  leaving.forEach(function(g){
+    g.status="delivered"; state.delivered++;
+    var frac=clamp(g.patience/g.maxPatience,0,1);
+    var tip = g.species==="mayor" ? 68 : Math.round(4+frac*11);
+    tipTotal+=tip; state.tips+=tip;
+    msgs.push(g.name+" steps out at <strong>"+FLOOR_NAMES[floor-1]+"</strong> and tips "+tip+" buttons.");
+  });
+  if(leaving.length) sndCoin();
+  /* board */
+  var room=CAPACITY-aboard().length;
+  var here=waiting().filter(function(g){return g.origin===floor;});
+  var boarding=here.slice(0,room);
+  boarding.forEach(function(g){ g.status="aboard"; });
+  if(boarding.length){
+    msgs.push(boarding.map(function(g){return "<strong>"+g.name+"</strong> → "+g.dest;}).join(", ")+" aboard.");
+  }
+  if(here.length>boarding.length){
+    msgs.push("The car is full — "+(here.length-boarding.length)+" guest(s) must wait for the next car. Buttons apologises profusely.");
+  }
+  if(!msgs.length){
+    msgs.push("Floor "+floor+" — <strong>"+FLOOR_NAMES[floor-1]+"</strong>. Nobody on, nobody off. Buttons hums a little tune.");
+  }
+  say(msgs.join(" "));
+  if(tipTotal>0){
+    var fl=document.createElement("div"); fl.className="tip-float"; fl.textContent="+"+tipTotal+" buttons";
+    car.appendChild(fl); setTimeout(function(){ fl.remove(); },1450);
+  }
+  state.guests=state.guests.filter(function(g){return g.status!=="delivered";});
+  renderGuests(); updateHUD();
+  if(state.delivered>=TOTAL_GUESTS) winShift();
+}
+function stormOff(g){
+  g.status="gone"; state.stormed++;
+  state.guests=state.guests.filter(function(x){return x!==g;});
+  sndGrumble();
+  say("<strong>"+g.name+" "+SPECIES_LABEL[g.species]+"</strong> has stormed off from floor "+g.origin+" to take the stairs, muttering. "+
+      (3-state.stormed>0 ? (3-state.stormed)+" more and Buttons is for it." : ""));
+  renderGuests(); updateHUD();
+  if(state.stormed>=3) loseShift();
+}
+
+/* ---------- win / lose / start ---------- */
+var overlay=$("overlay"), sheetTitle=$("sheetTitle"), sheetBody=$("sheetBody"),
+    sheetBtn=$("sheetBtn"), sheetArt=$("sheetArt");
+function showSheet(artHTML,title,bodyHTML,btnText){
+  sheetArt.innerHTML=artHTML; sheetTitle.textContent=title;
+  sheetBody.innerHTML=bodyHTML; sheetBtn.textContent=btnText;
+  overlay.hidden=false; sheetBtn.focus();
+}
+function rating(){
+  if(state.tips>=760) return "Grand Attendant of the Hollow Oak";
+  if(state.tips>=600) return "Brass-Buttoned Professional";
+  if(state.tips>=450) return "Steady Hand on the Lever";
+  return "Buttons Is Just Glad It's Over";
+}
+function winShift(){
+  state.phase="won"; state.dir=0; sndFanfare(); sparkleRain();
+  var key='<svg class="key-art" viewBox="0 0 120 60" aria-hidden="true">'+
+    '<circle cx="26" cy="30" r="17" fill="none" stroke="#c9972f" stroke-width="6"/>'+
+    '<circle cx="26" cy="30" r="6" fill="#c9972f"/>'+
+    '<rect x="40" y="26" width="62" height="8" rx="4" fill="#c9972f"/>'+
+    '<rect x="82" y="34" width="8" height="14" rx="2" fill="#c9972f"/>'+
+    '<rect x="96" y="34" width="8" height="19" rx="2" fill="#c9972f"/></svg>';
+  showSheet(key,"The Golden Lift Key is yours",
+    "<p>All <strong>68 guests</strong> delivered, the Mayor safely in the Twig Penthouse, and Buttons is beaming through his moustache.</p>"+
+    '<div class="stats-line">'+
+    '<div><div class="v">'+state.tips+'</div><div class="k">Buttons tipped</div></div>'+
+    '<div><div class="v">'+state.silky+'</div><div class="k">Silky stops</div></div>'+
+    '<div><div class="v">'+fmtTime(state.elapsed)+'</div><div class="k">Shift length</div></div>'+
+    '<div><div class="v">'+state.stormed+'</div><div class="k">Stormed off</div></div></div>'+
+    "<p>Official title conferred: <strong>"+rating()+"</strong>.</p>",
+    "Work another shift");
+}
+function loseShift(){
+  state.phase="lost"; state.dir=0;
+  showSheet('<div class="portrait">'+bugSVG("woodlouse",0)+'</div>',
+    "Buttons hangs up his cap",
+    "<p>Three guests have taken the stairs in a huff. The manager — a very stern earwig — sends Buttons home early.</p>"+
+    '<div class="stats-line">'+
+    '<div><div class="v">'+state.delivered+' / 68</div><div class="k">Delivered</div></div>'+
+    '<div><div class="v">'+state.tips+'</div><div class="k">Buttons tipped</div></div>'+
+    '<div><div class="v">'+fmtTime(state.elapsed)+'</div><div class="k">Shift length</div></div></div>'+
+    "<p>Tomorrow is another shift. The lift believes in you.</p>",
+    "Try the shift again");
+}
+function sparkleRain(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors=["#efc15e","#c9972f","#a63a4d","#f0e6cf"];
+  for(var i=0;i<70;i++){
+    var s=document.createElement("div"); s.className="sparkle";
+    s.style.left=(Math.random()*100)+"vw"; s.style.top=(-4-Math.random()*14)+"dvh";
+    s.style.background=colors[i%colors.length];
+    s.style.animationDuration=(2.4+Math.random()*2.2)+"s";
+    s.style.animationDelay=(Math.random()*0.9)+"s";
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); },6000); })(s);
+  }
+}
+function startShift(){
+  var sound=state.sound;
+  state=freshState(); state.sound=sound; state.phase="playing";
+  car.classList.remove("open");
+  seedGuests();
+  renderGuests(); updateHUD();
+  say("Ding! Mabel and Bertie are waiting in the <strong>Grand Lobby</strong>. Press <strong>Stop &amp; doors</strong> to let them aboard, Buttons.");
+  overlay.hidden=true;
+  ensureAudio(); sndDing();
+  $("btnPause").textContent="Pause"; $("btnPause").setAttribute("aria-pressed","false");
+  $("btnExpress").setAttribute("aria-pressed","false");
+}
+sheetBtn.addEventListener("click", startShift);
+
+/* ---------- controls ---------- */
+$("btnUp").addEventListener("click",function(){ setDir(1); });
+$("btnDown").addEventListener("click",function(){ setDir(-1); });
+$("btnDoors").addEventListener("click",pressDoors);
+$("btnExpress").addEventListener("click",function(){
+  state.express=!state.express;
+  this.setAttribute("aria-pressed",String(state.express));
+  say(state.express?"<strong>Express!</strong> Buttons pulls the big lever. Hold on to your hats — all sixty-eight of them."
+                   :"Back to a dignified pace.");
+});
+$("btnPause").addEventListener("click",function(){
+  if(state.phase==="playing"){ state.phase="paused"; this.textContent="Resume"; this.setAttribute("aria-pressed","true"); say("Shift paused. Buttons takes a sip of dew."); }
+  else if(state.phase==="paused"){ state.phase="playing"; this.textContent="Pause"; this.setAttribute("aria-pressed","false"); say("And we're off again. Ding!"); }
+});
+$("btnSound").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.textContent=state.sound?"Sound on":"Sound off";
+  this.setAttribute("aria-pressed",String(state.sound));
+  if(state.sound){ ensureAudio(); sndDing(); }
+});
+document.addEventListener("keydown",function(e){
+  if(!overlay.hidden){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); startShift(); } return; }
+  if(e.key==="ArrowUp"){ e.preventDefault(); setDir(1); }
+  else if(e.key==="ArrowDown"){ e.preventDefault(); setDir(-1); }
+  else if(e.key===" "){ e.preventDefault(); pressDoors(); }
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden && state.phase==="playing"){
+    state.phase="paused";
+    $("btnPause").textContent="Resume"; $("btnPause").setAttribute("aria-pressed","true");
+  }
+});
+
+/* ---------- main loop ---------- */
+var lastTs=null, patienceUiTimer=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(lastTs===null) lastTs=ts;
+  var dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+
+  if(state.phase==="playing"){
+    state.elapsed+=dt;
+    var speed = state.express?6.4:3.4;
+    if(state.levelling!==null){
+      var target=state.levelling, diff=target-state.pos;
+      var step=3.0*dt;
+      if(Math.abs(diff)<=step){ state.pos=target; openDoors(target); }
+      else state.pos+=Math.sign(diff)*step;
+    } else if(state.dir!==0 && !state.doorsBusy){
+      state.pos+=state.dir*speed*dt;
+      if(state.pos>=FLOORS){ state.pos=FLOORS; state.dir=0; say("Top floor — <strong>the Twig Penthouse</strong>. Mind the view, it's mostly sky."); sndDing(); updateHUD(); }
+      if(state.pos<=1){ state.pos=1; state.dir=0; say("Ground floor — <strong>the Grand Lobby</strong>. Mind the revolving acorn."); sndDing(); updateHUD(); }
+    }
+    var fl=Math.round(state.pos);
+    if(fl!==state.lastFloorInt && state.dir!==0){ state.lastFloorInt=fl; sndTick(); }
+
+    /* spawning */
+    if(state.spawned<TOTAL_GUESTS){
+      state.spawnTimer-=dt;
+      var isMayorNext = state.spawned===TOTAL_GUESTS-1;
+      if(state.spawnTimer<=0 && (waiting().length<9 || isMayorNext)){
+        var g=spawnGuest();
+        state.spawnTimer=Math.max(2.7, 4.8-state.delivered*0.028);
+        if(g && g.species!=="mayor" && Math.random()<0.4){
+          say("Ding-ding! <strong>"+g.name+" "+SPECIES_LABEL[g.species]+"</strong> is calling from floor "+g.origin+", bound for "+g.dest+".");
+        }
+        renderGuests();
+      }
+    }
+    /* patience */
+    var stormedNow=[];
+    state.guests.forEach(function(g){
+      g.patience-=dt*(g.status==="aboard"?0.35:1);
+      if(g.status==="waiting" && g.patience<=0) stormedNow.push(g);
+      if(g.patience<0) g.patience=0;
+    });
+    stormedNow.forEach(stormOff);
+    patienceUiTimer+=dt;
+    if(patienceUiTimer>0.25){ patienceUiTimer=0; updatePatienceBars(); }
+  }
+
+  /* camera + car */
+  var towerH=tower.clientHeight;
+  var focusFloor = (peekFloorNo!==null && ts<peekUntil) ? peekFloorNo : state.pos;
+  var worldH=FLOORS*FLOOR_H;
+  var carCentreFromBottom=(focusFloor-0.5)*FLOOR_H;
+  var shift=clamp(carCentreFromBottom-towerH/2, 0, worldH-towerH);
+  world.style.transform="translateY("+shift+"px)";
+  car.style.transform="translateY("+(-(state.pos-1)*FLOOR_H)+"px)";
+  var cwFrac=(state.pos-1)/(FLOORS-1);
+  counterweight.style.transform="translateY("+(-(1-cwFrac)*(worldH-60))+"px)";
+  liftMarker.style.bottom=(cwFrac*100)+"%";
+
+  /* dial */
+  var nearest=clamp(Math.round(state.pos),1,FLOORS);
+  $("dialNo").textContent=nearest;
+  $("dialName").textContent=FLOOR_NAMES[nearest-1]+(Math.abs(state.pos-nearest)>0.45?" …":"");
+  $("dialArrow").textContent= state.levelling!==null ? "◆" : state.dir>0 ? "▲" : state.dir<0 ? "▼" : "◆";
+}
+requestAnimationFrame(loop);
+
+/* ---------- opening sheet ---------- */
+renderGuests(); updateHUD();
+showSheet('<div class="portrait">'+bugSVG("woodlouse",0)+'</div>',
+  "Good evening. Going up?",
+  "<p>Buttons the woodlouse, at your service. The Grand Hollow Oak has <strong>68 floors</strong> and tonight <strong>68 guests</strong> need Lift No.&nbsp;68.</p>"+
+  '<ul class="rules">'+
+  "<li>Send the car <strong>▲ up</strong> or <strong>▼ down</strong>, then press <strong>Stop &amp; doors</strong> at a landing. Dead-on stops earn a silky bonus.</li>"+
+  "<li>Badges show each guest's floor. The car holds <strong>five</strong>. Patient guests tip in brass buttons.</li>"+
+  "<li>If <strong>three</strong> guests storm off to the stairs, the shift ends early.</li>"+
+  "<li>Guest 68 is <strong>the Mayor</strong> — lobby to Twig Penthouse, floor 68. No pressure.</li></ul>",
+  "Begin the shift");
+})();
+</script>
+</body>
+</html>

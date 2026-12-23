@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUGAPP-028 — The Twenty-Eight Domino Beetles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,800;1,400&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --felt:#2e5d43; --felt2:#24493a; --rail:#5b3a22; --rail2:#6e4729;
+  --ivory:#f6efdd; --ivory2:#eadfc4; --ink:#2b2118;
+  --page:#e9e2cf; --text:#2b2118; --muted:#6b5d49;
+  --gold:#c9972f; --panel:#fbf7ea; --line:#d8cba6; --pip:#33302a;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --felt:#1d4230; --felt2:#163324; --rail:#3c2614; --rail2:#4a2f19;
+    --page:#141a16; --text:#efe7d2; --muted:#a89a7d; --panel:#1e2620; --line:#37443a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:Archivo,system-ui,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 16px 60px}
+header{text-align:center;margin-bottom:14px}
+.kicker{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:var(--muted);font-weight:700}
+h1{font-family:Spectral,serif;font-weight:800;font-size:clamp(30px,5.4vw,50px);margin:6px 0 4px;line-height:1.05}
+.sub{font-family:Spectral,serif;font-style:italic;color:var(--muted);font-size:clamp(15px,2.4vw,18px);margin:0}
+.scorebar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 16px;text-align:center;min-width:128px}
+.score .who{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.score .pts{font-family:Spectral,serif;font-size:28px;font-weight:800;line-height:1.1}
+.score .note{font-size:12px;color:var(--muted)}
+.table{background:linear-gradient(160deg,var(--felt),var(--felt2));border:14px solid var(--rail);
+  outline:3px solid var(--rail2);border-radius:26px;padding:18px 14px 20px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.25)}
+.baron{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.baron .face{font-size:34px;line-height:1}
+.baron .hand{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.back{width:26px;height:42px;border-radius:5px;background:linear-gradient(150deg,#7a2d20,#5d2015);
+  border:2px solid #e8d9ae;box-shadow:0 2px 5px rgba(0,0,0,.4);position:relative}
+.back::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#e8d9ae;font-size:13px}
+.say{font-family:Spectral,serif;font-style:italic;color:#f2e9cf;text-align:center;min-height:26px;
+  font-size:17px;margin:12px 6px 4px}
+.chainlabel{text-align:center;color:#cfe0c8;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;margin-top:10px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;
+  min-height:118px;padding:14px 6px}
+.emptychain{color:#cfe0c8;font-family:Spectral,serif;font-style:italic;font-size:17px}
+.endtag{background:rgba(0,0,0,.28);color:#f2e9cf;border:1px dashed #cfe0c8;border-radius:999px;
+  padding:6px 12px;font-size:13px;font-weight:700;min-height:36px;display:inline-flex;align-items:center}
+button.endtag{cursor:pointer;font-family:inherit}
+button.endtag:hover{background:rgba(0,0,0,.5)}
+.tile{display:inline-flex;background:linear-gradient(160deg,var(--ivory),var(--ivory2));color:var(--ink);
+  border-radius:9px;border:1px solid #c9b98d;box-shadow:0 3px 7px rgba(0,0,0,.35);overflow:hidden;flex:none}
+.tile .half{width:46px;height:46px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:6px;position:relative}
+.tile .half+.half{border-left:2px solid #b8a67c}
+.tile.vert{flex-direction:column}
+.tile.vert .half+.half{border-left:none;border-top:2px solid #b8a67c}
+.pip{width:9px;height:9px;border-radius:50%;background:var(--pip);place-self:center;
+  box-shadow:inset 0 -1px 2px rgba(255,255,255,.35)}
+.pip.c1{background:#b3402e}.pip.c2{background:#2e5d8a}.pip.c3{background:#3f7a3a}
+.pip.c4{background:#c9972f}.pip.c5{background:#6d4a8a}.pip.c6{background:#8a4a2e}
+.handzone{margin-top:8px;text-align:center}
+.handlabel{color:#cfe0c8;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.hand{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:12px 4px 4px}
+button.tile{cursor:pointer;font-family:inherit;padding:0;transition:transform .15s,box-shadow .15s}
+button.tile.playable{outline:3px solid var(--gold);outline-offset:2px}
+button.tile.playable:hover{transform:translateY(-6px)}
+button.tile:disabled{opacity:.55;cursor:default}
+button.tile.selected{outline:3px solid #fff;transform:translateY(-8px)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:none;cursor:pointer;
+  font-family:inherit;font-weight:700;font-size:15px;background:var(--gold);color:#2b2118}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.status{text-align:center;font-family:Spectral,serif;font-size:18px;min-height:28px;margin:14px 4px 0}
+.rules{max-width:720px;margin:26px auto 0;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:18px 22px;line-height:1.55;font-size:15px}
+.rules h2{font-family:Spectral,serif;margin:0 0 8px;font-size:21px}
+.rules p{margin:6px 0}
+footer{text-align:center;margin-top:26px;color:var(--muted);font-family:Spectral,serif;font-style:italic}
+@media (max-width:560px){
+  .tile .half{width:38px;height:38px;padding:5px}
+  .pip{width:7px;height:7px}
+  .table{border-width:9px;padding:14px 8px 16px}
+  .score{min-width:104px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">BUGAPP-028 · The Parlour Series</div>
+    <h1>The Twenty-Eight Domino Beetles</h1>
+    <p class="sub">A double-six set has exactly twenty-eight tiles. Tonight, each one is a beetle — and the Baron is waiting.</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="score"><div class="who">You</div><div class="pts" id="youScore">0</div><div class="note">first to 100</div></div>
+    <div class="score"><div class="who">Round</div><div class="pts" id="roundNo">1</div><div class="note" id="yardNote">boneyard: 14</div></div>
+    <div class="score"><div class="who">Baron von Beetle</div><div class="pts" id="baronScore">0</div><div class="note">reigning champion</div></div>
+  </div>
+
+  <div class="table">
+    <div class="baron">
+      <span class="face" aria-hidden="true">🪲</span>
+      <div class="hand" id="baronHand" aria-label="The Baron's tiles, face down"></div>
+      <span class="face" aria-hidden="true">🎩</span>
+    </div>
+    <p class="say" id="say">“Ah, a challenger. Twenty-eight beetles, my friend. Let us see who they obey.”</p>
+
+    <div class="chainlabel">The chain</div>
+    <div class="chain" id="chain"></div>
+
+    <div class="handzone">
+      <div class="handlabel">Your beetles — gold-ringed ones can play</div>
+      <div class="hand" id="hand"></div>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status"></p>
+  <div class="controls">
+    <button class="btn" id="drawBtn">Draw from the boneyard</button>
+    <button class="btn ghost" id="newRoundBtn" hidden>Next round</button>
+    <button class="btn ghost" id="newMatchBtn">New match</button>
+  </div>
+
+  <section class="rules">
+    <h2>House rules of the Hollow Oak Parlour</h2>
+    <p>Each tile is a beetle with spotted wing-cases: the spots on each half run from blank to six. Play a beetle so its spots match either open end of the chain. If a beetle fits <strong>both</strong> ends, tap it, then choose which end to grace.</p>
+    <p>Stuck? Draw from the boneyard until you can play (or it runs dry, and you pass with dignity). The first to empty their hand wins the round and scores every spot left in the loser's hand. If the chain locks solid, the lighter hand wins the difference.</p>
+    <p>First to <strong>100 points</strong> takes the Parlour Cup — a thimble, polished nightly.</p>
+  </section>
+
+  <footer>Bugs are free !!! — but domino beetles, alas, must be earned.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+var QUIPS_PLAY=["“Adequate.”","“Hm. The beetles stir.”","“I have seen worse. Once.”",
+  "“Bold. Possibly even legal.”","“The parlour holds its breath.”","“Noted, challenger. Noted.”"];
+var QUIPS_DRAW=["“Drawing? How… rustic.”","“The boneyard provides. It usually does.”",
+  "“Take your time. The century is young.”"];
+var QUIPS_BARON=["“Observe.”","“The Baron plays.”","“A classic manoeuvre.”",
+  "“I learned this in Vienna. The beetles there wear waistcoats.”","“There. Elegance.”"];
+var QUIPS_BARON_DRAW=["“Even Barons draw, occasionally. Speak of it to no one.”",
+  "“The boneyard owes me a favour.”"];
+
+var you=[],baron=[],yard=[],chain=[],selected=null,turn="you",roundOver=false;
+var scores={you:0,baron:0},round=1,matchOver=false;
+
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pipSum(hand){return hand.reduce(function(s,t){return s+t[0]+t[1]},0)}
+function ends(){return chain.length?[chain[0][0],chain[chain.length-1][1]]:null}
+function fits(t){
+  var e=ends(); if(!e) return {left:true,right:true};
+  return {left:t[0]===e[0]||t[1]===e[0], right:t[0]===e[1]||t[1]===e[1]};
+}
+function canPlay(hand){return hand.some(function(t){var f=fits(t);return f.left||f.right})}
+function say(s){$("say").textContent=s}
+function status(s){$("status").textContent=s}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+function halfEl(n){
+  var h=document.createElement("span");h.className="half";
+  for(var i=0;i<9;i++){
+    var c=document.createElement("span");
+    if(PIPS[n].indexOf(i)>-1){c.className="pip c"+n}
+    h.appendChild(c);
+  }
+  return h;
+}
+function tileEl(t,vert){
+  var el=document.createElement("span");
+  el.className="tile"+(vert?" vert":"");
+  el.appendChild(halfEl(t[0]));el.appendChild(halfEl(t[1]));
+  el.setAttribute("aria-label","beetle "+t[0]+" and "+t[1]);
+  return el;
+}
+
+function render(){
+  $("youScore").textContent=scores.you;
+  $("baronScore").textContent=scores.baron;
+  $("roundNo").textContent=round;
+  $("yardNote").textContent="boneyard: "+yard.length;
+  var bh=$("baronHand");bh.innerHTML="";
+  baron.forEach(function(){var d=document.createElement("span");d.className="back";bh.appendChild(d)});
+  var ch=$("chain");ch.innerHTML="";
+  if(!chain.length){
+    var e=document.createElement("span");e.className="emptychain";
+    e.textContent="The felt is bare. Lead with any beetle you like.";
+    ch.appendChild(e);
+  }else{
+    var en=ends();
+    ch.appendChild(endTag("◀ "+en[0],"left"));
+    chain.forEach(function(t){ch.appendChild(tileEl(t,t[0]===t[1]))});
+    ch.appendChild(endTag(en[1]+" ▶","right"));
+  }
+  var hd=$("hand");hd.innerHTML="";
+  you.forEach(function(t,i){
+    var f=fits(t), playable=turn==="you"&&!roundOver&&(f.left||f.right);
+    var b=document.createElement("button");
+    b.className="tile"+(t[0]===t[1]?" vert":"")+(playable?" playable":"")+(selected===i?" selected":"");
+    b.appendChild(halfEl(t[0]));b.appendChild(halfEl(t[1]));
+    b.disabled=!playable;
+    b.setAttribute("aria-label","Play beetle "+t[0]+" and "+t[1]);
+    b.addEventListener("click",function(){onTile(i)});
+    hd.appendChild(b);
+  });
+  var stuck=turn==="you"&&!roundOver&&!canPlay(you);
+  $("drawBtn").disabled=!(stuck&&yard.length);
+  $("drawBtn").textContent=stuck&&!yard.length?"Boneyard empty — passing…":"Draw from the boneyard ("+yard.length+")";
+  $("newRoundBtn").hidden=!roundOver||matchOver;
+}
+function endTag(label,side){
+  var choosing=selected!==null&&turn==="you"&&!roundOver;
+  var el=document.createElement(choosing?"button":"span");
+  el.className="endtag";el.textContent=choosing?("Play here "+label):label;
+  if(choosing)el.addEventListener("click",function(){playYou(selected,side)});
+  return el;
+}
+
+function place(t,side){
+  var e=ends();
+  if(!e){chain.push([t[0],t[1]]);return}
+  if(side==="left"){
+    var v=e[0];
+    chain.unshift(t[1]===v?[t[0],t[1]]:[t[1],t[0]]);
+  }else{
+    var w=e[1];
+    chain.push(t[0]===w?[t[0],t[1]]:[t[1],t[0]]);
+  }
+}
+function onTile(i){
+  var f=fits(you[i]);
+  if(chain.length&&f.left&&f.right&&ends()[0]!==ends()[1]){
+    selected=(selected===i?null:i);
+    status(selected===null?"":"That beetle fits both ends — choose ◀ left or right ▶ on the chain.");
+    render();return;
+  }
+  playYou(i,f.left?"left":"right");
+}
+function playYou(i,side){
+  var t=you.splice(i,1)[0];selected=null;
+  place(t,side);
+  if(!you.length)return endRound("you","You played your last beetle!");
+  say(pick(QUIPS_PLAY));
+  turn="baron";status("The Baron considers his beetles…");
+  render();setTimeout(baronTurn,850);
+}
+$("drawBtn").addEventListener("click",function(){
+  if(!yard.length)return;
+  you.push(yard.pop());say(pick(QUIPS_DRAW));
+  if(canPlay(you))status("A playable beetle at last. Gold ring, away you go.");
+  else if(!yard.length){status("Still nothing, and the boneyard is dry. You pass.");render();passToBaron();return}
+  else status("Still stuck — draw again.");
+  render();
+});
+function passToBaron(){
+  turn="baron";render();
+  if(!canPlay(baron)&&!yard.length)return endRound(null,"The chain is locked solid!");
+  setTimeout(baronTurn,850);
+}
+function baronTurn(){
+  if(roundOver)return;
+  var drew=false;
+  while(!canPlay(baron)&&yard.length){baron.push(yard.pop());drew=true}
+  if(!canPlay(baron)){
+    say("“I pass. The chain has betrayed us both.”");
+    if(!canPlay(you)&&!yard.length)return endRound(null,"The chain is locked solid!");
+    turn="you";status("The Baron passes. Your move.");render();return;
+  }
+  var best=-1,bestScore=-1,bestSide="right";
+  baron.forEach(function(t,i){
+    var f=fits(t);if(!f.left&&!f.right)return;
+    var s=t[0]+t[1]+(t[0]===t[1]?1.5:0);
+    if(s>bestScore){bestScore=s;best=i;bestSide=f.right?"right":"left"}
+  });
+  var t=baron.splice(best,1)[0];
+  place(t,bestSide);
+  if(!baron.length)return endRound("baron","The Baron played his last beetle!");
+  say(drew?pick(QUIPS_BARON_DRAW):pick(QUIPS_BARON));
+  turn="you";
+  status(canPlay(you)?"Your move, challenger.":
+    (yard.length?"No beetle fits — to the boneyard with you.":"No beetle fits and the boneyard is dry. Passing…"));
+  render();
+  if(!canPlay(you)&&!yard.length)setTimeout(passToBaron,1100);
+}
+function endRound(winner,headline){
+  roundOver=true;selected=null;
+  var msg=headline+" ";
+  if(winner==="you"){
+    var p=pipSum(baron);scores.you+=p;
+    msg+="The Baron's remaining spots are yours: +"+p+" points.";
+    say("“Impossible. My beetles… defected.”");
+  }else if(winner==="baron"){
+    var q=pipSum(you);scores.baron+=q;
+    msg+="Your remaining spots go to the Baron: +"+q+" points.";
+    say("“The Parlour Cup gleams a little brighter, no?”");
+  }else{
+    var a=pipSum(you),b=pipSum(baron);
+    if(a<b){scores.you+=b-a;msg+="Your hand is lighter ("+a+" vs "+b+") — you take the difference, +"+(b-a)+".";say("“Locked! And by a whisker, yours.”")}
+    else if(b<a){scores.baron+=a-b;msg+="The Baron's hand is lighter ("+b+" vs "+a+") — he takes the difference, +"+(a-b)+".";say("“Locked, and lighter. Arithmetic is a Baron's friend.”")}
+    else{msg+="Dead level at "+a+" spots each. Honour shared, points none.";say("“A draw. The beetles are diplomats after all.”")}
+  }
+  if(scores.you>=100||scores.baron>=100){
+    matchOver=true;
+    msg+=scores.you>=100?" 🏆 You reach 100 and take the Parlour Cup (the thimble)!":
+      " 🎩 The Baron reaches 100 and keeps the Parlour Cup. Rematch?";
+    say(scores.you>=100?"“Take the thimble. You have earned its gleam.”":"“Another evening, perhaps. The beetles insist.”");
+  }
+  status(msg);render();
+}
+function deal(){
+  var set=[];
+  for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)set.push([a,b]);
+  shuffle(set);
+  you=set.slice(0,7);baron=set.slice(7,14);yard=set.slice(14);
+  chain=[];selected=null;turn="you";roundOver=false;
+  status("Round "+round+". You lead — any beetle may open the chain.");
+  render();
+}
+$("newRoundBtn").addEventListener("click",function(){round++;say("“Fresh beetles. The parlour forgets nothing.”");deal()});
+$("newMatchBtn").addEventListener("click",function(){
+  scores={you:0,baron:0};round=1;matchOver=false;
+  say("“A new match! Twenty-eight beetles, reshuffled and re-spotted.”");deal();
+});
+deal();
+})();
+</script>
+</body>
+</html>

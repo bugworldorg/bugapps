@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-072 · The Rule of 72 — Pippa's Acorn Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#123528; --bg2:#0b241a; --card:#f6efdc; --card2:#efe3c6; --ink:#22301f; --muted:#5d6a55;
+    --brass:#c49a3f; --brass2:#9a7424; --green:#2e7d4f; --red:#b3402e; --line:#d8c79c;
+    --pot:#fffaf0; --shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0a2016; --bg2:#05140d; --card:#1d2b20; --card2:#243527; --ink:#f0e8d2; --muted:#b6bfa9;
+      --line:#41563f; --pot:#16241a; --shadow:0 18px 40px rgba(0,0,0,.6); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(196,154,63,.28), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.025) 46px 47px),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+  header{text-align:center;color:#f3ead2;padding:8px 0 22px}
+  .kicker{font-family:"IBM Plex Mono",monospace;letter-spacing:.22em;font-size:.72rem;color:var(--brass);text-transform:uppercase}
+  h1{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;margin:.25em 0 .15em;font-weight:700}
+  h1 .n72{color:var(--brass);font-style:italic}
+  .sub{max-width:640px;margin:0 auto;color:#d9d2b8;line-height:1.55;font-size:1.02rem}
+  .formula{display:inline-flex;align-items:center;gap:14px;margin-top:18px;background:rgba(0,0,0,.28);
+    border:1px solid rgba(196,154,63,.55);border-radius:14px;padding:12px 20px;font-family:"IBM Plex Mono",monospace;color:#f3ead2}
+  .formula b{font-size:1.5rem;color:var(--brass)}
+  .formula span{font-size:.82rem;text-align:left;line-height:1.4;color:#d9d2b8}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  .bankhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+  .bankhead h2{font-family:"Libre Caslon Text",Georgia,serif;margin:0;font-size:1.5rem}
+  .bankhead p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+  .scorebox{font-family:"IBM Plex Mono",monospace;text-align:right}
+  .scorebox .stars{font-size:1.25rem;color:var(--brass2);letter-spacing:.15em}
+  .scorebox small{display:block;color:var(--muted)}
+  .queue{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+  .qdot{flex:1;min-width:38px;text-align:center;padding:7px 2px;border:1px dashed var(--line);border-radius:10px;
+    font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+  .qdot.now{border-style:solid;border-color:var(--brass);color:var(--ink);background:var(--card2);font-weight:600}
+  .qdot.done{color:var(--green);border-color:var(--green)}
+  .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .client{display:flex;gap:16px;align-items:flex-start}
+  .portrait{flex:0 0 92px;width:92px;height:92px;border-radius:50%;background:var(--card2);border:2px solid var(--brass);
+    display:grid;place-items:center}
+  .client h3{margin:2px 0 4px;font-family:"Libre Caslon Text",Georgia,serif;font-size:1.45rem}
+  .client p{margin:0;color:var(--muted);line-height:1.5}
+  .ledger{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:"IBM Plex Mono",monospace}
+  .ledger div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--pot)}
+  .ledger div+div{border-top:1px solid var(--line)}
+  .ledger span{color:var(--muted);font-size:.85rem}
+  .ledger b{font-size:1.02rem}
+  .hint{margin-top:14px;background:var(--card2);border-radius:12px;padding:12px 14px;line-height:1.5;font-size:.94rem}
+  .hint b{font-family:"IBM Plex Mono",monospace}
+  h4.pothead{margin:0 0 4px;font-size:.95rem;letter-spacing:.04em}
+  .potnote{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.45}
+  .pots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:460px){.pots{grid-template-columns:1fr}}
+  .pot{text-align:left;background:var(--pot);border:2px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);
+    transition:border-color .15s, transform .15s}
+  .pot:hover:not(:disabled){border-color:var(--brass);transform:translateY(-2px)}
+  .pot:disabled{opacity:.55;cursor:default}
+  .pot .rate{font-family:"IBM Plex Mono",monospace;font-size:1.9rem;font-weight:600;color:var(--green)}
+  .pot .name{font-weight:800;margin:2px 0}
+  .pot .desc{color:var(--muted);font-size:.86rem;line-height:1.4}
+  .pot .risk{margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.05em}
+  .sim{margin-top:22px;border-top:2px solid var(--line);padding-top:18px;display:none}
+  .sim.on{display:block}
+  .simtop{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;justify-content:space-between}
+  .simtop .big{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.6rem,5vw,2.4rem);font-weight:600}
+  .simtop .yr{font-family:"IBM Plex Mono",monospace;color:var(--muted)}
+  .bar{height:20px;background:var(--card2);border:1px solid var(--line);border-radius:999px;position:relative;margin:12px 0 6px;overflow:visible}
+  .barfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--brass));transition:width .3s ease}
+  .targetmark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red);border-radius:2px}
+  .barlabels{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+  .verdict{margin-top:16px;border-radius:14px;padding:16px;line-height:1.6;background:var(--card2);display:none}
+  .verdict.on{display:block}
+  .verdict .vstars{font-size:1.5rem;color:var(--brass2);letter-spacing:.2em}
+  .verdict p{margin:.4em 0}
+  .verdict .maths{font-family:"IBM Plex Mono",monospace;background:var(--pot);border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;font-size:.92rem}
+  .btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:800;margin-top:14px}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.gold{background:var(--brass2)}
+  .final{text-align:center;padding:10px 0 4px;display:none}
+  .final.on{display:block}
+  .final h3{font-family:"Libre Caslon Text",Georgia,serif;font-size:2rem;margin:.2em 0}
+  .final .vstars{font-size:2rem;color:var(--brass2);letter-spacing:.25em}
+  .final p{color:var(--muted);line-height:1.6;max-width:560px;margin:.5em auto}
+  section.lower{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:760px){section.lower{grid-template-columns:1fr}}
+  section.lower h2{font-family:"Libre Caslon Text",Georgia,serif;margin:0 0 6px;font-size:1.45rem}
+  section.lower p{color:var(--muted);line-height:1.55;margin:.3em 0 1em}
+  table{width:100%;border-collapse:collapse;font-family:"IBM Plex Mono",monospace;font-size:.95rem}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:.8rem;letter-spacing:.05em}
+  tr.hl td{background:var(--card2);font-weight:600}
+  label.slider{display:block;margin:16px 0 4px;font-weight:600}
+  label.slider output{font-family:"IBM Plex Mono",monospace;color:var(--green);float:right}
+  input[type=range]{width:100%;height:36px;accent-color:var(--green)}
+  .calc-out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .calc-out div{background:var(--pot);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .calc-out small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
+  .calc-out b{font-family:"IBM Plex Mono",monospace;font-size:1.35rem}
+  .milestones{margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:.9rem;line-height:2}
+  .milestones span{display:inline-block;background:var(--card2);border-radius:999px;padding:2px 12px;margin:0 6px 6px 0}
+  footer{text-align:center;color:#b9b294;font-size:.85rem;margin-top:34px;line-height:1.6}
+  footer b{color:var(--brass);font-family:"IBM Plex Mono",monospace}
+  @media(max-width:560px){
+    .qdot{flex:1 1 28%}
+    .formula{flex-direction:column;gap:6px}
+    .formula span{text-align:center}
+    .scorebox{text-align:left}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">BUGAPP-072 · Hedgerow Finance</div>
+    <h1>The Rule of <span class="n72">72</span></h1>
+    <p class="sub">Pippa the ant runs the Acorn Bank. Her customers don't want a fortune — they want their acorns to <em>exactly double</em> by a deadline. Pick the right interest rate for each one. Too slow and they miss their moment; too greedy and the Queen Bee's Honey Tax takes the excess — and Pippa's reputation with it.</p>
+    <div class="formula"><b>72 ÷ rate = years to double</b><span>8% a year → 72 ÷ 8 = 9 years<br>12% a year → 72 ÷ 12 = 6 years</span></div>
+  </header>
+
+  <main class="card" aria-label="The Acorn Bank game">
+    <div class="bankhead">
+      <div>
+        <h2>Pippa's Acorn Bank</h2>
+        <p>Six customers are queuing at the hollow-stump counter. Serve them all.</p>
+      </div>
+      <div class="scorebox">
+        <div class="stars" id="totalStars" aria-label="Stars earned">☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆</div>
+        <small id="scoreLine">0 of 18 stars</small>
+      </div>
+    </div>
+
+    <div class="queue" id="queue" aria-hidden="true"></div>
+
+    <div id="playArea">
+      <div class="grid">
+        <div>
+          <div class="client">
+            <div class="portrait" id="portrait" aria-hidden="true"></div>
+            <div>
+              <h3 id="cName">—</h3>
+              <p id="cStory">—</p>
+            </div>
+          </div>
+          <div class="ledger">
+            <div><span>DEPOSIT</span><b id="cDeposit">—</b></div>
+            <div><span>NEEDS (DOUBLE)</span><b id="cTarget">—</b></div>
+            <div><span>DEADLINE</span><b id="cYears">—</b></div>
+          </div>
+          <div class="hint">Pippa whispers: <b>“Divide 72 by the years they've got — that tells you the rate they need. Then choose the pot closest to it.”</b></div>
+        </div>
+        <div>
+          <h4 class="pothead">Choose an investment pot</h4>
+          <p class="potnote">The rate is what the pot pays each year, compounded — interest earns interest, like acorns sprouting acorns.</p>
+          <div class="pots" id="pots"></div>
+        </div>
+      </div>
+
+      <div class="sim" id="sim">
+        <div class="simtop">
+          <div class="big"><span id="simBalance">0</span> <small style="font-size:.45em;color:var(--muted)">acorns</small></div>
+          <div class="yr" id="simYear">Year 0</div>
+        </div>
+        <div class="bar"><div class="barfill" id="barFill"></div><div class="targetmark" id="targetMark"></div></div>
+        <div class="barlabels"><span id="barStart">deposit</span><span style="color:var(--red)">▲ double</span><span id="barEnd"></span></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="final" id="final">
+      <div class="vstars" id="finalStars"></div>
+      <h3 id="finalTitle"></h3>
+      <p id="finalText"></p>
+      <button class="btn gold" id="againBtn" type="button">Open the bank again</button>
+    </div>
+  </main>
+
+  <section class="lower">
+    <div class="card">
+      <h2>Why 72?</h2>
+      <p>Because 72 divides beautifully. Whatever the yearly rate, 72 ÷ rate lands close to the true doubling time — near enough for a bank counter, a beehive, or the back of an envelope.</p>
+      <table>
+        <tr><th>Rate / year</th><th>72 ÷ rate</th><th>True doubling</th></tr>
+        <tr><td>4%</td><td>18 years</td><td>17.7 years</td></tr>
+        <tr><td>6%</td><td>12 years</td><td>11.9 years</td></tr>
+        <tr><td>8%</td><td>9 years</td><td>9.0 years</td></tr>
+        <tr class="hl"><td>9%</td><td>8 years</td><td>8.0 years</td></tr>
+        <tr><td>12%</td><td>6 years</td><td>6.1 years</td></tr>
+        <tr><td>18%</td><td>4 years</td><td>4.2 years</td></tr>
+        <tr><td>24%</td><td>3 years</td><td>3.2 years</td></tr>
+      </table>
+      <p style="margin-top:14px">It works in reverse, too: money left in a sock losing 6% a year to moths and inflation <em>halves</em> in about 12 years. The rule cuts both ways.</p>
+    </div>
+
+    <div class="card">
+      <h2>Try it yourself</h2>
+      <p>Slide the deposit and the rate. Watch how long doubling really takes — and how the rule keeps up.</p>
+      <label class="slider" for="depRange">Deposit <output id="depOut">100 acorns</output></label>
+      <input type="range" id="depRange" min="10" max="500" step="10" value="100">
+      <label class="slider" for="rateRange">Interest rate <output id="rateOut">8% / year</output></label>
+      <input type="range" id="rateRange" min="1" max="36" step="1" value="8">
+      <div class="calc-out">
+        <div><small>Rule of 72 says double in</small><b id="ruleYears">9.0 years</b></div>
+        <div><small>Exact compounding says</small><b id="exactYears">9.0 years</b></div>
+        <div><small>Balance after the rule's years</small><b id="ruleBalance">200 acorns</b></div>
+        <div><small>Doubled target</small><b id="doubleTarget">200 acorns</b></div>
+      </div>
+      <div class="milestones" id="milestones"></div>
+    </div>
+  </section>
+
+  <footer><b>BUGAPP-072</b> · Bugs are free !!! · No acorns were taxed in the making of this bank.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CLIENTS=[
+    {name:"Mabel Moth",kind:"moth",colour:"#b98ac9",deposit:40,years:9,
+     story:"Mabel is saving for a moonlit wedding veil of the finest spider silk. The wedding is in 9 years — not a day sooner, not a day later."},
+    {name:"Bruno Beetle",kind:"beetle",colour:"#4a6fa5",deposit:120,years:6,
+     story:"Bruno wants to buy the shell-polish parlour on Bramble Lane when old Mr Woodlouse retires in 6 years. He needs exactly double his deposit."},
+    {name:"Clover Cricket",kind:"cricket",colour:"#5da85d",deposit:25,years:12,
+     story:"Clover has her eye on a fiddle carved from a single hazelnut. She'll be old enough to join the Hedgerow Orchestra in 12 years."},
+    {name:"Sidney Snail",kind:"snail",colour:"#d9903f",deposit:200,years:18,
+     story:"Sidney is in no hurry at all. In 18 years he plans to retire to a lettuce patch by the sea, and he'd like his savings doubled by then."},
+    {name:"Lola Ladybird",kind:"ladybird",colour:"#c0392b",deposit:60,years:4,
+     story:"Lola is opening a spot-painting salon in 4 years, when the lease on the toadstool comes free. Double or nothing, she says."},
+    {name:"Professor Woodlouse",kind:"woodlouse",colour:"#8a8f98",deposit:90,years:8,
+     story:"The Professor is endowing a library of leaf-books to open in 8 years for his retirement. A doubled deposit would shelve it nicely."}
+  ];
+  var POTS=[
+    {max:5, name:"Soil Savings", desc:"Buried safely under the oak roots. Slow, steady, sleepy.", risk:"RISK: A GENTLE NAP"},
+    {max:10,name:"Bramble Bonds", desc:"Lent to the blackberry farmers. A fair return for fair weather.", risk:"RISK: LOW"},
+    {max:16,name:"Honeycomb Fund", desc:"Invested in the bees' summer honey harvest. Sweet, but weather-dependent.", risk:"RISK: MEDIUM"},
+    {max:99,name:"Wasp Ventures", desc:"Rocket pollen, daring raids, dizzy returns. The wasps promise everything.", risk:"RISK: STINGING"}
+  ];
+  function potFor(rate){ for(var i=0;i<POTS.length;i++){ if(rate<=POTS[i].max) return POTS[i]; } return POTS[3]; }
+  function fmt(n){ return Math.round(n).toLocaleString("en-GB"); }
+
+  function bugSVG(kind,colour){
+    var body="",extra="";
+    if(kind==="moth"){
+      extra='<ellipse cx="26" cy="42" rx="20" ry="26" fill="'+colour+'" opacity=".65" transform="rotate(-24 26 42)"/>'
+           +'<ellipse cx="66" cy="42" rx="20" ry="26" fill="'+colour+'" opacity=".65" transform="rotate(24 66 42)"/>'
+           +'<path d="M42 22 Q34 8 26 6 M50 22 Q58 8 66 6" stroke="#5d4a2f" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      body='<ellipse cx="46" cy="50" rx="11" ry="24" fill="#6b543a"/><circle cx="46" cy="26" r="9" fill="#6b543a"/>';
+    }else if(kind==="snail"){
+      extra='<path d="M20 74 Q46 62 78 74 L78 80 L20 80 Z" fill="#c9b18a"/>'
+           +'<path d="M66 66 Q70 44 76 36 M58 66 Q58 46 62 38" stroke="#a98a5f" stroke-width="4" fill="none" stroke-linecap="round"/>'
+           +'<circle cx="77" cy="34" r="4" fill="#22301f"/><circle cx="63" cy="36" r="4" fill="#22301f"/>';
+      body='<circle cx="38" cy="52" r="26" fill="'+colour+'"/><circle cx="38" cy="52" r="17" fill="none" stroke="#8a5a24" stroke-width="4"/><circle cx="38" cy="52" r="8" fill="none" stroke="#8a5a24" stroke-width="4"/>';
+    }else if(kind==="ladybird"){
+      body='<circle cx="46" cy="50" r="28" fill="'+colour+'"/><path d="M46 22 L46 78" stroke="#22301f" stroke-width="4"/>'
+          +'<circle cx="33" cy="42" r="5" fill="#22301f"/><circle cx="59" cy="42" r="5" fill="#22301f"/>'
+          +'<circle cx="36" cy="62" r="5" fill="#22301f"/><circle cx="56" cy="62" r="5" fill="#22301f"/>'
+          +'<circle cx="46" cy="20" r="10" fill="#22301f"/>';
+    }else if(kind==="cricket"){
+      extra='<path d="M30 66 L14 82 M62 66 L78 82 M28 50 L10 44 M64 50 L82 44" stroke="#3c6e3c" stroke-width="4" stroke-linecap="round"/>'
+           +'<path d="M40 20 Q26 4 12 4 M52 20 Q66 4 80 4" stroke="#3c6e3c" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      body='<ellipse cx="46" cy="52" rx="15" ry="26" fill="'+colour+'"/><circle cx="46" cy="26" r="10" fill="'+colour+'"/>'
+          +'<path d="M38 36 Q46 58 54 36" stroke="#3c6e3c" stroke-width="3" fill="none"/>';
+    }else if(kind==="woodlouse"){
+      body='<ellipse cx="46" cy="52" rx="30" ry="24" fill="'+colour+'"/>'
+          +'<path d="M26 34 Q20 52 26 70 M38 29 Q33 52 38 75 M54 29 Q59 52 54 75 M66 34 Q72 52 66 70" stroke="#5f646c" stroke-width="3" fill="none"/>'
+          +'<circle cx="46" cy="30" r="4" fill="#22301f"/>';
+    }else{ /* beetle */
+      extra='<path d="M28 64 L12 76 M64 64 L80 76 M26 46 L8 42 M66 46 L84 42" stroke="#2e3d55" stroke-width="4" stroke-linecap="round"/>'
+           +'<path d="M40 18 Q32 6 24 4 M52 18 Q60 6 68 4" stroke="#2e3d55" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      body='<ellipse cx="46" cy="52" rx="24" ry="28" fill="'+colour+'"/><path d="M46 26 L46 80" stroke="#2e3d55" stroke-width="4"/>'
+          +'<circle cx="46" cy="22" r="10" fill="#2e3d55"/>';
+    }
+    return '<svg width="76" height="76" viewBox="0 0 92 92" role="img" aria-label="'+kind+'">'+extra+body+'</svg>';
+  }
+
+  var order=CLIENTS.slice(), idx=0, totalStars=0, busy=false, timer=null;
+  var $=function(id){return document.getElementById(id);};
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  function renderQueue(){
+    var q=$("queue"); q.innerHTML="";
+    order.forEach(function(c,i){
+      var d=document.createElement("div");
+      d.className="qdot"+(i===idx?" now":(i<idx?" done":""));
+      d.textContent=(i<idx?"✓ ":"")+(i+1)+". "+c.name.split(" ")[0];
+      q.appendChild(d);
+    });
+  }
+  function renderScore(){
+    var s=""; for(var i=0;i<18;i++) s+= i<totalStars?"★":"☆";
+    $("totalStars").textContent=s;
+    $("scoreLine").textContent=totalStars+" of 18 stars";
+  }
+
+  function showClient(){
+    busy=false;
+    var c=order[idx];
+    renderQueue(); renderScore();
+    $("portrait").innerHTML=bugSVG(c.kind,c.colour);
+    $("cName").textContent=c.name;
+    $("cStory").textContent=c.story;
+    $("cDeposit").textContent=fmt(c.deposit)+" acorns";
+    $("cTarget").textContent=fmt(c.deposit*2)+" acorns";
+    $("cYears").textContent=c.years+" years";
+    $("sim").classList.remove("on");
+    $("verdict").classList.remove("on");
+    $("verdict").innerHTML="";
+
+    var needed=72/c.years;
+    var rates=[needed*0.5, needed, needed*1.5, needed*2.25].map(function(r){return Math.max(1,Math.round(r));});
+    rates=Array.from(new Set(rates));
+    shuffle(rates);
+    var pots=$("pots"); pots.innerHTML="";
+    rates.forEach(function(rate){
+      var p=potFor(rate);
+      var b=document.createElement("button");
+      b.type="button"; b.className="pot";
+      b.innerHTML='<div class="rate">'+rate+'%</div><div class="name">'+p.name+'</div>'
+        +'<div class="desc">'+p.desc+'</div><div class="risk">'+p.risk+'</div>';
+      b.setAttribute("aria-label","Invest at "+rate+" percent a year in "+p.name);
+      b.addEventListener("click",function(){ invest(c,rate); });
+      pots.appendChild(b);
+    });
+  }
+
+  function invest(c,rate){
+    if(busy) return; busy=true;
+    var btns=$("pots").querySelectorAll("button");
+    btns.forEach(function(b){ b.disabled=true; });
+    var target=c.deposit*2;
+    var finalBal=c.deposit*Math.pow(1+rate/100,c.years);
+    var scaleMax=Math.max(target*1.15,finalBal*1.05);
+    $("sim").classList.add("on");
+    $("targetMark").style.left=(target/scaleMax*100)+"%";
+    $("barStart").textContent=fmt(c.deposit)+" deposited";
+    $("barEnd").textContent=fmt(scaleMax);
+    $("verdict").classList.remove("on");
+
+    var year=0;
+    var stepMs=Math.max(140,Math.min(420,2800/c.years));
+    function tick(){
+      var bal=c.deposit*Math.pow(1+rate/100,year);
+      $("simBalance").textContent=fmt(bal);
+      $("simYear").textContent="Year "+year+" of "+c.years+" · at "+rate+"% a year";
+      $("barFill").style.width=Math.min(100,bal/scaleMax*100)+"%";
+      if(year>=c.years){ finish(c,rate,finalBal,target); return; }
+      year++;
+      timer=setTimeout(tick,stepMs);
+    }
+    tick();
+    $("sim").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function finish(c,rate,finalBal,target){
+    var ratio=finalBal/target;
+    var off=Math.abs(ratio-1);
+    var stars= off<=0.05?3 : off<=0.16?2 : off<=0.38?1 : 0;
+    totalStars+=stars; renderScore();
+    var ruleYears=72/rate;
+    var verdict, detail;
+    if(stars===3){
+      verdict="Spot on — doubled, right on the deadline!";
+      detail=c.name+" beams at Pippa over the counter. The plan is funded to the last acorn, and not a whisker of Honey Tax is owed.";
+    }else if(ratio<1){
+      verdict="Short of the mark.";
+      detail="At "+rate+"% the money needed about "+ruleYears.toFixed(1)+" years to double, but "+c.name.split(" ")[0]+" only had "+c.years+". A hotter pot was needed — Pippa makes a note in the ledger.";
+    }else{
+      verdict="Overshot — here comes the Honey Tax.";
+      detail="At "+rate+"% the money doubled in about "+ruleYears.toFixed(1)+" years, well before the "+c.years+"-year deadline. The Queen Bee's tax collectors swoop in for the excess, and "+c.name.split(" ")[0]+" tuts at the unnecessary risk.";
+    }
+    var starStr=""; for(var i=0;i<3;i++) starStr+= i<stars?"★":"☆";
+    var last = idx>=order.length-1;
+    $("verdict").innerHTML=
+      '<div class="vstars">'+starStr+'</div>'
+      +'<p><strong>'+verdict+'</strong> '+detail+'</p>'
+      +'<p class="maths">72 ÷ '+rate+'% ≈ '+ruleYears.toFixed(1)+' years to double · deadline '+c.years+' years<br>'
+      +fmt(c.deposit)+' acorns → <strong>'+fmt(finalBal)+' acorns</strong> (target '+fmt(target)+')</p>'
+      +'<button class="btn" id="nextBtn" type="button">'+(last?"Close the bank for the day":"Next customer →")+'</button>';
+    $("verdict").classList.add("on");
+    $("nextBtn").addEventListener("click",function(){
+      idx++;
+      if(idx>=order.length){ showFinal(); } else { showClient(); window.scrollTo({top:0,behavior:"smooth"}); }
+    });
+    $("nextBtn").focus();
+  }
+
+  function showFinal(){
+    $("playArea").style.display="none";
+    renderQueue(); renderScore();
+    var s=""; for(var i=0;i<18;i++) s+= i<totalStars?"★":"☆";
+    $("finalStars").textContent=s;
+    var title,text;
+    if(totalStars>=16){ title="Chief Acorn Banker"; text="Pippa hangs a brass plaque with your name on the hollow stump. Every customer doubled on time, the Queen Bee got nothing, and the whole hedgerow now mutters “seventy-two divided by…” in its sleep."; }
+    else if(totalStars>=11){ title="Trusted Counter Clerk"; text="A fine day's banking. Most customers left smiling, and Pippa trusts you with the big ledger and the good ink."; }
+    else if(totalStars>=6){ title="Junior Sprout"; text="Some acorns doubled, some dawdled, and the wasps send their regards. Remember: 72 divided by the years they've got gives the rate they need."; }
+    else { title="Honorary Wasp"; text="The Honey Tax collectors are naming a hive after you. Try again — divide 72 by the deadline first, then pick the pot nearest that rate."; }
+    $("finalTitle").textContent=title;
+    $("finalText").textContent=text+" You earned "+totalStars+" of 18 stars.";
+    $("final").classList.add("on");
+  }
+
+  $("againBtn").addEventListener("click",function(){
+    order=shuffle(CLIENTS.slice()); idx=0; totalStars=0;
+    $("final").classList.remove("on");
+    $("playArea").style.display="";
+    showClient(); window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  /* Sandbox calculator */
+  function calc(){
+    var dep=+$("depRange").value, rate=+$("rateRange").value;
+    $("depOut").textContent=dep+" acorns";
+    $("rateOut").textContent=rate+"% / year";
+    var rule=72/rate;
+    var exact=Math.log(2)/Math.log(1+rate/100);
+    var bal=dep*Math.pow(1+rate/100,rule);
+    $("ruleYears").textContent=rule.toFixed(1)+" years";
+    $("exactYears").textContent=exact.toFixed(1)+" years";
+    $("ruleBalance").textContent=fmt(bal)+" acorns";
+    $("doubleTarget").textContent=fmt(dep*2)+" acorns";
+    var ms="";
+    [1,2,4,8].forEach(function(m){
+      var yrs=Math.log(m)/Math.log(1+rate/100);
+      ms+="<span>"+fmt(dep*m)+" acorns · year "+yrs.toFixed(1)+"</span>";
+    });
+    $("milestones").innerHTML="<div style='color:var(--muted);font-size:.82rem'>GROWTH MILESTONES</div>"+ms;
+  }
+  $("depRange").addEventListener("input",calc);
+  $("rateRange").addEventListener("input",calc);
+
+  order=shuffle(CLIENTS.slice());
+  showClient(); calc();
+})();
+</script>
+</body>
+</html>

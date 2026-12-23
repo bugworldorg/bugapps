@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-098 — 98.6° The Perfect Temperature</title>
+<style>
+  :root{
+    --bg:#dff3e4; --bg2:#bfe8d2; --panel:#f4fff6; --panel2:#e2f6e8;
+    --ink:#17301f; --muted:#43624d; --line:#9fc7ab;
+    --green:#2e9e57; --green-d:#17713c; --amber:#f2a81d; --red:#e2483d;
+    --blue:#2b8fd9; --sky:#aee3ff; --soil:#7a4a2b; --pot:#c96f3b;
+    --shadow:0 10px 28px rgba(20,70,40,.18);
+    --focus:#0b5cad;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d2417; --bg2:#12331f; --panel:#173524; --panel2:#1d4230;
+      --ink:#eaffef; --muted:#b9d8c2; --line:#35634a;
+      --green:#46c878; --green-d:#8fe6ae; --amber:#ffc14d; --red:#ff7a6e;
+      --blue:#62bdf5; --sky:#1c4a63; --soil:#5d3a22; --pot:#a85a30;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --focus:#ffd34d;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d2417; --bg2:#12331f; --panel:#173524; --panel2:#1d4230;
+    --ink:#eaffef; --muted:#b9d8c2; --line:#35634a;
+    --green:#46c878; --green-d:#8fe6ae; --amber:#ffc14d; --red:#ff7a6e;
+    --blue:#62bdf5; --sky:#1c4a63; --soil:#5d3a22; --pot:#a85a30;
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+    --focus:#ffd34d;
+    color-scheme:dark;
+  }
+  :root[data-theme="light"]{color-scheme:light}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:Verdana, Geneva, "Segoe UI", system-ui, sans-serif;
+    font-size:19px; line-height:1.45;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(255,205,80,.55), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:1060px;margin:0 auto;padding:18px 16px 30px}
+  h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.1em 0 .15em;letter-spacing:-.01em}
+  h1 .deg{color:var(--red);white-space:nowrap}
+  .kicker{font-weight:700;color:var(--green-d);font-size:1.05rem;margin:0}
+  .lede{font-size:clamp(1.08rem,2.6vw,1.3rem);max-width:46em;margin:.35em 0 0;color:var(--ink)}
+  .lede b{color:var(--red)}
+  button{font:inherit;cursor:pointer;color:inherit}
+  button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+
+  .hud{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
+  .chip{
+    background:var(--panel);border:2px solid var(--line);border-radius:16px;
+    padding:8px 16px;box-shadow:var(--shadow);min-height:56px;
+    display:flex;flex-direction:column;justify-content:center
+  }
+  .chip small{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .chip strong{font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .chip .bar{height:10px;width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+  .chip .bar i{display:block;height:100%;width:100%;background:var(--green);border-radius:99px;transition:width .25s}
+  .chip .bar i.low{background:var(--red)}
+
+  .stage{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:stretch}
+  @media (max-width:640px){.stage{grid-template-columns:118px 1fr;gap:10px}}
+
+  /* ---------- thermometer ---------- */
+  .thermo-card{
+    background:var(--panel);border:2px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:14px 10px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:8px
+  }
+  .readout{font-size:clamp(1.7rem,5vw,2.5rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .readout small{display:block;font-size:.95rem;font-weight:700;color:var(--muted);margin-top:4px}
+  .status{font-weight:800;font-size:1.02rem;padding:5px 12px;border-radius:99px;background:var(--panel2);border:2px solid var(--line)}
+  .status.perfect{background:#ffe9a8;color:#6b4a00;border-color:var(--amber)}
+  .status.hot{background:#ffd9d4;color:#7c1d14;border-color:var(--red)}
+  .status.cold{background:#d4ecff;color:#0d4a73;border-color:var(--blue)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .status.perfect{background:#5a4300;color:#ffe9a8}
+    :root:not([data-theme="light"]) .status.hot{background:#5c1f18;color:#ffd9d4}
+    :root:not([data-theme="light"]) .status.cold{background:#123c5c;color:#d4ecff}
+  }
+  :root[data-theme="dark"] .status.perfect{background:#5a4300;color:#ffe9a8}
+  :root[data-theme="dark"] .status.hot{background:#5c1f18;color:#ffd9d4}
+  :root[data-theme="dark"] .status.cold{background:#123c5c;color:#d4ecff}
+  .tube-wrap{position:relative;flex:1;min-height:300px;width:100%}
+  .tube{
+    position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:34px;width:44px;
+    border:3px solid var(--muted);border-radius:24px 24px 0 0;background:var(--panel2);overflow:hidden
+  }
+  .zone{position:absolute;left:0;right:0;bottom:48%;height:10%;background:rgba(46,158,87,.45);border-top:2px dashed var(--green-d);border-bottom:2px dashed var(--green-d)}
+  .mercury{position:absolute;left:6px;right:6px;bottom:0;height:53%;background:linear-gradient(180deg,#ff7a5c,var(--red));border-radius:16px 16px 0 0;transition:height .18s linear}
+  .bulb{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:66px;height:66px;border-radius:50%;
+    border:3px solid var(--muted);background:radial-gradient(circle at 35% 32%,#ffb59f,var(--red) 65%)
+  }
+  .tick{position:absolute;left:calc(50% + 30px);transform:translateY(50%);font-size:.8rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media (max-width:640px){.tick{display:none}.tick.keep{display:block;left:calc(50% + 26px)}}
+  .trend{font-size:1.05rem;font-weight:800;min-height:1.4em}
+
+  /* ---------- glasshouse ---------- */
+  .house{
+    position:relative;overflow:hidden;border-radius:22px;border:2px solid var(--line);
+    box-shadow:var(--shadow);min-height:430px;
+    background:linear-gradient(180deg,var(--sky) 0 58%, #8fd694 58% 100%)
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .house{background:linear-gradient(180deg,#14384f 0 58%, #1d4a2c 58% 100%)}}
+  :root[data-theme="dark"] .house{background:linear-gradient(180deg,#14384f 0 58%, #1d4a2c 58% 100%)}
+  .house::before{ /* glass panes */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 3px, transparent 3px 110px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 3px, transparent 3px 92px);
+  }
+  .sun{
+    position:absolute;top:26px;right:34px;width:92px;height:92px;border-radius:50%;
+    background:radial-gradient(circle at 40% 38%,#fff3b0,#ffc93d 70%);
+    box-shadow:0 0 0 14px rgba(255,201,61,.28),0 0 60px 26px rgba(255,201,61,.45);
+    transition:opacity .5s, transform .5s;opacity:.35;transform:scale(.85)
+  }
+  .house.sunny .sun{opacity:1;transform:scale(1.08)}
+  .cloud{position:absolute;top:38px;left:-140px;width:130px;height:42px;border-radius:99px;background:rgba(255,255,255,.92);opacity:0;transition:opacity .4s}
+  .cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+  .cloud::before{width:58px;height:58px;top:-28px;left:20px}
+  .cloud::after{width:44px;height:44px;top:-20px;right:18px}
+  .house.cloudy .cloud{opacity:.95;animation:drift 9s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(min(560px,80vw))}}
+  .vent-flaps{position:absolute;top:14px;left:16px;display:flex;gap:6px}
+  .vent-flaps i{display:block;width:16px;height:54px;border-radius:8px;background:var(--green);border:2px solid var(--green-d);transform-origin:top center;transition:transform .4s}
+  .house.venting .vent-flaps i{transform:rotate(38deg)}
+  .house.venting .vent-flaps i:nth-child(2){transform:rotate(52deg)}
+  .house.venting .vent-flaps i:nth-child(3){transform:rotate(30deg)}
+  .mist{position:absolute;inset:0;background:radial-gradient(600px 300px at 50% 30%,rgba(190,230,255,.85),transparent 70%);opacity:0;pointer-events:none;transition:opacity .5s}
+  .house.misting .mist{opacity:1}
+  .heater-glow{position:absolute;left:0;right:0;bottom:0;height:46%;background:radial-gradient(560px 220px at 50% 110%,rgba(255,140,40,.55),transparent 70%);opacity:0;pointer-events:none;transition:opacity .4s}
+  .house.heating .heater-glow{opacity:1}
+
+  .weather{
+    position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;
+    background:var(--panel);border:2px solid var(--line);border-radius:99px;
+    padding:8px 20px;font-weight:800;font-size:clamp(.98rem,2.6vw,1.2rem);
+    box-shadow:var(--shadow);text-align:center;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  @media (max-width:640px){.weather{white-space:normal;border-radius:18px;line-height:1.25}}
+
+  .nurse{position:absolute;left:18px;bottom:118px;width:104px;z-index:2;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+  @media (max-width:640px){.nurse{width:72px;bottom:132px;left:8px}}
+  .nurse .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+  .speech{
+    position:absolute;left:112px;bottom:196px;z-index:3;max-width:250px;
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px;
+    padding:9px 13px;font-size:1rem;font-weight:700;line-height:1.3;box-shadow:var(--shadow)
+  }
+  @media (max-width:640px){.speech{left:74px;bottom:198px;max-width:180px;font-size:.92rem}}
+
+  .bench{
+    position:absolute;left:0;right:0;bottom:0;z-index:2;
+    display:flex;justify-content:space-evenly;align-items:flex-end;
+    padding:0 8px 14px;background:linear-gradient(180deg,transparent,rgba(90,55,25,.35) 55%)
+  }
+  .seedling{width:15%;max-width:104px;text-align:center}
+  .sprout{height:118px;display:flex;align-items:flex-end;justify-content:center}
+  .plant{position:relative;width:14px;height:14%;transition:height .35s}
+  .plant .stem{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:7px;height:100%;border-radius:99px;background:var(--green)}
+  .plant .leaf{position:absolute;width:44px;height:24px;background:var(--green);border:2px solid var(--green-d)}
+  .plant .leaf.l{right:6px;top:26%;border-radius:99px 4px 99px 4px;transform:rotate(-24deg)}
+  .plant .leaf.r{left:6px;top:10%;border-radius:4px 99px 4px 99px;transform:rotate(24deg)}
+  .plant .flower{
+    position:absolute;left:50%;top:-16px;transform:translateX(-50%) scale(0);transition:transform .45s;
+    width:40px;height:40px;border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%, #fff3b0 0 26%, transparent 27%),
+      radial-gradient(circle at 50% 8%, #ff8fb3 0 24%, transparent 25%),
+      radial-gradient(circle at 88% 38%, #ff8fb3 0 24%, transparent 25%),
+      radial-gradient(circle at 72% 86%, #ff8fb3 0 24%, transparent 25%),
+      radial-gradient(circle at 28% 86%, #ff8fb3 0 24%, transparent 25%),
+      radial-gradient(circle at 12% 38%, #ff8fb3 0 24%, transparent 25%);
+  }
+  .seedling.done .flower{transform:translateX(-50%) scale(1)}
+  .seedling.current .pot{outline:4px solid var(--amber);outline-offset:2px}
+  .pot{
+    margin:0 auto;width:72%;height:52px;background:linear-gradient(180deg,var(--pot),#9c5227);
+    clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);position:relative
+  }
+  .pot::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:var(--soil)}
+  .seedling figcaption{font-size:.86rem;font-weight:700;color:var(--ink);margin-top:5px;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seedling figcaption{text-shadow:none}}
+  :root[data-theme="dark"] .seedling figcaption{text-shadow:none}
+  @media (max-width:640px){
+    .house{min-height:575px}
+    .bench{flex-wrap:wrap;row-gap:8px}
+    .seedling{width:31%}
+    .sprout{height:78px}.pot{height:40px}
+    .seedling figcaption{font-size:.82rem;white-space:nowrap}
+    .plant .leaf{width:30px;height:17px}
+    .status{font-size:.92rem;padding:5px 8px}
+    .nurse{bottom:300px}
+    .speech{bottom:368px}
+  }
+
+  /* ---------- controls ---------- */
+  .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  @media (max-width:760px){.controls{grid-template-columns:repeat(2,1fr)}}
+  .ctl{
+    min-height:118px;border-radius:20px;border:3px solid var(--line);
+    background:var(--panel);box-shadow:var(--shadow);padding:12px 10px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+    transition:transform .08s, background .2s, border-color .2s;touch-action:manipulation
+  }
+  .ctl:active{transform:scale(.97)}
+  .ctl svg{width:44px;height:44px}
+  .ctl b{font-size:1.18rem;line-height:1.15}
+  .ctl span{font-size:.92rem;color:var(--muted);font-weight:700;line-height:1.25}
+  .ctl .key{font-size:.8rem;border:2px solid var(--line);border-radius:7px;padding:0 7px;background:var(--panel2)}
+  .ctl[aria-pressed="true"]{background:#ffe9a8;border-color:var(--amber);color:#4a3500}
+  .ctl[aria-pressed="true"] span{color:#6b4a00}
+  .ctl.cool[aria-pressed="true"]{background:#d4ecff;border-color:var(--blue);color:#0d3a57}
+  .ctl.cool[aria-pressed="true"] span{color:#14507c}
+  .ctl:disabled{opacity:.45;cursor:not-allowed}
+  .meter{width:100%;height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+  .meter i{display:block;height:100%;background:var(--amber);transition:width .2s}
+  .meter.water i{background:var(--blue)}
+
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+  .big-btn{
+    min-height:64px;padding:12px 30px;border-radius:99px;border:3px solid var(--green-d);
+    background:var(--green);color:#fff;font-size:1.3rem;font-weight:800;box-shadow:var(--shadow);
+    touch-action:manipulation
+  }
+  .big-btn:active{transform:scale(.97)}
+  .ghost-btn{
+    min-height:56px;padding:10px 22px;border-radius:99px;border:3px solid var(--line);
+    background:var(--panel);font-size:1.08rem;font-weight:800;touch-action:manipulation
+  }
+  .hint{color:var(--muted);font-weight:700}
+
+  .panel{
+    margin-top:18px;background:var(--panel);border:2px solid var(--line);
+    border-radius:22px;box-shadow:var(--shadow);padding:20px 22px
+  }
+  .panel h2{margin:.1em 0 .4em;font-size:clamp(1.5rem,4vw,2.1rem)}
+  .panel p{margin:.45em 0;max-width:48em}
+  .panel ul{margin:.4em 0 .8em;padding-left:1.3em}
+  .panel li{margin:.35em 0}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .stats div{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:8px 16px}
+  .stats small{display:block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .stats strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
+  [hidden]{display:none !important}
+
+  footer{margin-top:28px;text-align:center;color:var(--muted);font-weight:700}
+  footer .motto{font-size:1.5rem;color:var(--green-d);margin:0 0 6px}
+  footer a{color:var(--green-d);padding:8px 4px;display:inline-block}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BUGAPP-098 · Hedgerow Glasshouse</p>
+  <h1><span class="deg">98.6°</span> — The Perfect Temperature</h1>
+  <p class="lede">Nurse Dotty the ladybird has six baby seedlings, and they only grow at
+  exactly <b>98.6°F</b> — the same as a healthy bug. Open the sunshine shutters, flap the
+  vent, stoke the compost heater and mist with dew. Keep that mercury in the green!</p>
+
+  <div class="hud" aria-label="Game status">
+    <div class="chip"><small>Round</small><strong id="hudRound">— of 3</strong></div>
+    <div class="chip"><small>Time left</small><strong id="hudTime">0:35</strong></div>
+    <div class="chip"><small>Score</small><strong id="hudScore">0</strong></div>
+    <div class="chip"><small>Sprouted</small><strong id="hudSprout">0 / 6</strong></div>
+    <div class="chip"><small>Seedling health</small>
+      <div class="bar" role="img" aria-label="Seedling health meter"><i id="hudHealth"></i></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <section class="thermo-card" aria-label="Thermometer">
+      <div class="readout"><span id="tempNum">98.6°F</span><small id="tempC">37.0°C</small></div>
+      <div class="status" id="tempStatus">Just right</div>
+      <div class="tube-wrap" aria-hidden="true">
+        <div class="tube">
+          <div class="zone"></div>
+          <div class="mercury" id="mercury"></div>
+        </div>
+        <div class="bulb"></div>
+        <span class="tick" style="bottom:calc(34px + 85%)">105°</span>
+        <span class="tick keep" style="bottom:calc(34px + 53%)">98.6°</span>
+        <span class="tick" style="bottom:calc(34px + 20%)">92°</span>
+      </div>
+      <div class="trend" id="trend">Holding steady</div>
+    </section>
+
+    <section class="house" id="house" aria-label="The hedgerow glasshouse">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="cloud" aria-hidden="true"></div>
+      <div class="vent-flaps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="mist" aria-hidden="true"></div>
+      <div class="heater-glow" aria-hidden="true"></div>
+      <div class="weather" id="weather">The glasshouse is quiet…</div>
+
+      <svg class="nurse" viewBox="0 0 120 120" role="img" aria-label="Nurse Dotty the ladybird">
+        <g class="bob">
+          <path d="M38 34 Q28 14 16 10 M82 34 Q92 14 104 10" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="15" cy="10" r="6" fill="#f2a81d"/><circle cx="105" cy="10" r="6" fill="#f2a81d"/>
+          <ellipse cx="60" cy="72" rx="44" ry="40" fill="#e2483d"/>
+          <path d="M60 34 V112" stroke="#7c1d14" stroke-width="4"/>
+          <circle cx="40" cy="62" r="8" fill="#333"/><circle cx="80" cy="62" r="8" fill="#333"/>
+          <circle cx="44" cy="90" r="7" fill="#333"/><circle cx="76" cy="90" r="7" fill="#333"/>
+          <circle cx="60" cy="40" r="17" fill="#333"/>
+          <circle cx="54" cy="38" r="3.4" fill="#fff"/><circle cx="66" cy="38" r="3.4" fill="#fff"/>
+          <path d="M53 47 Q60 52 67 47" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g transform="translate(60 14)">
+            <rect x="-17" y="-11" width="34" height="20" rx="6" fill="#fff" stroke="#c9d6cc" stroke-width="2"/>
+            <path d="M-3 -7 h6 v4 h4 v6 h-4 v4 h-6 v-4 h-4 v-6 h4 z" fill="#e2483d"/>
+          </g>
+        </g>
+      </svg>
+      <div class="speech" id="speech">Morning! Keep my babies at 98.6°, please!</div>
+
+      <div class="bench" id="bench"></div>
+    </section>
+  </div>
+
+  <div class="controls" role="group" aria-label="Glasshouse controls">
+    <button class="ctl" id="btnSun" aria-pressed="false" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffc93d" stroke="#d98e00" stroke-width="3"/><g stroke="#d98e00" stroke-width="4" stroke-linecap="round"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/></g></svg>
+      <b>Sunshine Shutters</b><span id="sunState">Closed — tap to warm up</span>
+      <span class="key">↑ or S</span>
+    </button>
+    <button class="ctl cool" id="btnVent" aria-pressed="false" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#2b8fd9" stroke-width="4" stroke-linecap="round"><path d="M6 16h24a7 7 0 1 0-7-7"/><path d="M4 26h32a7 7 0 1 1-7 7"/><path d="M8 37h16"/></g></svg>
+      <b>Hedge Vent</b><span id="ventState">Shut — tap to cool down</span>
+      <span class="key">↓ or V</span>
+    </button>
+    <button class="ctl" id="btnHeater" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c3 9-8 13-8 22a8 8 0 0 0 16 0c0-4-2-6-4-9 6 3 9 8 9 14a13 13 0 0 1-26 0C11 18 21 13 24 4z" fill="#ff8a3d" stroke="#c85a12" stroke-width="3"/></svg>
+      <b>Compost Heater</b><span>Big warm burst</span>
+      <span class="meter" aria-hidden="true"><i id="fuelBar"></i></span>
+      <span class="key">→ or H</span>
+    </button>
+    <button class="ctl cool" id="btnMist" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c7 10 13 17 13 25a13 13 0 0 1-26 0c0-8 6-15 13-25z" fill="#62bdf5" stroke="#1d6fa8" stroke-width="3"/><circle cx="19" cy="30" r="3.5" fill="#e6f5ff"/></svg>
+      <b>Dew Mist Spray</b><span>Quick cool splash</span>
+      <span class="meter water" aria-hidden="true"><i id="waterBar"></i></span>
+      <span class="key">← or M</span>
+    </button>
+  </div>
+
+  <div class="row">
+    <button class="big-btn" id="btnMain">Start Round 1 — Morning Warm-Up</button>
+    <button class="ghost-btn" id="btnPause" disabled>Pause</button>
+    <button class="ghost-btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+    <button class="ghost-btn" id="btnTheme" aria-pressed="false">Dark mode</button>
+    <span class="hint">Keyboard: ↑ sunshine · ↓ vent · → heater · ← mist · P pause</span>
+  </div>
+
+  <section class="panel" id="panel">
+    <h2 id="panelTitle">How to play</h2>
+    <div id="panelBody">
+      <p>Three rounds in the glasshouse: a chilly <strong>Morning Warm-Up</strong>, the
+      <strong>Noon Scorcher</strong>, and the <strong>Evening Chill</strong> — 35 seconds each.</p>
+      <ul>
+        <li>The mercury must sit in the <strong>green zone (97.6°–99.6°)</strong> for seedlings to grow. Dead on <strong>98.6°</strong> they grow fastest and score triple.</li>
+        <li>Weather keeps barging in — sun bursts, cold gusts, a bee fanning her wings. Watch the banner and the trend arrow.</li>
+        <li>Shutters and vent are switches: tap once to open, again to close. Heater and mist are bursts that need time to refill.</li>
+        <li>Sprout all <strong>six seedlings</strong> into flowers. If health hits zero, the round ends early — the babies need a lie-down.</li>
+      </ul>
+    </div>
+    <div class="stats" id="panelStats" hidden></div>
+  </section>
+
+  <p class="sr-only" aria-live="polite" id="live"></p>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-098 · Source code under the Apache-2.0 licence in
+    <a href="https://github.com/bugworldorg/bugapps">bugworldorg/bugapps on GitHub</a></p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var NAMES = ["Petal","Bramble","Dewdrop","Sprocket","Clover","Thistle"];
+  var ROUNDS = [
+    {name:"Morning Warm-Up", start:94.8, bias:0.06, swing:0.55, eventEvery:[5,8]},
+    {name:"The Noon Scorcher", start:101.8, bias:0.22, swing:0.8, eventEvery:[4,6.5]},
+    {name:"The Evening Chill", start:95.6, bias:-0.2, swing:0.95, eventEvery:[3.5,5.5]}
+  ];
+  var EVENTS = [
+    {label:"Sun burst through the glass!", rate:0.85, cls:"sunny", say:"Ooh, sunshine! Mind we don't cook!"},
+    {label:"A cloud parks overhead…", rate:-0.55, cls:"cloudy", say:"Brrr, where did the sun go?"},
+    {label:"Cold gust under the door!", rate:-0.95, cls:"cloudy", say:"Shut that door, there's a draught!"},
+    {label:"Bea the bee is fanning her wings!", rate:-0.7, cls:"", say:"Bea! Lovely, but chilly!"},
+    {label:"The compost heap is steaming!", rate:0.75, cls:"", say:"That compost is working hard!"},
+    {label:"Warm breeze off the hedgerow", rate:0.5, cls:"sunny", say:"A warm breeze — careful now."},
+    {label:"Dew drips off the roof…", rate:-0.45, cls:"", say:"Drip, drip… cooling us down."}
+  ];
+
+  /* build seedlings */
+  var bench = $("bench"), plants = [];
+  NAMES.forEach(function(name){
+    var fig = document.createElement("figure");
+    fig.className = "seedling";
+    fig.style.margin = "0";
+    fig.innerHTML = '<div class="sprout"><div class="plant">' +
+      '<span class="stem"></span><span class="leaf l"></span><span class="leaf r"></span>' +
+      '<span class="flower"></span></div></div><div class="pot"></div>' +
+      '<figcaption>' + name + '</figcaption>';
+    bench.appendChild(fig);
+    plants.push(fig);
+  });
+
+  var S = {
+    phase:"ready", /* ready | playing | paused | roundEnd | finished */
+    round:0, temp:98.6, timeLeft:35, score:0, health:100,
+    sprouted:0, growth:0, perfectTime:0, comfyTime:0,
+    shutters:false, vent:false, fuel:100, water:100,
+    heaterUntil:0, eventRate:0, eventUntil:0, nextEventAt:4,
+    elapsed:0, lastSay:0, sound:false, audio:null, rate:0
+  };
+
+  function say(text){
+    $("speech").textContent = text;
+    $("live").textContent = text;
+  }
+  function beep(freq, dur, type){
+    if(!S.sound) return;
+    try{
+      if(!S.audio) S.audio = new (window.AudioContext || window.webkitAudioContext)();
+      if(S.audio.state === "suspended") S.audio.resume();
+      var o = S.audio.createOscillator(), g = S.audio.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, S.audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, S.audio.currentTime + dur);
+      o.connect(g); g.connect(S.audio.destination);
+      o.start(); o.stop(S.audio.currentTime + dur);
+    }catch(e){}
+  }
+  function jingle(){
+    [523,659,784,1047].forEach(function(f,i){
+      setTimeout(function(){ beep(f,0.22,"triangle"); }, i*110);
+    });
+  }
+
+  function setControlsEnabled(on){
+    ["btnSun","btnVent","btnHeater","btnMist"].forEach(function(id){ $(id).disabled = !on; });
+    $("btnPause").disabled = !(on || S.phase === "paused");
+  }
+  function syncToggles(){
+    $("btnSun").setAttribute("aria-pressed", S.shutters ? "true" : "false");
+    $("btnVent").setAttribute("aria-pressed", S.vent ? "true" : "false");
+    $("sunState").textContent = S.shutters ? "OPEN — warming! Tap to close" : "Closed — tap to warm up";
+    $("ventState").textContent = S.vent ? "OPEN — cooling! Tap to shut" : "Shut — tap to cool down";
+    $("house").classList.toggle("sunny", S.shutters);
+    $("house").classList.toggle("venting", S.vent);
+  }
+
+  function render(){
+    var t = S.temp;
+    $("tempNum").textContent = t.toFixed(1) + "°F";
+    $("tempC").textContent = ((t - 32) * 5 / 9).toFixed(1) + "°C";
+    var pct = Math.max(2, Math.min(100, (t - 88) / 20 * 100));
+    $("mercury").style.height = pct + "%";
+    var st = $("tempStatus"), diff = Math.abs(t - 98.6);
+    if(diff <= 0.5){ st.textContent = "★ PERFECT! ★"; st.className = "status perfect"; }
+    else if(t > 99.6){ st.textContent = "Too hot!"; st.className = "status hot"; }
+    else if(t < 97.6){ st.textContent = "Too cold!"; st.className = "status cold"; }
+    else { st.textContent = "Comfy — nearly there"; st.className = "status"; }
+
+    var r = S.rate;
+    $("trend").textContent = S.phase !== "playing" ? "Holding steady" :
+      r > 0.45 ? "▲▲ Rising fast" : r > 0.12 ? "▲ Rising" :
+      r < -0.45 ? "▼▼ Falling fast" : r < -0.12 ? "▼ Falling" : "● Holding steady";
+
+    var mins = Math.floor(Math.max(0,S.timeLeft) / 60);
+    var secs = Math.ceil(Math.max(0,S.timeLeft) % 60);
+    if(secs === 60){ mins += 1; secs = 0; }
+    $("hudTime").textContent = mins + ":" + (secs < 10 ? "0" : "") + secs;
+    $("hudScore").textContent = Math.floor(S.score);
+    $("hudSprout").textContent = S.sprouted + " / 6";
+    $("hudRound").textContent = (S.round + 1) + " of 3";
+    var hb = $("hudHealth");
+    hb.style.width = Math.max(0, S.health) + "%";
+    hb.className = S.health < 30 ? "low" : "";
+    $("fuelBar").style.width = S.fuel + "%";
+    $("waterBar").style.width = S.water + "%";
+    $("btnHeater").disabled = S.phase !== "playing" || S.fuel < 34;
+    $("btnMist").disabled = S.phase !== "playing" || S.water < 34;
+
+    plants.forEach(function(fig, i){
+      var g = i < S.sprouted ? 1 : (i === S.sprouted ? S.growth / 100 : 0);
+      fig.querySelector(".plant").style.height =
+        (14 + 86 * g).toFixed(1) + "%";
+      fig.classList.toggle("done", i < S.sprouted);
+      fig.classList.toggle("current", i === S.sprouted && S.phase === "playing");
+    });
+  }
+
+  function fireEvent(){
+    var cfg = ROUNDS[S.round];
+    var ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    S.eventRate = ev.rate * (0.8 + cfg.swing * 0.45);
+    S.eventUntil = S.elapsed + 3.5 + Math.random() * 2.5;
+    S.nextEventAt = S.elapsed + cfg.eventEvery[0] +
+      Math.random() * (cfg.eventEvery[1] - cfg.eventEvery[0]);
+    $("weather").textContent = ev.label;
+    $("house").classList.remove("cloudy");
+    if(ev.cls === "cloudy") $("house").classList.add("cloudy");
+    if(ev.cls === "sunny") $("house").classList.add("sunny");
+    else if(!S.shutters) $("house").classList.remove("sunny");
+    say(ev.say);
+  }
+
+  function startRound(idx){
+    S.round = idx;
+    var cfg = ROUNDS[idx];
+    S.temp = cfg.start; S.timeLeft = 35; S.health = 100;
+    S.shutters = false; S.vent = false; S.fuel = 100; S.water = 100;
+    S.eventRate = 0; S.eventUntil = 0; S.elapsed = 0; S.nextEventAt = 3.5;
+    S.heaterUntil = 0; S.phase = "playing";
+    $("weather").textContent = "Round " + (idx + 1) + ": " + cfg.name;
+    $("house").classList.remove("cloudy","misting","heating");
+    $("btnMain").hidden = true;
+    $("btnPause").textContent = "Pause";
+    $("panel").hidden = true;
+    syncToggles(); setControlsEnabled(true);
+    say(idx === 0 ? "It's chilly! Warm us up to 98.6°!" :
+        idx === 1 ? "Phew, noon! Cool us down, quick!" :
+                    "Evening's coming — keep the chill off!");
+    beep(660, 0.15, "triangle");
+    render();
+  }
+
+  function endRound(reason){
+    S.phase = "roundEnd";
+    setControlsEnabled(false);
+    $("house").classList.remove("misting","heating","cloudy");
+    var last = S.round >= 2;
+    $("panel").hidden = false;
+    $("panelTitle").textContent = reason === "health"
+      ? "The seedlings need a lie-down…"
+      : "Round " + (S.round + 1) + " done — " + ROUNDS[S.round].name;
+    $("panelBody").innerHTML = "<p>" + (
+      reason === "health"
+        ? "Too hot, too cold, too long — Nurse Dotty has tucked everyone in with leaf blankets. No harm done; the next round starts fresh."
+        : S.sprouted >= 6 ? "Every seedling is a flower! Dotty is doing a little dance."
+        : "Dotty checks each pot with her thermometer and nods approvingly.") + "</p>";
+    var stats = $("panelStats");
+    stats.hidden = false;
+    stats.innerHTML =
+      "<div><small>Score so far</small><strong>" + Math.floor(S.score) + "</strong></div>" +
+      "<div><small>Seedlings sprouted</small><strong>" + S.sprouted + " / 6</strong></div>" +
+      "<div><small>Perfect-zone time</small><strong>" + S.perfectTime.toFixed(0) + "s</strong></div>" +
+      "<div><small>Comfy time</small><strong>" + S.comfyTime.toFixed(0) + "s</strong></div>";
+    var btn = $("btnMain");
+    btn.hidden = false;
+    btn.textContent = last ? "See the final verdict" :
+      "Start Round " + (S.round + 2) + " — " + ROUNDS[S.round + 1].name;
+    btn.focus();
+    say(reason === "health" ? "Rest now, babies. We'll try again." : "Lovely work! Kettle's on.");
+    jingle();
+    render();
+  }
+
+  function finish(){
+    S.phase = "finished";
+    setControlsEnabled(false);
+    var grade, blurb;
+    if(S.sprouted >= 6){ grade = "Head Gardener of the Hedgerow!"; blurb = "All six seedlings flowered at a perfect 98.6°. Dotty has framed your thermometer."; }
+    else if(S.sprouted >= 4){ grade = "Senior Seedling Nurse"; blurb = "A splendid glasshouse shift. The flowers that bloomed are showing off to the bees."; }
+    else if(S.sprouted >= 2){ grade = "Promising Glasshouse Helper"; blurb = "Some lovely sprouts! A steadier hand on the shutters and vent will do wonders."; }
+    else { grade = "Apprentice Thermometer Watcher"; blurb = "The seedlings are patient, and so is Dotty. Remember: small taps, watch the trend arrow."; }
+    $("panel").hidden = false;
+    $("panelTitle").textContent = grade;
+    $("panelBody").innerHTML = "<p>" + blurb + "</p>";
+    var stats = $("panelStats");
+    stats.hidden = false;
+    stats.innerHTML =
+      "<div><small>Final score</small><strong>" + Math.floor(S.score) + "</strong></div>" +
+      "<div><small>Seedlings sprouted</small><strong>" + S.sprouted + " / 6</strong></div>" +
+      "<div><small>Perfect-zone time</small><strong>" + S.perfectTime.toFixed(0) + "s</strong></div>" +
+      "<div><small>Comfy time</small><strong>" + S.comfyTime.toFixed(0) + "s</strong></div>";
+    var btn = $("btnMain");
+    btn.hidden = false;
+    btn.textContent = "Play again";
+    btn.focus();
+    $("weather").textContent = "Shift over — the glasshouse glows.";
+    say("Thank you! 98.6°, just like a healthy bug.");
+    jingle();
+    render();
+  }
+
+  function resetGame(){
+    S.score = 0; S.sprouted = 0; S.growth = 0;
+    S.perfectTime = 0; S.comfyTime = 0; S.temp = 98.6;
+  }
+
+  var lastTs = null;
+  function tick(ts){
+    requestAnimationFrame(tick);
+    if(lastTs === null){ lastTs = ts; return; }
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if(S.phase !== "playing") return;
+
+    S.elapsed += dt;
+    S.timeLeft -= dt;
+    var cfg = ROUNDS[S.round];
+
+    if(S.elapsed >= S.nextEventAt) fireEvent();
+    var evRate = S.elapsed < S.eventUntil ? S.eventRate : 0;
+    if(S.elapsed >= S.eventUntil && S.eventRate !== 0){
+      S.eventRate = 0;
+      $("weather").textContent = "The glasshouse settles…";
+      $("house").classList.remove("cloudy");
+      if(!S.shutters) $("house").classList.remove("sunny");
+    }
+    var heating = S.elapsed < S.heaterUntil;
+    $("house").classList.toggle("heating", heating);
+
+    var drift = cfg.bias + evRate +
+      Math.sin(S.elapsed * 0.7 + S.round * 2) * 0.14 * cfg.swing;
+    S.rate = drift + (S.shutters ? 0.62 : 0) + (S.vent ? -0.62 : 0) +
+      (heating ? 1.05 : 0);
+    S.temp += S.rate * dt;
+    if(S.temp > 107) S.temp = 107;
+    if(S.temp < 89) S.temp = 89;
+
+    S.fuel = Math.min(100, S.fuel + 7 * dt);
+    S.water = Math.min(100, S.water + 7 * dt);
+
+    var diff = Math.abs(S.temp - 98.6);
+    if(diff <= 0.5){
+      S.perfectTime += dt; S.comfyTime += dt;
+      S.score += 30 * dt; S.growth += 11 * dt;
+      S.health = Math.min(100, S.health + 4 * dt);
+    } else if(diff <= 1.0){
+      S.comfyTime += dt;
+      S.score += 10 * dt; S.growth += 4.5 * dt;
+      S.health = Math.min(100, S.health + 1.5 * dt);
+    } else {
+      S.health -= Math.min(9, (diff - 1) * 2.6) * dt;
+      if(S.elapsed - S.lastSay > 6){
+        S.lastSay = S.elapsed;
+        say(S.temp > 99.6 ? "Too hot! Vent or mist, please!" :
+                            "Too cold! Shutters or heater!");
+      }
+    }
+    if(S.growth >= 100 && S.sprouted < 6){
+      S.growth = 0; S.sprouted += 1; S.score += 150;
+      say(NAMES[S.sprouted - 1] + " has flowered! " +
+          (S.sprouted >= 6 ? "That's all six!" : (6 - S.sprouted) + " to go!"));
+      jingle();
+    }
+    if(S.sprouted >= 6 && S.round === 2){ render(); finish(); return; }
+    if(S.health <= 0){ S.health = 0; render(); endRound("health"); return; }
+    if(S.timeLeft <= 0){
+      S.timeLeft = 0; render();
+      if(S.round >= 2) finish(); else endRound("time");
+      return;
+    }
+    render();
+  }
+  requestAnimationFrame(tick);
+
+  /* controls */
+  function toggleSun(){
+    if(S.phase !== "playing") return;
+    S.shutters = !S.shutters; syncToggles(); beep(S.shutters ? 740 : 520, 0.1);
+    render();
+  }
+  function toggleVent(){
+    if(S.phase !== "playing") return;
+    S.vent = !S.vent; syncToggles(); beep(S.vent ? 440 : 600, 0.1);
+    render();
+  }
+  function heater(){
+    if(S.phase !== "playing" || S.fuel < 34) return;
+    S.fuel -= 34; S.heaterUntil = S.elapsed + 1.6;
+    beep(220, 0.3, "sawtooth"); render();
+  }
+  function mist(){
+    if(S.phase !== "playing" || S.water < 34) return;
+    S.water -= 34; S.temp = Math.max(89, S.temp - 0.9);
+    var h = $("house"); h.classList.add("misting");
+    setTimeout(function(){ h.classList.remove("misting"); }, 700);
+    beep(990, 0.18); render();
+  }
+  $("btnSun").addEventListener("click", toggleSun);
+  $("btnVent").addEventListener("click", toggleVent);
+  $("btnHeater").addEventListener("click", heater);
+  $("btnMist").addEventListener("click", mist);
+
+  $("btnMain").addEventListener("click", function(){
+    if(S.phase === "ready"){ resetGame(); startRound(0); }
+    else if(S.phase === "roundEnd"){
+      if(S.round >= 2) finish(); else startRound(S.round + 1);
+    }
+    else if(S.phase === "finished"){ resetGame(); startRound(0); }
+  });
+
+  $("btnPause").addEventListener("click", function(){
+    if(S.phase === "playing"){
+      S.phase = "paused"; this.textContent = "Resume";
+      say("Paused. Dotty is having a sip of nettle tea.");
+      setControlsEnabled(false); $("btnPause").disabled = false;
+    } else if(S.phase === "paused"){
+      S.phase = "playing"; this.textContent = "Pause";
+      setControlsEnabled(true);
+    }
+    render();
+  });
+
+  $("btnSound").addEventListener("click", function(){
+    S.sound = !S.sound;
+    this.textContent = "Sound: " + (S.sound ? "On" : "Off");
+    this.setAttribute("aria-pressed", S.sound ? "true" : "false");
+    if(S.sound) beep(784, 0.15, "triangle");
+  });
+
+  var themeBtn = $("btnTheme");
+  function syncThemeBtn(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!document.documentElement.hasAttribute("data-theme") &&
+       window.matchMedia("(prefers-color-scheme: dark)").matches);
+    themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  themeBtn.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!document.documentElement.hasAttribute("data-theme") &&
+       window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  document.addEventListener("keydown", function(e){
+    if(e.repeat) return;
+    var k = e.key;
+    if(k === "ArrowUp" || k === "s" || k === "S"){ e.preventDefault(); toggleSun(); }
+    else if(k === "ArrowDown" || k === "v" || k === "V"){ e.preventDefault(); toggleVent(); }
+    else if(k === "ArrowRight" || k === "h" || k === "H"){ e.preventDefault(); heater(); }
+    else if(k === "ArrowLeft" || k === "m" || k === "M"){ e.preventDefault(); mist(); }
+    else if(k === "p" || k === "P"){ $("btnPause").click(); }
+  });
+
+  syncToggles();
+  render();
+})();
+</script>
+</body>
+</html>

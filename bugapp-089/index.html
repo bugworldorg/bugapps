@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-089 — The 89th Minute</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#eaf4e2; --panel:#fffdf4; --ink:#1d2b16; --muted:#52634a;
+    --accent:#c62828; --accent-ink:#ffffff; --gold:#e8a812; --green:#2e7d32;
+    --sky:#a8d8f0; --sky2:#d8f0fc; --hedge:#2f6b2f; --hedge2:#3f8a3a;
+    --pitch1:#57a83e; --pitch2:#4c9a35; --grass-back:#3d8430;
+    --line:#ffffff; --net:rgba(255,255,255,.75); --twig:#6d4c2f;
+    --shadow:0 10px 28px rgba(29,64,20,.18);
+    --bounce:.9s;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1a12; --panel:#16281c; --ink:#eef7e6; --muted:#a9bfa0;
+      --accent:#e53935; --gold:#f2b824; --green:#66bb6a;
+      --sky:#10233f; --sky2:#1b3a5f; --hedge:#173d22; --hedge2:#20512c;
+      --pitch1:#2e6b2e; --pitch2:#285e28; --grass-back:#1f4d24;
+      --net:rgba(220,240,255,.55); --twig:#8a6a45;
+      --shadow:0 10px 28px rgba(0,0,0,.5);
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",Verdana,system-ui,sans-serif;
+    font-size:19px; line-height:1.45;
+    padding:14px 14px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{ max-width:880px; margin:0 auto; }
+  h1{
+    font-size:clamp(2rem,6.5vw,3.2rem); line-height:1.05; margin:.1em 0 .15em;
+    letter-spacing:.01em; font-weight:900;
+  }
+  h1 .min{ color:var(--accent); white-space:nowrap; }
+  .sub{ font-size:1.12rem; color:var(--muted); margin:0 0 14px; max-width:42em; }
+  .sub strong{ color:var(--ink); }
+
+  /* Scoreboard */
+  .scoreboard{
+    display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin:0 0 12px;
+  }
+  .scorebox{
+    flex:1 1 300px; background:var(--panel); border:3px solid var(--ink);
+    border-radius:16px; box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 18px; gap:12px;
+  }
+  .team{ font-weight:900; font-size:clamp(1rem,3.4vw,1.35rem); letter-spacing:.03em; }
+  .team small{ display:block; font-weight:700; color:var(--muted); font-size:.72em; letter-spacing:.08em; }
+  .score{ font-size:clamp(2rem,7vw,3rem); font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .score .dash{ color:var(--muted); }
+  .clockbox{
+    flex:0 1 190px; background:var(--ink); color:var(--bg); border-radius:16px;
+    box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px 16px;
+  }
+  .clockbox .lbl{ font-size:.8rem; font-weight:800; letter-spacing:.14em; opacity:.75; }
+  #clock{ font-size:clamp(1.9rem,6vw,2.7rem); font-weight:900; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .clockbox.danger #clock{ color:#ff6b5e; animation:pulse .5s infinite alternate; }
+  @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.09);} }
+
+  /* Scene */
+  .stage{
+    position:relative; border-radius:20px; overflow:hidden; box-shadow:var(--shadow);
+    border:3px solid var(--ink); background:var(--sky);
+  }
+  .stage svg{ display:block; width:100%; height:auto; }
+  .chant{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    background:rgba(20,35,16,.82); color:#ffe082; font-weight:900;
+    font-size:clamp(.95rem,3.6vw,1.4rem); letter-spacing:.06em; text-align:center;
+    padding:6px 18px; border-radius:999px; white-space:nowrap; max-width:96%;
+    overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+  }
+  .banner{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:20px; pointer-events:none; opacity:0; transition:opacity .18s;
+  }
+  .banner.show{ opacity:1; }
+  .banner .big{
+    font-size:clamp(2.6rem,11vw,5.2rem); font-weight:900; line-height:1; color:#fff;
+    text-shadow:0 4px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45); letter-spacing:.02em;
+  }
+  .banner.goal .big{ color:#ffe082; }
+  .banner .small{
+    margin-top:10px; font-size:clamp(1.05rem,4vw,1.5rem); font-weight:800; color:#fff;
+    background:rgba(20,35,16,.8); padding:6px 18px; border-radius:999px;
+  }
+  .overlay{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(12,26,14,.62); padding:18px;
+  }
+  .overlay.show{ display:flex; }
+  .card{
+    background:var(--panel); color:var(--ink); border-radius:20px; border:3px solid var(--ink);
+    max-width:520px; width:100%; padding:24px 26px; text-align:center; box-shadow:var(--shadow);
+    max-height:100%; overflow:auto;
+  }
+  .card h2{ margin:.1em 0 .3em; font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.1; }
+  .card p{ margin:.4em 0; font-size:1.08rem; }
+  .card .final{ font-size:1.5rem; font-weight:900; }
+  .card .rating{ color:var(--accent); font-weight:900; font-size:1.2rem; }
+  .card .row{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+
+  /* Controls */
+  .controls{ margin-top:14px; background:var(--panel); border:3px solid var(--ink); border-radius:20px; box-shadow:var(--shadow); padding:16px 18px 18px; }
+  .phase{ font-size:1.25rem; font-weight:900; margin:0 0 4px; }
+  .hint{ color:var(--muted); margin:0 0 12px; font-size:1.02rem; }
+  .powerwrap{ margin:6px 0 4px; }
+  .powerlbl{ display:flex; justify-content:space-between; font-weight:800; font-size:.95rem; margin-bottom:6px; }
+  .powerbar{
+    position:relative; height:34px; border-radius:10px; border:3px solid var(--ink); overflow:hidden;
+    background:linear-gradient(to right,
+      #90a4ae 0 25%, #ffb300 25% 62%, #43a047 62% 90%, #c62828 90% 100%);
+  }
+  .powerbar.dim{ opacity:.35; }
+  #needle{
+    position:absolute; top:-3px; bottom:-3px; width:8px; margin-left:-4px; left:0%;
+    background:#fff; border:2px solid #111; border-radius:4px;
+  }
+  .zones{ display:flex; font-size:.78rem; font-weight:700; color:var(--muted); margin-top:5px; white-space:nowrap; }
+  .zones span:nth-child(1){ width:25%; } .zones span:nth-child(2){ width:37%; }
+  .zones span:nth-child(3){ width:28%; } .zones span:nth-child(4){ width:10%; text-align:right; }
+  .btnrow{ display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; align-items:stretch; }
+  button{
+    font:inherit; font-weight:900; cursor:pointer; border-radius:16px; border:3px solid var(--ink);
+    min-height:64px; padding:12px 22px; background:var(--panel); color:var(--ink);
+  }
+  button:focus-visible{ outline:4px solid var(--gold); outline-offset:2px; }
+  button:active{ transform:translateY(2px); }
+  #mainBtn{
+    flex:1 1 260px; background:var(--accent); color:var(--accent-ink);
+    font-size:clamp(1.35rem,5vw,1.8rem); letter-spacing:.02em; box-shadow:0 6px 0 rgba(0,0,0,.35);
+  }
+  #mainBtn:disabled{ opacity:.55; cursor:default; box-shadow:none; }
+  .sidebtn{ flex:0 1 auto; font-size:1.05rem; }
+  .commentary{
+    margin-top:14px; background:var(--panel); border:3px solid var(--ink); border-radius:20px;
+    box-shadow:var(--shadow); padding:14px 18px;
+  }
+  .commentary .who{ font-weight:900; color:var(--green); letter-spacing:.06em; font-size:.9rem; }
+  #commentary{ margin:2px 0 0; font-size:1.18rem; font-weight:650; }
+  .stats{ display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:10px; color:var(--muted); font-weight:700; }
+  .stats b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+
+  details.how{
+    margin-top:14px; background:var(--panel); border:3px solid var(--ink); border-radius:20px;
+    box-shadow:var(--shadow); padding:6px 18px 12px;
+  }
+  details.how summary{ font-weight:900; font-size:1.15rem; cursor:pointer; padding:12px 0 6px; min-height:48px; }
+  details.how ol{ margin:4px 0 8px; padding-left:1.4em; }
+  details.how li{ margin:.35em 0; }
+  kbd{
+    background:var(--bg); border:2px solid var(--muted); border-bottom-width:4px; border-radius:6px;
+    padding:0 8px; font-family:inherit; font-weight:800; font-size:.92em;
+  }
+  footer{ text-align:center; margin:26px 0 8px; color:var(--muted); }
+  footer .motto{ font-size:1.6rem; font-weight:900; color:var(--accent); margin:0 0 6px; }
+  footer p{ margin:.3em 0; font-size:1rem; }
+  footer a{ color:var(--green); font-weight:800; padding:6px 2px; }
+
+  /* crowd + confetti */
+  .crowd-bug{ animation:bounce var(--bounce) ease-in-out infinite alternate; }
+  .stage.excited{ --bounce:.28s; }
+  .stage.nervous{ --bounce:.5s; }
+  @keyframes bounce{ from{ transform:translateY(0);} to{ transform:translateY(-5px);} }
+  .leaf{
+    position:absolute; top:-16px; width:14px; height:9px; border-radius:60% 0 60% 0;
+    pointer-events:none; animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(560px) rotate(640deg); opacity:.15; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .crowd-bug, .clockbox.danger #clock, .leaf{ animation:none !important; }
+    .banner{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>The <span class="min">89th Minute</span></h1>
+  <p class="sub">It's <strong>Hedgerow FC 1–1 Bramble Rovers</strong>, the clock says <strong>89:00</strong>, and Dotty the Ladybird has the ball.
+  One real minute on the clock. Score the winner before the hedgehog referee blows for full time!</p>
+
+  <div class="scoreboard" aria-label="Score and match clock">
+    <div class="scorebox">
+      <div class="team">HEDGEROW<small>THE LADYBIRDS</small></div>
+      <div class="score"><span id="scoreHome">1</span><span class="dash"> – </span><span id="scoreAway">1</span></div>
+      <div class="team" style="text-align:right">BRAMBLE<small>THE BEETLES</small></div>
+    </div>
+    <div class="clockbox" id="clockbox">
+      <span class="lbl">MATCH CLOCK</span>
+      <span id="clock">89:00</span>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 800 540" role="img" aria-label="A football goal made of twigs in a hedgerow. Dotty the ladybird is about to shoot past Silas the spider goalkeeper, watched by a crowd of bugs.">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--sky)"/>
+          <stop offset="1" style="stop-color:var(--sky2)"/>
+        </linearGradient>
+        <pattern id="netPat" width="22" height="22" patternUnits="userSpaceOnUse">
+          <path d="M0 0H22M0 0V22" fill="none" style="stroke:var(--net)" stroke-width="1.6"/>
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="800" height="400" fill="url(#skyGrad)"/>
+      <!-- hedgerow blobs -->
+      <g id="hedge"></g>
+      <!-- crowd on the branches -->
+      <g id="crowd"></g>
+      <g stroke-linecap="round" style="stroke:var(--twig)" stroke-width="7">
+        <line x1="30" y1="96" x2="770" y2="96"/>
+        <line x1="30" y1="128" x2="770" y2="128"/>
+      </g>
+      <!-- floodlights -->
+      <g>
+        <line x1="52" y1="150" x2="52" y2="400" style="stroke:var(--twig)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="748" y1="150" x2="748" y2="400" style="stroke:var(--twig)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="52" cy="140" r="17" fill="#fff8c9" stroke="#8a6a45" stroke-width="4"/>
+        <circle cx="748" cy="140" r="17" fill="#fff8c9" stroke="#8a6a45" stroke-width="4"/>
+      </g>
+
+      <!-- grass behind goal + pitch -->
+      <rect x="0" y="360" width="800" height="60" style="fill:var(--grass-back)"/>
+      <g id="pitch"></g>
+      <ellipse cx="400" cy="478" rx="215" ry="34" fill="none" style="stroke:var(--line)" stroke-width="5" opacity=".85"/>
+      <line x1="0" y1="420" x2="800" y2="420" style="stroke:var(--line)" stroke-width="5" opacity=".9"/>
+      <circle cx="400" cy="478" r="6" style="fill:var(--line)"/>
+
+      <!-- net -->
+      <polygon points="215,140 585,140 545,175 255,175" fill="url(#netPat)"/>
+      <polygon points="215,140 255,175 255,400 215,420" fill="url(#netPat)"/>
+      <polygon points="585,140 545,175 545,400 585,420" fill="url(#netPat)"/>
+      <rect x="255" y="175" width="290" height="225" fill="url(#netPat)"/>
+
+      <!-- aim guide -->
+      <g id="aimGuide" opacity="0">
+        <line id="aimLine" x1="400" y1="150" x2="400" y2="420" stroke="#ffeb3b" stroke-width="4" stroke-dasharray="10 9"/>
+        <circle id="aimRing" cx="400" cy="245" r="26" fill="none" stroke="#ffeb3b" stroke-width="6"/>
+        <circle id="aimDot" cx="400" cy="245" r="6" fill="#ffeb3b"/>
+      </g>
+      <!-- height marker on the post during power phase -->
+      <g id="heightMark" opacity="0">
+        <polygon id="heightTri" points="600,300 626,288 626,312" fill="#ffeb3b" stroke="#111" stroke-width="2"/>
+      </g>
+
+      <!-- goal frame: twigs -->
+      <g stroke-linecap="round" style="stroke:var(--twig)">
+        <line x1="215" y1="420" x2="215" y2="140" stroke-width="15"/>
+        <line x1="585" y1="420" x2="585" y2="140" stroke-width="15"/>
+        <line x1="207" y1="140" x2="593" y2="140" stroke-width="15"/>
+      </g>
+      <g fill="#7cb342">
+        <ellipse cx="215" cy="132" rx="17" ry="9" transform="rotate(-30 215 132)"/>
+        <ellipse cx="585" cy="132" rx="17" ry="9" transform="rotate(30 585 132)"/>
+        <ellipse cx="400" cy="128" rx="18" ry="9"/>
+      </g>
+
+      <!-- defenders -->
+      <g id="def1"></g>
+      <g id="def2"></g>
+
+      <!-- Silas the spider keeper -->
+      <g id="keeper">
+        <g stroke="#4a2c6d" stroke-width="9" stroke-linecap="round" fill="none">
+          <path d="M368 330 Q320 300 300 340"/><path d="M366 352 Q315 350 298 382"/>
+          <path d="M372 372 Q335 398 322 418"/><path d="M432 330 Q480 300 500 340"/>
+          <path d="M434 352 Q485 350 502 382"/><path d="M428 372 Q465 398 478 418"/>
+          <path d="M382 392 Q375 415 368 420"/><path d="M418 392 Q425 415 432 420"/>
+        </g>
+        <ellipse cx="400" cy="350" rx="44" ry="42" fill="#6a3fa0"/>
+        <path d="M362 332 Q400 352 438 332 L438 356 Q400 376 362 356 Z" fill="#ffd54f"/>
+        <circle cx="400" cy="300" r="27" fill="#7e57c2"/>
+        <circle cx="390" cy="296" r="6" fill="#fff"/><circle cx="410" cy="296" r="6" fill="#fff"/>
+        <circle cx="390" cy="297" r="3" fill="#111"/><circle cx="410" cy="297" r="3" fill="#111"/>
+        <path d="M388 314 Q400 322 412 314" stroke="#311b4d" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="300" cy="340" r="17" fill="#ffca28" stroke="#8d6e00" stroke-width="3"/>
+        <circle cx="500" cy="340" r="17" fill="#ffca28" stroke="#8d6e00" stroke-width="3"/>
+      </g>
+
+      <!-- Dotty the ladybird striker -->
+      <g id="striker">
+        <ellipse cx="318" cy="492" rx="46" ry="30" fill="#c62828"/>
+        <line x1="276" y1="492" x2="360" y2="492" stroke="#5d1010" stroke-width="4"/>
+        <circle cx="300" cy="478" r="7" fill="#311"/><circle cx="330" cy="482" r="6" fill="#311"/>
+        <circle cx="306" cy="505" r="6" fill="#311"/><circle cx="338" cy="503" r="7" fill="#311"/>
+        <circle cx="362" cy="484" r="17" fill="#263238"/>
+        <circle cx="368" cy="480" r="4" fill="#fff"/>
+        <path d="M366 468 Q376 452 390 450 M358 468 Q356 450 344 444" stroke="#263238" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="392" cy="450" r="5" fill="#263238"/><circle cx="342" cy="443" r="5" fill="#263238"/>
+        <g id="bootLeg">
+          <line x1="348" y1="512" x2="376" y2="500" stroke="#263238" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="384" cy="499" rx="13" ry="8" fill="#111"/>
+        </g>
+        <line x1="292" y1="518" x2="286" y2="532" stroke="#263238" stroke-width="8" stroke-linecap="round"/>
+        <line x1="322" y1="520" x2="320" y2="534" stroke="#263238" stroke-width="8" stroke-linecap="round"/>
+      </g>
+
+      <!-- the acorn ball -->
+      <g id="ball">
+        <circle cx="0" cy="0" r="21" fill="#fdfdfd" stroke="#37474f" stroke-width="3"/>
+        <polygon points="0,-9 8,-3 5,7 -5,7 -8,-3" fill="#263238"/>
+        <path d="M0 -9 L0 -20 M8 -3 L19 -8 M5 7 L13 16 M-5 7 L-13 16 M-8 -3 L-19 -8" stroke="#37474f" stroke-width="2.5"/>
+      </g>
+    </svg>
+
+    <div class="chant" id="chant">COME ON YOU LADYBIRDS!</div>
+    <div class="banner" id="banner" aria-hidden="true">
+      <div class="big" id="bannerBig">GOAL!</div>
+      <div class="small" id="bannerSmall"></div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="card" role="dialog" aria-labelledby="cardTitle">
+        <h2 id="cardTitle">Full time!</h2>
+        <p class="final" id="cardScore"></p>
+        <p id="cardText"></p>
+        <p class="rating" id="cardRating"></p>
+        <div class="row" id="cardButtons"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="controls" aria-label="Shooting controls">
+    <p class="phase" id="phase">Ready when you are, Dotty.</p>
+    <p class="hint" id="hint">Press the big button to start the 89th minute. Then: lock your aim, then lock your power.</p>
+    <div class="powerwrap">
+      <div class="powerlbl"><span>SHOT POWER</span><span id="powerVal">—</span></div>
+      <div class="powerbar dim" id="powerbar"><div id="needle"></div></div>
+      <div class="zones"><span>Scuffed</span><span>Keeper's reach</span><span>Top bins!</span><span>Over!</span></div>
+    </div>
+    <div class="btnrow">
+      <button id="mainBtn" type="button">Kick off the 89th minute</button>
+      <button class="sidebtn" id="pauseBtn" type="button" disabled>Pause</button>
+      <button class="sidebtn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+    </div>
+  </section>
+
+  <section class="commentary" aria-label="Match commentary">
+    <span class="who">HEDGEROW RADIO · WALLY WOODLOUSE</span>
+    <p id="commentary" aria-live="polite">The woodlice are bouncing on the branches, the bramble beetles are parking the wheelbarrow, and Dotty is tying her bootlaces. What a finish we have in store…</p>
+    <div class="stats">
+      <span>Shots <b id="stShots">0</b></span>
+      <span>On target <b id="stOn">0</b></span>
+      <span>Goals <b id="stGoals">0</b></span>
+      <span>Best winner <b id="stBest">—</b></span>
+    </div>
+  </section>
+
+  <details class="how">
+    <summary>How to score the winner</summary>
+    <ol>
+      <li><strong>Lock your aim.</strong> The yellow target sweeps across the goal. Press the big button (or <kbd>Space</kbd>) to stop it — corners are hardest for Silas the Spider, but too wide and you'll hit a twig post or the hedge.</li>
+      <li><strong>Lock your power.</strong> The needle races along the bar. Green “Top bins” power flies high and fast; too little and the Bramble beetle defenders block it, too much and it's over the hedge into next door's garden.</li>
+      <li><strong>Beat the clock.</strong> You have from 89:00 to 90:00 — one real minute. Silas reads you better with every shot, so don't dawdle.</li>
+      <li><strong>Mind the counter-attack.</strong> Once you're ahead, a miss may let Bramble break away and equalise. Hedgehog Harry the referee shows no mercy.</li>
+    </ol>
+    <p>Keyboard: <kbd>Space</kbd> or <kbd>Enter</kbd> to aim and shoot, <kbd>P</kbd> to pause, <kbd>R</kbd> to restart the minute.</p>
+  </details>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-089 · The 89th Minute · Hedgerow League, Division One (of one)</p>
+    <p>Source available under the Apache-2.0 licence in
+      <a href="https://github.com/bugworldorg/bugapps" target="_blank" rel="noopener">bugworldorg/bugapps</a>
+      on GitHub.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var stage=$("stage"), clockEl=$("clock"), clockbox=$("clockbox"),
+      scoreHome=$("scoreHome"), scoreAway=$("scoreAway"),
+      chantEl=$("chant"), banner=$("banner"), bannerBig=$("bannerBig"), bannerSmall=$("bannerSmall"),
+      overlay=$("overlay"), cardTitle=$("cardTitle"), cardScore=$("cardScore"),
+      cardText=$("cardText"), cardRating=$("cardRating"), cardButtons=$("cardButtons"),
+      phaseEl=$("phase"), hintEl=$("hint"), mainBtn=$("mainBtn"),
+      pauseBtn=$("pauseBtn"), soundBtn=$("soundBtn"),
+      powerbar=$("powerbar"), needle=$("needle"), powerVal=$("powerVal"),
+      commentary=$("commentary"),
+      aimGuide=$("aimGuide"), aimLine=$("aimLine"), aimRing=$("aimRing"), aimDot=$("aimDot"),
+      heightMark=$("heightMark"), heightTri=$("heightTri"),
+      ball=$("ball"), keeper=$("keeper"), striker=$("striker"),
+      def1=$("def1"), def2=$("def2");
+  var NS="http://www.w3.org/2000/svg";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var speedScale = reduced ? 0.65 : 1;
+
+  /* ---------- build scenery ---------- */
+  function el(name, attrs, parent){
+    var e=document.createElementNS(NS,name);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  // hedge blobs
+  var hedge=$("hedge"), seed=7;
+  function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for(var i=0;i<46;i++){
+    var side=i%2===0, x=side? rnd()*150-30 : 650+rnd()*180, y=110+rnd()*300;
+    if(i>36){ x=rnd()*800; y=8+rnd()*36; }
+    el("circle",{cx:x.toFixed(0),cy:y.toFixed(0),r:(34+rnd()*44).toFixed(0),
+      style:"fill:"+(i%3?"var(--hedge)":"var(--hedge2)")},hedge);
+  }
+  // pitch stripes
+  var pitch=$("pitch");
+  for(var p=0;p<10;p++){
+    el("rect",{x:p*80,y:420,width:80,height:120,
+      style:"fill:"+(p%2?"var(--pitch1)":"var(--pitch2)")},pitch);
+  }
+  // crowd of bugs
+  var crowd=$("crowd"), palette=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa","#ec407a","#6d4c41"];
+  [62,94].forEach(function(cy,row){
+    for(var cx=44; cx<775; cx+=34){
+      if(rnd()<0.12) continue;
+      var g=el("g",{class:"crowd-bug"},crowd);
+      g.style.animationDelay=(rnd()*0.9).toFixed(2)+"s";
+      var col=palette[Math.floor(rnd()*palette.length)];
+      el("ellipse",{cx:cx,cy:cy,rx:11,ry:9,fill:col},g);
+      el("circle",{cx:cx,cy:cy-10,r:5.5,fill:"#263238"},g);
+      el("path",{d:"M"+(cx-3)+" "+(cy-14)+" q-5 -8 -10 -8 M"+(cx+3)+" "+(cy-14)+" q5 -8 10 -8",
+        stroke:"#263238","stroke-width":2,fill:"none","stroke-linecap":"round"},g);
+      if(row===0 && rnd()<0.3)
+        el("rect",{x:cx-9,y:cy-26,width:18,height:7,rx:2,fill:"#c62828"},g); // scarf
+    }
+  });
+  // a beetle defender, drawn around origin then positioned by transform
+  function makeDefender(g){
+    el("ellipse",{cx:0,cy:0,rx:34,ry:27,fill:"#37474f"},g);
+    el("path",{d:"M-34 0 Q0 -34 34 0 L34 8 Q0 -14 -34 8 Z",fill:"#263238"},g);
+    el("rect",{x:-34,y:-6,width:68,height:13,fill:"#7b1fa2"},g); // Bramble shirt stripe
+    el("circle",{cx:0,cy:-30,r:15,fill:"#263238"},g);
+    el("circle",{cx:-6,cy:-33,r:3.4,fill:"#fff"},g);
+    el("circle",{cx:6,cy:-33,r:3.4,fill:"#fff"},g);
+    el("path",{d:"M-8 -42 Q-16 -58 -28 -60 M8 -42 Q16 -58 28 -60",stroke:"#263238",
+      "stroke-width":4,fill:"none","stroke-linecap":"round"},g);
+    [-20,0,20].forEach(function(lx){
+      el("line",{x1:lx,y1:24,x2:lx-4,y2:40,stroke:"#263238","stroke-width":7,"stroke-linecap":"round"},g);
+    });
+  }
+  makeDefender(def1); makeDefender(def2);
+
+  /* ---------- sound (tiny synth, starts on first tap) ---------- */
+  var audio=null, soundOn=true;
+  function ensureAudio(){
+    if(!audio){ try{ audio=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(audio && audio.state==="suspended") audio.resume();
+  }
+  function tone(freq, t0, dur, type, vol){
+    if(!audio || !soundOn) return;
+    var o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+t0;
+    o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur+0.02);
+  }
+  function whistle(n){
+    if(!audio || !soundOn) return;
+    for(var i=0;i<n;i++){
+      var o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*0.34;
+      o.type="square"; o.frequency.setValueAtTime(2350,t);
+      for(var j=0;j<8;j++) o.frequency.setValueAtTime(j%2?2150:2450, t+j*0.03);
+      g.gain.setValueAtTime(0.05,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.26);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+0.3);
+    }
+  }
+  function goalSound(){ [523,659,784,1047].forEach(function(f,i){ tone(f,i*0.11,0.34,"triangle",0.14); }); }
+  function thud(){ tone(110,0,0.16,"sine",0.2); }
+
+  /* ---------- game state ---------- */
+  var GOAL_L=215, GOAL_R=585, BAR_Y=140, GROUND_Y=420;
+  var BALL_HOME={x:404,y:492};
+  var S;
+  function freshState(){
+    return {
+      mode:"idle",           // idle | aim | power | flight | result | choice | over
+      paused:false,
+      clockLeft:60,          // real seconds from 89:00 to 90:00
+      home:1, away:1,
+      shots:0, onTarget:0, goals:0,
+      aimT:0, aimX:400, powerT:0, power:0,
+      flightT:0, shot:null, resultT:0,
+      winnerAt:null, bestWinner:S?S.bestWinner:null,
+      defPhase:Math.random()*10
+    };
+  }
+  S=freshState();
+
+  var chants=["COME ON YOU LADYBIRDS!","HEDGE-ROW! HEDGE-ROW!","DOTTY! DOTTY! DOTTY!",
+              "89TH MINUTE MAGIC!","ONE MORE CHANCE!","SILAS IS WOBBLING!"];
+  var lines={
+    goal:["GOOOAL! Dotty has buried it in the top corner of the twigs! The woodlice are doing somersaults on the branches!",
+          "IT'S IN! Silas the Spider had eight arms and not one of them got near it! Hedgerow erupt!",
+          "DOTY DOES IT — beg pardon, DOTTY DOES IT! Right in the postage stamp of the hedgerow!"],
+    saved:["Saved! Silas flings three arms at it and palms it round the twig. Eight arms, folks. Eight.",
+            "Silas reads it all the way! The spider keeper clutches it to his stripy chest."],
+    wide:["Wide! That's gone into the hedge and startled a sleeping dormouse. He'll want that ball back.",
+          "Just past the twig post! The whole branch holds its breath… and groans."],
+    post:["OFF THE TWIG! It rattles the post, shakes three leaves loose, and bounces away. So close!",
+          "CLANG! The post is still wobbling. Hedgehog Harry checks it for damage."],
+    over:["Over the bar and over the hedge! Somewhere in next door's garden, a gnome is ducking.",
+          "Too much welly! That acorn is heading for the compost heap."],
+    blocked:["Blocked! A Bramble beetle throws his whole shell in the way. That'll leave a dent.",
+              "Into the wall of beetles! They celebrate like they've won the compost cup."],
+    scuffed:["Scuffed it! Dotty's boot takes a divot of moss and the ball trickles apologetically forward.",
+             "Oh, she's topped it. The ball rolls so slowly a snail overtakes it."],
+    counter:["But wait — Bramble break away on the counter! Beetle legs everywhere… and they've equalised! Cruel, cruel hedgerow football.",
+             "Counter-attack! While the ladybirds were still arguing, Bramble have scuttled up the other end and scored. Level again!"],
+    aim:["Dotty shapes to shoot… the target sweeps, the crowd rises on tiptoe (all six of them)…",
+          "She's picked her spot. Silas bounces on eight knees. The branches creak with tension…"],
+    power:["Now the run-up! How much welly, Dotty? The whole hedge is watching that needle…"]
+  };
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function say(t){ commentary.textContent=t; }
+  function setChant(t){ chantEl.textContent=t; }
+
+  function clockText(){
+    var elapsed=60-Math.max(0,S.clockLeft);
+    var sec=Math.min(59,Math.floor(elapsed));
+    return "89:"+(sec<10?"0":"")+sec;
+  }
+  function renderScore(){
+    scoreHome.textContent=S.home; scoreAway.textContent=S.away;
+    $("stShots").textContent=S.shots; $("stOn").textContent=S.onTarget;
+    $("stGoals").textContent=S.goals;
+    $("stBest").textContent=S.bestWinner?("89:"+S.bestWinner):"—";
+  }
+  function setPhase(title,hint,btn,btnEnabled){
+    phaseEl.textContent=title; hintEl.textContent=hint;
+    if(btn!==null){ mainBtn.textContent=btn; mainBtn.setAttribute("aria-label", btn==="…"?"Shot in flight":btn); }
+    mainBtn.disabled=!btnEnabled;
+  }
+  function showBanner(big,small,kind){
+    bannerBig.textContent=big; bannerSmall.textContent=small||"";
+    banner.className="banner show "+(kind||"");
+  }
+  function hideBanner(){ banner.className="banner"; }
+
+  function resetPositions(){
+    ball.setAttribute("transform","translate("+BALL_HOME.x+" "+BALL_HOME.y+")");
+    keeper.setAttribute("transform","");
+    striker.setAttribute("transform","");
+  }
+  resetPositions(); renderScore();
+
+  function startMatch(){
+    var best=S.bestWinner;
+    S=freshState(); S.bestWinner=best;
+    overlay.classList.remove("show"); hideBanner();
+    stage.classList.remove("excited","nervous");
+    clockbox.classList.remove("danger");
+    clockEl.textContent="89:00";
+    pauseBtn.disabled=false; pauseBtn.textContent="Pause";
+    renderScore(); resetPositions();
+    whistle(1);
+    say("Hedgehog Harry blows his acorn whistle — we're into the 89th minute, one-one, and Dotty has it on the edge of the moss. Here we go!");
+    setChant(pick(chants));
+    nextAttack();
+  }
+
+  function nextAttack(){
+    if(S.clockLeft<=0){ fullTime(); return; }
+    S.mode="aim"; S.aimT=Math.random()*1.4; S.power=0;
+    hideBanner(); resetPositions();
+    aimGuide.setAttribute("opacity","1");
+    heightMark.setAttribute("opacity","0");
+    powerbar.classList.add("dim"); needle.style.left="0%"; powerVal.textContent="—";
+    setPhase("1 · Lock your aim",
+      "The yellow target is sweeping the goal. Corners beat Silas — too wide beats only the hedge.",
+      "Lock aim!", true);
+    say(pick(lines.aim));
+  }
+
+  function lockAim(){
+    S.mode="power"; S.powerT=0;
+    heightMark.setAttribute("opacity","1");
+    powerbar.classList.remove("dim");
+    setPhase("2 · Lock your power",
+      "Stop the needle in the green for the top bins. Red sends it over the hedge.",
+      "SHOOT!", true);
+    say(pick(lines.power));
+  }
+
+  function shoot(){
+    S.mode="flight"; S.flightT=0; S.shots++;
+    aimGuide.setAttribute("opacity","0"); heightMark.setAttribute("opacity","0");
+    setPhase("She shoots…","", "…", false);
+    thud();
+    var x=S.aimX, p=S.power;
+    var y=GROUND_Y-8-p*3.05;               // power decides height
+    var outcome, diveX;
+    // keeper chooses a dive
+    var skill=Math.min(0.72, 0.30+0.07*S.shots);
+    if(Math.random()<skill) diveX=x+(Math.random()*180-90);
+    else diveX=pick([275,400,525]);
+    diveX=Math.max(240,Math.min(560,diveX));
+
+    var defXs=defenderXs();
+    var nearDef=Math.min(Math.abs(x-defXs[0]),Math.abs(x-defXs[1]))<52;
+
+    if(p>94){ outcome="over"; y=BAR_Y-70; }
+    else if(p>90){ outcome="post"; y=BAR_Y; }                    // crossbar clang
+    else if(x<GOAL_L-14||x>GOAL_R+14){ outcome="wide"; }
+    else if(x<GOAL_L||x>GOAL_R){ outcome="post"; x=(x<GOAL_L?GOAL_L:GOAL_R); }
+    else if(p<24 && !(x<262||x>538)){ outcome="scuffed"; }
+    else if(p<46 && nearDef){ outcome="blocked"; }
+    else{
+      var radius=(135-p*0.75)*(p>72?0.78:1);
+      if(Math.abs(x-diveX)<radius && p>=24) outcome="saved";
+      else if(p<24) outcome="goal";                              // trickles in the corner
+      else outcome="goal";
+    }
+    if(outcome==="goal"||outcome==="saved") S.onTarget++;
+    S.shot={x:x,y:y,power:p,outcome:outcome,diveX:diveX};
+    renderScore();
+  }
+
+  function defenderXs(){
+    var t=S.defPhase;
+    return [300+Math.sin(t*1.7)*62, 500+Math.sin(t*1.7+Math.PI)*62];
+  }
+
+  function resolveShot(){
+    var o=S.shot.outcome;
+    S.mode="result"; S.resultT=0;
+    if(o==="goal"){
+      S.home++; S.goals++;
+      if(S.winnerAt===null){
+        S.winnerAt=clockText().slice(3);
+        if(!S.bestWinner || S.winnerAt<S.bestWinner) S.bestWinner=S.winnerAt;
+      }
+      showBanner("GOAL!","Hedgerow "+S.home+" – "+S.away+" Bramble · "+clockText(),"goal");
+      say(pick(lines.goal));
+      setChant("DOTTY! DOTTY! DOTTY!");
+      stage.classList.add("excited");
+      goalSound(); leafConfetti();
+    }else{
+      var big={saved:"SAVED!",wide:"WIDE!",post:"OFF THE TWIG!",over:"OVER!",
+               blocked:"BLOCKED!",scuffed:"SCUFFED!"}[o];
+      showBanner(big, clockText()+" · still "+S.home+" – "+S.away,"");
+      say(pick(lines[o]));
+      setChant(S.home>S.away?"HOLD ON, HEDGEROW!":"ONE MORE CHANCE!");
+      tone(196,0,0.3,"triangle",0.1);
+      // Bramble counter-attack while Hedgerow lead
+      if(S.home>S.away && Math.random()<0.18){
+        S.away++;
+        setTimeout(function(){
+          if(S.mode==="result"||S.mode==="aim"){
+            showBanner("EQUALISER!","Bramble counter · "+S.home+" – "+S.away,"");
+            say(pick(lines.counter));
+            setChant("OH NO, HEDGEROW!");
+            renderScore();
+          }
+        },1400);
+      }
+    }
+    renderScore();
+  }
+
+  function afterResult(){
+    stage.classList.remove("excited");
+    if(S.shot.outcome==="goal" && S.home>S.away && S.goals===1){
+      // first winner: offer celebrations or keep playing
+      S.mode="choice";
+      hideBanner();
+      cardTitle.textContent="The winner is in!";
+      cardScore.textContent="Hedgerow "+S.home+" – "+S.away+" Bramble · "+clockText();
+      cardText.textContent="Dotty has surely won it in the 89th minute. Take the trophy now, or play on for a hat-trick — but mind Bramble on the counter-attack.";
+      cardRating.textContent=rating();
+      cardButtons.innerHTML="";
+      addCardBtn("Take the trophy",function(){ overlay.classList.remove("show"); fullTime(true); });
+      addCardBtn("Play on for more",function(){ overlay.classList.remove("show"); nextAttack(); });
+      overlay.classList.add("show");
+      setPhase("What a moment.","The branches are shaking. Choose above, Dotty.",null,false);
+      return;
+    }
+    if(S.clockLeft<=0){ fullTime(); return; }
+    nextAttack();
+  }
+
+  function rating(){
+    if(S.goals===0) return "";
+    var sec=parseInt(S.winnerAt||"59",10);
+    if(S.goals>=3) return "Hat-trick hero — a statue of Dotty will be carved from a conker.";
+    if(sec<=12) return "Instant legend — winner scored before the woodlice had sat down.";
+    if(sec<=35) return "Golden Antenna performance — cool as a cucumber slice.";
+    return "Last-gasp legend — Hedgehog Harry had the whistle at his lips.";
+  }
+
+  function fullTime(early){
+    S.mode="over";
+    hideBanner(); aimGuide.setAttribute("opacity","0"); heightMark.setAttribute("opacity","0");
+    clockEl.textContent=early?clockText():"90:00";
+    clockbox.classList.remove("danger");
+    pauseBtn.disabled=true;
+    whistle(3);
+    var won=S.home>S.away;
+    cardTitle.textContent=won?"HEDGEROW WIN!":"Full time — honours even";
+    cardScore.textContent="Hedgerow "+S.home+" – "+S.away+" Bramble";
+    cardText.textContent=won
+      ? "The final whistle goes and the whole hedge pours onto the moss. Dotty is carried off on a leaf. Champions of the 89th minute!"
+      : "Hedgehog Harry blows for full time at one apiece. Silas the Spider keeps his clean-ish sheet, and Dotty vows to return next week. One more go?";
+    cardRating.textContent=won?rating():"";
+    cardButtons.innerHTML="";
+    addCardBtn("Play the 89th minute again",function(){ overlay.classList.remove("show"); startMatch(); });
+    overlay.classList.add("show");
+    setPhase(won?"Champions!":"Full time.",
+      won?"What a finish. The trophy is a golden acorn, naturally.":"So close. The hedge believes in you, Dotty.",
+      "Play again", true);
+    say(won?"FULL TIME! Hedgerow have done it in the 89th minute! I'm not crying, it's pollen. It's definitely pollen."
+           :"And that's full time. One-one. The dormouse in the hedge sleeps on, unaware of the drama.");
+    setChant(won?"CHAMPIONS OF THE HEDGE!":"WE GO AGAIN!");
+    if(won){ stage.classList.add("excited"); leafConfetti(); }
+  }
+
+  function addCardBtn(label,fn){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=label; b.style.minHeight="60px"; b.style.fontSize="1.15rem";
+    b.addEventListener("click",function(){ ensureAudio(); fn(); });
+    cardButtons.appendChild(b);
+    return b;
+  }
+
+  function leafConfetti(){
+    if(reduced) return;
+    var cols=["#43a047","#fdd835","#e53935","#fb8c00","#7cb342","#ec407a"];
+    for(var i=0;i<42;i++){
+      var leaf=document.createElement("div");
+      leaf.className="leaf";
+      leaf.style.left=(Math.random()*98)+"%";
+      leaf.style.background=cols[i%cols.length];
+      leaf.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+      leaf.style.animationDelay=(Math.random()*0.5)+"s";
+      stage.appendChild(leaf);
+      (function(l){ setTimeout(function(){ l.remove(); },3800); })(leaf);
+    }
+  }
+
+  /* ---------- main loop ---------- */
+  function tri(t,period){ var ph=(t%period)/period; return ph<0.5?ph*2:2-ph*2; }
+  var last=performance.now(), chantT=0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(S.paused) return;
+    S.defPhase+=dt;
+    var dxs=defenderXs();
+    def1.setAttribute("transform","translate("+dxs[0].toFixed(1)+" 382)");
+    def2.setAttribute("transform","translate("+dxs[1].toFixed(1)+" 382)");
+
+    chantT+=dt;
+    if(chantT>6 && (S.mode==="aim"||S.mode==="power")){
+      chantT=0;
+      setChant(S.clockLeft<12?(S.home>S.away?"HOLD ON, HEDGEROW!":"ONE MORE CHANCE!"):pick(chants));
+    }
+
+    if(S.mode==="aim"||S.mode==="power"){
+      S.clockLeft-=dt;
+      clockEl.textContent=clockText();
+      clockbox.classList.toggle("danger",S.clockLeft<11);
+      stage.classList.toggle("nervous",S.clockLeft<16);
+      if(S.clockLeft<=0){
+        S.clockLeft=0; clockEl.textContent="90:00";
+        aimGuide.setAttribute("opacity","0"); heightMark.setAttribute("opacity","0");
+        fullTime(); return;
+      }
+    }
+
+    if(S.mode==="aim"){
+      S.aimT+=dt*speedScale;
+      var period=Math.max(1.45,2.35-0.09*S.shots);
+      S.aimX=400+(tri(S.aimT,period)*2-1)*268;
+      aimLine.setAttribute("x1",S.aimX); aimLine.setAttribute("x2",S.aimX);
+      aimRing.setAttribute("cx",S.aimX); aimDot.setAttribute("cx",S.aimX);
+    }
+    else if(S.mode==="power"){
+      S.powerT+=dt*speedScale;
+      var pPeriod=Math.max(0.95,1.25-0.03*S.shots);
+      S.power=Math.round(tri(S.powerT,pPeriod)*100);
+      needle.style.left=S.power+"%";
+      powerVal.textContent=S.power+"%";
+      var hy=GROUND_Y-8-S.power*3.05;
+      heightTri.setAttribute("points","600,"+hy+" 628,"+(hy-13)+" 628,"+(hy+13));
+    }
+    else if(S.mode==="flight"){
+      S.flightT+=dt/0.68;
+      var t=Math.min(1,S.flightT), e=1-Math.pow(1-t,2);
+      var sh=S.shot;
+      var bx=BALL_HOME.x+(sh.x-BALL_HOME.x)*e;
+      var by=BALL_HOME.y+(sh.y-BALL_HOME.y)*e-Math.sin(t*Math.PI)*36;
+      var sc=1-0.42*e;
+      ball.setAttribute("transform","translate("+bx.toFixed(1)+" "+by.toFixed(1)+") scale("+sc.toFixed(2)+") rotate("+(t*320).toFixed(0)+")");
+      var kd=(sh.diveX-400)*Math.min(1,t*1.6);
+      keeper.setAttribute("transform","translate("+kd.toFixed(1)+" "+(-14*t).toFixed(1)+") rotate("+((sh.diveX-400)*0.09*t).toFixed(1)+" 400 350)");
+      striker.setAttribute("transform","translate("+(Math.min(1,t*3)*16).toFixed(1)+" 0)");
+      if(t>=1){
+        if(sh.outcome==="saved"||sh.outcome==="blocked"){
+          // ball deflects away
+          ball.setAttribute("transform","translate("+(sh.x+(sh.x<400?-70:70))+" "+(sh.y+46)+") scale(.6)");
+        }
+        resolveShot();
+      }
+    }
+    else if(S.mode==="result"){
+      S.resultT+=dt;
+      if(S.resultT>2.3) afterResult();
+    }
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- controls ---------- */
+  function mainAction(){
+    ensureAudio();
+    if(S.paused){ togglePause(); return; }
+    if(S.mode==="idle"||S.mode==="over") startMatch();
+    else if(S.mode==="aim") lockAim();
+    else if(S.mode==="power") shoot();
+  }
+  mainBtn.addEventListener("click",mainAction);
+
+  function togglePause(){
+    if(S.mode==="idle"||S.mode==="over"||S.mode==="choice") return;
+    S.paused=!S.paused;
+    pauseBtn.textContent=S.paused?"Resume":"Pause";
+    if(S.paused) say("Hedgehog Harry holds up a paw. Time stands still in the hedgerow…");
+  }
+  pauseBtn.addEventListener("click",function(){ ensureAudio(); togglePause(); });
+
+  soundBtn.addEventListener("click",function(){
+    soundOn=!soundOn;
+    soundBtn.textContent="Sound: "+(soundOn?"on":"off");
+    soundBtn.setAttribute("aria-pressed",soundOn?"true":"false");
+    if(soundOn){ ensureAudio(); tone(784,0,0.15,"triangle",0.1); }
+  });
+
+  document.addEventListener("keydown",function(ev){
+    var k=ev.key.toLowerCase();
+    if(k==="p"){ ensureAudio(); togglePause(); return; }
+    if(k==="r"){ ensureAudio(); startMatch(); return; }
+    if((ev.key===" "||ev.key==="Enter") && !(ev.target instanceof HTMLButtonElement)){
+      ev.preventDefault(); mainAction();
+    }
+  });
+})();
+</script>
+</body>
+</html>

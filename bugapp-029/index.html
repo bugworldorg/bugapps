@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-029 — The Leap-Day Bug</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --bg:#dceef2; --bg2:#c4e2ea; --card:#f4fbfc; --card2:#e7f4f6;
+    --ink:#17323c; --muted:#4c6a74; --line:#b9d6dd;
+    --red:#c62f3b; --red-ink:#fff5f5; --gold:#d99a16; --gold-soft:#f6dfae;
+    --leaf:#3e7d4e; --leaf-soft:#d8ecd9;
+    --sky1:#bfe6f2; --sky2:#fdf0d3; --hill:#8fc48f; --hill2:#5f9c63; --trunk:#7a5230;
+    --shadow:0 10px 30px rgba(23,50,60,.14);
+    --taste:#c96a1e; --kind:#b23a6d; --wonder:#5a4fb0; --joy:#b8860b; --adv:#1f7a8c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1826; --bg2:#122236; --card:#16283c; --card2:#1b3049;
+      --ink:#e8f2f5; --muted:#a7bfc9; --line:#2b435c;
+      --red:#e04a55; --gold:#f0b93e; --gold-soft:#4a3a14;
+      --leaf:#7cc48c; --leaf-soft:#1e3a28;
+      --sky1:#1b3350; --sky2:#3a3a5e; --hill:#2c5a3c; --hill2:#1e4530; --trunk:#5c3d22;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+      --taste:#eda45c; --kind:#ef8fb8; --wonder:#b3a8f2; --joy:#f2cd6b; --adv:#6fc7d8;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif; font-size:17px; line-height:1.5;
+    background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;
+  }
+  main{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+  .topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-weight:800;letter-spacing:.08em;font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+  .topbar .motto{color:var(--red);letter-spacing:.02em;text-transform:none;font-size:.95rem}
+  h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(2.4rem,7vw,4rem);
+     line-height:1.02;margin:.35em 0 .15em}
+  h1 em{color:var(--red)}
+  .lede{font-size:1.12rem;max-width:44em;margin:.2em 0 1em;color:var(--ink)}
+  .lede b{color:var(--red)}
+  .countdown{display:inline-flex;align-items:center;gap:.55em;background:var(--card);
+    border:1.5px solid var(--line);border-radius:999px;padding:.45em 1em;font-weight:700;
+    box-shadow:var(--shadow);font-size:.98rem}
+  .countdown .dot{width:.65em;height:.65em;border-radius:50%;background:var(--gold);flex:none;
+    box-shadow:0 0 0 4px var(--gold-soft)}
+
+  /* ---------- stage ---------- */
+  .stage{margin-top:20px;background:var(--card);border:1.5px solid var(--line);
+    border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+  .scene{position:relative;line-height:0}
+  .scene svg{width:100%;height:auto;display:block}
+  .speech{position:absolute;left:14px;right:14px;bottom:12px;line-height:1.45;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:16px;padding:12px 16px;font-size:1.02rem;box-shadow:var(--shadow)}
+  .speech .who{font-family:"Gochi Hand",cursive;font-size:1.15rem;color:var(--red);display:block}
+  @media(min-width:640px){.speech{left:auto;max-width:430px}}
+  @media(max-width:639px){
+    .speech{position:relative;left:auto;right:auto;bottom:auto;margin:-6px 12px 12px}
+  }
+  .hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+    padding:14px 18px;border-top:1.5px solid var(--line);background:var(--card2)}
+  .hud .stat{font-weight:800}
+  .hud .stat span{color:var(--muted);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;display:block}
+  .hud .stat output{font-size:1.35rem;line-height:1.1}
+  .minutes{flex:1 1 220px;min-width:200px}
+  .minutes .label{color:var(--muted);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+  .dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .dots i{width:13px;height:13px;border-radius:50%;background:var(--gold);
+    box-shadow:inset 0 -2px 3px rgba(0,0,0,.25);transition:opacity .35s,transform .35s}
+  .dots i.spent{opacity:.18;transform:scale(.72)}
+  .dots i.bonus{background:var(--leaf)}
+
+  .kinds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .kind-chip{border:1.5px dashed var(--line);border-radius:999px;padding:.3em .9em;
+    font-weight:800;font-size:.92rem;color:var(--muted);background:var(--card)}
+  .kind-chip.got{border-style:solid;color:var(--ink)}
+  .kind-chip.got::before{content:"✦ ";color:var(--gold)}
+
+  h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.7rem;margin:1.4em 0 .3em}
+  .hint{color:var(--muted);margin:.1em 0 1em;max-width:46em}
+
+  .hunches{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .hunch{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+  .hunch.done{border-color:var(--leaf);background:var(--leaf-soft)}
+  .hunch h3{margin:0 0 .25em;font-size:1.02rem}
+  .hunch p{margin:0;color:var(--muted);font-size:.95rem}
+  .hunch .reward{font-weight:800;color:var(--leaf)}
+
+  .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+  @media(max-width:460px){.places{grid-template-columns:1fr 1fr}}
+  .place{text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    padding:14px 15px 12px;min-height:118px;display:flex;flex-direction:column;gap:4px;
+    transition:transform .15s,border-color .15s,box-shadow .15s}
+  .place:hover:not(:disabled),.place:focus-visible{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .place:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+  .place .name{font-weight:800;font-size:1.04rem;line-height:1.25}
+  .place .blurb{color:var(--muted);font-size:.9rem;line-height:1.35;flex:1}
+  .place .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .place .kind{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+  .place .cost{font-weight:800;color:var(--gold);white-space:nowrap}
+  .place.visited{opacity:.62;cursor:default;background:var(--card2)}
+  .place.visited .cost{color:var(--leaf)}
+  .place.toodear{opacity:.45}
+  .k-taste{color:var(--taste)} .k-kind{color:var(--kind)} .k-wonder{color:var(--wonder)}
+  .k-joy{color:var(--joy)} .k-adv{color:var(--adv)}
+
+  .album{display:flex;flex-wrap:wrap;gap:10px}
+  .stamp{width:86px;min-height:86px;border:1.5px dashed var(--line);border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    text-align:center;padding:8px 5px;color:var(--muted);background:var(--card)}
+  .stamp .sym{font-size:1.5rem;line-height:1}
+  .stamp .sname{font-size:.72rem;font-weight:800;line-height:1.2}
+  .stamp.filled{border-style:solid;border-color:var(--gold);color:var(--ink);
+    background:var(--gold-soft);transform:rotate(-2deg)}
+  .stamp.filled:nth-child(even){transform:rotate(2deg)}
+
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{font:inherit;font-weight:800;cursor:pointer;border-radius:999px;
+    padding:.65em 1.5em;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  .postcard{display:none;margin-top:30px;background:var(--card);
+    border:1.5px solid var(--gold);border-radius:20px;padding:26px 24px;box-shadow:var(--shadow)}
+  .postcard.show{display:block}
+  .postcard h2{margin-top:0}
+  .postcard .hand{font-family:"Gochi Hand",cursive;font-size:1.35rem;line-height:1.5}
+  .postcard ol{margin:.6em 0;padding-left:1.4em}
+  .postcard li{margin:.2em 0}
+  .verdict{font-family:"DM Serif Display",serif;font-size:1.5rem;color:var(--red)}
+  footer{margin-top:44px;color:var(--muted);font-size:.95rem;text-align:center}
+  footer .motto{color:var(--red);font-weight:800}
+
+  @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-26px) rotate(-6deg)}70%{transform:translateY(0)}85%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+  .pip-hop{animation:hop .7s ease}
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+  .star{animation:twinkle 2.6s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){
+    .pip-hop,.star{animation:none}
+    html{scroll-behavior:auto}
+    .place{transition:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar"><span>BUGAPP-029</span><span class="motto">Bugs are free !!!</span></div>
+
+  <h1>The <em>Leap-Day</em> Bug</h1>
+  <p class="lede">Pip the ladybird sleeps beneath the hedgerow for four years at a time,
+  and wakes for exactly one day: <b>29&nbsp;February</b>. On that day she is granted
+  <b>29 golden minutes</b> to spend however she likes — then back to sleep until the next Leap Day.
+  Help her plan the day of her (quadrennial) life.</p>
+
+  <p><span class="countdown"><span class="dot" aria-hidden="true"></span><span id="countdown">Counting the days until Pip wakes…</span></span></p>
+
+  <section class="stage" aria-label="Pip's Leap Day">
+    <div class="scene">
+      <svg viewBox="0 0 900 380" role="img" aria-label="A hedgerow at dawn, with Pip the ladybird on a leaf">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop id="skyTop" offset="0" stop-color="#bfe6f2"/>
+            <stop id="skyBot" offset="1" stop-color="#fdf0d3"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="380" fill="url(#sky)"/>
+        <g id="stars" opacity="0" fill="#fff7d6">
+          <circle class="star" cx="90" cy="50" r="3"/><circle class="star" cx="210" cy="90" r="2.4"/>
+          <circle class="star" cx="360" cy="40" r="3"/><circle class="star" cx="520" cy="80" r="2.4"/>
+          <circle class="star" cx="660" cy="45" r="3"/><circle class="star" cx="790" cy="95" r="2.4"/>
+          <circle class="star" cx="450" cy="120" r="2"/><circle class="star" cx="140" cy="140" r="2"/>
+        </g>
+        <g id="sunMoon">
+          <circle id="sunDisc" r="34" fill="#f7c948"/>
+          <circle id="sunGlow" r="48" fill="#f7c948" opacity=".28"/>
+        </g>
+        <ellipse cx="180" cy="420" rx="420" ry="150" fill="var(--hill)"/>
+        <ellipse cx="760" cy="430" rx="460" ry="165" fill="var(--hill2)"/>
+        <!-- oak -->
+        <g>
+          <path d="M118 330 q6-90 -6-150 l26 0 q-8 70 4 150 z" fill="var(--trunk)"/>
+          <circle cx="128" cy="140" r="72" fill="var(--hill2)"/>
+          <circle cx="78" cy="175" r="46" fill="var(--hill)"/>
+          <circle cx="182" cy="172" r="48" fill="var(--hill)"/>
+        </g>
+        <!-- pond -->
+        <ellipse cx="720" cy="338" rx="130" ry="26" fill="#7fc4d8" opacity=".85"/>
+        <ellipse cx="685" cy="332" rx="42" ry="7" fill="#cdeef7" opacity=".8"/>
+        <!-- flowers -->
+        <g>
+          <circle cx="300" cy="330" r="7" fill="#e58bb1"/><circle cx="352" cy="348" r="6" fill="#f2cd6b"/>
+          <circle cx="470" cy="336" r="7" fill="#b3a8f2"/><circle cx="545" cy="352" r="6" fill="#e58bb1"/>
+          <circle cx="250" cy="356" r="6" fill="#ffffff"/><circle cx="610" cy="330" r="6" fill="#f2cd6b"/>
+        </g>
+        <!-- Pip on her leaf -->
+        <g id="pip" transform="translate(430,268)">
+          <path d="M-95 52 Q0 -8 105 44 Q10 78 -95 52 Z" fill="#4c9455"/>
+          <path d="M-95 52 Q5 26 105 44" stroke="#35703f" stroke-width="4" fill="none"/>
+          <g id="pipBody">
+            <ellipse cx="0" cy="6" rx="46" ry="40" fill="#c62f3b"/>
+            <path d="M0 -34 L0 44" stroke="#2b2b2b" stroke-width="5"/>
+            <circle cx="-22" cy="-8" r="8" fill="#2b2b2b"/><circle cx="23" cy="-12" r="7" fill="#2b2b2b"/>
+            <circle cx="-18" cy="20" r="7" fill="#2b2b2b"/><circle cx="20" cy="18" r="8" fill="#2b2b2b"/>
+            <circle cx="0" cy="-40" r="19" fill="#2b2b2b"/>
+            <circle cx="-7" cy="-44" r="3.4" fill="#fff"/><circle cx="7" cy="-44" r="3.4" fill="#fff"/>
+            <path d="M-6 -32 Q0 -27 6 -32" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M-10 -56 Q-20 -72 -30 -74 M10 -56 Q20 -72 30 -74" stroke="#2b2b2b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <circle cx="-31" cy="-74" r="4.5" fill="#c62f3b"/><circle cx="31" cy="-74" r="4.5" fill="#c62f3b"/>
+            <circle cx="-16" cy="-33" r="5" fill="#e58bb1" opacity=".8"/><circle cx="16" cy="-33" r="5" fill="#e58bb1" opacity=".8"/>
+          </g>
+        </g>
+        <!-- calendar page -->
+        <g transform="translate(782,58) rotate(6)">
+          <rect x="-46" y="-34" width="92" height="104" rx="8" fill="#fffdf4" stroke="#d8cfae" stroke-width="2"/>
+          <rect x="-46" y="-34" width="92" height="26" rx="8" fill="#c62f3b"/>
+          <text y="-15" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#ffffff">FEB</text>
+          <text y="42" text-anchor="middle" font-family="'DM Serif Display',serif" font-size="52" fill="#17323c">29</text>
+        </g>
+      </svg>
+      <div class="speech" aria-live="polite">
+        <span class="who">Pip says…</span>
+        <span id="speechText">Four years of dreams, and one whole day to spend them in. Where shall we go first?</span>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="stat"><span>Golden minutes left</span><output id="minsLeft">29</output></div>
+      <div class="stat"><span>Memories</span><output id="memCount">0 / 12</output></div>
+      <div class="minutes">
+        <div class="label" id="dotsLabel">29 golden minutes</div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kinds" id="kinds" aria-label="Kinds of memory collected"></div>
+
+  <h2>Pip's hunches</h2>
+  <p class="hint">Twelve places, but only 29 minutes — the whole hedgerow costs 32.
+  Pip has a feeling that certain visits belong together, and that doing both might
+  stretch the day a little. She is usually right about such things.</p>
+  <div class="hunches" id="hunches"></div>
+
+  <h2>Where to, Pip?</h2>
+  <p class="hint">Tap a place to spend golden minutes there. Each place can be visited
+  once — it is a Leap Day, after all, not a Leap Week. Collect all five kinds of memory
+  if you can: taste, kindness, wonder, joy and adventure.</p>
+  <div class="places" id="places"></div>
+
+  <h2>The memory album</h2>
+  <p class="hint">One stamp for every place Pip visits. A full album means a perfect Leap Day.</p>
+  <div class="album" id="album"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="sleepBtn" type="button">Let Pip sleep — end the day</button>
+    <button class="btn" id="resetBtn" type="button">Start the day again</button>
+  </div>
+
+  <section class="postcard" id="postcard" aria-live="polite">
+    <h2>A postcard to her future self</h2>
+    <p class="verdict" id="verdict"></p>
+    <p class="hand" id="postcardText"></p>
+    <ol id="postcardList"></ol>
+    <p class="hand" id="postcardSign"></p>
+    <div class="actions">
+      <button class="btn primary" id="downloadBtn" type="button">Download the postcard</button>
+      <button class="btn" id="copyBtn" type="button">Copy the postcard</button>
+      <button class="btn" id="againBtn" type="button">Rehearse another Leap Day</button>
+    </div>
+    <p class="hint" id="copyNote" role="status"></p>
+  </section>
+
+  <footer>
+    <p>Pip will sleep now, and dream of hedgerows, until the calendar remembers her again.</p>
+    <p class="motto">Bugs are free !!!</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var KINDS = { taste:"Taste", kind:"Kindness", wonder:"Wonder", joy:"Joy", adv:"Adventure" };
+
+  var PLACES = [
+    { id:"cafe",    name:"The Dewdrop Café",        kind:"taste",  cost:2, sym:"☕",
+      blurb:"A thimble of honeydew, served on a petal.",
+      lines:["Honeydew in a thimble, foam shaped like a cloud. Four years was worth it for the first sip alone.",
+             "The café beetle remembered her order. After four years! Pip nearly cried into the honeydew."] },
+    { id:"bakery",  name:"Hedgehog Bakery",         kind:"taste",  cost:2, sym:"✿",
+      blurb:"Warm seed buns, still steaming.",
+      lines:["A seed bun so warm it fogged her spots. Mrs Hedgehog slipped in an extra, 'for the road — the long road.'",
+             "She ate it slowly, crumb by crumb, the way you eat something you won't taste again for four years."] },
+    { id:"market",  name:"The Ant Market",          kind:"kind",   cost:2, sym:"❀",
+      blurb:"Tiny gifts for tiny friends.",
+      lines:["Pip bought a polished pebble, a ribbon no wider than a whisker, and a thimble of jam — presents for friends she sees once every four years.",
+             "The ants charged her one smile per gift. Business, they said, was booming."] },
+    { id:"post",    name:"Snail Post Office",       kind:"kind",   cost:2, sym:"✉",
+      blurb:"Letters that arrive by next Leap Day.",
+      lines:["She posted her parcels with the snail, who promised delivery 'well before you next wake up.' Pip chose to believe him.",
+             "The postmaster snail stamped each letter twice — once for luck, once because the stamp is his favourite thing."] },
+    { id:"library", name:"The Old Oak Library",     kind:"wonder", cost:3, sym:"❧",
+      blurb:"Four years of new books to browse.",
+      lines:["Four years of new books! Pip read the first page of eleven of them and the last page of one. No regrets.",
+             "The librarian moth had kept her bookmark exactly where she left it. Some things, thank goodness, don't change."] },
+    { id:"observatory", name:"Spiderweb Observatory", kind:"wonder", cost:3, sym:"✦",
+      blurb:"Charts of tonight's sky, dew permitting.",
+      lines:["The spider astronomer unrolled her web-charts: tonight, a sky Pip has never seen and won't see again for four years.",
+             "'Mind the dew,' said the astronomer. 'Every drop is a small moon, and we are not insured.'"] },
+    { id:"cinema",  name:"Mole's Underground Cinema", kind:"wonder", cost:3, sym:"★",
+      blurb:"Now showing: something with a hero.",
+      lines:["Underground, in the warm dark, Pip watched a film about a brave beetle and applauded with all six feet.",
+             "The mole projectionist insists the hero survives. Pip has waited four years to find out. He does."] },
+    { id:"choir",   name:"The Bee Apiary Choir",    kind:"joy",    cost:3, sym:"♪",
+      blurb:"A hum in four-part harmony.",
+      lines:["The bees hummed a chord so round and golden that Pip felt it in her wing-cases. She hummed back, slightly flat, entirely happy.",
+             "They dedicated the last song to her: 'The One Who Comes Back.' The whole hive pretended not to sniffle."] },
+    { id:"ballroom", name:"The Blossom Ballroom",   kind:"joy",    cost:3, sym:"❁",
+      blurb:"Dancing on petals, shoes optional.",
+      lines:["Pip waltzed across a rose petal with a very polite earwig who only stepped on her feet twice, both times apologising in advance.",
+             "The floor was petals, the ceiling was sky, and for three golden minutes Pip was the belle of the hedgerow."] },
+    { id:"theatre", name:"Toadstool Theatre",       kind:"joy",    cost:3, sym:"♫",
+      blurb:"A play, a pratfall, a standing ovation.",
+      lines:["The grasshoppers performed a tragedy and it was so funny that the tragedy had to be postponed.",
+             "Pip laughed until her spots ached. The lead grasshopper bowed to her personally. Four years, repaid in one pratfall."] },
+    { id:"ferry",   name:"Frog Pond Ferry",         kind:"adv",    cost:3, sym:"≈",
+      blurb:"Across the pond on a lily pad.",
+      lines:["Captain Frog poled the lily pad across the pond while Pip trailed one foot in the water and felt gloriously nautical.",
+             "Halfway across, a fish rose to look at her. 'See you in four years,' Pip told it. The fish seemed to nod."] },
+    { id:"lighthouse", name:"The Firefly Lighthouse", kind:"adv",  cost:3, sym:"☀",
+      blurb:"Climb up. See everything. Wave.",
+      lines:["From the top, the whole hedgerow glittered — every place she'd been, every friend she'd seen. Pip waved at all of it.",
+             "The firefly keeper let her polish the lamp. Tonight it will shine a little brighter, and nobody will know why. Pip will know."] }
+  ];
+
+  var COMBOS = [
+    { id:"breakfast", name:"Second Breakfast", pair:["cafe","bakery"],
+      text:"Café and bakery in one day — a proper second breakfast. The day itself seems to stretch, pleased with her.",
+      blurb:"The Dewdrop Café and the Hedgehog Bakery, both in one Leap Day." },
+    { id:"parcels", name:"Parcels & Presents", pair:["market","post"],
+      text:"Gifts bought and gifts posted. Kindness, completed, gives a minute back — it usually does.",
+      blurb:"Buy gifts at the Ant Market and post them at the Snail Post Office." },
+    { id:"atlas", name:"The Star Atlas", pair:["library","observatory"],
+      text:"Books by day, stars by night: the atlas is complete, and the sky lends Pip a minute of its own.",
+      blurb:"The Old Oak Library and the Spiderweb Observatory, read together." }
+  ];
+
+  var START_MINUTES = 29;
+  var state;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var byId = {};
+  PLACES.forEach(function(p){ byId[p.id] = p; });
+
+  function freshState(){
+    return { minutes: START_MINUTES, spent: 0, visited: [], combosDone: {}, ended: false };
+  }
+
+  /* ---------- next Leap Day ---------- */
+  function nextLeapDay(){
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (var y = now.getFullYear(); y < now.getFullYear() + 9; y++){
+      var d = new Date(y, 1, 29);
+      if (d.getMonth() === 1 && d.getDate() === 29 && d >= today) return d;
+    }
+    return null;
+  }
+  function fmtDate(d){
+    return d.toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+  }
+  (function showCountdown(){
+    var d = nextLeapDay(), el = $("countdown");
+    if (!d){ el.textContent = "Pip is dreaming of 29 February."; return; }
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((d - today) / 86400000);
+    if (days === 0) el.textContent = "Today is 29 February — Pip is awake! Make it count.";
+    else if (days === 1) el.textContent = "Pip wakes tomorrow, " + fmtDate(d) + ". One more sleep.";
+    else el.textContent = "Pip next wakes on " + fmtDate(d) + " — in " + days.toLocaleString("en-GB") + " days. Rehearse her day below.";
+  })();
+
+  /* ---------- build static bits ---------- */
+  var kindChips = {};
+  Object.keys(KINDS).forEach(function(k){
+    var chip = document.createElement("span");
+    chip.className = "kind-chip";
+    chip.textContent = KINDS[k];
+    $("kinds").appendChild(chip);
+    kindChips[k] = chip;
+  });
+
+  var hunchEls = {};
+  COMBOS.forEach(function(c){
+    var div = document.createElement("div");
+    div.className = "hunch";
+    var h = document.createElement("h3"); h.textContent = c.name;
+    var p = document.createElement("p");
+    p.textContent = c.blurb + " ";
+    var r = document.createElement("span");
+    r.className = "reward"; r.textContent = "+1 golden minute";
+    p.appendChild(r);
+    div.appendChild(h); div.appendChild(p);
+    $("hunches").appendChild(div);
+    hunchEls[c.id] = div;
+  });
+
+  var placeBtns = {}, stampEls = {};
+  PLACES.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "place";
+    b.setAttribute("aria-label", "Visit " + p.name + ", costs " + p.cost + " golden minutes, a " + KINDS[p.kind] + " memory");
+    var name = document.createElement("span"); name.className = "name"; name.textContent = p.name;
+    var blurb = document.createElement("span"); blurb.className = "blurb"; blurb.textContent = p.blurb;
+    var meta = document.createElement("span"); meta.className = "meta";
+    var kind = document.createElement("span"); kind.className = "kind k-" + p.kind; kind.textContent = KINDS[p.kind];
+    var cost = document.createElement("span"); cost.className = "cost"; cost.textContent = p.cost + " min";
+    meta.appendChild(kind); meta.appendChild(cost);
+    b.appendChild(name); b.appendChild(blurb); b.appendChild(meta);
+    b.addEventListener("click", function(){ visit(p); });
+    $("places").appendChild(b);
+    placeBtns[p.id] = { btn: b, cost: cost };
+
+    var s = document.createElement("div");
+    s.className = "stamp";
+    var sym = document.createElement("span"); sym.className = "sym"; sym.textContent = p.sym;
+    var sn = document.createElement("span"); sn.className = "sname"; sn.textContent = p.name.replace(/^The /, "");
+    s.appendChild(sym); s.appendChild(sn);
+    $("album").appendChild(s);
+    stampEls[p.id] = s;
+  });
+
+  /* ---------- sky ---------- */
+  var SKY = [
+    { t:0.00, top:"#8fd0ea", bot:"#fdf0d3", sun:"#f7c948", stars:0 },
+    { t:0.35, top:"#7ec3e8", bot:"#e8f6e3", sun:"#ffd94d", stars:0 },
+    { t:0.65, top:"#7d8fd0", bot:"#f7c98b", sun:"#f59b3c", stars:0.25 },
+    { t:0.88, top:"#3a4470", bot:"#c96f6a", sun:"#e8734a", stars:0.7 },
+    { t:1.00, top:"#1d2a4d", bot:"#4a4470", sun:"#f2ead0", stars:1 }
+  ];
+  function hexLerp(a, b, f){
+    function rgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+    var A = rgb(a), B = rgb(b), out = "#";
+    for (var i = 0; i < 3; i++){
+      var v = Math.round(A[i] + (B[i] - A[i]) * f).toString(16);
+      out += (v.length === 1 ? "0" : "") + v;
+    }
+    return out;
+  }
+  function paintSky(progress){
+    var i = 0;
+    while (i < SKY.length - 2 && progress > SKY[i+1].t) i++;
+    var a = SKY[i], b = SKY[i+1];
+    var f = Math.min(1, Math.max(0, (progress - a.t) / (b.t - a.t)));
+    $("skyTop").setAttribute("stop-color", hexLerp(a.top, b.top, f));
+    $("skyBot").setAttribute("stop-color", hexLerp(a.bot, b.bot, f));
+    var sun = $("sunDisc"), glow = $("sunGlow");
+    sun.setAttribute("fill", hexLerp(a.sun, b.sun, f));
+    glow.setAttribute("fill", hexLerp(a.sun, b.sun, f));
+    var angle = Math.PI * (1 - progress);           /* east → west */
+    var x = 450 + 330 * Math.cos(angle);
+    var y = 300 - 215 * Math.sin(angle);
+    $("sunMoon").setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")");
+    $("stars").setAttribute("opacity", (a.stars + (b.stars - a.stars) * f).toFixed(2));
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    $("minsLeft").textContent = state.minutes;
+    $("memCount").textContent = state.visited.length + " / " + PLACES.length;
+    $("dotsLabel").textContent = state.minutes + (state.minutes === 1 ? " golden minute" : " golden minutes") + " left";
+
+    var dots = $("dots");
+    dots.innerHTML = "";
+    var total = START_MINUTES + Object.keys(state.combosDone).length;
+    for (var i = 0; i < total; i++){
+      var d = document.createElement("i");
+      if (i >= START_MINUTES) d.className = "bonus";
+      if (i >= state.minutes) d.className += " spent";
+      dots.appendChild(d);
+    }
+
+    var gotKinds = {};
+    state.visited.forEach(function(id){ gotKinds[byId[id].kind] = true; });
+    Object.keys(KINDS).forEach(function(k){
+      kindChips[k].classList.toggle("got", !!gotKinds[k]);
+    });
+
+    PLACES.forEach(function(p){
+      var visited = state.visited.indexOf(p.id) !== -1;
+      var afford = p.cost <= state.minutes;
+      var entry = placeBtns[p.id];
+      entry.btn.disabled = visited || state.ended || !afford;
+      entry.btn.classList.toggle("visited", visited);
+      entry.btn.classList.toggle("toodear", !visited && !afford && !state.ended);
+      entry.cost.textContent = visited ? "✓ remembered" : p.cost + " min";
+      stampEls[p.id].classList.toggle("filled", visited);
+    });
+
+    COMBOS.forEach(function(c){
+      hunchEls[c.id].classList.toggle("done", !!state.combosDone[c.id]);
+    });
+
+    $("sleepBtn").disabled = state.ended;
+    paintSky(Math.min(1, state.spent / 32));
+  }
+
+  function say(text){
+    $("speechText").textContent = text;
+    var pip = $("pipBody");
+    pip.classList.remove("pip-hop");
+    void pip.getBBox;
+    pip.classList.add("pip-hop");
+  }
+
+  /* ---------- play ---------- */
+  function visit(p){
+    if (state.ended || state.visited.indexOf(p.id) !== -1 || p.cost > state.minutes) return;
+    state.minutes -= p.cost;
+    state.spent += p.cost;
+    state.visited.push(p.id);
+
+    var line = p.lines[Math.floor(Math.random() * p.lines.length)];
+    var comboMsg = "";
+    COMBOS.forEach(function(c){
+      if (!state.combosDone[c.id] &&
+          state.visited.indexOf(c.pair[0]) !== -1 &&
+          state.visited.indexOf(c.pair[1]) !== -1){
+        state.combosDone[c.id] = true;
+        state.minutes += 1;
+        comboMsg = " " + c.text + " (+1 golden minute!)";
+      }
+    });
+
+    say(line + comboMsg);
+    render();
+
+    var cheapestLeft = Infinity;
+    PLACES.forEach(function(q){
+      if (state.visited.indexOf(q.id) === -1) cheapestLeft = Math.min(cheapestLeft, q.cost);
+    });
+    if (state.visited.length === PLACES.length){
+      endDay("Every single place. Every friend, every flavour, every view. Pip sits on her leaf in the starlight, full to the brim with one perfect day.");
+    } else if (state.minutes < cheapestLeft){
+      endDay("The last golden minute melts into dusk. Pip yawns, tucks her spots in, and sleeps — already dreaming of the next 29th of February.");
+    }
+  }
+
+  function verdictFor(n, kinds){
+    if (n === 12) return "A Perfect Leap Day";
+    if (n >= 10) return "A Glorious Leap Day";
+    if (n >= 8)  return "A Lovely Leap Day";
+    if (n >= 5)  return "A Gentle Leap Day";
+    if (n >= 1)  return "A Quiet Leap Day";
+    return "A Leap Day Spent Dreaming";
+  }
+
+  function postcardData(){
+    var kinds = {};
+    state.visited.forEach(function(id){ kinds[byId[id].kind] = true; });
+    var kindCount = Object.keys(kinds).length;
+    var d = nextLeapDay();
+    var when = d ? fmtDate(d) : "29 February";
+    var verdict = verdictFor(state.visited.length, kindCount);
+    var intro, sign;
+    if (state.visited.length === 12){
+      intro = "Dear future Pip — you did it. All twelve places, every hunch followed, not a golden minute wasted. Whatever the next four years bring, remember: a perfect day is possible, and you have the album to prove it.";
+    } else if (state.visited.length >= 8){
+      intro = "Dear future Pip — what a day. You didn't quite see everything (there is always next Leap Day, and the one after that), but your heart is full and your album nearly is too.";
+    } else if (state.visited.length >= 1){
+      intro = "Dear future Pip — a small day, but a real one. You woke, you wandered, you were loved by the whole hedgerow. That is never nothing.";
+    } else {
+      intro = "Dear future Pip — you slept through the whole thing, you daft ladybird. The hedgerow sends its love anyway. Try to wake up next time.";
+    }
+    sign = "See you on " + when + ". Love, Pip (and the whole hedgerow). Bugs are free !!!";
+    return { verdict: verdict, intro: intro, sign: sign, kindCount: kindCount, when: when };
+  }
+
+  function endDay(finalLine){
+    if (state.ended) return;
+    state.ended = true;
+    if (finalLine) say(finalLine);
+    render();
+    paintSky(1);
+
+    var data = postcardData();
+    $("verdict").textContent = data.verdict + " — " + state.visited.length + " of 12 memories, " +
+      data.kindCount + " of 5 kinds.";
+    $("postcardText").textContent = data.intro;
+    var list = $("postcardList");
+    list.innerHTML = "";
+    state.visited.forEach(function(id){
+      var li = document.createElement("li");
+      li.textContent = byId[id].name + " (" + KINDS[byId[id].kind].toLowerCase() + ")";
+      list.appendChild(li);
+    });
+    if (!state.visited.length){
+      var li = document.createElement("li");
+      li.textContent = "Nowhere at all — one long, lovely nap.";
+      list.appendChild(li);
+    }
+    $("postcardSign").textContent = data.sign;
+    $("copyNote").textContent = "";
+    $("postcard").classList.add("show");
+    $("postcard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function postcardPlainText(){
+    var data = postcardData();
+    var lines = ["BUGAPP-029 — The Leap-Day Bug", data.verdict, "", data.intro, ""];
+    if (state.visited.length){
+      lines.push("Where Pip went:");
+      state.visited.forEach(function(id, i){
+        lines.push((i + 1) + ". " + byId[id].name + " (" + KINDS[byId[id].kind].toLowerCase() + ")");
+      });
+    } else {
+      lines.push("Where Pip went: nowhere at all — one long, lovely nap.");
+    }
+    lines.push("", data.sign);
+    return lines.join("\n");
+  }
+
+  function reset(){
+    state = freshState();
+    $("postcard").classList.remove("show");
+    say("Four years of dreams, and one whole day to spend them in. Where shall we go first?");
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("sleepBtn").addEventListener("click", function(){
+    endDay(state.visited.length
+      ? "Pip curls up on her leaf, album under one foot, and sleeps the sleep of a ladybird who spent her minutes well."
+      : "Pip decides that this Leap Day, the bravest adventure is a nap. See you in four years.");
+  });
+  $("resetBtn").addEventListener("click", reset);
+  $("againBtn").addEventListener("click", reset);
+
+  $("downloadBtn").addEventListener("click", function(){
+    var blob = new Blob([postcardPlainText()], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "pips-leap-day-postcard.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    $("copyNote").textContent = "Postcard downloaded — keep it safe for four years.";
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = postcardPlainText();
+    function done(){ $("copyNote").textContent = "Postcard copied."; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e){ $("copyNote").textContent = "Copy didn't work here — the download button will."; }
+      ta.remove();
+    }
+  });
+
+  state = freshState();
+  render();
+})();
+</script>
+</body>
+</html>
