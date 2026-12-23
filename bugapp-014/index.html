@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-014 — The Sonnet Bug</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=EB+Garamond:ital@0;1&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9f7; --panel:#ffffff; --ink:#2a173f; --muted:#6d5a85;
+  --accent:#7c2d5e; --accent2:#b7791f; --line:#d9cdea; --chip:#f4eefb;
+  --sheet:#fffdf7; --sheet-ink:#33241a; --shadow:0 18px 45px rgba(58,30,90,.16);
+  --bug:#7c2d5e; --wing:#e9b7d4;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#170f26; --panel:#221537; --ink:#f2eafc; --muted:#c2aedd;
+    --accent:#f0a6c8; --accent2:#e8c476; --line:#3d2a5c; --chip:#2c1d47;
+    --sheet:#f7ecd7; --sheet-ink:#33241a; --shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{min-height:44px;font:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+.eyebrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.badge{background:var(--accent);color:#fff;padding:6px 12px;border-radius:999px;letter-spacing:.12em}
+@media (prefers-color-scheme:dark){.badge{color:#2a1030}}
+h1{font-family:"Playfair Display",serif;font-size:clamp(2.6rem,7vw,4.8rem);line-height:.98;margin:16px 0 10px}
+h1 em{color:var(--accent)}
+.lede{font-size:1.13rem;line-height:1.55;max-width:42rem;color:var(--muted);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.panel h2{font-family:"Playfair Display",serif;margin:0 0 4px;font-size:1.45rem}
+.panel p{color:var(--muted);line-height:1.5;margin:0 0 18px}
+label.group{display:block;font-weight:700;margin:18px 0 9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#2a1030}}
+.big{width:100%;margin-top:24px;background:var(--accent2);color:#2b1d05;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:1.05rem}
+.big:active{transform:translateY(1px)}
+.stage{display:flex;justify-content:center;padding:8px 0 2px}
+.stage svg{width:150px;height:auto}
+.caption{text-align:center;color:var(--muted);font-style:italic;font-family:"EB Garamond",serif;font-size:1.05rem;margin-top:2px}
+.sheet{background:var(--sheet);color:var(--sheet-ink);border-radius:6px;box-shadow:var(--shadow);
+  padding:clamp(24px,5vw,48px);position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:12px;border:1.5px solid #c9a86a;border-radius:3px;pointer-events:none}
+.sheet h2{font-family:"Playfair Display",serif;text-align:center;margin:4px 0 2px;font-size:clamp(1.5rem,4vw,2.1rem)}
+.sheet .sub{text-align:center;font-family:"EB Garamond",serif;font-style:italic;color:#7a5c3e;margin:0 0 24px;font-size:1.05rem}
+ol{list-style:none;margin:0;padding:0;counter-reset:line;position:relative}
+li{counter-increment:line;display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;
+  color:inherit;font-family:"EB Garamond",serif;font-size:clamp(1.06rem,2.6vw,1.32rem);line-height:1.45;padding:5px 8px;border-radius:8px;min-height:44px}
+li:hover,li:focus-visible{background:rgba(183,121,31,.14);outline:none}
+li .no{font-family:"Atkinson Hyperlegible",sans-serif;font-size:.72rem;font-weight:700;color:#a07c3f;min-width:1.4em;text-align:right}
+li .rhyme{margin-left:auto;font-family:"Atkinson Hyperlegible",sans-serif;font-size:.72rem;font-weight:700;color:#b08d57;padding-left:10px}
+li.gap{margin-top:16px}
+.hint{text-align:center;color:#7a5c3e;font-size:.9rem;margin:22px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.actions button{flex:1 1 160px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;padding:12px}
+.status{min-height:1.4em;color:var(--muted);margin:12px 2px 0}
+.foot{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.95rem}
+.foot strong{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .flutter{transform-origin:50% 55%;animation:flutter 3.2s ease-in-out infinite}
+  @keyframes flutter{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-4px)}}
+  li{transition:background .15s}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow"><span class="badge">BUGAPP-014</span><span>Batch two · 010–019</span><span>Fourteen lines, naturally</span></div>
+  <h1>The <em>Sonnet</em> Bug</h1>
+  <p class="lede">Every bug deserves fourteen lines. Choose your hero, a mood and a place, and the Sonnet Bug will compose a proper sonnet — quatrains, couplet and all. Tap any line to swap it for another.</p>
+
+  <div class="grid">
+    <section class="panel" aria-label="Compose your sonnet">
+      <div class="stage" aria-hidden="true">
+        <svg class="flutter" viewBox="0 0 200 150" role="img">
+          <ellipse cx="58" cy="62" rx="48" ry="30" fill="var(--wing)" opacity=".85" transform="rotate(-24 58 62)"/>
+          <ellipse cx="142" cy="62" rx="48" ry="30" fill="var(--wing)" opacity=".85" transform="rotate(24 142 62)"/>
+          <ellipse cx="66" cy="102" rx="34" ry="20" fill="var(--wing)" opacity=".55" transform="rotate(20 66 102)"/>
+          <ellipse cx="134" cy="102" rx="34" ry="20" fill="var(--wing)" opacity=".55" transform="rotate(-20 134 102)"/>
+          <ellipse cx="100" cy="84" rx="17" ry="42" fill="var(--bug)"/>
+          <circle cx="100" cy="38" r="15" fill="var(--bug)"/>
+          <path d="M92 26 Q74 4 56 8 M108 26 Q126 4 144 8" stroke="var(--bug)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="55" cy="8" r="5" fill="var(--accent2)"/><circle cx="145" cy="8" r="5" fill="var(--accent2)"/>
+          <circle cx="94" cy="36" r="3" fill="#fff"/><circle cx="106" cy="36" r="3" fill="#fff"/>
+          <path d="M94 46 Q100 51 106 46" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="caption" id="caption">A moth, in a poetic mood.</p>
+
+      <h2>Casting</h2>
+      <p>The hero gets the glory; you get the credit.</p>
+
+      <label class="group" id="bugLabel">Hero bug</label>
+      <div class="chips" role="group" aria-labelledby="bugLabel" id="bugChips"></div>
+
+      <label class="group" id="moodLabel">Mood</label>
+      <div class="chips" role="group" aria-labelledby="moodLabel" id="moodChips"></div>
+
+      <label class="group" id="placeLabel">Setting</label>
+      <div class="chips" role="group" aria-labelledby="placeLabel" id="placeChips"></div>
+
+      <button class="big" id="compose">Compose a fresh sonnet</button>
+    </section>
+
+    <section aria-label="Your sonnet">
+      <div class="sheet">
+        <h2 id="title">Sonnet for a Moth</h2>
+        <p class="sub" id="subtitle">in the garden, tenderly</p>
+        <ol id="lines"></ol>
+        <p class="hint">Tap a line to exchange it for another — the rhyme will hold.</p>
+      </div>
+      <div class="actions">
+        <button id="copy">Copy the sonnet</button>
+        <button id="download">Download as text</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span><strong>Bugs are free !!!</strong></span>
+    <span>14 lines · rhyme scheme ABAB CDCD EFEF GG</span>
+    <span>One of a thousand bug apps, ten at a time.</span>
+  </footer>
+</main>
+
+<script>
+var BUGS = [
+  {id:"moth", name:"moth", title:"Moth", colour:"#7c2d5e", wing:"#e9b7d4",
+   epithet:"pale pilgrim", home:"the porch light", gift:"a coat of silver dust", sound:"a whisper"},
+  {id:"cricket", name:"cricket", title:"Cricket", colour:"#2e6b34", wing:"#b7dfae",
+   epithet:"green fiddler", home:"the long grass", gift:"a tune for the dusk", sound:"a fiddle"},
+  {id:"ladybird", name:"ladybird", title:"Ladybird", colour:"#b3232a", wing:"#f3b3a7",
+   epithet:"spotted jewel", home:"the rose leaves", gift:"seven spots of luck", sound:"a tiny bell"},
+  {id:"beetle", name:"stag beetle", title:"Stag Beetle", colour:"#5b3a1e", wing:"#d9b98a",
+   epithet:"antlered knight", home:"the old oak stump", gift:"a crown of polished horn", sound:"a drumroll"},
+  {id:"snail", name:"snail", title:"Snail", colour:"#8a6d1f", wing:"#e8d9a0",
+   epithet:"slow traveller", home:"the garden wall", gift:"a house upon your back", sound:"a soft sigh"},
+  {id:"firefly", name:"firefly", title:"Firefly", colour:"#9a6a00", wing:"#f5df8a",
+   epithet:"lantern bearer", home:"the summer hedge", gift:"a pocketful of stars", sound:"a spark"}
+];
+var MOODS = [
+  {id:"tender", label:"Tender", adj:"gentle", adv:"tenderly", verb:"love"},
+  {id:"heroic", label:"Heroic", adj:"valiant", adv:"bravely", verb:"honour"},
+  {id:"ridiculous", label:"Ridiculous", adj:"preposterous", adv:"absurdly", verb:"applaud"}
+];
+var PLACES = [
+  {id:"garden", label:"The garden", phrase:"the garden", scene:"among the roses"},
+  {id:"seaside", label:"The seaside", phrase:"the seaside", scene:"beside the tide pools"},
+  {id:"library", label:"The library", phrase:"the library", scene:"between the tall shelves"},
+  {id:"rooftop", label:"The rooftop", phrase:"the rooftop", scene:"above the sleeping chimneys"}
+];
+
+/* Each line: three variants, all landing on the same rhyme word.
+   {bug} {epithet} {home} {gift} {sound} {adj} {adv} {verb} {place} {scene} */
+var LINES = [
+  ["O {adj} {bug}, you wander through the light",
+   "Sweet {bug}, you tiptoe homeward through the light",
+   "Dear {epithet}, stitching dusk with light"],
+  ["where {place} hums in shades of green",
+   "past every leaf and stem of green",
+   "through all the {adj} depths of green"],
+  ["and count the silver stitches of the night",
+   "and wear the moon upon your back at night",
+   "and keep your small appointments with the night"],
+  ["the loveliest small traveller I have seen",
+   "the bravest little wanderer I have seen",
+   "the strangest tiny monarch I have seen"],
+  ["You set out {adv} on your way",
+   "No map, no compass, yet you find your way",
+   "Six legs (or so) and still you find your way"],
+  ["from {home}, humming your small song",
+   "and all the hedgerow leans to hear your song",
+   "while crickets keep the rhythm of your song"],
+  ["as if the whole wide world were yours by day",
+   "and every dewdrop bows to you by day",
+   "and even shadows step aside by day"],
+  ["though all the road is rough and all the road is long",
+   "though winter waits and all the nights are long",
+   "though you are small and all the odds are long"],
+  ["You carry {gift} in your heart",
+   "No bigger than a thimble is your heart",
+   "The whole of summer lives inside your heart"],
+  ["and knock, so softly, at the garden door",
+   "and leave your footprints by the kitchen door",
+   "and wait, politely, at the world's front door"],
+  ["Each wing, each whisker, plays its {adj} part",
+   "No creature living could outshine your part",
+   "You take the stage and steal the showman's part"],
+  ["until the stars themselves beg you for more",
+   "and all the moonbeams gather, wanting more",
+   "and even silence leans in, wanting more"],
+  ["So take this sonnet, {bug}, with all my glee",
+   "Then dance, {epithet}, dance with glee",
+   "I {verb} you, {bug}, with boundless glee"],
+  ["and sing it loud and clear: bugs are free !!!",
+   "for you, and every bug, are free !!!",
+   "for bugs, dear {bug}, are free !!!"]
+];
+var RHYME = ["A","B","A","B","C","D","C","D","E","F","E","F","G","G"];
+
+var state = { bug: BUGS[0], mood: MOODS[0], place: PLACES[0], variants: [] };
+
+function fill(template){
+  var b = state.bug, m = state.mood, p = state.place;
+  return template
+    .replace(/\{bug\}/g, b.name).replace(/\{epithet\}/g, b.epithet)
+    .replace(/\{home\}/g, b.home).replace(/\{gift\}/g, b.gift)
+    .replace(/\{sound\}/g, b.sound).replace(/\{adj\}/g, m.adj)
+    .replace(/\{adv\}/g, m.adv).replace(/\{verb\}/g, m.verb)
+    .replace(/\{place\}/g, p.phrase).replace(/\{scene\}/g, p.scene);
+}
+function capitalise(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function render(){
+  document.documentElement.style.setProperty("--bug", state.bug.colour);
+  document.documentElement.style.setProperty("--wing", state.bug.wing);
+  document.getElementById("caption").textContent =
+    "A " + state.bug.name + ", " + state.place.scene + ", in a " + state.mood.label.toLowerCase() + " mood.";
+  document.getElementById("title").textContent = "Sonnet for a " + state.bug.title;
+  document.getElementById("subtitle").textContent =
+    "in " + state.place.phrase + ", " + state.mood.adv + " — fourteen lines for one small hero";
+
+  var ol = document.getElementById("lines");
+  ol.innerHTML = "";
+  LINES.forEach(function(variants, i){
+    var li = document.createElement("li");
+    li.setAttribute("role","button");
+    li.setAttribute("tabindex","0");
+    li.setAttribute("aria-label","Line " + (i+1) + ": " + capitalise(fill(variants[state.variants[i]])) + ". Activate to swap this line.");
+    if (i === 4 || i === 8 || i === 12) li.className = "gap";
+    var no = document.createElement("span"); no.className = "no"; no.textContent = i + 1;
+    var text = document.createElement("span"); text.textContent = capitalise(fill(variants[state.variants[i]]));
+    var rhyme = document.createElement("span"); rhyme.className = "rhyme"; rhyme.textContent = RHYME[i];
+    li.appendChild(no); li.appendChild(text); li.appendChild(rhyme);
+    function swap(){
+      state.variants[i] = (state.variants[i] + 1) % variants.length;
+      render();
+      var fresh = document.getElementById("lines").children[i];
+      if (fresh) fresh.focus();
+      setStatus("Line " + (i+1) + " exchanged. The rhyme holds.");
+    }
+    li.addEventListener("click", swap);
+    li.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); swap(); }
+    });
+    ol.appendChild(li);
+  });
+}
+
+function compose(){
+  state.variants = LINES.map(function(v){ return Math.floor(Math.random() * v.length); });
+  render();
+}
+function setStatus(msg){ document.getElementById("status").textContent = msg; }
+
+function chips(elId, items, getLabel, onPick, isActive){
+  var box = document.getElementById(elId);
+  box.innerHTML = "";
+  items.forEach(function(item){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "chip"; btn.textContent = getLabel(item);
+    btn.setAttribute("aria-pressed", isActive(item) ? "true" : "false");
+    btn.addEventListener("click", function(){ onPick(item); refreshChips(); render(); });
+    box.appendChild(btn);
+  });
+}
+function refreshChips(){
+  chips("bugChips", BUGS, function(b){return capitalise(b.name);},
+    function(b){ state.bug = b; }, function(b){ return b === state.bug; });
+  chips("moodChips", MOODS, function(m){return m.label;},
+    function(m){ state.mood = m; }, function(m){ return m === state.mood; });
+  chips("placeChips", PLACES, function(p){return p.label;},
+    function(p){ state.place = p; }, function(p){ return p === state.place; });
+}
+
+function sonnetText(){
+  var out = ["Sonnet for a " + state.bug.title,
+             "in " + state.place.phrase + ", " + state.mood.adv, ""];
+  LINES.forEach(function(variants, i){
+    if (i === 4 || i === 8 || i === 12) out.push("");
+    out.push(capitalise(fill(variants[state.variants[i]])));
+  });
+  out.push("", "— BUGAPP-014 · The Sonnet Bug · Bugs are free !!!");
+  return out.join("\n");
+}
+
+document.getElementById("compose").addEventListener("click", function(){
+  compose();
+  setStatus("A fresh sonnet, still exactly fourteen lines.");
+});
+document.getElementById("copy").addEventListener("click", function(){
+  var text = sonnetText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      setStatus("Copied — go and recite it to a bug.");
+    }, function(){ setStatus("Copy was blocked here; the download button will do the job."); });
+  } else {
+    setStatus("Copy is not available here; the download button will do the job.");
+  }
+});
+document.getElementById("download").addEventListener("click", function(){
+  var blob = new Blob([sonnetText()], {type:"text/plain"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bugapp-014-sonnet-for-a-" + state.bug.id + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  setStatus("Downloaded. Fourteen lines, safely filed.");
+});
+
+refreshChips();
+compose();
+</script>
+</body>
+</html>

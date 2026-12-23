@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-010 — The Perfect Ten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8f6f5; --panel:#ffffff; --ink:#07332f; --muted:#4d7370;
+  --teal:#0a7d74; --teal-dark:#065e57; --aqua:#37c8bb; --coral:#ff6b4a;
+  --gold:#f2b705; --line:#c7e6e2; --chip:#dcf2ef;
+  --shadow:0 18px 40px rgba(6,94,87,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#05201d; --panel:#0a2f2b; --ink:#e6f7f4; --muted:#9fc6c0;
+    --teal:#2bb3a4; --teal-dark:#37c8bb; --line:#174a45; --chip:#103f3a;
+    --shadow:0 18px 40px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin:6px 0 18px}
+.num{font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.14em;
+  color:var(--teal);font-size:.85rem}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:.95;margin:2px 0 0;font-weight:800}
+h1 .ten{color:var(--coral)}
+.tag{color:var(--muted);max-width:46ch;margin:0;font-size:1.02rem;line-height:1.45}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow);overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#bdeee9}
+.meterbar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.meterbar label{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;color:var(--muted)}
+.meter{flex:1;min-width:180px;height:18px;border-radius:999px;background:var(--chip);
+  position:relative;overflow:hidden}
+.meter .zone{position:absolute;top:0;bottom:0;left:72%;width:16%;background:var(--gold);opacity:.85}
+.meter .needle{position:absolute;top:-2px;bottom:-2px;width:5px;border-radius:3px;background:var(--coral);left:0}
+#diveBtn{background:var(--coral);color:#fff;border:0;border-radius:999px;
+  font:inherit;font-weight:800;font-size:1.15rem;padding:14px 34px;cursor:pointer;min-height:52px;
+  box-shadow:0 8px 20px rgba(255,107,74,.35)}
+#diveBtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+#diveBtn:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{margin:0 0 4px;font-size:1.15rem}
+.card p.sub{margin:0 0 14px;color:var(--muted);font-size:.92rem;line-height:1.45}
+.dives{display:grid;gap:10px}
+.dive{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;
+  background:var(--chip);border:2px solid transparent;border-radius:14px;padding:12px 14px;
+  font:inherit;color:var(--ink);cursor:pointer;min-height:52px;width:100%}
+.dive[aria-pressed="true"]{border-color:var(--teal);background:var(--panel)}
+.dive b{display:block;font-size:1rem}
+.dive span{color:var(--muted);font-size:.85rem}
+.dive .dd{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal-dark);white-space:nowrap}
+.judges{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 14px}
+.judge{text-align:center;background:var(--chip);border-radius:12px;padding:10px 2px}
+.judge .score{font-size:1.5rem;font-weight:800;line-height:1}
+.judge .who{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.08em;color:var(--muted);margin-top:5px}
+.verdict{font-size:1.05rem;line-height:1.5;min-height:3em;margin:0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{flex:1;min-width:90px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stat b{display:block;font-size:1.35rem}
+.stat span{font-family:"IBM Plex Mono",monospace;font-size:.65rem;letter-spacing:.1em;color:var(--muted)}
+.history{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;
+  font-family:"IBM Plex Mono",monospace;font-size:.85rem}
+.history li{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:6px}
+.history .empty{color:var(--muted);border:0}
+footer{margin-top:26px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer .motto{font-weight:700;color:var(--teal)}
+@media (prefers-reduced-motion: reduce){ .meter .needle{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="num">BUGAPP-010 · BATCH TWO, DIVE ONE</div>
+      <h1>The Perfect <span class="ten">Ten</span></h1>
+    </div>
+    <p class="tag">The Bug Diving Championship. Pick a dive, catch the spring of the
+    leaf in the golden zone, and impress five very serious judges. Nobody has ever
+    scored a ten. The pond believes in you.</p>
+  </header>
+
+  <section class="stage" aria-label="Diving pond">
+    <canvas id="pond" width="960" height="540"></canvas>
+    <div class="meterbar">
+      <label for="meter">LEAF SPRING</label>
+      <div class="meter" id="meter" role="img" aria-label="Spring meter: press Dive when the needle is in the golden zone">
+        <div class="zone"></div><div class="needle" id="needle"></div>
+      </div>
+      <button id="diveBtn" type="button">DIVE!</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Choose your dive</h2>
+      <p class="sub">Harder dives multiply your score — and your splash.</p>
+      <div class="dives" id="dives"></div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <h2>The judges</h2>
+      <p class="sub">Five paddles. Highest and lowest are dropped, as is tradition.</p>
+      <div class="judges" id="judges"></div>
+      <p class="verdict" id="verdict">Doris the diving beetle is bouncing gently on the leaf, awaiting your command.</p>
+      <div class="stats">
+        <div class="stat"><b id="stRound">0</b><span>DIVES</span></div>
+        <div class="stat"><b id="stBest">—</b><span>BEST</span></div>
+        <div class="stat"><b id="stTotal">0.0</b><span>TOTAL</span></div>
+      </div>
+      <ul class="history" id="history"><li class="empty">No dives yet. The water is calm.</li></ul>
+    </section>
+  </div>
+
+  <footer>
+    <span>BUGAPP-010 of a thousand</span>
+    <span class="motto">Bugs are free !!!</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var DIVES=[
+ {name:"The Plop", desc:"Straight in, legs together, dignity intact.", dd:1.0, flips:0, twists:0},
+ {name:"Forward Somersault", desc:"One tidy tuck. The crowd oohs politely.", dd:1.6, flips:1, twists:0},
+ {name:"The Corkscrew", desc:"Two twists, antennae streamlined.", dd:2.2, flips:0.5, twists:2},
+ {name:"Triple Tuck of Doom", desc:"Three flips. Doris has signed a waiver.", dd:3.0, flips:3, twists:1},
+ {name:"The Impossible Ten", desc:"Four flips, two twists, one legend.", dd:3.8, flips:4, twists:2}
+];
+var JUDGES=["MRS MOLE","PROF. FROG","AUNT BEETLE","THE MAYFLY","SIR NEWT"];
+var chosen=1, diving=false, round=0, best=0, total=0;
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var divesEl=document.getElementById("dives");
+DIVES.forEach(function(d,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="dive"; b.setAttribute("aria-pressed", i===chosen?"true":"false");
+  b.innerHTML="<span><b>"+d.name+"</b><span>"+d.desc+"</span></span><span class='dd'>×"+d.dd.toFixed(1)+"</span>";
+  b.addEventListener("click",function(){
+    if(diving)return; chosen=i;
+    Array.prototype.forEach.call(divesEl.children,function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false");});
+    drawScene(0,null);
+  });
+  divesEl.appendChild(b);
+});
+
+var judgesEl=document.getElementById("judges");
+JUDGES.forEach(function(j){
+  var d=document.createElement("div"); d.className="judge";
+  d.innerHTML="<div class='score'>–</div><div class='who'>"+j+"</div>";
+  judgesEl.appendChild(d);
+});
+
+/* ---- spring meter ---- */
+var needle=document.getElementById("needle"), meterPos=0, meterDir=1, meterOn=true, lastT=0;
+function meterLoop(t){
+  if(meterOn && !reduced){
+    var dt=Math.min(50,t-lastT||16); lastT=t;
+    meterPos+=meterDir*dt*0.11;
+    if(meterPos>100){meterPos=100;meterDir=-1;}
+    if(meterPos<0){meterPos=0;meterDir=1;}
+    needle.style.left="calc("+meterPos+"% - 2px)";
+  }
+  requestAnimationFrame(meterLoop);
+}
+requestAnimationFrame(meterLoop);
+
+/* ---- pond scene ---- */
+var cv=document.getElementById("pond"), ctx=cv.getContext("2d");
+var W=960,H=540, waterY=430, boardX=300, boardY=170;
+var ripples=[], splash=[];
+
+function drawBug(x,y,rot,scale){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(scale,scale);
+  // legs
+  ctx.strokeStyle="#07332f"; ctx.lineWidth=4; ctx.lineCap="round";
+  [[-14,6,-30,20],[-4,10,-12,28],[8,10,14,28],[16,4,30,16]].forEach(function(l){
+    ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke();});
+  // body
+  var g=ctx.createLinearGradient(0,-22,0,22);
+  g.addColorStop(0,"#ff8a5c"); g.addColorStop(1,"#e14e2b");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,30,22,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="rgba(7,51,47,.55)"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-28,0); ctx.lineTo(28,0); ctx.stroke();
+  ctx.fillStyle="#07332f";
+  [[-14,-9],[2,-12],[14,-6],[-6,10],[12,9]].forEach(function(s){
+    ctx.beginPath();ctx.arc(s[0],s[1],4.5,0,Math.PI*2);ctx.fill();});
+  // head + antennae
+  ctx.fillStyle="#07332f"; ctx.beginPath(); ctx.arc(32,-4,13,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#07332f"; ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.moveTo(38,-14);ctx.quadraticCurveTo(52,-30,62,-28);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(30,-16);ctx.quadraticCurveTo(36,-34,46,-38);ctx.stroke();
+  ctx.fillStyle="#f2b705";
+  ctx.beginPath();ctx.arc(62,-28,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(46,-38,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff"; ctx.beginPath();ctx.arc(36,-7,4.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#07332f"; ctx.beginPath();ctx.arc(37.5,-7,2.2,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function drawScene(bounce,flight){
+  // sky
+  var sky=ctx.createLinearGradient(0,0,0,waterY);
+  sky.addColorStop(0,"#a8e6f0"); sky.addColorStop(1,"#e2f7f2");
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,waterY);
+  // sun
+  ctx.fillStyle="#ffd93b"; ctx.beginPath();ctx.arc(855,78,42,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,217,59,.35)"; ctx.beginPath();ctx.arc(855,78,60,0,Math.PI*2);ctx.fill();
+  // distant reeds
+  ctx.strokeStyle="#2e9e7b"; ctx.lineWidth=6; ctx.lineCap="round";
+  for(var i=0;i<14;i++){
+    var rx=40+i*68+((i*37)%23), rh=70+((i*53)%60);
+    ctx.beginPath();ctx.moveTo(rx,waterY+6);
+    ctx.quadraticCurveTo(rx+8,waterY-rh*0.6,rx+((i%2)?16:-14),waterY-rh);ctx.stroke();
+  }
+  // bank + stem
+  ctx.fillStyle="#3fae6a"; ctx.beginPath();
+  ctx.ellipse(120,waterY+26,230,54,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#2e8b57"; ctx.lineWidth=13;
+  ctx.beginPath();ctx.moveTo(150,waterY-6);
+  ctx.quadraticCurveTo(190,300,215,boardY+16);ctx.stroke();
+  // leaf diving board (flexes with bounce)
+  var flex=bounce*14;
+  ctx.fillStyle="#35b558"; ctx.beginPath();
+  ctx.moveTo(180,boardY+18);
+  ctx.quadraticCurveTo(300,boardY-26+flex,boardX+120,boardY+2+flex);
+  ctx.quadraticCurveTo(300,boardY+34+flex,180,boardY+18);
+  ctx.fill();
+  ctx.strokeStyle="#238544"; ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(190,boardY+16);
+  ctx.quadraticCurveTo(300,boardY+2+flex,boardX+112,boardY+2+flex);ctx.stroke();
+  // water
+  var wg=ctx.createLinearGradient(0,waterY,0,H);
+  wg.addColorStop(0,"#37c8bb"); wg.addColorStop(1,"#0a7d74");
+  ctx.fillStyle=wg; ctx.fillRect(0,waterY,W,H-waterY);
+  ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=3;
+  for(var wv=0;wv<5;wv++){
+    ctx.beginPath();
+    for(var x=0;x<=W;x+=16){
+      var y=waterY+16+wv*20+Math.sin(x/55+wv*1.7)*3;
+      if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    } ctx.stroke();
+  }
+  // ripples
+  ripples=ripples.filter(function(r){return r.a>0.02;});
+  ripples.forEach(function(r){
+    ctx.strokeStyle="rgba(255,255,255,"+r.a+")"; ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(r.x,waterY+10,r.r,r.r*0.28,0,0,Math.PI*2);ctx.stroke();
+    r.r+=2.4; r.a*=0.94;
+  });
+  // splash droplets
+  splash=splash.filter(function(p){return p.y<waterY+14;});
+  ctx.fillStyle="rgba(255,255,255,.9)";
+  splash.forEach(function(p){
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.55;
+  });
+  // target rings
+  ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.lineWidth=3;
+  [26,52,80].forEach(function(r){
+    ctx.beginPath();ctx.ellipse(660,waterY+12,r,r*0.3,0,0,Math.PI*2);ctx.stroke();
+  });
+  ctx.fillStyle="#ff6b4a";
+  ctx.beginPath();ctx.ellipse(660,waterY+12,9,4,0,0,Math.PI*2);ctx.fill();
+
+  if(flight){
+    drawBug(flight.x,flight.y,flight.rot,1);
+  }else{
+    drawBug(boardX+78,boardY-24+flex-bounce*10,Math.sin(bounce*Math.PI)*0.06,1);
+  }
+}
+
+/* idle bounce */
+var idleT=0;
+function idle(t){
+  if(!diving){
+    idleT=t/1000;
+    drawScene(Math.abs(Math.sin(idleT*2.2))*0.5,null);
+  }
+  requestAnimationFrame(idle);
+}
+requestAnimationFrame(idle);
+
+/* ---- the dive ---- */
+var btn=document.getElementById("diveBtn");
+var verdict=document.getElementById("verdict");
+var historyEl=document.getElementById("history");
+
+var LINES={
+ perfect:["A TEN! The pond erupts. Sir Newt is weeping into his paddle.",
+          "Perfection. Somewhere, a frog drops its tiny programme."],
+ great:["Superb! Mrs Mole adjusts her spectacles, impressed despite herself.",
+        "Beautiful entry — barely a ripple. The mayfly applauds with all six legs."],
+ good:["Solid dive. Aunt Beetle nods the nod of mild approval.",
+       "Clean enough. Professor Frog writes something long in his notebook."],
+ splash:["An almighty splash! The front row of tadpoles is drenched and delighted.",
+         "That entry could be heard in the next pond. The judges confer."],
+ belly:["A belly-flop of historic proportions. Doris surfaces, grinning.",
+        "The leaf winces. The water files a formal complaint."]
+};
+
+btn.addEventListener("click",function(){
+  if(diving)return;
+  diving=true; btn.disabled=true; meterOn=false;
+  var power=reduced?80:meterPos;              // 0..100, golden zone 72..88
+  var centre=80, err=Math.abs(power-centre);  // 0 = perfect spring
+  var dive=DIVES[chosen];
+  var quality=Math.max(0,1-err/55);           // spring quality 0..1
+  // harder dives punish a poor spring more
+  var execution=Math.max(0.05, quality - (dive.dd-1)*0.07*(1-quality));
+  var startX=boardX+78, startY=boardY-24;
+  var landX=430+power*3.1;                    // perfect spring lands near 660 target
+  var peakY=startY-(120+power*1.5);
+  var dur=reduced?60:1250, t0=null, splashed=false;
+
+  function frame(t){
+    if(!t0)t0=t;
+    var p=Math.min(1,(t-t0)/dur);
+    var x=startX+(landX-startX)*p;
+    var y=(1-p)*(1-p)*startY+2*(1-p)*p*peakY+p*p*(waterY+6);
+    var rot=p*Math.PI*2*dive.flips + Math.sin(p*Math.PI*dive.twists)*0.5;
+    if(p>=0.985 && !splashed){
+      splashed=true;
+      var n=Math.round(8+(1-execution)*46);
+      for(var i=0;i<n;i++){
+        splash.push({x:landX,y:waterY+4,vx:(Math.random()-0.5)*7,
+          vy:-(3+Math.random()*(4+(1-execution)*7)),r:2+Math.random()*3.5});
+      }
+      ripples.push({x:landX,r:12,a:0.9});
+      ripples.push({x:landX,r:4,a:0.7});
+    }
+    drawScene(p<0.12?Math.sin(p/0.12*Math.PI):0,{x:x,y:y,rot:rot});
+    if(p<1){requestAnimationFrame(frame);}
+    else{setTimeout(function(){score(dive,execution,err);},reduced?50:650);}
+  }
+  requestAnimationFrame(frame);
+});
+
+function score(dive,execution,err){
+  round++;
+  var scores=JUDGES.map(function(_,i){
+    var base=execution*10;
+    var jitter=(Math.random()-0.5)*(i===4?2.4:1.4); // Sir Newt is erratic
+    var s=Math.max(0,Math.min(10,base+jitter));
+    return Math.round(s*2)/2; // half-points, as is tradition
+  });
+  var sorted=scores.slice().sort(function(a,b){return a-b;});
+  var kept=sorted.slice(1,4);
+  var final=Math.round((kept[0]+kept[1]+kept[2])*dive.dd*10)/10;
+
+  Array.prototype.forEach.call(judgesEl.children,function(el,i){
+    el.querySelector(".score").textContent=scores[i].toFixed(1);
+  });
+
+  var avg=kept.reduce(function(a,b){return a+b;},0)/3;
+  var pool= avg>=9.5?LINES.perfect : avg>=8?LINES.great : avg>=6?LINES.good
+          : avg>=3.5?LINES.splash : LINES.belly;
+  var line=pool[Math.floor(Math.random()*pool.length)];
+  var springNote= err<=8 ? " Golden-zone spring!" :
+                  err<=22 ? " A decent spring off the leaf." :
+                  " The spring was off — watch the needle for the golden zone.";
+  verdict.textContent=line+springNote+" Final score: "+final.toFixed(1)+".";
+
+  best=Math.max(best,final); total=Math.round((total+final)*10)/10;
+  document.getElementById("stRound").textContent=round;
+  document.getElementById("stBest").textContent=best.toFixed(1);
+  document.getElementById("stTotal").textContent=total.toFixed(1);
+
+  if(round===1)historyEl.innerHTML="";
+  var li=document.createElement("li");
+  li.innerHTML="<span>#"+round+" "+dive.name+"</span><span>"+final.toFixed(1)+"</span>";
+  historyEl.insertBefore(li,historyEl.firstChild);
+  while(historyEl.children.length>6)historyEl.removeChild(historyEl.lastChild);
+
+  diving=false; btn.disabled=false; meterOn=true; lastT=0;
+  btn.textContent="DIVE AGAIN!";
+}
+})();
+</script>
+</body>
+</html>

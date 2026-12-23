@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-016 — The Sweet Sixteen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,500;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg1:#3b1d63; --bg2:#1d0f38; --ink:#fff6ea; --soft:#d9c8f5;
+    --panel:rgba(255,246,234,.09); --panel-line:rgba(255,246,234,.18);
+    --pink:#ff5d8f; --amber:#ffb703; --mint:#3ddc97; --sky:#4cc9f0; --lilac:#b388ff;
+    --bubble:#fff6ea; --bubble-ink:#3b1d63;
+    --star-op:.55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg1:#cdb4f0; --bg2:#f3d9e8; --ink:#35175e; --soft:#5b3a86;
+      --panel:rgba(255,255,255,.45); --panel-line:rgba(53,23,94,.16);
+      --bubble:#ffffff; --bubble-ink:#35175e; --star-op:.25;
+    }
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 78%);
+    min-height:100svh; overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background 1.2s ease;
+  }
+  body.all-out{ --bg1:#170b2e; --bg2:#0a0518; --star-op:1; }
+  @media (prefers-color-scheme: light){ body.all-out{ --bg1:#6d4a9e; --bg2:#3b1d63; --ink:#fff6ea; --soft:#e4d6fb; } }
+
+  .stars{ position:fixed; inset:0; pointer-events:none; opacity:var(--star-op); transition:opacity 1.2s ease; }
+  .stars i{ position:absolute; background:#fff; border-radius:50%; animation:twinkle 2.6s ease-in-out infinite alternate; }
+  @keyframes twinkle{ from{ opacity:.25; transform:scale(.7);} to{ opacity:1; transform:scale(1.25);} }
+
+  /* bunting */
+  .bunting{ display:flex; justify-content:center; gap:2px; padding:0 6px; pointer-events:none; }
+  .bunting i{ width:34px; height:40px; flex:0 1 34px; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; animation:sway 3.4s ease-in-out infinite alternate; }
+  @keyframes sway{ from{ transform:rotate(-3deg);} to{ transform:rotate(3deg);} }
+
+  main{ position:relative; max-width:680px; margin:0 auto; padding:10px 18px 34px; text-align:center; }
+  .chip{
+    display:inline-block; margin-top:14px; padding:5px 14px; border-radius:999px;
+    border:1.5px solid var(--panel-line); background:var(--panel);
+    font-weight:800; letter-spacing:.14em; font-size:.78rem;
+  }
+  h1{
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:clamp(2.5rem,9vw,4.1rem); line-height:1.02; margin:.18em 0 .1em;
+  }
+  h1 .sweet{ color:var(--pink); }
+  h1 .sixteen{ color:var(--amber); }
+  .lede{ color:var(--soft); font-size:1.06rem; font-weight:600; max-width:34em; margin:0 auto; line-height:1.5; }
+  .lede b{ color:var(--ink); }
+
+  /* speech bubble */
+  .bubble-wrap{ min-height:74px; display:flex; align-items:flex-end; justify-content:center; margin-top:14px; }
+  .bubble{
+    position:relative; background:var(--bubble); color:var(--bubble-ink);
+    font-weight:800; font-size:1.02rem; line-height:1.4;
+    padding:12px 20px; border-radius:20px; max-width:32em;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);
+  }
+  .bubble::after{
+    content:""; position:absolute; left:50%; bottom:-9px; width:20px; height:20px;
+    background:var(--bubble); transform:translateX(-50%) rotate(45deg); border-radius:4px;
+  }
+  .bubble.pop{ animation:pop .35s ease; }
+  @keyframes pop{ 0%{ transform:scale(.92);} 55%{ transform:scale(1.04);} 100%{ transform:scale(1);} }
+
+  /* cake scene */
+  .scene{ position:relative; width:min(94vw,600px); aspect-ratio:10/7.4; margin:6px auto 0; }
+  .scene-glow{
+    position:absolute; left:50%; top:6%; width:78%; aspect-ratio:1; transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(255,183,3,.5),rgba(255,140,0,.18) 45%,transparent 68%);
+    pointer-events:none; transition:opacity .5s ease;
+  }
+  .plate{
+    position:absolute; left:3%; right:3%; bottom:2.5%; height:5.5%;
+    background:radial-gradient(ellipse at 50% 38%,#fdfdfd,#c9c2e8 70%,#a79bd1);
+    border-radius:50%; box-shadow:0 14px 28px rgba(0,0,0,.35);
+  }
+  .tier{ position:absolute; border-radius:14px 14px 10px 10px; overflow:hidden; box-shadow:inset 0 -14px 0 rgba(0,0,0,.14), 0 8px 18px rgba(0,0,0,.25); }
+  .tier::before{ /* icing cap with drips */
+    content:""; position:absolute; left:0; right:0; top:0; height:34%;
+    background:
+      radial-gradient(circle at 8% 100%, #fff6ea 9px, transparent 10px),
+      radial-gradient(circle at 24% 100%, #fff6ea 12px, transparent 13px),
+      radial-gradient(circle at 42% 100%, #fff6ea 8px, transparent 9px),
+      radial-gradient(circle at 58% 100%, #fff6ea 13px, transparent 14px),
+      radial-gradient(circle at 74% 100%, #fff6ea 9px, transparent 10px),
+      radial-gradient(circle at 90% 100%, #fff6ea 11px, transparent 12px),
+      linear-gradient(#fff6ea,#fff6ea);
+    background-repeat:no-repeat; background-size:100% 62%,100% 88%,100% 55%,100% 95%,100% 60%,100% 78%,100% 46%;
+  }
+  .tier1{ left:2.5%; right:2.5%; bottom:7%; height:19%; background:linear-gradient(180deg,#ff8fab,#ff5d8f); }
+  .tier2{ left:8%; right:8%; bottom:26%; height:17%; background:linear-gradient(180deg,#ffd166,#ffb703); }
+  .tier3{ left:13.5%; right:13.5%; bottom:43%; height:16%; background:linear-gradient(180deg,#7be3c3,#3ddc97); }
+  .sprinkle{ position:absolute; width:11px; height:4px; border-radius:3px; opacity:.9; }
+
+  /* candles */
+  .candle{
+    position:absolute; width:8.2%; height:19%; margin:0; padding:0;
+    background:none; border:none; cursor:pointer; z-index:5;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  }
+  .candle.back{ height:32%; z-index:3; }
+  .candle .glow{
+    position:absolute; top:-14%; left:50%; width:190%; aspect-ratio:1; transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(255,200,60,.55),transparent 65%);
+    pointer-events:none; transition:opacity .35s ease;
+  }
+  .flame{
+    position:relative; width:15px; height:27px; flex:none; margin-bottom:2px;
+    background:radial-gradient(circle at 50% 78%, #fffbe0 0 22%, #ffd23f 45%, #ff8a00 78%, rgba(255,110,0,0) 100%);
+    border-radius:50% 50% 50% 50% / 66% 66% 34% 34%;
+    transform-origin:50% 100%;
+    animation:flick .55s ease-in-out infinite alternate;
+    transition:transform .22s ease, opacity .22s ease;
+  }
+  @keyframes flick{
+    from{ transform:scale(1,1) skewX(-3deg); }
+    to{ transform:scale(.92,1.12) skewX(4deg); }
+  }
+  .wick{ width:3px; height:7px; background:#4a2c14; border-radius:2px; flex:none; }
+  .stick{
+    width:13px; flex:1; border-radius:4px 4px 2px 2px;
+    box-shadow:inset -3px 0 0 rgba(0,0,0,.16);
+  }
+  .smoke{
+    position:absolute; top:-4px; left:50%; width:9px; height:9px; border-radius:50%;
+    background:rgba(230,225,245,.85); opacity:0; pointer-events:none;
+  }
+  .candle.out .flame{ transform:scale(.1,.05) translateY(10px); opacity:0; animation:none; }
+  .candle.out .glow{ opacity:0; }
+  .candle.out .smoke{ animation:smoke 1.5s ease-out forwards; }
+  @keyframes smoke{
+    0%{ opacity:.85; transform:translate(-50%,0) scale(.6); }
+    100%{ opacity:0; transform:translate(-140%,-52px) scale(2.4); }
+  }
+  .candle:focus-visible{ outline:3px solid var(--sky); outline-offset:2px; border-radius:10px; }
+
+  /* counter */
+  .counter{ margin-top:8px; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.25rem; }
+  .counter .n{ color:var(--amber); font-size:1.5rem; }
+  .dots{ display:flex; gap:6px; justify-content:center; margin-top:7px; flex-wrap:wrap; }
+  .dots i{ width:11px; height:11px; border-radius:50%; background:var(--amber); box-shadow:0 0 9px rgba(255,183,3,.9); transition:all .3s ease; }
+  .dots i.off{ background:transparent; border:2px solid var(--panel-line); box-shadow:none; }
+
+  /* controls */
+  .controls{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:20px; }
+  .btn{
+    font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.02rem;
+    border:none; cursor:pointer; border-radius:999px; padding:13px 24px; min-height:48px;
+    color:#35175e; box-shadow:0 6px 0 rgba(0,0,0,.28); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.28); }
+  .btn.gust{ background:var(--sky); }
+  .btn.wish{ background:var(--pink); color:#fff; }
+  .btn.relight{ background:var(--amber); }
+  .btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  .wish-banner{
+    display:none; margin:22px auto 0; max-width:32em; padding:18px 22px;
+    background:var(--panel); border:2px dashed var(--amber); border-radius:22px;
+  }
+  .wish-banner.show{ display:block; animation:pop .5s ease; }
+  .wish-banner .granted{ font-family:"Baloo 2",sans-serif; font-size:1.45rem; font-weight:800; color:var(--amber); margin:0 0 4px; }
+  .wish-banner p{ margin:0; color:var(--soft); font-weight:700; line-height:1.5; }
+
+  /* guests */
+  .guests-title{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.2rem; margin:30px 0 2px; }
+  .guests-sub{ color:var(--soft); font-weight:600; margin:0 0 12px; font-size:.95rem; }
+  .guests{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .guest{
+    background:var(--panel); border:1.5px solid var(--panel-line); border-radius:18px;
+    padding:10px 4px 8px; width:100px; cursor:pointer; color:var(--ink);
+    font-family:"Nunito",sans-serif; font-weight:800; font-size:.78rem; line-height:1.25;
+    transition:transform .15s ease;
+  }
+  .guest:hover{ transform:translateY(-3px); }
+  .guest svg{ width:56px; height:56px; display:block; margin:0 auto 4px; }
+  .guest.hop svg{ animation:hop .55s ease; }
+  @keyframes hop{ 0%,100%{ transform:translateY(0);} 35%{ transform:translateY(-13px) rotate(-5deg);} 65%{ transform:translateY(-4px) rotate(4deg);} }
+  .guest:focus-visible{ outline:3px solid var(--sky); outline-offset:2px; }
+
+  footer{ margin-top:34px; color:var(--soft); font-weight:700; font-size:.92rem; line-height:1.6; }
+  footer .motto{ font-family:"Baloo 2",sans-serif; color:var(--pink); font-size:1.05rem; }
+
+  .confetti{ position:fixed; top:-16px; width:9px; height:15px; border-radius:2px; pointer-events:none; z-index:50; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(108vh) rotate(720deg); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .flame,.bunting i,.stars i{ animation:none; }
+    .confetti{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="bunting" id="bunting" aria-hidden="true"></div>
+
+<main>
+  <span class="chip">BUGAPP-016</span>
+  <h1>The <span class="sweet">Sweet</span> <span class="sixteen">Sixteen</span></h1>
+  <p class="lede"><b>Pip the ladybird is sixteen today</b> — practically a pensioner in bug years.
+  Sixteen candles, one secret wish, and a garden full of guests. Tap each flame to blow it out.</p>
+
+  <div class="bubble-wrap">
+    <div class="bubble" id="bubble" role="status" aria-live="polite">First, whisper a wish. Then blow out all sixteen!</div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="scene-glow" id="sceneGlow"></div>
+    <div class="plate"></div>
+    <div class="tier tier1"></div>
+    <div class="tier tier2"></div>
+    <div class="tier tier3"></div>
+    <!-- candles added by script -->
+  </div>
+
+  <div class="counter"><span class="n" id="litCount">16</span> <span id="litWord">candles lit</span></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <div class="controls">
+    <button class="btn wish" id="wishBtn" type="button">Whisper a wish</button>
+    <button class="btn gust" id="gustBtn" type="button">Gust of wind</button>
+    <button class="btn relight" id="relightBtn" type="button">Relight the lot</button>
+  </div>
+
+  <div class="wish-banner" id="wishBanner">
+    <p class="granted">All sixteen — wish granted!</p>
+    <p id="wishText"></p>
+  </div>
+
+  <h2 class="guests-title">The party guests</h2>
+  <p class="guests-sub">Tap a guest to hear what they brought.</p>
+  <div class="guests" id="guests"></div>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    BUGAPP-016 of 1,000 · Pip is sixteen, and still has all her spots
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var COLORS = ["#ff5d8f","#ffb703","#3ddc97","#4cc9f0","#b388ff","#ff8a5c"];
+  var WISHES = [
+    "a leaf big enough to nap on, with nobody else's feet on it",
+    "sixteen more summers, all of them sunny on Saturdays",
+    "a pair of wellies that fit all six feet at once",
+    "that the garden hose only ever rains when she asks it to",
+    "a tiny trumpet, so she can finally join the bandstand",
+    "dew drops for breakfast, every morning, no queueing",
+    "one whole afternoon where nobody says \u201Cmind the spots\u201D",
+    "a dance floor under the apple tree and music till moonrise"
+  ];
+  var GUESTS = [
+    { name:"Mabel the Moth", body:"#b388ff", hat:"#ffb703", line:"Mabel brought a lampshade. She says it's a hat. Nobody is arguing." },
+    { name:"Bertie Beetle", body:"#3ddc97", hat:"#ff5d8f", line:"Bertie brought sixteen crumbs. He counted them twice. One is missing. Bertie is chewing." },
+    { name:"Dora Dragonfly", body:"#4cc9f0", hat:"#3ddc97", line:"Dora flew in from the pond and brought a bubble. It popped. She brought another." },
+    { name:"Sid the Snail", body:"#ff8a5c", hat:"#4cc9f0", line:"Sid set off last Tuesday and arrived exactly on time. He brought the slow dance." },
+    { name:"Gertie Grasshopper", body:"#8ac926", hat:"#b388ff", line:"Gertie brought her fiddle legs and a song with sixteen verses. Verse one is lovely." },
+    { name:"Old Mr Woodlouse", body:"#a8a29e", hat:"#ff5d8f", line:"Mr Woodlouse brought a story about when he was sixteen. It starts in 2019. Settle in." }
+  ];
+
+  var bubble = document.getElementById("bubble");
+  var scene = document.getElementById("scene");
+  var sceneGlow = document.getElementById("sceneGlow");
+  var litCount = document.getElementById("litCount");
+  var litWord = document.getElementById("litWord");
+  var dotsBox = document.getElementById("dots");
+  var banner = document.getElementById("wishBanner");
+  var wishText = document.getElementById("wishText");
+
+  var candles = [], dots = [], wish = null, wishIdx = -1, celebrated = false;
+
+  /* stars + bunting */
+  var stars = document.getElementById("stars");
+  for (var s = 0; s < 70; s++){
+    var st = document.createElement("i");
+    var sz = 2 + Math.random() * 3;
+    st.style.width = sz + "px"; st.style.height = sz + "px";
+    st.style.left = (Math.random() * 100) + "%";
+    st.style.top = (Math.random() * 70) + "%";
+    st.style.animationDelay = (Math.random() * 2.6) + "s";
+    stars.appendChild(st);
+  }
+  var bunting = document.getElementById("bunting");
+  for (var b = 0; b < 16; b++){
+    var flag = document.createElement("i");
+    flag.style.background = COLORS[b % COLORS.length];
+    flag.style.animationDelay = (b * 0.16) + "s";
+    bunting.appendChild(flag);
+  }
+
+  /* sprinkles */
+  var tiers = scene.querySelectorAll(".tier");
+  for (var t = 0; t < tiers.length; t++){
+    for (var k = 0; k < 26; k++){
+      var sp = document.createElement("span");
+      sp.className = "sprinkle";
+      sp.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+      sp.style.left = (4 + Math.random() * 90) + "%";
+      sp.style.top = (38 + Math.random() * 52) + "%";
+      sp.style.transform = "rotate(" + Math.floor(Math.random() * 180) + "deg)";
+      tiers[t].appendChild(sp);
+    }
+  }
+
+  /* gentle pop sound, created on first tap */
+  var audio = null;
+  function pop(freq){
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.22);
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + 0.24);
+    }catch(e){ /* silence is also a party */ }
+  }
+
+  function say(text){
+    bubble.textContent = text;
+    bubble.classList.remove("pop");
+    void bubble.offsetWidth;
+    bubble.classList.add("pop");
+  }
+
+  function litNow(){
+    var n = 0;
+    for (var i = 0; i < candles.length; i++) if (!candles[i].classList.contains("out")) n++;
+    return n;
+  }
+
+  function refresh(){
+    var n = litNow();
+    litCount.textContent = n;
+    litWord.textContent = n === 1 ? "candle lit" : "candles lit";
+    sceneGlow.style.opacity = (n / 16).toFixed(2);
+    for (var i = 0; i < dots.length; i++){
+      dots[i].className = candles[i].classList.contains("out") ? "off" : "";
+    }
+    if (n === 0 && !celebrated){
+      celebrated = true;
+      document.body.classList.add("all-out");
+      wishText.textContent = wish
+        ? "Pip wished for " + wish + ". The garden has noted it down in very small writing."
+        : "Pip never whispered her wish out loud, so the garden is granting the secret one. Those are the best kind.";
+      banner.classList.add("show");
+      say("She did it! All sixteen! Happy birthday, Pip!");
+      confetti();
+      [523,659,784,1047].forEach(function(f, i){ setTimeout(function(){ pop(f); }, i * 140); });
+      hopAll();
+    }
+  }
+
+  function blowOut(candle, quiet){
+    if (candle.classList.contains("out")) return;
+    candle.classList.add("out");
+    candle.setAttribute("aria-label", "Candle out");
+    if (!quiet) pop(340 + Math.random() * 260);
+    var n = litNow();
+    if (!quiet){
+      if (n === 8) say("Halfway there — eight brave flames left!");
+      else if (n === 1) say("One brave flame left. Deep breath, Pip\u2026");
+      else if (n > 0 && n < 16 && Math.random() < 0.3)
+        say(["Puff!","Whoosh — the guests are cheering!","That one nearly dodged!","Lovely puffing. Sixteen years of practice."][Math.floor(Math.random()*4)]);
+    }
+    refresh();
+  }
+
+  /* sixteen candles: a back row of eight, a front row of eight */
+  for (var row = 0; row < 2; row++){
+    for (var i = 0; i < 8; i++){
+      (function(row, i){
+        var idx = row * 8 + i;
+        var c = document.createElement("button");
+        c.type = "button";
+        c.className = "candle" + (row === 0 ? " back" : "");
+        c.setAttribute("aria-label", "Blow out candle " + (idx + 1) + " of 16");
+        /* spread across the wide top tier, front row nudged half a step */
+        var left = 17.5 + i * 8.8 + (row === 1 ? 4.4 : 0) - 4.25;
+        c.style.left = left + "%";
+        c.style.bottom = (row === 0 ? 57.5 : 52) + "%";
+        var col = COLORS[idx % COLORS.length];
+        c.innerHTML =
+          '<span class="glow"></span>' +
+          '<span class="smoke"></span>' +
+          '<span class="flame" style="animation-delay:' + (Math.random() * 0.55).toFixed(2) + 's"></span>' +
+          '<span class="wick"></span>' +
+          '<span class="stick" style="background:repeating-linear-gradient(45deg,' + col + ' 0 6px,#fff6ea 6px 12px)"></span>';
+        c.addEventListener("click", function(){ blowOut(c, false); });
+        scene.appendChild(c);
+        candles.push(c);
+        var d = document.createElement("i");
+        dotsBox.appendChild(d);
+        dots.push(d);
+      })(row, i);
+    }
+  }
+
+  document.getElementById("gustBtn").addEventListener("click", function(){
+    var lit = candles.filter(function(c){ return !c.classList.contains("out"); });
+    if (!lit.length){ say("The wind puffs about, but every candle is already out. Relight the lot?"); return; }
+    var count = Math.min(lit.length, 3 + Math.floor(Math.random() * 4));
+    say("Whoooosh — a gust rolls through the garden!");
+    pop(190);
+    for (var j = 0; j < count; j++){
+      (function(j){
+        setTimeout(function(){
+          var still = candles.filter(function(c){ return !c.classList.contains("out"); });
+          if (still.length) blowOut(still[Math.floor(Math.random() * still.length)], true);
+        }, 160 + j * 170);
+      })(j);
+    }
+  });
+
+  document.getElementById("relightBtn").addEventListener("click", function(){
+    celebrated = false;
+    document.body.classList.remove("all-out");
+    banner.classList.remove("show");
+    candles.forEach(function(c, i){
+      setTimeout(function(){
+        c.classList.remove("out");
+        c.setAttribute("aria-label", "Blow out candle " + (i + 1) + " of 16");
+        refresh();
+      }, i * 55);
+    });
+    say("Sixteen fresh flames. Pip gets another wish — house rules.");
+    pop(660);
+  });
+
+  document.getElementById("wishBtn").addEventListener("click", function(){
+    wishIdx = (wishIdx + 1 + Math.floor(Math.random() * (WISHES.length - 1))) % WISHES.length;
+    wish = WISHES[wishIdx];
+    say("Pip whispers: \u201CI wish for " + wish + ".\u201D Now — blow!");
+    pop(880);
+  });
+
+  /* guests */
+  var guestsBox = document.getElementById("guests");
+  var guestEls = [];
+  GUESTS.forEach(function(g){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "guest";
+    btn.setAttribute("aria-label", g.name);
+    btn.innerHTML =
+      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+        '<path d="M14 52 L6 60 M22 55 L16 62 M42 55 L48 62 M50 52 L58 60" stroke="#35175e" stroke-width="3" stroke-linecap="round"/>' +
+        '<ellipse cx="32" cy="40" rx="19" ry="16" fill="' + g.body + '"/>' +
+        '<circle cx="25" cy="36" r="3.4" fill="rgba(53,23,94,.35)"/><circle cx="39" cy="44" r="3" fill="rgba(53,23,94,.35)"/><circle cx="36" cy="32" r="2.4" fill="rgba(53,23,94,.35)"/>' +
+        '<circle cx="32" cy="24" r="10" fill="' + g.body + '"/>' +
+        '<path d="M27 16 Q20 6 14 7 M37 16 Q44 6 50 7" stroke="#35175e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="28.5" cy="23" r="2.2" fill="#35175e"/><circle cx="35.5" cy="23" r="2.2" fill="#35175e"/>' +
+        '<path d="M28 28 Q32 31.5 36 28" stroke="#35175e" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<polygon points="32,0 23,15 41,15" fill="' + g.hat + '"/>' +
+        '<circle cx="32" cy="2.5" r="3.4" fill="#fff6ea"/>' +
+      '</svg>' + g.name.replace(/ ([^ ]+)$/, '<br>$1');
+    btn.addEventListener("click", function(){
+      say(g.line);
+      btn.classList.remove("hop"); void btn.offsetWidth; btn.classList.add("hop");
+      pop(520 + Math.random() * 240);
+    });
+    guestsBox.appendChild(btn);
+    guestEls.push(btn);
+  });
+
+  function hopAll(){
+    guestEls.forEach(function(el, i){
+      setTimeout(function(){
+        el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+      }, i * 130);
+    });
+  }
+
+  function confetti(){
+    for (var i = 0; i < 90; i++){
+      var p = document.createElement("span");
+      p.className = "confetti";
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.background = COLORS[i % COLORS.length];
+      p.style.animationDuration = (2.4 + Math.random() * 2.2) + "s";
+      p.style.animationDelay = (Math.random() * 0.7) + "s";
+      if (i % 3 === 0) p.style.borderRadius = "50%";
+      document.body.appendChild(p);
+      (function(p){ setTimeout(function(){ p.remove(); }, 5600); })(p);
+    }
+  }
+
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-015 — The Fifteenth Floor</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --sky:#bfe3dd; --sky2:#e8f4e4; --ink:#17352e; --panel:#f4fbf2;
+    --bark:#7a4a2b; --bark2:#5d3820; --leaf:#2e7d4f; --leaf2:#57a773;
+    --brass:#c9962e; --brass2:#a8781d; --cab:#8a5a33; --glow:#ffe9a8;
+    --muted:#4c6a60; --line:#bcd8c6; --btn:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky:#0b2422; --sky2:#123330; --ink:#e6f2e4; --panel:#16302b;
+      --bark:#5d3a22; --bark2:#452a18; --leaf:#1f5c3a; --leaf2:#2e7d4f;
+      --brass:#e0aa3e; --brass2:#c9962e; --cab:#6e4525; --glow:#ffdf8a;
+      --muted:#a7c4b2; --line:#2a4a41; --btn:#1d3d35;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Georgia,'Iowan Old Style',serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 70%);
+    min-height:100vh; padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  header{text-align:center;margin-bottom:6px}
+  .num{letter-spacing:.35em;font-size:.8rem;color:var(--muted);text-transform:uppercase}
+  h1{margin:.15em 0 .1em;font-size:clamp(2rem,6vw,3.4rem);font-weight:600}
+  .sub{margin:0 auto;max-width:34em;color:var(--muted);font-size:1.02rem;line-height:1.45}
+  .stage{
+    display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:22px;
+    margin-top:22px;align-items:start;
+  }
+  @media (max-width:720px){ .stage{grid-template-columns:1fr} }
+
+  /* ---- the tree tower ---- */
+  .tree{position:relative;margin:0 auto;width:min(100%,380px)}
+  .canopy{position:relative;height:96px;z-index:3}
+  .canopy i{position:absolute;border-radius:50%;background:var(--leaf)}
+  .canopy i:nth-child(1){width:170px;height:96px;left:8%;top:6px}
+  .canopy i:nth-child(2){width:190px;height:104px;right:4%;top:0;background:var(--leaf2)}
+  .canopy i:nth-child(3){width:150px;height:84px;left:34%;top:22px}
+  .trunk{
+    position:relative;margin:-26px auto 0;width:78%;height:520px;
+    background:repeating-linear-gradient(92deg,var(--bark) 0 26px,var(--bark2) 26px 34px);
+    border-radius:26px 26px 10px 10px;overflow:hidden;
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.18), 0 14px 30px rgba(0,0,0,.22);
+  }
+  .shaft{
+    position:absolute;top:14px;bottom:14px;left:50%;transform:translateX(-50%);
+    width:118px;background:rgba(0,0,0,.32);border-radius:14px;
+    box-shadow:inset 0 0 0 2px rgba(255,233,168,.35);
+  }
+  .win{
+    position:absolute;width:34px;height:26px;border-radius:16px 16px 6px 6px;
+    background:var(--glow);opacity:.28;transition:opacity .5s, box-shadow .5s;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);
+  }
+  .win.lit{opacity:1;box-shadow:0 0 16px 4px rgba(255,220,120,.75), inset 0 0 0 2px rgba(0,0,0,.25)}
+  .cab{
+    position:absolute;left:50%;width:104px;height:96px;margin-left:-52px;
+    transition:top 1.15s cubic-bezier(.45,.05,.25,1);z-index:2;
+  }
+  .cab .box{
+    position:absolute;inset:0;background:linear-gradient(180deg,var(--cab),var(--bark2));
+    border:3px solid var(--brass);border-radius:12px;overflow:hidden;
+  }
+  .cab .lamp{
+    position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:26px;height:26px;border-radius:50%;background:var(--glow);
+    display:grid;place-items:center;font-size:.85rem;font-weight:700;color:#5d3a00;
+    box-shadow:0 0 12px 3px rgba(255,220,120,.8);z-index:3;
+  }
+  .door{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 3px,transparent 3px 12px),var(--cab);transition:transform .8s ease;z-index:2}
+  .door.l{left:0;border-right:2px solid var(--brass2)}
+  .door.r{right:0;border-left:2px solid var(--brass2)}
+  .cab.open .door.l{transform:translateX(-92%)}
+  .cab.open .door.r{transform:translateX(92%)}
+  .rider{position:absolute;inset:34px 0 4px;display:grid;place-items:end center;z-index:1}
+  .roots{height:34px;margin:-4px auto 0;width:96%;
+    background:radial-gradient(ellipse 60px 30px at 12% 0,var(--bark2) 60%,transparent 61%),
+               radial-gradient(ellipse 70px 34px at 50% 0,var(--bark) 60%,transparent 61%),
+               radial-gradient(ellipse 60px 30px at 88% 0,var(--bark2) 60%,transparent 61%);}
+  .ground{text-align:center;color:var(--muted);font-size:.9rem;margin-top:2px}
+
+  /* ---- panel ---- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+  .now{display:flex;gap:16px;align-items:center;min-height:118px}
+  .portrait{flex:0 0 104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--glow),transparent 72%);border:2px dashed var(--brass)}
+  .now h2{margin:0 0 2px;font-size:1.45rem}
+  .now .role{color:var(--brass2);font-style:italic;margin:0 0 6px}
+  .now .quip{margin:0;line-height:1.5}
+  .souvenir{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:.95rem;line-height:1.45}
+  .souvenir b{color:var(--brass2)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+  button{
+    font:inherit;cursor:pointer;border-radius:999px;border:2px solid var(--brass);
+    background:var(--btn);color:var(--ink);padding:10px 18px;min-height:44px;
+    transition:transform .12s, background .12s;
+  }
+  button:hover{background:var(--glow);color:#4a3200}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .floors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .floors button{padding:8px 0;border-radius:12px;font-weight:700;position:relative}
+  .floors button.here{background:var(--brass);color:#fff8e6}
+  .floors button.seen::after{content:"✦";position:absolute;top:1px;right:6px;font-size:.7rem;color:var(--brass2)}
+  .floors button.here.seen::after{color:#fff8e6}
+  .progress{margin-top:16px}
+  .bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf2),var(--brass));transition:width .6s ease}
+  .progress p{margin:7px 2px 0;color:var(--muted);font-size:.93rem}
+  .collection{margin-top:12px;font-size:.95rem;line-height:1.9}
+  .collection span{display:inline-block;margin:0 6px 4px 0;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--btn)}
+  .finale{display:none;margin-top:16px;text-align:center;padding:16px;border:2px solid var(--brass);border-radius:14px;background:radial-gradient(circle at 50% 0,var(--glow),transparent 75%)}
+  .finale.show{display:block}
+  .finale .big{font-size:1.5rem;margin:0 0 4px}
+  .finale p{margin:0;color:var(--muted)}
+  footer{text-align:center;margin-top:26px;color:var(--muted);font-size:.92rem}
+  footer .motto{font-size:1.05rem;color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){
+    .cab,.door,.bar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="num">Bugapp · 015</div>
+    <h1>The Fifteenth Floor</h1>
+    <p class="sub">The old oak at the bottom of the garden is fifteen floors tall inside, and every floor has a resident. Ride the brass lift, knock on all fifteen doors, and collect a souvenir from each neighbour.</p>
+  </header>
+
+  <div class="stage">
+    <div class="tree" aria-hidden="true">
+      <div class="canopy"><i></i><i></i><i></i></div>
+      <div class="trunk" id="trunk">
+        <div class="shaft"></div>
+        <div class="cab" id="cab">
+          <div class="box">
+            <div class="rider" id="rider"></div>
+            <div class="door l"></div><div class="door r"></div>
+            <div class="lamp" id="lamp">1</div>
+          </div>
+        </div>
+      </div>
+      <div class="roots"></div>
+      <div class="ground">— the garden path, ground level —</div>
+    </div>
+
+    <section class="panel">
+      <div class="now">
+        <div class="portrait" id="portrait"></div>
+        <div>
+          <h2 id="resName">Floor 1 · Mrs Pillbug</h2>
+          <p class="role" id="resRole">concierge of the roots</p>
+          <p class="quip" id="resQuip"></p>
+        </div>
+      </div>
+      <div class="souvenir" id="souvenir"></div>
+
+      <div class="controls">
+        <button id="down" type="button">▼ Down a floor</button>
+        <button id="up" type="button">▲ Up a floor</button>
+        <button id="surprise" type="button">🎲 Surprise floor</button>
+      </div>
+      <div class="floors" id="floors" role="group" aria-label="Choose a floor"></div>
+
+      <div class="progress">
+        <div class="bar"><i id="barFill"></i></div>
+        <p id="progressText"></p>
+      </div>
+      <div class="collection" id="collection"></div>
+
+      <div class="finale" id="finale">
+        <p class="big">🌳 All fifteen doors knocked!</p>
+        <p>You are now an honorary resident of the oak. The lift operator has retired to a leaf, so the brass lift is yours whenever you visit.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="motto">Bugs are free !!!</div>
+    <div>BUGAPP-015 · one of a thousand</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // type: body shape key; c: shell colour; a: accent colour
+  var RESIDENTS = [
+    {name:"Mrs Pillbug", role:"concierge of the roots", type:"round", c:"#8d99ae", a:"#5c677d",
+     quip:"“Mind the step, dear. I have rolled down it four hundred times and it never gets less surprising.”",
+     gift:"a polished pebble", giftNote:"for luck, and for sitting on."},
+    {name:"Sir Clicks", role:"click beetle, retired acrobat", type:"beetle", c:"#b5651d", a:"#6e3b0e",
+     quip:"“One click and I somersault. Two clicks and I somersault into next week. Do not test me.”",
+     gift:"a tiny trampoline", giftNote:"rated for one beetle, or two very optimistic ants."},
+    {name:"The Ant Twins", role:"Pip & Pop, professional movers", type:"ant", c:"#4a3226", a:"#2b1c14",
+     quip:"“We moved a whole crumb up here once. A whole one. There is a plaque somewhere.”",
+     gift:"a crumb of honour", giftNote:"the plaque is still being carved."},
+    {name:"Madame Moth", role:"keeper of the moonlit wardrobe", type:"moth", c:"#d9c7a7", a:"#a68a5b",
+     quip:"“Darling, I only wear moonlight. Sunlight is so last season, and it makes me sneeze.”",
+     gift:"a moonlight scarf", giftNote:"invisible by day, fabulous by night."},
+    {name:"Old Mr Snail", role:"the slowest postman in the garden", type:"snail", c:"#c98f4e", a:"#7d9b57",
+     quip:"“Your letter from Tuesday? Nearly there. It has been nearly there since spring.”",
+     gift:"a stamp from 1987", giftNote:"still valid, probably, if you walk it there yourself."},
+    {name:"Dr Ladybird", role:"physician to the flowerbeds", type:"lady", c:"#c1272d", a:"#2b2b2b",
+     quip:"“Seven spots, seven remedies. The eighth spot is just for style, and I will not discuss it.”",
+     gift:"a dew-drop tonic", giftNote:"take one sip and think leafy thoughts."},
+    {name:"The Weaver", role:"spider, architect, perfectionist", type:"spider", c:"#5b4a68", a:"#352a3f",
+     quip:"“I rebuilt the web eleven times today. The twelfth will be the one. It is always the twelfth.”",
+     gift:"a silk handkerchief", giftNote:"do not sneeze near the architecture."},
+    {name:"Captain Earwig", role:"harbourmaster of the birdbath", type:"long", c:"#7a4a21", a:"#4a2c12",
+     quip:"“The birdbath fleet sails at dawn, weather permitting, birds permitting, which they rarely do.”",
+     gift:"a paper boat", giftNote:"seaworthy in puddles up to ankle height."},
+    {name:"Professor Cricket", role:"lecturer in evening music", type:"hopper", c:"#5f8f3e", a:"#39571f",
+     quip:"“Tonight's lecture: the entire history of chirping, performed. Attendance is compulsory. It is also the concert.”",
+     gift:"a front-row leaf", giftNote:"the concert starts at dusk, sharp."},
+    {name:"Miss Firefly", role:"lighthouse keeper of the lawn", type:"beetle", c:"#6b5b2e", a:"#ffe066",
+     quip:"“I keep the lawn safe for night traffic. Three blinks means 'mind the hosepipe'.”",
+     gift:"a jar of spare glow", giftNote:"shake gently in emergencies and dances."},
+    {name:"Baron von Stag", role:"stag beetle, very grand indeed", type:"beetle", c:"#4e2a1e", a:"#2c1710",
+     quip:"“These antlers? Family heirlooms. I carry them with dignity and only occasionally get stuck in doorways.”",
+     gift:"a miniature crown", giftNote:"for formal occasions and Tuesdays."},
+    {name:"The Aphid Choir", role:"forty sopranos, one leaf", type:"round", c:"#9bc53d", a:"#5f7d24",
+     quip:"“We rehearse at dawn. The roses pretend to mind, but they hum along. We have heard them.”",
+     gift:"a harmony", giftNote:"yours to keep; it fits in any pocket."},
+    {name:"Grandma Woodlouse", role:"knitter of extremely small jumpers", type:"long", c:"#7f8c8d", a:"#4d5656",
+     quip:"“Fourteen legs, fourteen sleeves. Nobody thinks about the sleeves, but somebody has to knit them.”",
+     gift:"a jumper for a beetle", giftNote:"fourteen sleeves, all of them cosy."},
+    {name:"The Dragonfly Pilot", role:"test pilot, pond division", type:"dragon", c:"#2a9d8f", a:"#1d6f65",
+     quip:"“I can hover, dart, and fly backwards. Parking, however, remains an unsolved mystery.”",
+     gift:"a pair of goggles", giftNote:"for looking brave at high speed."},
+    {name:"The Keeper of the Canopy", role:"a butterfly who has seen every sunrise", type:"moth", c:"#e07a5f", a:"#9c4a2f",
+     quip:"“Fifteen floors up, the whole garden is a rumour and the sky is a neighbour. Sit a while. The view does the talking.”",
+     gift:"the view itself", giftNote:"take it with you; it weighs nothing and lasts."}
+  ];
+  var TOTAL = RESIDENTS.length;
+  var current = 1, moving = false;
+  var visited = {}, collected = [];
+
+  var cab = document.getElementById('cab'), lamp = document.getElementById('lamp'),
+      rider = document.getElementById('rider'), portrait = document.getElementById('portrait'),
+      trunk = document.getElementById('trunk'), floorsEl = document.getElementById('floors'),
+      upBtn = document.getElementById('up'), downBtn = document.getElementById('down');
+
+  function bugSVG(r, size){
+    var c = r.c, a = r.a, body = '';
+    var legs = '<g stroke="'+a+'" stroke-width="3" stroke-linecap="round">'
+      + '<path d="M38 62 L24 74"/><path d="M40 74 L27 86"/><path d="M62 62 L76 74"/><path d="M60 74 L73 86"/></g>';
+    if(r.type === 'moth'){
+      body = '<ellipse cx="30" cy="46" rx="24" ry="15" fill="'+c+'" transform="rotate(-28 30 46)"/>'
+           + '<ellipse cx="70" cy="46" rx="24" ry="15" fill="'+c+'" transform="rotate(28 70 46)"/>'
+           + '<ellipse cx="34" cy="66" rx="17" ry="11" fill="'+a+'" opacity=".55" transform="rotate(24 34 66)"/>'
+           + '<ellipse cx="66" cy="66" rx="17" ry="11" fill="'+a+'" opacity=".55" transform="rotate(-24 66 66)"/>'
+           + '<ellipse cx="50" cy="58" rx="9" ry="20" fill="'+a+'"/>';
+    } else if(r.type === 'snail'){
+      body = '<path d="M18 84 Q50 66 84 84 L84 90 L18 90 Z" fill="'+a+'"/>'
+           + '<circle cx="44" cy="58" r="26" fill="'+c+'"/><path d="M44 58 m-16 0 a16 16 0 1 1 16 16 a10 10 0 1 0 -10 -10" fill="none" stroke="'+a+'" stroke-width="4"/>'
+           + '<path d="M78 78 Q84 58 80 46 M70 80 Q72 62 66 50" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>'
+           + '<circle cx="80" cy="44" r="4" fill="'+a+'"/><circle cx="65" cy="48" r="4" fill="'+a+'"/>';
+    } else if(r.type === 'spider'){
+      body = '<g stroke="'+a+'" stroke-width="3.5" stroke-linecap="round" fill="none">'
+           + '<path d="M40 48 L16 34"/><path d="M38 58 L12 56"/><path d="M40 68 L18 82"/><path d="M44 76 L30 92"/>'
+           + '<path d="M60 48 L84 34"/><path d="M62 58 L88 56"/><path d="M60 68 L82 82"/><path d="M56 76 L70 92"/></g>'
+           + '<circle cx="50" cy="64" r="19" fill="'+c+'"/><circle cx="50" cy="44" r="11" fill="'+c+'"/>';
+    } else if(r.type === 'dragon'){
+      body = '<ellipse cx="26" cy="38" rx="25" ry="8" fill="#cfe8e4" opacity=".85" transform="rotate(-18 26 38)"/>'
+           + '<ellipse cx="74" cy="38" rx="25" ry="8" fill="#cfe8e4" opacity=".85" transform="rotate(18 74 38)"/>'
+           + '<ellipse cx="50" cy="66" rx="7" ry="28" fill="'+c+'"/>'
+           + '<circle cx="50" cy="36" r="10" fill="'+a+'"/>';
+    } else if(r.type === 'ant'){
+      body = '<g stroke="'+a+'" stroke-width="3" stroke-linecap="round"><path d="M44 66 L30 84"/><path d="M52 68 L46 88"/><path d="M60 66 L72 84"/></g>'
+           + '<circle cx="66" cy="62" r="15" fill="'+c+'"/><circle cx="48" cy="62" r="9" fill="'+c+'"/><circle cx="34" cy="54" r="11" fill="'+c+'"/>'
+           + '<path d="M28 46 Q20 34 12 34 M34 44 Q32 30 24 26" stroke="'+a+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if(r.type === 'long'){
+      body = legs + '<ellipse cx="50" cy="62" rx="15" ry="30" fill="'+c+'"/>'
+           + '<path d="M38 44 Q50 50 62 44 M37 58 Q50 64 63 58 M38 72 Q50 78 62 72" stroke="'+a+'" stroke-width="3" fill="none"/>'
+           + '<circle cx="50" cy="30" r="10" fill="'+a+'"/>';
+    } else if(r.type === 'hopper'){
+      body = '<path d="M40 70 L20 52 L26 84 M60 70 L80 52 L74 84" stroke="'+a+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+           + '<ellipse cx="50" cy="60" rx="15" ry="27" fill="'+c+'"/>'
+           + '<circle cx="50" cy="32" r="10" fill="'+a+'"/>'
+           + '<path d="M45 25 Q34 8 22 6 M55 25 Q66 8 78 6" stroke="'+a+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if(r.type === 'lady'){
+      body = legs + '<circle cx="50" cy="62" r="27" fill="'+c+'"/>'
+           + '<path d="M50 36 L50 88" stroke="'+a+'" stroke-width="3"/>'
+           + '<circle cx="38" cy="52" r="5" fill="'+a+'"/><circle cx="62" cy="52" r="5" fill="'+a+'"/>'
+           + '<circle cx="36" cy="72" r="5" fill="'+a+'"/><circle cx="64" cy="72" r="5" fill="'+a+'"/>'
+           + '<circle cx="50" cy="64" r="5" fill="'+a+'"/>'
+           + '<path d="M36 42 A27 27 0 0 1 64 42 L64 34 A14 12 0 0 0 36 34 Z" fill="'+a+'"/>';
+    } else if(r.type === 'round'){
+      body = legs + '<circle cx="50" cy="62" r="27" fill="'+c+'"/>'
+           + '<path d="M28 50 Q50 60 72 50 M26 64 Q50 74 74 64 M30 78 Q50 86 70 78" stroke="'+a+'" stroke-width="3.5" fill="none"/>'
+           + '<circle cx="50" cy="36" r="10" fill="'+a+'"/>';
+    } else { /* beetle */
+      body = legs + '<ellipse cx="50" cy="64" rx="21" ry="27" fill="'+c+'"/>'
+           + '<path d="M50 40 L50 90" stroke="'+a+'" stroke-width="3"/>'
+           + '<circle cx="50" cy="34" r="11" fill="'+a+'"/>'
+           + '<path d="M43 27 Q34 14 26 14 M57 27 Q66 14 74 14" stroke="'+a+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+    var eyes = (r.type === 'snail') ? '' :
+      '<circle cx="45" cy="34" r="2.6" fill="#fff"/><circle cx="55" cy="34" r="2.6" fill="#fff"/>';
+    if(r.type==='spider') eyes = '<circle cx="46" cy="42" r="2.4" fill="#fff"/><circle cx="54" cy="42" r="2.4" fill="#fff"/>';
+    if(r.type==='ant') eyes = '<circle cx="31" cy="52" r="2.4" fill="#fff"/>';
+    if(r.type==='dragon') eyes = '<circle cx="45" cy="34" r="3" fill="#fff"/><circle cx="55" cy="34" r="3" fill="#fff"/>';
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="'+r.name+'">'+body+eyes+'</svg>';
+  }
+
+  // windows up the trunk, one per floor, alternating sides
+  var winEls = [];
+  for(var f = 1; f <= TOTAL; f++){
+    var w = document.createElement('div');
+    w.className = 'win';
+    var pct = (f - 0.5) / TOTAL;              // 0 bottom .. 1 top
+    w.style.bottom = 'calc(' + (pct * 100) + '% - 13px)';
+    if(f % 2){ w.style.left = '7%'; } else { w.style.right = '7%'; }
+    trunk.appendChild(w);
+    winEls[f] = w;
+  }
+
+  // floor buttons, top floor first like a real lift panel
+  var btns = [];
+  for(var b = TOTAL; b >= 1; b--){
+    (function(floor){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = floor;
+      btn.setAttribute('aria-label', 'Go to floor ' + floor + ', ' + RESIDENTS[floor-1].name);
+      btn.addEventListener('click', function(){ goTo(floor); });
+      floorsEl.appendChild(btn);
+      btns[floor] = btn;
+    })(b);
+  }
+
+  function placeCab(floor){
+    var h = trunk.clientHeight, cabH = 96;
+    var usable = h - cabH - 20;
+    var pct = (floor - 1) / (TOTAL - 1);
+    cab.style.top = (10 + (1 - pct) * usable) + 'px';
+  }
+
+  function render(){
+    var r = RESIDENTS[current - 1];
+    lamp.textContent = current;
+    rider.innerHTML = bugSVG(r, 58);
+    portrait.innerHTML = bugSVG(r, 92);
+    document.getElementById('resName').textContent = 'Floor ' + current + ' · ' + r.name;
+    document.getElementById('resRole').textContent = r.role;
+    document.getElementById('resQuip').textContent = r.quip;
+    document.getElementById('souvenir').innerHTML =
+      '🎁 Souvenir collected: <b>' + r.gift + '</b> — ' + r.giftNote;
+    for(var f = 1; f <= TOTAL; f++){
+      btns[f].classList.toggle('here', f === current);
+      btns[f].classList.toggle('seen', !!visited[f]);
+      winEls[f].classList.toggle('lit', !!visited[f]);
+    }
+    upBtn.disabled = moving || current >= TOTAL;
+    downBtn.disabled = moving || current <= 1;
+    var n = collected.length;
+    document.getElementById('barFill').style.width = (n / TOTAL * 100) + '%';
+    document.getElementById('progressText').textContent =
+      n + ' of ' + TOTAL + ' neighbours visited' +
+      (n === TOTAL ? ' — the whole tree!' :
+       ' — ' + (TOTAL - n) + ' door' + (TOTAL - n === 1 ? '' : 's') + ' still to knock on.');
+    document.getElementById('collection').innerHTML =
+      collected.map(function(g){ return '<span>' + g + '</span>'; }).join('');
+    document.getElementById('finale').classList.toggle('show', n === TOTAL);
+  }
+
+  function arrive(floor){
+    current = floor;
+    if(!visited[floor]){
+      visited[floor] = true;
+      collected.push(RESIDENTS[floor - 1].gift);
+    }
+    cab.classList.add('open');
+    render();
+  }
+
+  function goTo(floor){
+    if(moving) return;
+    if(floor === current){ arrive(floor); return; }
+    moving = true;
+    cab.classList.remove('open');
+    render();
+    var dist = Math.abs(floor - current);
+    var totalMs = Math.min(0.45 + dist * 0.22, 2.4) * 1000;
+    cab.style.transitionDuration = (totalMs / 1000) + 's';
+    // lamp counts through the floors as we pass them
+    var step = floor > current ? 1 : -1, shown = current;
+    var tick = setInterval(function(){
+      shown += step;
+      lamp.textContent = shown;
+      if(shown === floor) clearInterval(tick);
+    }, totalMs / dist);
+    placeCab(floor);
+    setTimeout(function(){
+      moving = false;
+      arrive(floor);
+    }, totalMs + 60);
+  }
+
+  upBtn.addEventListener('click', function(){ goTo(Math.min(TOTAL, current + 1)); });
+  downBtn.addEventListener('click', function(){ goTo(Math.max(1, current - 1)); });
+  document.getElementById('surprise').addEventListener('click', function(){
+    var unvisited = [];
+    for(var f = 1; f <= TOTAL; f++) if(!visited[f] && f !== current) unvisited.push(f);
+    var pool = unvisited.length ? unvisited :
+      RESIDENTS.map(function(_, i){ return i + 1; }).filter(function(f){ return f !== current; });
+    goTo(pool[Math.floor(Math.random() * pool.length)]);
+  });
+  window.addEventListener('resize', function(){ placeCab(current); });
+
+  placeCab(1);
+  arrive(1);
+})();
+</script>
+</body>
+</html>

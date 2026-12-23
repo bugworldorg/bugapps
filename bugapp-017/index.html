@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-017 — The Seventeen-Year Alarm Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9f0dc; --surface:#f7f9ee; --surface2:#eef3dd;
+    --ink:#24331b; --ink-soft:#52634a; --line:#c9d4ae;
+    --red:#cf3a26; --amber:#dd8f22; --leaf:#4c7a2e; --soil:#6b4a2c;
+    --btn:#24331b; --btn-ink:#f2f6e4; --shadow:0 10px 30px rgba(36,51,27,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131a10; --surface:#1d2818; --surface2:#24331d;
+      --ink:#edf3dd; --ink-soft:#aebf9c; --line:#3a4c2e;
+      --red:#ff6a4d; --amber:#f0ab45; --leaf:#8fc463; --soil:#c99a63;
+      --btn:#edf3dd; --btn-ink:#1d2818; --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito Sans",system-ui,sans-serif; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{min-height:44px; cursor:pointer}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 18px 48px}
+
+  header{padding:14px 0 6px}
+  .chip{
+    display:inline-block;font-weight:800;letter-spacing:.14em;font-size:.78rem;
+    border:2px solid var(--ink);border-radius:999px;padding:4px 12px;
+    background:var(--amber);color:#2a1c05;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(2.1rem,6.5vw,3.9rem);line-height:1.02;margin:14px 0 8px;
+    letter-spacing:-.01em;
+  }
+  h1 .seventeen{color:var(--red)}
+  .lede{font-size:clamp(1.02rem,2.6vw,1.2rem);color:var(--ink-soft);max-width:44em;margin:0}
+  .lede strong{color:var(--ink)}
+
+  .stage-card{
+    margin-top:22px;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  canvas#scene{display:block;width:100%;height:min(58vh,520px);min-height:340px}
+  .narration{
+    padding:14px 20px 4px;font-size:1.08rem;font-weight:600;min-height:3.4em;
+  }
+  .narration .when{color:var(--red);font-weight:800}
+  .stats{
+    display:flex;flex-wrap:wrap;gap:8px 26px;padding:6px 20px 16px;
+    color:var(--ink-soft);font-size:.95rem;
+  }
+  .stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:stretch;
+  }
+  .controls button{
+    border-radius:14px;border:2px solid var(--ink);padding:10px 18px;
+    font-weight:800;background:var(--surface);color:var(--ink);
+    transition:transform .08s ease, background .15s ease;
+  }
+  .controls button:active{transform:translateY(2px)}
+  .controls button.primary{background:var(--btn);color:var(--btn-ink)}
+  .controls button.alarm-btn{background:var(--red);border-color:var(--red);color:#fff}
+  .controls button:disabled{opacity:.4;cursor:default;transform:none}
+  .controls .spacer{flex:1}
+
+  .rings{
+    margin-top:20px;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:22px;padding:16px 20px 18px;
+  }
+  .rings h2,.alarm h2,.facts h2{
+    font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;margin:0 0 4px;
+  }
+  .rings p{margin:0 0 12px;color:var(--ink-soft);font-size:.95rem}
+  .ring-row{display:flex;flex-wrap:wrap;gap:7px}
+  .ring{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    border:2.5px solid var(--line);font-weight:800;font-size:.85rem;color:var(--ink-soft);
+    background:var(--surface2);transition:all .3s ease;
+  }
+  .ring.done{background:var(--soil);border-color:var(--soil);color:#fff6e8}
+  .ring.now{border-color:var(--red);color:var(--red);transform:scale(1.12)}
+  @media (prefers-color-scheme: dark){ .ring.done{color:#241a0d} }
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+  .alarm,.facts{
+    background:var(--surface);border:1.5px solid var(--line);
+    border-radius:22px;padding:20px;
+  }
+  .alarm p{color:var(--ink-soft);margin:4px 0 14px}
+  .alarm label{display:block;font-weight:800;font-size:.9rem;margin:12px 0 5px}
+  .alarm input{
+    width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;
+    padding:9px 12px;background:var(--surface2);color:var(--ink);
+  }
+  .alarm .rings-out{
+    margin:16px 0;padding:13px 15px;border-radius:14px;background:var(--surface2);
+    font-size:1.02rem;
+  }
+  .alarm .rings-out b{color:var(--red)}
+  .alarm button{
+    width:100%;border-radius:14px;border:2px solid var(--red);
+    background:var(--red);color:#fff;font-weight:800;padding:12px 18px;
+  }
+  .alarm button:active{transform:translateY(2px)}
+  .alarm .note{font-size:.86rem;margin:10px 0 0}
+
+  .fact{display:flex;gap:14px;padding:13px 0;border-top:1px dashed var(--line)}
+  .fact:first-of-type{border-top:none}
+  .fact .n{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.7rem;
+    color:var(--amber);line-height:1;min-width:2.2rem;text-align:right;
+  }
+  .fact p{margin:0;color:var(--ink-soft)}
+  .fact p strong{color:var(--ink)}
+
+  footer{
+    margin-top:34px;text-align:center;color:var(--ink-soft);font-size:.95rem;
+  }
+  footer .motto{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;
+    color:var(--leaf);display:block;margin-bottom:4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="chip">BUGAPP-017</span>
+    <h1>The <span class="seventeen">Seventeen-Year</span> Alarm Clock</h1>
+    <p class="lede">Somewhere under a tree, a cicada nymph is asleep in the soil. It will not
+    wake for <strong>seventeen years</strong> — then, on one warm evening, millions climb out
+    at once. Wind the years forward and be there when the alarm goes off.</p>
+  </header>
+
+  <section class="stage-card" aria-label="The cicada underground">
+    <canvas id="scene"></canvas>
+    <p class="narration" aria-live="polite"><span class="when" id="when">Year 1 · Spring.</span>
+      <span id="story">A rice-grain nymph drops from a twig, burrows down, and finds a root to sip. The long sleep begins.</span></p>
+    <div class="stats">
+      <span>Days underground: <b id="stat-days">0</b></span>
+      <span>Sips of root sap: <b id="stat-sips">0</b></span>
+      <span>Growth stage: <b id="stat-stage">1st instar</b></span>
+      <span>Seasons to go: <b id="stat-left">68</b></span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button id="btn-season" class="primary">Advance one season →</button>
+    <button id="btn-year">Skip a whole year ⏩</button>
+    <button id="btn-play" aria-pressed="false">▶ Fast-forward time</button>
+    <div class="spacer"></div>
+    <button id="btn-chorus" aria-pressed="false">🔊 Hear the chorus</button>
+    <button id="btn-reset">↺ Snooze (start over)</button>
+  </div>
+
+  <section class="rings">
+    <h2>Seventeen rings in the tree</h2>
+    <p>One ring for every year underground. Seventeen is a prime number — predators on
+    two-, three- or four-year cycles almost never line up with it.</p>
+    <div class="ring-row" id="ring-row" aria-hidden="true"></div>
+  </section>
+
+  <div class="grid">
+    <section class="alarm">
+      <h2>Set your own 17-year alarm</h2>
+      <p>The cicada keeps its appointment to the very spring. So can you. Pick a day,
+      write yourself a note, and download a calendar reminder for exactly seventeen years later.</p>
+      <label for="alarm-date">Start counting from</label>
+      <input type="date" id="alarm-date">
+      <label for="alarm-msg">Note to your future self</label>
+      <input type="text" id="alarm-msg" maxlength="120"
+             placeholder="e.g. The cicadas are back. So am I.">
+      <div class="rings-out" id="alarm-out" aria-live="polite"></div>
+      <button id="btn-ics">⬇ Download the 17-year alarm (.ics)</button>
+      <p class="note">Adds a single all-day event to your calendar app, seventeen years on.
+      No snoozing. The cicada insists.</p>
+    </section>
+
+    <section class="facts">
+      <h2>Why seventeen?</h2>
+      <div class="fact"><span class="n">17</span>
+        <p><strong>A prime number.</strong> Periodical cicadas (<em>Magicicada</em>) emerge every
+        13 or 17 years. A predator that peaks every few years rarely coincides with a prime —
+        and when the brood does surface, there are so many that nothing can eat them all.</p></div>
+      <div class="fact"><span class="n">18°</span>
+        <p><strong>The soil is the alarm.</strong> Nymphs count the years by the tree's sap
+        flowing in spring, and emerge when the ground 20&nbsp;cm down reaches about
+        18&nbsp;°C (64&nbsp;°F) — usually after a warm rain, at dusk.</p></div>
+      <div class="fact"><span class="n">5</span>
+        <p><strong>Five childhoods.</strong> Underground the nymph moults four times, growing
+        through five stages called instars, sipping xylem sap from roots the whole while.</p></div>
+      <div class="fact"><span class="n">6</span>
+        <p><strong>Six weeks of glory.</strong> The adult lives only a few weeks: red eyes,
+        clear veined wings, a song like a tiny chainsaw — and no bite or sting at all.
+        Then eggs in the twigs, and the clock resets.</p></div>
+    </section>
+  </div>
+
+  <footer>
+    <span class="motto">Bugs are free !!!</span>
+    BUGAPP-017 · one of a thousand bug apps
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 68; /* 17 years x 4 seasons */
+  var SEASONS = ["Spring","Summer","Autumn","Winter"];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var elapsed = 0;          /* seasons passed, 0..68 */
+  var playing = false, playTimer = null;
+  var emergeStart = null;   /* timestamp when emergence began */
+  var nymphPos = {x:0, y:0, init:false};
+
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0;
+
+  function resize(){
+    var r = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* deterministic pseudo-random for stable scenery */
+  function rng(seed){ return function(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+
+  var particles = [];
+  function spawnParticle(season, emerged){
+    var kind = emerged ? "firefly" :
+      season===0 ? "petal" : season===2 ? "leaf" : season===3 ? "snow" : "pollen";
+    particles.push({
+      kind:kind, x:Math.random()*W, y:-10-Math.random()*30,
+      vx:(Math.random()-.5)*.5, vy:.4+Math.random()*.9,
+      r:2+Math.random()*3.5, ph:Math.random()*6.28, life:1
+    });
+    if(particles.length>130) particles.shift();
+  }
+
+  function seasonOf(){ return elapsed>=TOTAL ? 0 : elapsed%4; }
+  function yearOf(){ return Math.min(17, Math.floor(elapsed/4)+1); }
+  function progress(){ return elapsed/TOTAL; }
+
+  var SKY = [
+    ["#a8dcf2","#e6f6e9"], /* spring */
+    ["#6fc3ee","#dcf5cf"], /* summer */
+    ["#f0bd7e","#f9e7c6"], /* autumn */
+    ["#b9c9da","#edf1f5"]  /* winter */
+  ];
+  var FOLIAGE = ["#7fb95c","#3f7d2c","#d97c26",null];
+  var BLOSSOM = "#f4b8c9";
+
+  function drawTree(groundY, season, emerged, t){
+    var tx = W*0.74, trunkH = groundY*0.78, trunkW = Math.max(16, W*0.028);
+    /* branches */
+    ctx.strokeStyle = "#5a3d24"; ctx.lineCap = "round";
+    var branches = [[-0.16,-0.62],[-0.09,-0.85],[0.02,-0.95],[0.13,-0.8],[0.2,-0.55]];
+    branches.forEach(function(b,i){
+      ctx.lineWidth = trunkW*(0.42-i*0.04);
+      ctx.beginPath();
+      ctx.moveTo(tx, groundY-trunkH*0.55);
+      ctx.quadraticCurveTo(tx+W*b[0]*0.5, groundY+trunkH*b[1]*0.7,
+                           tx+W*b[0], groundY+trunkH*b[1]);
+      ctx.stroke();
+    });
+    /* trunk */
+    var grad = ctx.createLinearGradient(tx-trunkW,0,tx+trunkW,0);
+    grad.addColorStop(0,"#6e4b2a"); grad.addColorStop(.5,"#8a6238"); grad.addColorStop(1,"#5a3d24");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(tx-trunkW*1.25, groundY+4);
+    ctx.quadraticCurveTo(tx-trunkW*0.7, groundY-trunkH*0.6, tx-trunkW*0.55, groundY-trunkH);
+    ctx.lineTo(tx+trunkW*0.55, groundY-trunkH);
+    ctx.quadraticCurveTo(tx+trunkW*0.7, groundY-trunkH*0.6, tx+trunkW*1.25, groundY+4);
+    ctx.closePath(); ctx.fill();
+    /* bark lines */
+    ctx.strokeStyle = "rgba(50,32,16,.35)"; ctx.lineWidth = 1.6;
+    for(var i=-1;i<=1;i++){
+      ctx.beginPath();
+      ctx.moveTo(tx+i*trunkW*0.45, groundY);
+      ctx.quadraticCurveTo(tx+i*trunkW*0.6, groundY-trunkH*0.5, tx+i*trunkW*0.35, groundY-trunkH*0.92);
+      ctx.stroke();
+    }
+    /* foliage */
+    if(FOLIAGE[season] || emerged){
+      var rand = rng(42);
+      var base = emerged ? "#3f7d2c" : FOLIAGE[season];
+      for(var j=0;j<46;j++){
+        var a = rand()*6.28, d = Math.sqrt(rand());
+        var fx = tx + Math.cos(a)*d*W*0.21;
+        var fy = groundY-trunkH*0.88 + Math.sin(a)*d*trunkH*0.34;
+        var fr = 14+rand()*26;
+        ctx.fillStyle = (season===0 && !emerged && rand()<0.35) ? BLOSSOM : base;
+        ctx.globalAlpha = 0.75+rand()*0.25;
+        ctx.beginPath(); ctx.arc(fx,fy,fr,0,6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if(season===3 && !emerged){ /* snow caps */
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      branches.forEach(function(b){
+        ctx.beginPath();
+        ctx.ellipse(tx+W*b[0], groundY+trunkH*b[1]-3, 16, 5, 0, 0, 6.29);
+        ctx.fill();
+      });
+    }
+    return {tx:tx, trunkW:trunkW, trunkH:trunkH};
+  }
+
+  function drawSoil(groundY, season, emerged){
+    var bands = ["#7a5636","#65452a","#513722","#3f2c1b"];
+    var soilH = H-groundY;
+    bands.forEach(function(c,i){
+      ctx.fillStyle = c;
+      var y0 = groundY + soilH*i/4;
+      ctx.beginPath(); ctx.moveTo(0,y0);
+      for(var x=0;x<=W+24;x+=24){
+        var cx2 = Math.min(x,W);
+        ctx.lineTo(cx2, y0 + Math.sin(cx2*0.02+i*2.1)*4);
+        if(cx2>=W) break;
+      }
+      ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+    });
+    /* soil speckles + rocks */
+    var rand = rng(7);
+    for(var i=0;i<220;i++){
+      var x=rand()*W, y=groundY+6+rand()*(soilH-12);
+      ctx.fillStyle = rand()<.5 ? "rgba(255,230,190,.16)" : "rgba(0,0,0,.22)";
+      ctx.beginPath(); ctx.arc(x,y,1+rand()*2.2,0,6.29); ctx.fill();
+    }
+    for(var k=0;k<9;k++){
+      var rx=rand()*W, ry=groundY+soilH*(0.25+rand()*0.65), rr=6+rand()*13;
+      ctx.fillStyle = "#8d8578";
+      ctx.beginPath(); ctx.ellipse(rx,ry,rr,rr*0.7,rand(),0,6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.18)";
+      ctx.beginPath(); ctx.ellipse(rx-rr*0.3,ry-rr*0.25,rr*0.45,rr*0.28,0,0,6.29); ctx.fill();
+    }
+    /* roots from the tree */
+    ctx.strokeStyle = "#8a6238"; ctx.lineCap="round";
+    var tx = W*0.74;
+    [[-0.42,0.55],[-0.28,0.8],[-0.12,0.95],[0.05,0.9],[0.18,0.7],[0.3,0.45]].forEach(function(r){
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(tx, groundY+2);
+      ctx.quadraticCurveTo(tx+W*r[0]*0.45, groundY+soilH*r[1]*0.55,
+                           tx+W*r[0], groundY+soilH*r[1]);
+      ctx.stroke();
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tx+W*r[0]*0.7, groundY+soilH*r[1]*0.78);
+      ctx.quadraticCurveTo(tx+W*r[0]*0.9, groundY+soilH*r[1]*0.9,
+                           tx+W*r[0]*1.05, groundY+soilH*Math.min(1,r[1]+0.12));
+      ctx.stroke();
+    });
+    /* grass / snow on top */
+    ctx.fillStyle = emerged ? "#3d6128" :
+      ["#6aa844","#4c8a30","#a8893c","#eef2f5"][season];
+    ctx.fillRect(0, groundY-3, W, 7);
+    if(season!==3 || emerged){
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2;
+      var gr = rng(99);
+      for(var g=0; g<90; g++){
+        var gx = gr()*W, gh = 5+gr()*9;
+        ctx.beginPath(); ctx.moveTo(gx, groundY-2);
+        ctx.quadraticCurveTo(gx+2, groundY-gh*0.6, gx+(gr()*6-3), groundY-gh);
+        ctx.stroke();
+      }
+    }
+    /* spring flowers */
+    if(season===0 && !emerged){
+      var fr2 = rng(123);
+      var cols = ["#e8546d","#f2c94c","#ffffff","#b388eb"];
+      for(var f=0;f<26;f++){
+        var fx2 = fr2()*W;
+        ctx.fillStyle = cols[Math.floor(fr2()*4)];
+        ctx.beginPath(); ctx.arc(fx2, groundY-6-fr2()*5, 2.6, 0, 6.29); ctx.fill();
+      }
+    }
+  }
+
+  function drawNymph(x, y, scale, t, opts){
+    opts = opts || {};
+    var s = scale, bob = Math.sin(t*0.002)*1.5*s;
+    ctx.save(); ctx.translate(x, y+bob);
+    if(opts.flip) ctx.scale(-1,1);
+    if(opts.angle) ctx.rotate(opts.angle);
+    /* legs */
+    ctx.strokeStyle = "#7a4a22"; ctx.lineWidth = 2.4*s; ctx.lineCap="round";
+    [[-8,4,-16,12],[-2,6,-6,15],[5,6,9,15]].forEach(function(l){
+      ctx.beginPath(); ctx.moveTo(l[0]*s,l[1]*s);
+      ctx.quadraticCurveTo(l[0]*s-3*s, l[3]*s*0.6, l[2]*s, l[3]*s); ctx.stroke();
+    });
+    /* big digging foreleg */
+    ctx.lineWidth = 4*s; ctx.strokeStyle = "#8a5527";
+    ctx.beginPath(); ctx.moveTo(9*s,3*s);
+    ctx.quadraticCurveTo(17*s,6*s,16*s,13*s); ctx.stroke();
+    /* abdomen segments */
+    for(var i=0;i<5;i++){
+      ctx.fillStyle = i%2 ? "#b57a3e" : "#c98a47";
+      ctx.beginPath();
+      ctx.ellipse((-4-i*5.2)*s, Math.sin(i*0.9)*1.2*s, 6.4*s, (7.5-i*0.7)*s, 0, 0, 6.29);
+      ctx.fill();
+    }
+    /* thorax + head */
+    ctx.fillStyle = "#a86c33";
+    ctx.beginPath(); ctx.ellipse(4*s,-1*s,8*s,8.6*s,0,0,6.29); ctx.fill();
+    ctx.fillStyle = "#96602c";
+    ctx.beginPath(); ctx.ellipse(12*s,-2*s,6.4*s,6*s,0,0,6.29); ctx.fill();
+    /* wing buds */
+    ctx.fillStyle = "rgba(120,80,40,.55)";
+    ctx.beginPath(); ctx.ellipse(-1*s,-6*s,9*s,3.6*s,-0.25,0,6.29); ctx.fill();
+    /* eye — turns red in the final years */
+    ctx.fillStyle = opts.redEye ? "#d92b1c" : "#3a2410";
+    ctx.beginPath(); ctx.arc(15*s,-4.5*s,2.5*s,0,6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.arc(15.8*s,-5.3*s,0.9*s,0,6.29); ctx.fill();
+    /* antennae */
+    ctx.strokeStyle = "#7a4a22"; ctx.lineWidth = 1.6*s;
+    ctx.beginPath(); ctx.moveTo(16*s,-7*s);
+    ctx.quadraticCurveTo(22*s,-12*s,26*s,-11*s); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShell(x, y, s){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(-Math.PI/2+0.15);
+    ctx.globalAlpha = 0.92;
+    for(var i=0;i<5;i++){
+      ctx.fillStyle = i%2 ? "#c99a5e" : "#d9ac6e";
+      ctx.beginPath();
+      ctx.ellipse((-4-i*5.2)*s, 0, 6.2*s, (7.2-i*0.7)*s, 0, 0, 6.29); ctx.fill();
+    }
+    ctx.fillStyle = "#bd8c4f";
+    ctx.beginPath(); ctx.ellipse(5*s,-1*s,8*s,8.4*s,0,0,6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(90,58,24,.8)"; ctx.lineWidth = 1.8*s;
+    ctx.beginPath(); ctx.moveTo(-2*s,-7*s); ctx.lineTo(9*s,-6*s); ctx.stroke(); /* the split */
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+
+  function drawAdult(x, y, s, t, wingOpen, flying){
+    ctx.save(); ctx.translate(x,y);
+    var flap = flying ? Math.sin(t*0.09)*0.55 : 0;
+    /* wings */
+    [-1,1].forEach(function(side){
+      ctx.save(); ctx.rotate(side*(0.5+flap)*(wingOpen));
+      ctx.fillStyle = "rgba(230,245,250,.55)";
+      ctx.strokeStyle = "rgba(220,120,40,.85)"; ctx.lineWidth = 1.4*s;
+      ctx.beginPath();
+      ctx.ellipse(-14*s, side*9*s, 20*s, 6.5*s, side*0.35, 0, 6.29);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(2*s, side*2*s); ctx.lineTo(-30*s, side*13*s); ctx.stroke();
+      ctx.restore();
+    });
+    /* body */
+    ctx.fillStyle = "#26221e";
+    ctx.beginPath(); ctx.ellipse(-6*s,0,15*s,6.4*s,0,0,6.29); ctx.fill();
+    ctx.fillStyle = "#3a342c";
+    ctx.beginPath(); ctx.ellipse(6*s,0,8*s,7*s,0,0,6.29); ctx.fill();
+    /* head + red eyes */
+    ctx.fillStyle = "#26221e";
+    ctx.beginPath(); ctx.ellipse(14*s,0,6*s,6.4*s,0,0,6.29); ctx.fill();
+    [-1,1].forEach(function(side){
+      ctx.fillStyle = "#e0341f";
+      ctx.beginPath(); ctx.arc(16*s, side*4.6*s, 3*s, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.arc(17*s, side*3.8*s, 1*s, 0, 6.29); ctx.fill();
+    });
+    /* legs */
+    ctx.strokeStyle = "#26221e"; ctx.lineWidth = 2*s; ctx.lineCap="round";
+    [[8,5,13,12],[2,6,4,14],[-5,6,-9,13]].forEach(function(l){
+      [1,-1].forEach(function(side){
+        ctx.beginPath(); ctx.moveTo(l[0]*s, side*l[1]*s);
+        ctx.lineTo(l[2]*s, side*l[3]*s); ctx.stroke();
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawWorm(groundY, t){
+    var soilH = H-groundY;
+    var wx = W*0.14 + Math.sin(t*0.00035)*W*0.03;
+    var wy = groundY + soilH*0.42;
+    ctx.strokeStyle = "#d98a94"; ctx.lineWidth = 5; ctx.lineCap="round";
+    ctx.beginPath();
+    for(var i=0;i<=20;i++){
+      var px = wx + i*2.6, py = wy + Math.sin(i*0.55 + t*0.004)*3.4;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+
+  function draw(t){
+    var season = seasonOf(), emerged = elapsed>=TOTAL;
+    var groundY = H*0.44;
+
+    /* sky */
+    var sky = ctx.createLinearGradient(0,0,0,groundY);
+    if(emerged){ sky.addColorStop(0,"#3d3a6e"); sky.addColorStop(.65,"#b65a63"); sky.addColorStop(1,"#f2a65a"); }
+    else { sky.addColorStop(0,SKY[season][0]); sky.addColorStop(1,SKY[season][1]); }
+    ctx.fillStyle = sky; ctx.fillRect(0,0,W,groundY+2);
+
+    /* sun / setting sun */
+    var sunX = W*0.16, sunY = emerged ? groundY-26 : groundY*0.3;
+    ctx.fillStyle = emerged ? "#ffb35c" : "#ffd94d";
+    ctx.beginPath(); ctx.arc(sunX,sunY, emerged?30:24, 0, 6.29); ctx.fill();
+    ctx.fillStyle = emerged ? "rgba(255,179,92,.3)" : "rgba(255,217,77,.3)";
+    ctx.beginPath(); ctx.arc(sunX,sunY, emerged?46:38, 0, 6.29); ctx.fill();
+
+    /* clouds */
+    ctx.fillStyle = emerged ? "rgba(80,60,110,.55)" : "rgba(255,255,255,.85)";
+    [[0.34,0.16,1],[0.58,0.1,0.7],[0.9,0.2,0.85]].forEach(function(c,i){
+      var cx = ((c[0]*W + t*0.006*(i+1)) % (W+160)) - 80;
+      var cy = groundY*c[1]*2.2, s = c[2];
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,42*s,15*s,0,0,6.29);
+      ctx.ellipse(cx+30*s,cy+4*s,32*s,12*s,0,0,6.29);
+      ctx.ellipse(cx-32*s,cy+5*s,28*s,11*s,0,0,6.29);
+      ctx.fill();
+    });
+
+    /* distant hills */
+    ctx.fillStyle = emerged ? "#4a4460" : ["#a9cf8e","#8fbf72","#cfa860","#d7e0e8"][season];
+    ctx.beginPath(); ctx.moveTo(0,groundY);
+    ctx.quadraticCurveTo(W*0.22, groundY-H*0.11, W*0.46, groundY);
+    ctx.quadraticCurveTo(W*0.62, groundY-H*0.07, W*0.8, groundY);
+    ctx.lineTo(W,groundY); ctx.closePath(); ctx.fill();
+
+    var tree = drawTree(groundY, season, emerged, t);
+    drawSoil(groundY, season, emerged);
+    drawWorm(groundY, t);
+
+    /* the nymph / emergence */
+    var p = progress();
+    var scale = 0.5 + p*0.95;
+    var homeX = W*0.4;
+    var soilH = H-groundY;
+    var deepY = groundY + soilH*0.52;
+    var rise = Math.max(0, (elapsed-(TOTAL-4))/4); /* rises in final year */
+    var targetX = homeX + rise*(tree.tx-tree.trunkW*1.6-homeX);
+    var targetY = deepY - rise*(deepY-(groundY+16));
+    if(!nymphPos.init){ nymphPos.x=targetX; nymphPos.y=targetY; nymphPos.init=true; }
+    nymphPos.x += (targetX-nymphPos.x)*0.045;
+    nymphPos.y += (targetY-nymphPos.y)*0.045;
+
+    if(!emerged){
+      /* burrow hollow */
+      ctx.fillStyle = "rgba(30,18,8,.5)";
+      ctx.beginPath(); ctx.ellipse(nymphPos.x-6, nymphPos.y+6, 44*scale, 24*scale, 0, 0, 6.29); ctx.fill();
+      /* sap straw to nearest root */
+      ctx.strokeStyle = "rgba(240,200,120,.7)"; ctx.lineWidth = 2;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(nymphPos.x+16*scale, nymphPos.y);
+      ctx.quadraticCurveTo(nymphPos.x+W*0.12, nymphPos.y-soilH*0.14, W*0.62, groundY+soilH*0.3);
+      ctx.stroke(); ctx.setLineDash([]);
+      drawNymph(nymphPos.x, nymphPos.y, scale, t, {redEye: elapsed>=TOTAL-8});
+      /* Zzz while young and deep */
+      if(elapsed < TOTAL-4){
+        ctx.fillStyle = "rgba(255,240,210,.85)";
+        ctx.font = "800 " + Math.round(13+Math.sin(t*0.002)*2) + "px 'Bricolage Grotesque',sans-serif";
+        ctx.fillText("z", nymphPos.x+22*scale, nymphPos.y-20*scale-Math.sin(t*0.0016)*4);
+        ctx.font = "800 18px 'Bricolage Grotesque',sans-serif";
+        ctx.fillText("Z", nymphPos.x+34*scale, nymphPos.y-34*scale-Math.cos(t*0.0016)*4);
+      }
+    } else {
+      if(!emergeStart) emergeStart = t;
+      var et = Math.min(1, (t-emergeStart)/9000); /* 9s emergence */
+      var shellX = tree.tx-tree.trunkW*0.9, shellY = groundY-tree.trunkH*0.42;
+      if(et < 0.3){ /* climbing */
+        var cy = groundY-6 - (et/0.3)*(groundY-6-shellY);
+        drawNymph(shellX, cy, scale, t, {redEye:true, angle:-Math.PI/2+0.12});
+      } else if(et < 0.62){ /* moulting: adult backs out */
+        var mp = (et-0.3)/0.32;
+        drawShell(shellX, shellY, scale);
+        drawAdult(shellX-6, shellY-14-mp*26, scale*0.95, t, mp*0.5, false);
+      } else if(et < 0.8){ /* wings unfold & dry */
+        var wp = (et-0.62)/0.18;
+        drawShell(shellX, shellY, scale);
+        drawAdult(shellX-8, shellY-42, scale*0.95, t, 0.5+wp*0.5, false);
+      } else { /* flight around the tree */
+        drawShell(shellX, shellY, scale);
+        var ft = t*0.00045;
+        var ax = tree.tx + Math.sin(ft)*W*0.26;
+        var ay = groundY-tree.trunkH*0.72 + Math.sin(ft*2.7)*26;
+        var dir = Math.cos(ft) >= 0 ? 1 : -1;
+        ctx.save(); ctx.translate(ax,ay); ctx.scale(dir,1); ctx.translate(-ax,-ay);
+        drawAdult(ax, ay, scale*0.95, t, 1, true);
+        ctx.restore();
+        /* a few friends join the chorus */
+        for(var f=0; f<4; f++){
+          var fph = ft + f*1.7;
+          var fx = tree.tx + Math.sin(fph)*W*(0.18+f*0.035);
+          var fy = groundY-tree.trunkH*(0.55+f*0.11) + Math.cos(fph*2.3)*18;
+          ctx.save(); ctx.translate(fx,fy);
+          ctx.scale(Math.cos(fph)>=0?1:-1,1); ctx.translate(-fx,-fy);
+          drawAdult(fx, fy, scale*0.62, t+f*300, 1, true);
+          ctx.restore();
+        }
+      }
+    }
+
+    /* particles */
+    if(!reduced && Math.random()<0.55) spawnParticle(season, emerged);
+    particles = particles.filter(function(pt){ return pt.y < groundY+6 && pt.life>0; });
+    particles.forEach(function(pt){
+      pt.ph += 0.03;
+      if(pt.kind==="firefly"){
+        pt.x += Math.sin(pt.ph)*0.7; pt.y += Math.cos(pt.ph*0.8)*0.4 - 0.15;
+        if(pt.y < groundY*0.35) pt.y = groundY*0.35;
+        if(pt.y > groundY-4) pt.y = groundY-4;
+        var glow = 0.4+0.6*Math.abs(Math.sin(pt.ph*1.4));
+        ctx.fillStyle = "rgba(255,240,150,"+(0.85*glow)+")";
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,2.4,0,6.29); ctx.fill();
+        ctx.fillStyle = "rgba(255,240,150,"+(0.22*glow)+")";
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,7,0,6.29); ctx.fill();
+        return;
+      }
+      pt.x += pt.vx + Math.sin(pt.ph)*0.6;
+      pt.y += pt.vy * (pt.kind==="snow" ? 0.8 : 1.15);
+      ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(pt.ph);
+      if(pt.kind==="petal"){ ctx.fillStyle="rgba(244,160,185,.9)";
+        ctx.beginPath(); ctx.ellipse(0,0,pt.r,pt.r*0.55,0,0,6.29); ctx.fill(); }
+      else if(pt.kind==="leaf"){ ctx.fillStyle=["#d97c26","#c25e1e","#e8a13a"][Math.floor(pt.r)%3];
+        ctx.beginPath(); ctx.ellipse(0,0,pt.r*1.3,pt.r*0.6,0,0,6.29); ctx.fill(); }
+      else if(pt.kind==="snow"){ ctx.fillStyle="rgba(255,255,255,.95)";
+        ctx.beginPath(); ctx.arc(0,0,pt.r*0.7,0,6.29); ctx.fill(); }
+      else { ctx.fillStyle="rgba(255,240,170,.75)";
+        ctx.beginPath(); ctx.arc(0,0,1.6,0,6.29); ctx.fill(); }
+      ctx.restore();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* ---------- story & stats ---------- */
+  var STORY = [
+    [0,  "A rice-grain nymph drops from a twig, burrows down, and finds a root to sip. The long sleep begins."],
+    [4,  "One year down. Above ground, a whole summer came and went. Down here: sap, darkness, patience."],
+    [12, "Three years in, the nymph moults and grows a size. The tree adds a ring. Nobody notices either."],
+    [24, "Six years underground. Empires of ants have risen and fallen in the topsoil. The cicada sips on."],
+    [36, "Halfway, give or take. Nine winters have frozen the ground above; the roots keep the nymph fed through every one."],
+    [48, "Twelve years. A child born the spring this nymph burrowed is nearly a teenager now. The alarm is still set."],
+    [56, "Fourteen years in. The nymph is nearly full-grown, eyes darkening. Two more springs of sap."],
+    [64, "The final year. The nymph digs upward, close to the surface, listening to the soil warm."],
+    [67, "Any warm evening now. The ground is nearly 18 degrees. Above, the tree is in leaf, waiting."],
+    [68, "EMERGENCE NIGHT. Seventeen years, kept to the spring. Out of the shell, wings unfolding — the chorus begins!"]
+  ];
+  var whenEl = document.getElementById("when");
+  var storyEl = document.getElementById("story");
+  var ringRow = document.getElementById("ring-row");
+  var rings = [];
+  for(var i=1;i<=17;i++){
+    var d = document.createElement("span");
+    d.className = "ring"; d.textContent = i;
+    ringRow.appendChild(d); rings.push(d);
+  }
+
+  function refresh(){
+    var season = seasonOf(), year = yearOf();
+    if(elapsed>=TOTAL){
+      whenEl.textContent = "Year 17 · Emergence evening.";
+    } else {
+      whenEl.textContent = "Year " + year + " · " + SEASONS[season] + ".";
+    }
+    var line = STORY[0][1];
+    STORY.forEach(function(s){ if(elapsed>=s[0]) line = s[1]; });
+    storyEl.textContent = line;
+
+    var days = Math.round(elapsed/4*365.25);
+    document.getElementById("stat-days").textContent = days.toLocaleString("en-GB");
+    document.getElementById("stat-sips").textContent = (days*7).toLocaleString("en-GB");
+    var instar = Math.min(5, 1+Math.floor(progress()*5));
+    document.getElementById("stat-stage").textContent =
+      elapsed>=TOTAL ? "adult — at last!" :
+      ["1st","2nd","3rd","4th","5th"][instar-1] + " instar";
+    document.getElementById("stat-left").textContent = TOTAL-elapsed;
+
+    rings.forEach(function(r,idx){
+      var yr = idx+1;
+      r.className = "ring" + (elapsed>=yr*4 ? " done" : (yr===year && elapsed<TOTAL ? " now" : ""));
+    });
+
+    var done = elapsed>=TOTAL;
+    document.getElementById("btn-season").disabled = done;
+    document.getElementById("btn-year").disabled = done;
+    if(done && playing) togglePlay(false);
+  }
+
+  function advance(n){
+    if(elapsed>=TOTAL) return;
+    elapsed = Math.min(TOTAL, elapsed+n);
+    if(elapsed>=TOTAL){ emergeStart = null; startChorus(); }
+    refresh();
+  }
+  document.getElementById("btn-season").addEventListener("click", function(){ advance(1); });
+  document.getElementById("btn-year").addEventListener("click", function(){ advance(4); });
+  document.getElementById("btn-reset").addEventListener("click", function(){
+    elapsed = 0; emergeStart = null; nymphPos.init = false;
+    if(playing) togglePlay(false);
+    refresh();
+  });
+
+  var playBtn = document.getElementById("btn-play");
+  function togglePlay(force){
+    playing = (typeof force==="boolean") ? force : !playing;
+    playBtn.textContent = playing ? "⏸ Pause time" : "▶ Fast-forward time";
+    playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    if(playing){
+      playTimer = setInterval(function(){ advance(1); }, reduced ? 900 : 520);
+    } else {
+      clearInterval(playTimer); playTimer = null;
+    }
+  }
+  playBtn.addEventListener("click", function(){
+    if(elapsed>=TOTAL){ elapsed=0; emergeStart=null; nymphPos.init=false; refresh(); }
+    togglePlay();
+  });
+
+  /* ---------- cicada chorus (synthesised) ---------- */
+  var audio = null, chorusOn = false;
+  var chorusBtn = document.getElementById("btn-chorus");
+  function startChorus(){
+    if(chorusOn) return;
+    try{
+      if(!audio){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        var ac = new AC();
+        var master = ac.createGain(); master.gain.value = 0;
+        var filter = ac.createBiquadFilter();
+        filter.type = "bandpass"; filter.frequency.value = 5200; filter.Q.value = 0.7;
+        filter.connect(master); master.connect(ac.destination);
+        [4300, 5200, 6100, 3700].forEach(function(freq, idx){
+          var osc = ac.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq;
+          var g = ac.createGain(); g.gain.value = 0.05;
+          var lfo = ac.createOscillator(); lfo.frequency.value = 34+idx*7;
+          var lfoGain = ac.createGain(); lfoGain.gain.value = 0.045;
+          lfo.connect(lfoGain); lfoGain.connect(g.gain);
+          var swell = ac.createOscillator(); swell.frequency.value = 0.13+idx*0.05;
+          var swellGain = ac.createGain(); swellGain.gain.value = 0.02;
+          swell.connect(swellGain); swellGain.connect(g.gain);
+          osc.connect(g); g.connect(filter);
+          osc.start(); lfo.start(); swell.start();
+        });
+        audio = {ac:ac, master:master};
+      }
+      audio.ac.resume();
+      audio.master.gain.cancelScheduledValues(audio.ac.currentTime);
+      audio.master.gain.setTargetAtTime(0.5, audio.ac.currentTime, 1.2);
+      chorusOn = true;
+      chorusBtn.textContent = "🔇 Quiet the chorus";
+      chorusBtn.setAttribute("aria-pressed","true");
+    }catch(e){ /* audio unavailable — the cicadas sing silently */ }
+  }
+  function stopChorus(){
+    if(!audio || !chorusOn) return;
+    audio.master.gain.setTargetAtTime(0, audio.ac.currentTime, 0.4);
+    chorusOn = false;
+    chorusBtn.textContent = "🔊 Hear the chorus";
+    chorusBtn.setAttribute("aria-pressed","false");
+  }
+  chorusBtn.addEventListener("click", function(){
+    if(chorusOn) stopChorus(); else startChorus();
+  });
+
+  /* ---------- the real 17-year alarm ---------- */
+  var dateInput = document.getElementById("alarm-date");
+  var msgInput = document.getElementById("alarm-msg");
+  var alarmOut = document.getElementById("alarm-out");
+  var today = new Date();
+  function iso(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  dateInput.value = iso(today);
+
+  function alarmDate(){
+    var parts = dateInput.value.split("-").map(Number);
+    if(parts.length!==3 || parts.some(isNaN)) return null;
+    return new Date(parts[0]+17, parts[1]-1, parts[2]);
+  }
+  function fmtDate(d){
+    return d.toLocaleDateString("en-GB",
+      {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  }
+  function refreshAlarm(){
+    var d = alarmDate();
+    if(!d){ alarmOut.textContent = "Pick a starting day and the cicada will do the maths."; return; }
+    alarmOut.innerHTML = "Your alarm rings on <b>" + fmtDate(d) + "</b> — " +
+      "seventeen years to the day, just like a cicada.";
+  }
+  dateInput.addEventListener("change", refreshAlarm);
+  refreshAlarm();
+
+  document.getElementById("btn-ics").addEventListener("click", function(){
+    var d = alarmDate();
+    if(!d) return;
+    var msg = msgInput.value.trim() || "The cicadas are back. So am I.";
+    function stamp(dt){
+      return dt.getFullYear()+String(dt.getMonth()+1).padStart(2,"0")+String(dt.getDate()).padStart(2,"0");
+    }
+    var next = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+    var ics = [
+      "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BUGAPP-017//Seventeen-Year Alarm//EN",
+      "BEGIN:VEVENT",
+      "UID:bugapp017-" + stamp(d) + "@bugapp-017",
+      "DTSTAMP:" + stamp(new Date()) + "T120000Z",
+      "DTSTART;VALUE=DATE:" + stamp(d),
+      "DTEND;VALUE=DATE:" + stamp(next),
+      "SUMMARY:⏰ Seventeen-year alarm — " + msg.replace(/[\r\n,;]/g," "),
+      "DESCRIPTION:Set seventeen years ago with BUGAPP-017\\, The Seventeen-Year Alarm Clock. Bugs are free !!!",
+      "BEGIN:VALARM","TRIGGER:-PT9H","ACTION:DISPLAY",
+      "DESCRIPTION:The seventeen-year alarm rings today.",
+      "END:VALARM","END:VEVENT","END:VCALENDAR"
+    ].join("\r\n");
+    var blob = new Blob([ics], {type:"text/calendar"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "seventeen-year-alarm.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-019 — The Nineteenth Hole</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0d2b1a; --panel:#123c24; --panel2:#0a2114; --ink:#f2f7e9; --muted:#b9d3ae;
+    --gold:#f4c542; --red:#e4572e; --line:rgba(242,247,233,.18); --btn:#f4c542; --btnink:#231a02;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#dcebc9; --panel:#fbfdf3; --panel2:#eef6dc; --ink:#17351f; --muted:#4c6b4a;
+      --line:rgba(23,53,31,.18); --btn:#1e6b3a; --btnink:#ffffff; }
+  }
+  html,body{margin:0}
+  body{
+    font-family:Georgia,"Times New Roman",serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; padding:18px 16px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:6px}
+  h1{font-size:clamp(28px,5vw,44px);margin:0;letter-spacing:.01em}
+  h1 .no{color:var(--gold)}
+  @media (prefers-color-scheme: light){ h1 .no{color:#b8860b} }
+  .sub{font-style:italic;color:var(--muted);font-size:clamp(15px,2.4vw,18px);margin:0}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;margin-top:14px;align-items:start}
+  @media (max-width:760px){ .layout{grid-template-columns:1fr} }
+  .green-card{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:10px}
+  canvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:crosshair;background:#2e7d46}
+  .hint{margin:10px 4px 2px;color:var(--muted);font-size:15px;line-height:1.45}
+  .hint b{color:var(--ink)}
+  aside{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-family:Verdana,Geneva,sans-serif}
+  .score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+  .score div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+  .score .v{font-size:28px;font-weight:bold;line-height:1}
+  .score .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:Verdana,Geneva,sans-serif;margin-top:5px}
+  #caddie{font-style:italic;font-size:17px;line-height:1.5;margin:0;min-height:3em}
+  #caddie::before{content:"“"} #caddie::after{content:"”"}
+  .who{color:var(--muted);font-size:13px;margin-top:8px;font-family:Verdana,Geneva,sans-serif}
+  .powerwrap{margin-top:4px}
+  .powerlabel{display:flex;justify-content:space-between;font-family:Verdana,Geneva,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .powerbar{height:14px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  #powerfill{height:100%;width:0%;background:linear-gradient(90deg,#57b25e,#f4c542,#e4572e);transition:width .05s linear}
+  .btns{display:flex;flex-direction:column;gap:10px}
+  button{
+    min-height:46px;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;
+    font-family:Verdana,Geneva,sans-serif;font-size:15px;font-weight:bold;
+    background:var(--btn);color:var(--btnink);
+  }
+  button.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .rules{margin:0;padding-left:20px;line-height:1.55;font-size:15px;color:var(--muted)}
+  .rules b{color:var(--ink)}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-style:italic;font-size:15px}
+  @media (prefers-reduced-motion: reduce){ #powerfill{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The <span class="no">Nineteenth</span> Hole</h1>
+    <p class="sub">BUGAPP-019 · The Royal &amp; Ancient Beetle Golf Club · Bugs are free !!!</p>
+  </header>
+
+  <div class="layout">
+    <section class="green-card" aria-label="The green">
+      <canvas id="green" width="720" height="560" aria-label="Golf green. Drag to aim your beetle, release to putt."></canvas>
+      <p class="hint"><b>How to play:</b> press and drag anywhere on the green to aim — the longer the drag, the harder the putt — then let go. Sink the beetle in the hole in as few strokes as you can. Mind the pond, the sand, and the toadstools.</p>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Scorecard</h2>
+        <div class="score">
+          <div><div class="v" id="strokes">0</div><div class="k">Strokes</div></div>
+          <div><div class="v" id="par">3</div><div class="k">Par</div></div>
+          <div><div class="v" id="best">—</div><div class="k">Best</div></div>
+        </div>
+        <div class="powerwrap">
+          <div class="powerlabel"><span>Putt power</span><span id="powerpct">0%</span></div>
+          <div class="powerbar"><div id="powerfill"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your caddie says</h2>
+        <p id="caddie" aria-live="polite">Lovely day for it. The beetle is polished, the green is mown, and the nineteenth hole is waiting.</p>
+        <p class="who">— Caddie Ant, est. 19th fairway</p>
+      </div>
+
+      <div class="btns">
+        <button id="newhole" type="button">⛳ &nbsp;New hole, new layout</button>
+        <button id="reset" type="button" class="secondary">Back to the tee</button>
+      </div>
+
+      <div class="card">
+        <h2>Club rules</h2>
+        <ul class="rules">
+          <li><b>Pond:</b> splash! One penalty stroke, beetle fished out.</li>
+          <li><b>Sand:</b> the beetle bogs down and stops quickly.</li>
+          <li><b>Toadstools:</b> solid. The beetle bounces off, dignity optional.</li>
+          <li><b>Too fast at the hole:</b> it lips out and rolls on.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>No beetles were harmed. Several were mildly dizzy.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('green'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var elStrokes = document.getElementById('strokes'),
+      elPar = document.getElementById('par'),
+      elBest = document.getElementById('best'),
+      elCaddie = document.getElementById('caddie'),
+      elPower = document.getElementById('powerfill'),
+      elPowerPct = document.getElementById('powerpct');
+
+  var R = 13;                       // beetle radius
+  var ball, vel, hole, pond, sand, stools, tee;
+  var strokes = 0, par = 3, best = null, sunk = false, rolling = false;
+  var lastPos = null;
+  var aim = null;                   // {x,y} current drag point in canvas coords
+  var confetti = [];
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function dist(x1,y1,x2,y2){ var dx=x2-x1, dy=y2-y1; return Math.sqrt(dx*dx+dy*dy); }
+  function say(t){ elCaddie.textContent = t; }
+  function setPower(p){
+    p = Math.max(0, Math.min(1, p));
+    elPower.style.width = Math.round(p*100) + '%';
+    elPowerPct.textContent = Math.round(p*100) + '%';
+  }
+
+  var quips = {
+    start: ["Lovely day for it. The beetle is polished, the green is mown, and the nineteenth hole is waiting.",
+            "Nineteen holes in, and still standing. That's more than the clubhouse roof can say."],
+    gentle: ["A gentle tap. The beetle approves of your restraint.",
+             "Softly does it. Somewhere, a worm applauds."],
+    mighty: ["WHACK. The beetle has filed a formal complaint.",
+             "That one nearly reached the twentieth hole. There isn't one."],
+    sand: ["Into the sand. The beetle is now wearing a tiny beach.",
+           "Bunkered! Digging out is not in my job description."],
+    pond: ["SPLASH. One penalty stroke, and I've fished him out with a leaf.",
+           "The pond claims another. The frogs are keeping score now."],
+    stool: ["Bonk. The toadstool remains undefeated.",
+            "Off the toadstool! Unorthodox, but the crowd loved it."],
+    lip: ["It lipped out! So close the hole could smell the polish.",
+          "Round the rim and away. Cruel, cruel green."],
+    near: ["Nearly there. I can hear the hole humming.",
+           "A short one left. Even the beetle is holding its breath."],
+    far: ["Still a fair crawl from home. Onwards.",
+          "The flag looks small from here, doesn't it?"]
+  };
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function newHole(keepBest){
+    tee  = { x: rand(70,140), y: rand(H*0.35, H*0.65) };
+    hole = { x: rand(W-170, W-80), y: rand(90, H-90) };
+    pond = { x: rand(W*0.38, W*0.62), y: rand(110, H-110), rx: rand(58,84), ry: rand(40,58) };
+    sand = { x: rand(W*0.3, W*0.75), y: rand(90, H-90), rx: rand(52,76), ry: rand(34,50) };
+    if (dist(sand.x,sand.y,pond.x,pond.y) < 150) sand.y = (sand.y < H/2) ? H-110 : 110;
+    if (dist(sand.x,sand.y,hole.x,hole.y) < 170){ sand.x = W*0.42; sand.y = (hole.y < H/2) ? H-120 : 120; }
+    if (dist(sand.x,sand.y,tee.x,tee.y) < 150) sand.x = W*0.55;
+    stools = [];
+    var tries = 0;
+    while (stools.length < 4 && tries < 200){
+      tries++;
+      var s = { x: rand(160, W-160), y: rand(70, H-70), r: rand(20,30) };
+      if (dist(s.x,s.y,tee.x,tee.y) < 110) continue;
+      if (dist(s.x,s.y,hole.x,hole.y) < 100) continue;
+      if (dist(s.x,s.y,pond.x,pond.y) < pond.rx + 40) continue;
+      var ok = true;
+      for (var i=0;i<stools.length;i++) if (dist(s.x,s.y,stools[i].x,stools[i].y) < 90) ok = false;
+      if (ok) stools.push(s);
+    }
+    par = 3;
+    resetBall();
+    if (!keepBest) say(pick(quips.start));
+  }
+
+  function resetBall(){
+    ball = { x: tee.x, y: tee.y };
+    vel = { x: 0, y: 0 };
+    strokes = 0; sunk = false; rolling = false; aim = null; confetti = [];
+    lastPos = { x: tee.x, y: tee.y };
+    elStrokes.textContent = '0';
+    elPar.textContent = String(par);
+    setPower(0);
+  }
+
+  // ---- sound (tiny, optional) ----
+  var AC = null;
+  function blip(freq, dur, type){
+    try{
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + dur);
+    }catch(e){}
+  }
+
+  // ---- drawing ----
+  function ellipse(x,y,rx,ry,fill){
+    ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+    ctx.fillStyle = fill; ctx.fill();
+  }
+  function draw(){
+    // mown stripes
+    for (var i=0;i<9;i++){
+      ctx.fillStyle = i%2 ? '#2e7d46' : '#359152';
+      ctx.fillRect(i*W/9, 0, W/9+1, H);
+    }
+    // fringe
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+    ctx.strokeRect(14,14,W-28,H-28);
+    // tee marker
+    ellipse(tee.x, tee.y, 26, 15, 'rgba(255,255,255,.18)');
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center';
+    ctx.fillText('TEE', tee.x, tee.y + 38);
+    // pond
+    ellipse(pond.x, pond.y, pond.rx+6, pond.ry+6, '#c9b37e');
+    ellipse(pond.x, pond.y, pond.rx, pond.ry, '#3d8bc2');
+    ellipse(pond.x-pond.rx*0.3, pond.y-pond.ry*0.3, pond.rx*0.35, pond.ry*0.28, 'rgba(255,255,255,.35)');
+    // sand
+    ellipse(sand.x, sand.y, sand.rx, sand.ry, '#e8d29a');
+    ellipse(sand.x, sand.y, sand.rx*0.7, sand.ry*0.65, '#dfc684');
+    // toadstools
+    stools.forEach(function(s){
+      ctx.fillStyle = '#f3ead2';
+      ctx.fillRect(s.x-6, s.y, 12, s.r*0.8);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#c93b2e'; ctx.fill();
+      ctx.fillStyle = '#fff6e0';
+      [[-0.45,-0.55,0.16],[0.1,-0.8,0.13],[0.5,-0.45,0.15],[-0.05,-0.35,0.11]].forEach(function(d){
+        ctx.beginPath(); ctx.arc(s.x+d[0]*s.r, s.y+d[1]*s.r, d[2]*s.r, 0, Math.PI*2); ctx.fill();
+      });
+    });
+    // hole + flag
+    ellipse(hole.x, hole.y, 17, 12, '#12351f');
+    ellipse(hole.x, hole.y, 13, 9, '#05170c');
+    ctx.strokeStyle = '#f7f7f7'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(hole.x, hole.y); ctx.lineTo(hole.x, hole.y-74); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hole.x, hole.y-74); ctx.lineTo(hole.x+44, hole.y-60); ctx.lineTo(hole.x, hole.y-46);
+    ctx.closePath(); ctx.fillStyle = '#e4572e'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Verdana'; ctx.textAlign = 'left';
+    ctx.fillText('19', hole.x+7, hole.y-55);
+    // aim guide
+    if (aim && !rolling && !sunk){
+      var dx = aim.x - ball.x, dy = aim.y - ball.y;
+      var len = Math.sqrt(dx*dx+dy*dy);
+      if (len > 8){
+        var ux = dx/len, uy = dy/len, reach = Math.min(len, 260);
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        for (var d=26; d<reach; d+=22){
+          ctx.beginPath();
+          ctx.arc(ball.x+ux*d, ball.y+uy*d, Math.max(2, 5-d/70), 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+    }
+    // beetle ball
+    if (!sunk){
+      ctx.save();
+      ctx.translate(ball.x, ball.y);
+      var ang = (vel.x||vel.y) ? Math.atan2(vel.y, vel.x) : -0.5;
+      ctx.rotate(ang);
+      ctx.strokeStyle = '#2b1a08'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      [-0.7,0,0.7].forEach(function(a){
+        ctx.beginPath(); ctx.moveTo(2, 8); ctx.lineTo(2+Math.sin(a)*10, 8+Math.cos(a)*9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(2,-8); ctx.lineTo(2+Math.sin(a)*10,-8-Math.cos(a)*9); ctx.stroke();
+      });
+      var grad = ctx.createRadialGradient(-4,-5,2,0,0,R+2);
+      grad.addColorStop(0,'#a35b2a'); grad.addColorStop(1,'#5e3312');
+      ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-R+2,0); ctx.lineTo(R-2,0); ctx.stroke();
+      ctx.fillStyle = '#2b1a08';
+      ctx.beginPath(); ctx.arc(R-1,0,6,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#2b1a08'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(R+3,-3); ctx.quadraticCurveTo(R+12,-11,R+16,-9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(R+3, 3); ctx.quadraticCurveTo(R+12, 11,R+16, 9); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(R+1,-2.5,1.8,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(R+1, 2.5,1.8,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    // confetti leaves
+    confetti.forEach(function(c){
+      ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+      ctx.fillStyle = c.col;
+      ctx.beginPath(); ctx.ellipse(0,0,7,3.5,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  // ---- physics ----
+  function inEllipse(px,py,e){
+    var dx=(px-e.x)/e.rx, dy=(py-e.y)/e.ry;
+    return dx*dx+dy*dy < 1;
+  }
+  var lastT = 0, stoolCool = 0;
+  function step(t){
+    requestAnimationFrame(step);
+    var dt = Math.min(0.033, (t - lastT)/1000 || 0.016);
+    lastT = t;
+    stoolCool = Math.max(0, stoolCool - dt);
+
+    if (rolling){
+      var speed = Math.sqrt(vel.x*vel.x + vel.y*vel.y);
+      var inSand = inEllipse(ball.x, ball.y, sand);
+      var fric = inSand ? 520 : 150;
+      if (speed > 0){
+        var ns = Math.max(0, speed - fric*dt);
+        vel.x *= ns/speed; vel.y *= ns/speed;
+      }
+      ball.x += vel.x*dt; ball.y += vel.y*dt;
+
+      // walls
+      if (ball.x < 14+R){ ball.x = 14+R; vel.x = Math.abs(vel.x)*0.72; }
+      if (ball.x > W-14-R){ ball.x = W-14-R; vel.x = -Math.abs(vel.x)*0.72; }
+      if (ball.y < 14+R){ ball.y = 14+R; vel.y = Math.abs(vel.y)*0.72; }
+      if (ball.y > H-14-R){ ball.y = H-14-R; vel.y = -Math.abs(vel.y)*0.72; }
+
+      // toadstools
+      stools.forEach(function(s){
+        var d = dist(ball.x, ball.y, s.x, s.y);
+        if (d < s.r + R && d > 0){
+          var nx = (ball.x-s.x)/d, ny = (ball.y-s.y)/d;
+          ball.x = s.x + nx*(s.r+R); ball.y = s.y + ny*(s.r+R);
+          var dot = vel.x*nx + vel.y*ny;
+          if (dot < 0){
+            vel.x = (vel.x - 2*dot*nx)*0.78;
+            vel.y = (vel.y - 2*dot*ny)*0.78;
+            if (stoolCool === 0){ say(pick(quips.stool)); blip(180,0.12,'triangle'); stoolCool = 1.2; }
+          }
+        }
+      });
+
+      // pond
+      if (inEllipse(ball.x, ball.y, pond)){
+        rolling = false; vel.x = vel.y = 0;
+        strokes += 1; elStrokes.textContent = String(strokes);
+        ball.x = lastPos.x; ball.y = lastPos.y;
+        say(pick(quips.pond)); blip(320,0.35,'sine');
+        setTimeout(function(){ blip(210,0.4,'sine'); }, 120);
+        draw(); return;
+      }
+
+      // hole
+      var dh = dist(ball.x, ball.y, hole.x, hole.y);
+      var sp = Math.sqrt(vel.x*vel.x + vel.y*vel.y);
+      if (dh < 15){
+        if (sp < 260){
+          sunk = true; rolling = false; vel.x = vel.y = 0;
+          if (best === null || strokes < best){ best = strokes; elBest.textContent = String(best); }
+          var verdict =
+            strokes === 1 ? "A HOLE IN ONE! The clubhouse bell is ringing and the beetle is demanding a statue." :
+            strokes < par ? "Under par! " + strokes + " strokes. The nineteenth hole has never seen the like." :
+            strokes === par ? "Par! A textbook " + par + ". The beetle takes a small, dignified bow." :
+            "In at last, in " + strokes + ". The beetle is dizzy, the crowd is delighted, and that's golf.";
+          say(verdict);
+          blip(523,0.18); setTimeout(function(){blip(659,0.18);},140);
+          setTimeout(function(){blip(784,0.3);},280);
+          for (var i=0;i<46;i++){
+            confetti.push({ x: hole.x, y: hole.y-10,
+              vx: rand(-170,170), vy: rand(-300,-90),
+              rot: rand(0,6.3), vr: rand(-6,6),
+              col: ['#f4c542','#57b25e','#e4572e','#fff6e0'][i%4] });
+          }
+        } else if (!ball._lipped){
+          ball._lipped = true;
+          say(pick(quips.lip)); blip(440,0.15,'triangle');
+        }
+      } else if (dh > 60){ ball._lipped = false; }
+
+      if (rolling && sp < 9){
+        rolling = false; vel.x = vel.y = 0;
+        lastPos = { x: ball.x, y: ball.y };
+        if (!sunk){
+          if (inEllipse(ball.x, ball.y, sand)) say(pick(quips.sand));
+          else if (dist(ball.x,ball.y,hole.x,hole.y) < 130) say(pick(quips.near));
+          else say(pick(quips.far));
+        }
+      }
+    }
+
+    if (confetti.length){
+      confetti.forEach(function(c){
+        c.vy += 520*dt; c.x += c.vx*dt; c.y += c.vy*dt; c.rot += c.vr*dt;
+      });
+      confetti = confetti.filter(function(c){ return c.y < H+20; });
+    }
+    draw();
+  }
+
+  // ---- input ----
+  function toCanvas(e){
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width,
+             y: (e.clientY - r.top) * H / r.height };
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if (rolling || sunk) return;
+    cv.setPointerCapture(e.pointerId);
+    aim = toCanvas(e);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!aim) return;
+    aim = toCanvas(e);
+    var len = dist(ball.x, ball.y, aim.x, aim.y);
+    setPower(len / 300);
+  });
+  function release(e){
+    if (!aim) return;
+    var p = toCanvas(e);
+    var dx = p.x - ball.x, dy = p.y - ball.y;
+    var len = Math.sqrt(dx*dx + dy*dy);
+    aim = null; setPower(0);
+    if (rolling || sunk || len < 14) return;
+    var power = Math.min(len, 300) / 300;
+    var speed = 90 + power * 760;
+    vel.x = dx/len * speed; vel.y = dy/len * speed;
+    lastPos = { x: ball.x, y: ball.y };
+    strokes += 1; elStrokes.textContent = String(strokes);
+    rolling = true;
+    blip(150 + power*160, 0.1, 'triangle');
+    if (power > 0.82) say(pick(quips.mighty));
+    else if (power < 0.25) say(pick(quips.gentle));
+  }
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', function(){ aim = null; setPower(0); });
+
+  document.getElementById('newhole').addEventListener('click', function(){
+    newHole(false); blip(392,0.12);
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    resetBall(); say("Back to the tee. The beetle shakes the grass off and pretends that never happened.");
+  });
+
+  newHole(true);
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>

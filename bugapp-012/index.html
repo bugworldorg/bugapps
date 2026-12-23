@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>BUGAPP-012 — The Jury of Twelve</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+    <style>
+      button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #dfe5d8;
+        --panel: #f4f6ee;
+        --panel-2: #e9eee0;
+        --ink: #1d2b1f;
+        --ink-soft: #4a5a4c;
+        --brass: #9a7418;
+        --brass-bright: #c49a2a;
+        --green: #23402c;
+        --green-deep: #16281c;
+        --guilty: #9c2b1e;
+        --innocent: #2e6b3e;
+        --line: #b9c4ab;
+        --stamp: #9c2b1e;
+        --shadow: rgba(22, 40, 28, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101a12;
+          --panel: #1a2a1e;
+          --panel-2: #213626;
+          --ink: #e8eedd;
+          --ink-soft: #a9bda6;
+          --brass: #d3ab45;
+          --brass-bright: #e8c56a;
+          --green: #2c4f37;
+          --green-deep: #0c1710;
+          --guilty: #e08a7a;
+          --innocent: #8fd0a0;
+          --line: #35503c;
+          --stamp: #e08a7a;
+          --shadow: rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Source Serif 4", Georgia, serif;
+        line-height: 1.5;
+      }
+      main { max-width: 980px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+      header { text-align: center; padding: 1.5rem 0 0.5rem; }
+      .court {
+        font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--ink-soft); margin: 0;
+      }
+      h1 {
+        font-family: "IM Fell English", Georgia, serif;
+        font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.6rem);
+        margin: 0.2rem 0 0.1rem; color: var(--green);
+      }
+      @media (prefers-color-scheme: dark) { h1 { color: var(--ink); } }
+      .motto { font-style: italic; color: var(--ink-soft); margin: 0.2rem 0 0; }
+      .rule {
+        border: 0; border-top: 3px double var(--brass);
+        max-width: 420px; margin: 1.1rem auto 0;
+      }
+
+      .casefile {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: 0 6px 24px var(--shadow);
+        padding: 1.25rem 1.25rem 1.4rem;
+        margin-top: 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .casefile h2 {
+        font-family: "IM Fell English", Georgia, serif; font-weight: 400;
+        font-size: 1.5rem; margin: 0 0 0.25rem;
+      }
+      .charge-line { font-size: 1.12rem; margin: 0.35rem 0 1rem; }
+      .charge-line strong { color: var(--guilty); }
+      label { display: block; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.3rem; }
+      select, input[type="text"] {
+        width: 100%; padding: 0.55rem 0.7rem; font: inherit; font-size: 1rem;
+        color: var(--ink); background: var(--panel-2);
+        border: 1px solid var(--line); border-radius: 4px;
+      }
+      .custom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.8rem; margin-top: 0.9rem; }
+      @media (max-width: 560px) { .custom { grid-template-columns: 1fr; } }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+      button {
+        font: inherit; font-size: 1rem; cursor: pointer;
+        padding: 0.6rem 1.2rem; border-radius: 4px;
+        border: 1px solid var(--brass);
+        background: var(--green); color: #f2eeda;
+        transition: transform 0.08s ease, background 0.15s ease;
+      }
+      button:hover:not(:disabled) { background: var(--green-deep); }
+      button:active:not(:disabled) { transform: translateY(1px); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button.secondary { background: transparent; color: var(--ink); }
+      button.secondary:hover:not(:disabled) { background: var(--panel-2); }
+      button:focus-visible, select:focus-visible, input:focus-visible {
+        outline: 3px solid var(--brass-bright); outline-offset: 2px;
+      }
+
+      .meter-wrap { margin-top: 1.3rem; }
+      .meter-labels {
+        display: flex; justify-content: space-between;
+        font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+      }
+      .meter-labels .g { color: var(--guilty); font-weight: 600; }
+      .meter-labels .n { color: var(--innocent); font-weight: 600; }
+      .meter {
+        height: 14px; border: 1px solid var(--line); border-radius: 7px;
+        background: var(--panel-2); overflow: hidden; display: flex; margin-top: 0.3rem;
+      }
+      .meter .fill-g { background: var(--guilty); width: 0; transition: width 0.5s ease; }
+      .meter .fill-n { background: var(--innocent); width: 0; margin-left: auto; transition: width 0.5s ease; }
+      .tally { text-align: center; font-style: italic; color: var(--ink-soft); margin: 0.45rem 0 0; min-height: 1.5em; }
+
+      .stamp {
+        position: absolute; right: 1rem; top: 4.2rem;
+        font-family: "IM Fell English", Georgia, serif;
+        font-size: clamp(1.5rem, 5vw, 2.3rem);
+        color: var(--stamp); border: 4px double var(--stamp);
+        padding: 0.1rem 0.9rem; border-radius: 6px;
+        transform: rotate(-9deg) scale(2.4); opacity: 0;
+        pointer-events: none; letter-spacing: 0.05em; text-transform: uppercase;
+        background: color-mix(in srgb, var(--panel) 55%, transparent);
+      }
+      .stamp.landed { animation: thud 0.35s ease forwards; }
+      .stamp.innocent { color: var(--innocent); border-color: var(--innocent); }
+      @keyframes thud {
+        0% { opacity: 0; transform: rotate(-9deg) scale(2.4); }
+        60% { opacity: 1; transform: rotate(-9deg) scale(0.94); }
+        100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+      }
+
+      h2.jury-title {
+        font-family: "IM Fell English", Georgia, serif; font-weight: 400;
+        font-size: 1.6rem; text-align: center; margin: 2.2rem 0 0.2rem;
+      }
+      .jury-sub { text-align: center; color: var(--ink-soft); font-style: italic; margin: 0 0 1.1rem; }
+
+      .jury {
+        display: grid; gap: 0.8rem;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 760px) { .jury { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 480px) { .jury { grid-template-columns: repeat(2, 1fr); } }
+
+      .juror {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 6px; padding: 0.8rem 0.6rem 0.7rem; text-align: center;
+        box-shadow: 0 3px 10px var(--shadow);
+        position: relative;
+      }
+      .juror svg { width: 64px; height: 64px; display: block; margin: 0 auto; }
+      .juror .name { font-weight: 600; margin: 0.35rem 0 0; font-size: 0.98rem; }
+      .juror .trait { font-size: 0.82rem; color: var(--ink-soft); font-style: italic; margin: 0.1rem 0 0; min-height: 2.4em; }
+      .juror .vote {
+        display: inline-block; margin-top: 0.45rem; padding: 0.12rem 0.6rem;
+        border-radius: 999px; font-size: 0.8rem; letter-spacing: 0.08em;
+        text-transform: uppercase; font-weight: 600;
+        border: 1px solid var(--line); color: var(--ink-soft);
+        min-height: 1.7em;
+      }
+      .juror .vote.guilty { color: #fff; background: var(--guilty); border-color: var(--guilty); }
+      .juror .vote.innocent { color: #fff; background: var(--innocent); border-color: var(--innocent); }
+      @media (prefers-color-scheme: dark) {
+        .juror .vote.guilty, .juror .vote.innocent { color: #101a12; }
+      }
+      .juror.speaking { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass-bright), 0 3px 10px var(--shadow); }
+      .juror.speaking svg { animation: bob 0.45s ease infinite alternate; }
+      @keyframes bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+
+      .transcript {
+        margin-top: 1.6rem; background: var(--green-deep); color: #e8eedd;
+        border-radius: 6px; padding: 1rem 1.2rem;
+        border: 1px solid var(--line);
+      }
+      .transcript h3 {
+        font-family: "IM Fell English", Georgia, serif; font-weight: 400;
+        margin: 0 0 0.5rem; font-size: 1.2rem; color: var(--brass-bright);
+      }
+      .transcript ol { margin: 0; padding-left: 1.3rem; }
+      .transcript li { margin: 0.3rem 0; }
+      .transcript .empty { font-style: italic; opacity: 0.75; margin: 0; }
+
+      footer { text-align: center; margin-top: 2.4rem; color: var(--ink-soft); }
+      footer .free {
+        font-family: "IM Fell English", Georgia, serif; font-size: 1.3rem; color: var(--brass);
+      }
+      footer p { margin: 0.2rem 0; font-size: 0.9rem; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .juror.speaking svg { animation: none; }
+        .stamp.landed { animation: none; opacity: 1; transform: rotate(-9deg) scale(1); }
+        .meter .fill-g, .meter .fill-n { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="court">The Court of the Hedgerow &middot; BUGAPP-012</p>
+        <h1>The Jury of Twelve</h1>
+        <p class="motto">Twelve beetles. One petty crime. No appeals — except crumbs.</p>
+        <hr class="rule" />
+      </header>
+
+      <section class="casefile" aria-labelledby="case-heading">
+        <div class="stamp" id="stamp" aria-hidden="true"></div>
+        <h2 id="case-heading">Today&rsquo;s case</h2>
+        <p class="charge-line" id="charge-line"></p>
+
+        <label for="case-select">Choose a case from the docket</label>
+        <select id="case-select"></select>
+
+        <div class="custom">
+          <div>
+            <label for="accused">Or accuse someone</label>
+            <input type="text" id="accused" maxlength="40" placeholder="e.g. Gerald the snail" />
+          </div>
+          <div>
+            <label for="charge">Of the crime of</label>
+            <input type="text" id="charge" maxlength="80" placeholder="e.g. hogging the whole lettuce leaf" />
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="summon" type="button">Summon the jury</button>
+          <button id="crumb" type="button" class="secondary" disabled>Wave a crumb at them</button>
+          <button id="retrial" type="button" class="secondary" disabled>Demand a retrial</button>
+        </div>
+
+        <div class="meter-wrap" aria-hidden="true">
+          <div class="meter-labels"><span class="g">Guilty</span><span class="n">Not guilty</span></div>
+          <div class="meter"><div class="fill-g" id="fill-g"></div><div class="fill-n" id="fill-n"></div></div>
+        </div>
+        <p class="tally" id="tally" role="status" aria-live="polite">The jury box is empty. The beetles are at lunch.</p>
+      </section>
+
+      <h2 class="jury-title">The jury box</h2>
+      <p class="jury-sub">Sworn in on a blade of grass. Bribes accepted in crumb form only.</p>
+      <section class="jury" id="jury" aria-label="The twelve jurors"></section>
+
+      <section class="transcript" aria-labelledby="transcript-heading">
+        <h3 id="transcript-heading">Court reporter&rsquo;s notes</h3>
+        <p class="empty" id="transcript-empty">Nothing yet. The reporter is sharpening a very small pencil.</p>
+        <ol id="transcript-list"></ol>
+      </section>
+
+      <footer>
+        <p class="free">Bugs are free !!!</p>
+        <p>BUGAPP-012 of a thousand &middot; verdicts final, crumbs non-refundable</p>
+      </footer>
+    </main>
+
+    <script>
+      var CASES = [
+        { accused: "Gerald the snail", charge: "hogging the entire lettuce leaf and calling it a hat", evidence: 0.72 },
+        { accused: "A very smug woodlouse", charge: "rolling into a ball every time he was asked a question", evidence: 0.45 },
+        { accused: "The earwig twins", charge: "pinching the last dewdrop and blaming the moon", evidence: 0.58 },
+        { accused: "Baron von Moth", charge: "eating a hole in the judge's best jumper, twice", evidence: 0.81 },
+        { accused: "A ladybird of no fixed address", charge: "having seven spots when she clearly promised six", evidence: 0.3 },
+        { accused: "Old Mr Cricket", charge: "chirping through the entire night and denying everything at dawn", evidence: 0.64 },
+        { accused: "The ant formally known as Kevin", charge: "carrying a crumb three times his size purely to show off", evidence: 0.38 },
+        { accused: "A suspiciously round spider", charge: "weaving 'GUILTY' into her web before the trial began", evidence: 0.52 }
+      ];
+
+      var JURORS = [
+        { name: "Mrs Bramble", trait: "Has never trusted anyone with wings", bias: 0.22, shell: "#7a3b2e", spot: "#e8c56a" },
+        { name: "Professor Husk", trait: "Falls asleep during the evidence", bias: -0.05, shell: "#3e5c48", spot: "#dfe5d8" },
+        { name: "Little Pippin", trait: "Votes with whichever neighbour is loudest", bias: 0.0, shell: "#b3543a", spot: "#2b2b2b" },
+        { name: "Dame Tansy", trait: "Former spider. Retired. Mostly.", bias: 0.15, shell: "#4a3b63", spot: "#c9b8e8" },
+        { name: "Brother Moss", trait: "Believes everyone is innocent, even the fox", bias: -0.3, shell: "#5c7a3a", spot: "#f0e6b8" },
+        { name: "Captain Click", trait: "Clicks when nervous, which is always", bias: 0.08, shell: "#2e4a63", spot: "#a8c8e0" },
+        { name: "Auntie Sorrel", trait: "Can be swayed by a sufficiently nice crumb", bias: -0.1, shell: "#8a6d2e", spot: "#fff3d0" },
+        { name: "Judge (ret.) Wicket", trait: "Keeps trying to bang a gavel he doesn't have", bias: 0.18, shell: "#333333", spot: "#e8eedd" },
+        { name: "Miss Dewdrop", trait: "Cries at adverts for leaf polish", bias: -0.18, shell: "#3a7a7a", spot: "#d0f0e8" },
+        { name: "Sergeant Stag", trait: "Antlers too big for the jury box", bias: 0.12, shell: "#5e3320", spot: "#e0b890" },
+        { name: "The Twins' Cousin", trait: "Nobody is sure which twin, or why", bias: -0.02, shell: "#7a4a63", spot: "#f0d0e0" },
+        { name: "Old Mother Grub", trait: "Has seen everything. Twice. In 1974.", bias: 0.05, shell: "#6b5a3e", spot: "#e8dcc0" }
+      ];
+
+      var GUILTY_LINES = [
+        "The evidence is plain as a footprint in jam.",
+        "I saw the look in their eyes. All six of them.",
+        "Guilty. And I'd know — I once ate a whole seed catalogue.",
+        "No innocent bug sweats that much. Do bugs sweat? They do now.",
+        "The defence rested. So did I. Still guilty.",
+        "I have considered it for a full four seconds. Guilty."
+      ];
+      var INNOCENT_LINES = [
+        "Not guilty. The real culprit is clearly the wind.",
+        "I refuse to convict on the say-so of a dandelion.",
+        "Innocent. Also, is there lunch after this?",
+        "The prosecution's case has more holes than the jumper.",
+        "Not guilty. I simply like their face.",
+        "I slept through the evidence and woke up merciful."
+      ];
+
+      var juryEl = document.getElementById("jury");
+      var selectEl = document.getElementById("case-select");
+      var accusedEl = document.getElementById("accused");
+      var chargeEl = document.getElementById("charge");
+      var chargeLine = document.getElementById("charge-line");
+      var summonBtn = document.getElementById("summon");
+      var crumbBtn = document.getElementById("crumb");
+      var retrialBtn = document.getElementById("retrial");
+      var tallyEl = document.getElementById("tally");
+      var stampEl = document.getElementById("stamp");
+      var fillG = document.getElementById("fill-g");
+      var fillN = document.getElementById("fill-n");
+      var transcriptList = document.getElementById("transcript-list");
+      var transcriptEmpty = document.getElementById("transcript-empty");
+
+      var timers = [];
+      var crumbWaved = false;
+      var deliberating = false;
+
+      function beetleSVG(shell, spot) {
+        return '<svg viewBox="0 0 64 64" role="img" aria-hidden="true">' +
+          '<g stroke="#222" stroke-width="2.4" stroke-linecap="round">' +
+          '<path d="M18 26 L6 18"/><path d="M16 36 L4 36"/><path d="M18 46 L7 54"/>' +
+          '<path d="M46 26 L58 18"/><path d="M48 36 L60 36"/><path d="M46 46 L57 54"/>' +
+          '<path d="M27 10 Q22 2 15 2"/><path d="M37 10 Q42 2 49 2"/></g>' +
+          '<ellipse cx="32" cy="36" rx="17" ry="21" fill="' + shell + '"/>' +
+          '<path d="M32 16 L32 57" stroke="rgba(0,0,0,0.35)" stroke-width="2"/>' +
+          '<circle cx="24" cy="30" r="3.4" fill="' + spot + '"/>' +
+          '<circle cx="40" cy="30" r="3.4" fill="' + spot + '"/>' +
+          '<circle cx="25" cy="44" r="2.8" fill="' + spot + '"/>' +
+          '<circle cx="39" cy="44" r="2.8" fill="' + spot + '"/>' +
+          '<circle cx="32" cy="13" r="7" fill="#2b2b2b"/>' +
+          '<circle cx="29.5" cy="12" r="1.6" fill="#fff"/><circle cx="34.5" cy="12" r="1.6" fill="#fff"/>' +
+          '</svg>';
+      }
+
+      var jurorEls = JURORS.map(function (j) {
+        var card = document.createElement("article");
+        card.className = "juror";
+        card.innerHTML = beetleSVG(j.shell, j.spot) +
+          '<p class="name"></p><p class="trait"></p>' +
+          '<span class="vote">awaiting</span>';
+        card.querySelector(".name").textContent = j.name;
+        card.querySelector(".trait").textContent = j.trait;
+        juryEl.appendChild(card);
+        return card;
+      });
+
+      CASES.forEach(function (c, i) {
+        var opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = c.accused + " — " + c.charge;
+        selectEl.appendChild(opt);
+      });
+
+      function currentCase() {
+        var a = accusedEl.value.trim();
+        var ch = chargeEl.value.trim();
+        if (a && ch) {
+          return { accused: a, charge: ch, evidence: 0.3 + Math.random() * 0.45, custom: true };
+        }
+        return CASES[Number(selectEl.value)];
+      }
+
+      function showCharge() {
+        var c = currentCase();
+        chargeLine.innerHTML = "";
+        var strong = document.createElement("strong");
+        strong.textContent = c.accused;
+        chargeLine.appendChild(strong);
+        chargeLine.appendChild(document.createTextNode(" stands accused of " + c.charge + "."));
+      }
+
+      function note(text) {
+        transcriptEmpty.style.display = "none";
+        var li = document.createElement("li");
+        li.textContent = text;
+        transcriptList.appendChild(li);
+      }
+
+      function resetCourt() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        crumbWaved = false;
+        deliberating = false;
+        jurorEls.forEach(function (card) {
+          card.classList.remove("speaking");
+          var v = card.querySelector(".vote");
+          v.textContent = "awaiting";
+          v.className = "vote";
+        });
+        fillG.style.width = "0";
+        fillN.style.width = "0";
+        stampEl.className = "stamp";
+        stampEl.textContent = "";
+        transcriptList.innerHTML = "";
+        transcriptEmpty.style.display = "";
+        crumbBtn.disabled = true;
+        retrialBtn.disabled = true;
+        summonBtn.disabled = false;
+      }
+
+      function runTrial() {
+        resetCourt();
+        showCharge();
+        var c = currentCase();
+        deliberating = true;
+        summonBtn.disabled = true;
+        crumbBtn.disabled = false;
+        tallyEl.textContent = "The jury is deliberating. Someone is snoring already.";
+        note("Court is in session. " + c.accused + " is brought in, looking shifty.");
+
+        var order = JURORS.map(function (_, i) { return i; })
+          .sort(function () { return Math.random() - 0.5; });
+        var guilty = 0, innocent = 0;
+
+        order.forEach(function (jurorIndex, step) {
+          var t = setTimeout(function () {
+            var j = JURORS[jurorIndex];
+            var card = jurorEls[jurorIndex];
+            card.classList.add("speaking");
+
+            var p = c.evidence + j.bias + (crumbWaved ? -0.28 : 0);
+            p = Math.max(0.04, Math.min(0.96, p));
+            var isGuilty = Math.random() < p;
+            if (isGuilty) guilty++; else innocent++;
+
+            var voteEl = card.querySelector(".vote");
+            voteEl.textContent = isGuilty ? "Guilty" : "Not guilty";
+            voteEl.className = "vote " + (isGuilty ? "guilty" : "innocent");
+
+            var lines = isGuilty ? GUILTY_LINES : INNOCENT_LINES;
+            note(j.name + ": \u201C" + lines[Math.floor(Math.random() * lines.length)] + "\u201D");
+
+            fillG.style.width = (guilty / 12 * 100) + "%";
+            fillN.style.width = (innocent / 12 * 100) + "%";
+            tallyEl.textContent = "Guilty " + guilty + " — Not guilty " + innocent +
+              " (" + (12 - guilty - innocent) + " still chewing it over)";
+
+            var done = setTimeout(function () { card.classList.remove("speaking"); }, 650);
+            timers.push(done);
+
+            if (step === order.length - 1) {
+              var fin = setTimeout(function () { verdict(c, guilty, innocent); }, 800);
+              timers.push(fin);
+            }
+          }, 700 + step * 950);
+          timers.push(t);
+        });
+      }
+
+      function verdict(c, guilty, innocent) {
+        deliberating = false;
+        crumbBtn.disabled = true;
+        retrialBtn.disabled = false;
+        summonBtn.disabled = false;
+        var text, cls;
+        if (guilty > innocent) {
+          text = "Guilty"; cls = "stamp landed";
+          tallyEl.textContent = guilty + " to " + innocent + ". " + c.accused +
+            " is sentenced to apologise to the lettuce and mean it.";
+          note("Verdict: GUILTY. The court adjourns for crumbs.");
+        } else if (innocent > guilty) {
+          text = "Not guilty"; cls = "stamp landed innocent";
+          tallyEl.textContent = innocent + " to " + guilty + ". " + c.accused +
+            " walks free, to scattered applause and one slow clap.";
+          note("Verdict: NOT GUILTY. Someone releases the ceremonial moth.");
+        } else {
+          text = "Hung jury"; cls = "stamp landed";
+          tallyEl.textContent = "Six all. The jury is hung, the beetles are hungry, and nobody is any wiser.";
+          note("A hung jury. The judge declares a draw and eats the evidence.");
+        }
+        stampEl.textContent = text;
+        stampEl.className = cls;
+      }
+
+      summonBtn.addEventListener("click", runTrial);
+      retrialBtn.addEventListener("click", runTrial);
+      crumbBtn.addEventListener("click", function () {
+        if (!deliberating || crumbWaved) return;
+        crumbWaved = true;
+        crumbBtn.disabled = true;
+        note("A crumb is waved at the jury. Twelve antennae twitch in unison.");
+        tallyEl.textContent = "The crumb has been noticed. Mercy is suddenly in the air.";
+      });
+      selectEl.addEventListener("change", function () {
+        accusedEl.value = ""; chargeEl.value = "";
+        if (!deliberating) { resetCourt(); showCharge(); tallyEl.textContent = "A new case. The beetles pretend not to be excited."; }
+      });
+      [accusedEl, chargeEl].forEach(function (el) {
+        el.addEventListener("input", function () { if (!deliberating) showCharge(); });
+      });
+
+      showCharge();
+    </script>
+  </body>
+</html>

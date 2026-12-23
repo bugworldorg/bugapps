@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-013 — The Thirteenth Floor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe8e2; --wall:#f2efe4; --ink:#17332e; --muted:#55706a;
+    --teal:#14524a; --teal2:#0d3a34; --gold:#b8862b; --gold2:#e3b959;
+    --panel:#fffdf4; --line:#c9d4c8; --shaft:#0d3a34; --car:#f7e7bd;
+    --shadow:0 18px 40px rgba(13,58,52,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081c19; --wall:#0e2b26; --ink:#eef3e4; --muted:#9db8ad;
+      --teal:#1d6a5e; --teal2:#0a2a25; --gold:#d9a441; --gold2:#f0cd7e;
+      --panel:#12332d; --line:#255047; --shaft:#051512; --car:#f7e7bd;
+      --shadow:0 18px 40px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Source Sans 3",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  main{max-width:1020px;margin:0 auto;padding:26px 18px 48px}
+  header{text-align:center;margin-bottom:20px}
+  .hotel-sign{display:inline-block;border:2px solid var(--gold);border-radius:999px;
+    padding:6px 18px;letter-spacing:.28em;font-size:.78rem;font-weight:700;color:var(--gold);
+    text-transform:uppercase;background:var(--panel)}
+  h1{font-family:Marcellus,serif;font-weight:400;font-size:clamp(2.1rem,6vw,3.6rem);
+    margin:14px 0 6px;line-height:1.05}
+  h1 .thirteen{color:var(--gold)}
+  .sub{color:var(--muted);max-width:560px;margin:0 auto;font-size:1.05rem;line-height:1.5}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  @media (max-width:720px){.layout{grid-template-columns:1fr}}
+
+  /* ---- the tower ---- */
+  .tower{background:var(--wall);border:2px solid var(--line);border-radius:18px 18px 10px 10px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .tower-roof{background:var(--teal2);color:var(--gold2);text-align:center;
+    font-family:Marcellus,serif;letter-spacing:.35em;padding:12px 8px 10px;font-size:.95rem}
+  .shaft-wrap{position:relative;height:480px;background:
+    repeating-linear-gradient(to top,transparent 0 33px,rgba(184,134,43,.16) 33px 34px),var(--shaft)}
+  .floor-labels{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+  .floor-labels span{flex:1;display:flex;align-items:center;padding-left:14px;
+    color:rgba(247,231,189,.55);font-family:Marcellus,serif;font-size:.85rem}
+  .floor-labels span.here{color:var(--gold2)}
+  .car{position:absolute;left:50%;width:118px;height:64px;margin-left:-59px;
+    background:var(--car);border:3px solid var(--gold);border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    transition:bottom 1.1s cubic-bezier(.45,.05,.25,1);box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:2}
+  .car .num{font-family:Marcellus,serif;font-size:1.35rem;color:#7a5510;line-height:1}
+  .car svg{width:44px;height:26px}
+  .cable{position:absolute;left:50%;top:0;width:3px;margin-left:-1.5px;
+    background:repeating-linear-gradient(to bottom,var(--gold) 0 6px,transparent 6px 12px);
+    transition:height 1.1s cubic-bezier(.45,.05,.25,1);z-index:1}
+  .tower-base{background:var(--teal2);color:#cfe0d4;text-align:center;padding:10px;
+    font-size:.88rem;letter-spacing:.06em}
+
+  /* ---- panel + scene ---- */
+  .side{display:flex;flex-direction:column;gap:20px}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:18px;box-shadow:var(--shadow)}
+  .panel h2{font-family:Marcellus,serif;font-weight:400;margin:0 0 4px;font-size:1.35rem}
+  .panel p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+  .buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+  @media (max-width:460px){.buttons{grid-template-columns:repeat(5,1fr)}}
+  .lift-btn{appearance:none;border:2px solid var(--gold);background:var(--wall);color:var(--ink);
+    border-radius:50%;aspect-ratio:1;min-height:44px;font-family:Marcellus,serif;font-size:1.1rem;
+    cursor:pointer;transition:transform .12s,background .2s,color .2s}
+  .lift-btn:hover{transform:translateY(-2px)}
+  .lift-btn:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+  .lift-btn.visited{background:var(--teal);color:#f2efe4;border-color:var(--teal)}
+  .lift-btn.current{background:var(--gold);color:#2c1e04;border-color:var(--gold)}
+  .lift-btn.secret{border-style:dashed}
+  .whisper{margin-top:14px;font-style:italic;color:var(--muted);font-size:.95rem;line-height:1.5}
+  .whisper b{color:var(--gold);font-style:normal}
+
+  .scene{background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:22px;box-shadow:var(--shadow);min-height:230px}
+  .scene .floor-name{font-family:Marcellus,serif;font-size:1.6rem;margin:0 0 2px}
+  .scene .guest{color:var(--gold);font-weight:700;letter-spacing:.04em;margin:0 0 12px}
+  .scene-body{display:flex;gap:18px;align-items:center}
+  @media (max-width:460px){.scene-body{flex-direction:column;text-align:center}}
+  .scene svg{width:150px;height:110px;flex:none}
+  .scene .line{font-size:1.08rem;line-height:1.6;margin:0}
+  .charm{display:inline-block;margin-top:14px;border:1.5px dashed var(--gold);border-radius:999px;
+    padding:5px 14px;font-weight:700;color:var(--gold);font-size:.92rem}
+  .tally{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tally .dots{display:flex;gap:5px;flex-wrap:wrap}
+  .tally .dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--gold)}
+  .tally .dot.got{background:var(--gold)}
+  .tally strong{font-family:Marcellus,serif;font-size:1.15rem;font-weight:400}
+  .finale{display:none;text-align:center;background:var(--teal2);color:#f2efe4;
+    border:2px solid var(--gold);border-radius:18px;padding:26px 20px;box-shadow:var(--shadow)}
+  .finale.show{display:block}
+  .finale h2{font-family:Marcellus,serif;font-weight:400;font-size:1.9rem;margin:0 0 8px;color:var(--gold2)}
+  .finale p{margin:0 auto;max-width:480px;line-height:1.6;color:#cfe0d4}
+  footer{text-align:center;color:var(--muted);margin-top:30px;font-size:.95rem}
+  footer .motto{font-family:Marcellus,serif;letter-spacing:.14em;color:var(--gold)}
+  @media (prefers-reduced-motion: reduce){
+    .car,.cable{transition:none}
+    .lift-btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="hotel-sign">Hotel Triskaideka · Est. 1913</span>
+    <h1>The <span class="thirteen">Thirteenth</span> Floor</h1>
+    <p class="sub">Every grand hotel pretends it hasn't got one. Ours has fourteen floors,
+      a lift with opinions, and a ladybird concierge who has heard every superstition
+      and believes none of them. Ride up, meet the guests, collect their lucky charms.</p>
+  </header>
+
+  <div class="layout">
+    <section class="tower" aria-label="The hotel tower and its lift">
+      <div class="tower-roof">✦ TRISKAIDEKA ✦</div>
+      <div class="shaft-wrap" id="shaft">
+        <div class="floor-labels" id="floorLabels" aria-hidden="true"></div>
+        <div class="cable" id="cable"></div>
+        <div class="car" id="car" aria-hidden="true">
+          <svg viewBox="0 0 60 36"><ellipse cx="30" cy="20" rx="17" ry="12" fill="#c0392b"/>
+            <path d="M30 8v24" stroke="#2c1e04" stroke-width="2.5"/>
+            <circle cx="23" cy="16" r="3" fill="#2c1e04"/><circle cx="37" cy="16" r="3" fill="#2c1e04"/>
+            <circle cx="25" cy="25" r="2.6" fill="#2c1e04"/><circle cx="35" cy="25" r="2.6" fill="#2c1e04"/>
+            <circle cx="30" cy="6" r="5" fill="#2c1e04"/></svg>
+          <span class="num" id="carNum">1</span>
+        </div>
+      </div>
+      <div class="tower-base">Mind the doors. They mind you back.</div>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-label="Lift buttons">
+        <h2>Choose a floor</h2>
+        <p>Fourteen floors, thirteen buttons. The management insists this is
+          perfectly normal and nothing is missing at all.</p>
+        <div class="buttons" id="buttons"></div>
+        <p class="whisper" id="whisper">The concierge leans in. “Between you and me —
+          the lift understands numbers it doesn't display. Try pressing
+          <b>one</b>, then <b>three</b>.”</p>
+      </section>
+
+      <section class="scene" aria-live="polite">
+        <h2 class="floor-name" id="sceneName">The Lobby</h2>
+        <p class="guest" id="sceneGuest">Madame Coccinelle, concierge</p>
+        <div class="scene-body">
+          <svg id="sceneBug" viewBox="0 0 160 120" role="img" aria-label="The guest on this floor"></svg>
+          <div>
+            <p class="line" id="sceneLine">“Welcome to the Triskaideka, darling. Mind you
+              don't step on the cracks in the marble — not for luck, the grouting
+              cost a fortune. Floors one to fourteen, and kindly ignore any gaps
+              in the arithmetic.”</p>
+            <span class="charm" id="sceneCharm">Charm: a brass lobby key</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tally" aria-label="Charms collected">
+        <strong id="tallyText">Charms collected: 0 of 14</strong>
+        <div class="dots" id="tallyDots" aria-hidden="true"></div>
+      </section>
+
+      <section class="finale" id="finale">
+        <h2>Fourteen charms. No bad luck anywhere.</h2>
+        <p>You visited every floor, including the one that officially doesn't exist,
+          and the only thing that followed you home was good company.
+          Madame Coccinelle declares you officially unhexable.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p class="motto">BUGAPP-013 · Bugs are free !!!</p>
+    <p>Room 13 is always available. It has the best view in the hotel.</p>
+  </footer>
+</main>
+
+<script>
+var FLOORS = {
+  1:{name:"The Lobby",guest:"Madame Coccinelle, concierge",charm:"a brass lobby key",
+     body:"#c0392b",spots:true,line:"“Welcome to the Triskaideka, darling. Mind you don't step on the cracks in the marble — not for luck, the grouting cost a fortune. Floors one to fourteen, and kindly ignore any gaps in the arithmetic.”"},
+  2:{name:"The Umbrella Room",guest:"Professor Moth, retired weather prophet",charm:"a thimble of rainwater",
+     body:"#8e7cc3",wings:true,line:"“Opened an umbrella indoors for forty years. The only thing that ever fell on me was a compliment, and that was indoors too. Coincidence, madam. Coincidence.”"},
+  3:{name:"The Mirror Gallery",guest:"Miss Silverfish, portrait restorer",charm:"a shard that shows only smiles",
+     body:"#b8c4ce",line:"“Seven years' bad luck for a broken mirror? I broke one in 1962 and have had a perfectly lovely time since. The trick is sweeping up and getting on with it.”"},
+  4:{name:"The Ladder Library",guest:"Brother Longlegs, librarian",charm:"a bookmark made of rung",
+     body:"#a67c52",longlegs:true,line:"“Walk under my ladders all you like — I keep the good books up top precisely so somebody will. Ducking is for people who fear punctuation.”"},
+  5:{name:"The Salt Cellar",guest:"Chef Carabid, head of the kitchen",charm:"a pinch over the left shoulder",
+     body:"#3e6b48",line:"“Spilt salt! Quick, throw some over your shoulder — no wait, that's my soup. Honestly, the only bad luck in this kitchen is when the soufflé reads the reviews.”"},
+  6:{name:"The Black Cat Suite",guest:"Sir Whiskers (honorary bug), resident cat",charm:"one shed whisker, freely given",
+     body:"#2e2a33",ears:true,line:"“I cross paths professionally. Fourteen floors, four hundred guests, and every one of them arrived safely. My record speaks for itself. Also, I am a cat.”"},
+  7:{name:"The Horseshoe Bar",guest:"Old Click Beetle, barman",charm:"a horseshoe, points up",
+     body:"#6b4a2f",line:"“Hang it points-down and the luck runs out, they say. I've hung mine sideways since the war. Luck, like good ale, goes where it's poured.”"},
+  8:{name:"The Four-Leaf Conservatory",guest:"Dr. Clover Mite, botanist",charm:"a four-leaf clover, pressed",
+     body:"#4d9e57",line:"“One in ten thousand, statistically. I grow them by the tray. Luck is mostly gardening with better public relations.”"},
+  9:{name:"The Knock-on-Wood Workshop",guest:"Widow Woodworm, master carpenter",charm:"a knot of lucky oak",
+     body:"#c19a5b",line:"“Knock all you like, pet — I built this hotel, and every beam is sound. Superstition is just carpentry that hasn't been inspected.”"},
+  10:{name:"The Friday Lounge",guest:"The Thirteenth Chair Quartet",charm:"a ticket stub, row 13",
+     body:"#46618c",line:"“We only perform on Fridays, and only when the date is awkward. Sold out every time. Turns out people love a date with a reputation.”"},
+  11:{name:"The Rabbit's Foot Boutique",guest:"Madame Velvet Ant, proprietor",charm:"a velvet paw, no rabbit involved",
+     body:"#b0503c",line:"“Not lucky for the rabbit, is it, darling? Ours are crocheted. All of the charm, none of the awkward questions at checkout.”"},
+  12:{name:"The Wishbone Dining Room",guest:"Gaston Grasshopper, maître d'",charm:"the longer half of the wishbone",
+     body:"#7fae3f",longlegs:true,line:"“Pull, and whoever gets the longer half gets the wish. I have lost four hundred times and wished for exactly this life every time. Make of that what you will.”"},
+  13:{name:"The Thirteenth Floor",guest:"You, apparently. And everyone above.",charm:"the thirteenth charm: your own nerve",
+     body:"#d9a441",spots:true,line:"“There it is. The floor that doesn't exist, with the best view in the hotel and a party that's been waiting for you. Thirteen was never unlucky — it was just unlisted. Come in, the kettle's on.”"},
+  14:{name:"The Rooftop Observatory",guest:"Captain Firefly, night porter",charm:"a jar of borrowed starlight",
+     body:"#e0b84f",glow:true,line:"“Top floor. From here you can count the storeys and get fourteen every time, whatever the buttons say. Buildings don't lie, friend. Only brochures do.”"}
+};
+
+var visited = {}, current = 1, lastPress = null, secretFound = false;
+var buttonsEl = document.getElementById('buttons');
+var labelsEl = document.getElementById('floorLabels');
+var car = document.getElementById('car'), cable = document.getElementById('cable');
+var shaft = document.getElementById('shaft');
+
+function bugSVG(f){
+  var legs = f.longlegs
+    ? '<path d="M55 70 L25 112 M70 78 L55 114 M105 70 L135 112 M90 78 L105 114" stroke="#2c1e04" stroke-width="4" stroke-linecap="round"/>'
+    : '<path d="M52 72 L30 96 M66 80 L52 104 M108 72 L130 96 M94 80 L108 104" stroke="#2c1e04" stroke-width="4" stroke-linecap="round"/>';
+  var wings = f.wings
+    ? '<ellipse cx="42" cy="52" rx="34" ry="16" fill="#cbbde8" opacity=".85" transform="rotate(-28 42 52)"/>'
+      +'<ellipse cx="118" cy="52" rx="34" ry="16" fill="#cbbde8" opacity=".85" transform="rotate(28 118 52)"/>' : '';
+  var spots = f.spots
+    ? '<circle cx="66" cy="52" r="6" fill="#2c1e04"/><circle cx="94" cy="52" r="6" fill="#2c1e04"/>'
+      +'<circle cx="72" cy="72" r="5" fill="#2c1e04"/><circle cx="88" cy="72" r="5" fill="#2c1e04"/>' : '';
+  var ears = f.ears
+    ? '<path d="M64 26 L58 6 L78 18 Z M96 26 L102 6 L82 18 Z" fill="'+f.body+'"/>' : '';
+  var glow = f.glow ? '<circle cx="80" cy="60" r="46" fill="#f0cd7e" opacity=".28"/>' : '';
+  return glow + legs + wings
+    + '<ellipse cx="80" cy="62" rx="36" ry="30" fill="'+f.body+'"/>'
+    + (f.spots ? '<path d="M80 32v60" stroke="#2c1e04" stroke-width="3"/>' : '')
+    + spots + ears
+    + '<circle cx="80" cy="30" r="15" fill="#2c1e04"/>'
+    + '<circle cx="74" cy="28" r="3.2" fill="#fff"/><circle cx="86" cy="28" r="3.2" fill="#fff"/>'
+    + '<path d="M72 18 Q60 4 50 6 M88 18 Q100 4 110 6" stroke="#2c1e04" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="50" cy="6" r="3.5" fill="#d9a441"/><circle cx="110" cy="6" r="3.5" fill="#d9a441"/>';
+}
+
+function placeCar(floor){
+  var h = shaft.clientHeight, slot = h / 14;
+  var bottom = (floor - 1) * slot + (slot - 64) / 2;
+  car.style.bottom = bottom + 'px';
+  cable.style.height = (h - bottom - 64) + 'px';
+  document.getElementById('carNum').textContent = floor;
+  var spans = labelsEl.children;
+  for (var i = 0; i < spans.length; i++)
+    spans[i].className = (i + 1 === floor) ? 'here' : '';
+}
+
+function refreshButtons(){
+  var btns = buttonsEl.children;
+  for (var i = 0; i < btns.length; i++){
+    var f = +btns[i].dataset.floor;
+    btns[i].classList.toggle('visited', !!visited[f]);
+    btns[i].classList.toggle('current', f === current);
+  }
+  var count = Object.keys(visited).length;
+  document.getElementById('tallyText').textContent =
+    'Charms collected: ' + count + ' of 14';
+  var dots = document.getElementById('tallyDots').children;
+  for (var d = 0; d < dots.length; d++)
+    dots[d].className = 'dot' + (visited[d + 1] ? ' got' : '');
+  if (count === 14) document.getElementById('finale').classList.add('show');
+}
+
+function goTo(floor){
+  current = floor;
+  visited[floor] = true;
+  placeCar(floor);
+  var f = FLOORS[floor];
+  document.getElementById('sceneName').textContent =
+    'Floor ' + floor + ' — ' + f.name;
+  document.getElementById('sceneGuest').textContent = f.guest;
+  document.getElementById('sceneLine').textContent = f.line;
+  document.getElementById('sceneCharm').textContent = 'Charm collected: ' + f.charm;
+  document.getElementById('sceneBug').innerHTML = bugSVG(f);
+  refreshButtons();
+}
+
+function makeButton(floor, secret){
+  var b = document.createElement('button');
+  b.className = 'lift-btn' + (secret ? ' secret' : '');
+  b.dataset.floor = floor;
+  b.textContent = floor;
+  b.setAttribute('aria-label', 'Go to floor ' + floor);
+  b.addEventListener('click', function(){
+    if (!secretFound && lastPress === 1 && floor === 3){
+      secretFound = true;
+      var sb = makeButton(13, true);
+      buttonsEl.insertBefore(sb, buttonsEl.children[12]);
+      document.getElementById('whisper').innerHTML =
+        'Somewhere above you, a bell dings that officially does not exist. ' +
+        'A <b>thirteenth button</b> has appeared on the panel. It was always there. Probably.';
+      refreshButtons();
+    }
+    lastPress = floor;
+    goTo(floor);
+  });
+  return b;
+}
+
+for (var f = 1; f <= 14; f++){
+  var s = document.createElement('span');
+  s.textContent = f === 13 ? '—' : f;
+  labelsEl.appendChild(s);
+  if (f !== 13) buttonsEl.appendChild(makeButton(f, false));
+}
+var dotsEl = document.getElementById('tallyDots');
+for (var d = 0; d < 14; d++){
+  var dot = document.createElement('span'); dot.className = 'dot';
+  dotsEl.appendChild(dot);
+}
+document.getElementById('sceneBug').innerHTML = bugSVG(FLOORS[1]);
+placeCar(1);
+window.addEventListener('resize', function(){ placeCar(current); });
+</script>
+</body>
+</html>

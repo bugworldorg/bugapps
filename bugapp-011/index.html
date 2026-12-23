@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-011 — The Eleventh-Floor Lift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe8d2; --ink:#22301c; --muted:#55634c; --panel:#f4f6ea; --line:#b9c4a4;
+    --bark:#7a5230; --bark2:#5d3d22; --room:#efe3c2; --room2:#e6d5ab; --shaft:#3a2a18;
+    --brass:#c9962e; --brass2:#9a711d; --accent:#b3402a; --good:#3e7d3a; --bad:#b3402a;
+    --shadow:0 18px 40px rgba(46,64,32,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141d12; --ink:#e8eed9; --muted:#a9b596; --panel:#1e2a1a; --line:#3c4c33;
+      --bark:#6b482a; --bark2:#4c3018; --room:#4a3a22; --room2:#3e3019; --shaft:#1c130a;
+      --brass:#d9a93f; --brass2:#a97e24; --accent:#e0684c; --good:#7fbf74; --bad:#e0684c;
+      --shadow:0 18px 40px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:2.5rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;margin-bottom:6px}
+  .num{font-family:"Zilla Slab",serif;font-weight:700;font-size:15px;letter-spacing:.14em;color:var(--accent)}
+  h1{font-family:"Zilla Slab",serif;font-size:clamp(30px,5.4vw,46px);line-height:1.02;margin:2px 0 0}
+  .lede{color:var(--muted);max-width:62ch;margin:8px 0 18px;font-size:16px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:760px){.layout{grid-template-columns:1fr}}
+
+  /* ---- the tree ---- */
+  .tree{
+    position:relative;border-radius:26px 26px 14px 14px;overflow:hidden;box-shadow:var(--shadow);
+    background:
+      repeating-linear-gradient(93deg,transparent 0 34px,rgba(0,0,0,.10) 34px 37px),
+      linear-gradient(90deg,var(--bark2),var(--bark) 18%,var(--bark) 82%,var(--bark2));
+    padding:14px 12px 16px;
+  }
+  .canopy{text-align:center;color:#f2e7c8;font-family:"Zilla Slab",serif;font-weight:600;letter-spacing:.06em;font-size:14px;padding:2px 0 12px}
+  .building{position:relative}
+  .floor{
+    display:grid;grid-template-columns:44px 1fr 92px 1.15fr;height:52px;align-items:stretch;
+  }
+  @media (max-width:520px){.floor{grid-template-columns:34px 1fr 76px 0.9fr;height:50px}}
+  .flabel{
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Zilla Slab",serif;font-weight:700;font-size:19px;color:#f6ecd2;
+  }
+  .room{
+    margin:3px 4px;border-radius:8px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,var(--room),var(--room2));
+    box-shadow:inset 0 0 0 2px rgba(70,45,20,.35);
+  }
+  .room .rname{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--muted);text-align:right;line-height:1.25;
+  }
+  @media (max-width:520px){.room .rname{font-size:10px;right:5px}}
+  .waitzone{position:relative}
+  .shaftcell{position:relative;background:var(--shaft);margin:0 2px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
+  .shaftcell::before,.shaftcell::after{
+    content:"";position:absolute;top:0;bottom:0;width:3px;background:rgba(220,190,120,.35);
+  }
+  .shaftcell::before{left:12px}.shaftcell::after{right:12px}
+  .floor.here .flabel{color:#ffd873}
+  .floor.here .room{box-shadow:inset 0 0 0 2px var(--brass)}
+
+  .lift{
+    position:absolute;left:50%;width:84px;height:48px;margin-left:-42px;z-index:5;
+    border-radius:9px;border:3px solid var(--brass2);
+    background:linear-gradient(180deg,#f3d98b,#d9ae4a 55%,#b98a2c);
+    box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,246,210,.7);
+    display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:5px;
+    transition:none;will-change:transform;
+  }
+  @media (max-width:520px){.lift{width:70px;margin-left:-35px;height:46px}}
+  .lift::before{
+    content:"";position:absolute;left:50%;top:-3px;bottom:0;width:2px;margin-left:-1px;
+    background:rgba(90,60,10,.55);
+  }
+  .lift .lamp{
+    position:absolute;top:3px;left:50%;transform:translateX(-50%);
+    min-width:26px;text-align:center;padding:0 5px;border-radius:99px;
+    background:#3a2a10;color:#ffd873;font-weight:800;font-size:13px;line-height:19px;z-index:2;
+  }
+  .lift.open{box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 0 4px rgba(255,216,115,.55),inset 0 0 0 2px rgba(255,246,210,.9)}
+  .aboard-bug{width:20px;height:20px;z-index:1}
+
+  .passenger{position:absolute;bottom:4px;width:44px;text-align:center;z-index:3;transition:opacity .3s}
+  .passenger .bug{width:30px;height:30px;display:block;margin:0 auto}
+  .bubble{
+    position:absolute;top:-14px;right:-6px;min-width:21px;height:21px;padding:0 4px;
+    background:#fffdf4;color:#33301f;border:2px solid #8a7a4a;border-radius:99px;
+    font-weight:800;font-size:12.5px;line-height:18px;box-shadow:0 2px 5px rgba(0,0,0,.25);
+  }
+  .patience{height:5px;border-radius:99px;background:rgba(0,0,0,.22);margin-top:1px;overflow:hidden}
+  .patience i{display:block;height:100%;background:var(--good);border-radius:99px}
+  .passenger.urgent .patience i{background:var(--bad)}
+  .passenger.urgent{animation:wob .45s ease-in-out infinite alternate}
+  @keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @media (prefers-reduced-motion:reduce){.passenger.urgent{animation:none}}
+  .floatmsg{
+    position:absolute;z-index:8;font-family:"Zilla Slab",serif;font-weight:700;font-size:17px;
+    color:#fff8dd;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;
+    animation:floatup 1.5s ease-out forwards;white-space:nowrap;
+  }
+  @keyframes floatup{from{opacity:0;transform:translateY(6px)}18%{opacity:1}to{opacity:0;transform:translateY(-30px)}}
+
+  .overlay{
+    position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;gap:10px;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:rgba(24,32,18,.72);color:#f2ecd8;backdrop-filter:blur(2px);
+  }
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"Zilla Slab",serif;font-size:30px;margin:0}
+  .overlay p{margin:0;max-width:38ch;line-height:1.5;color:#ddd6ba}
+  .bigbtn{
+    border:0;border-radius:99px;padding:12px 28px;font-weight:800;font-size:17px;
+    background:var(--brass);color:#33260a;box-shadow:0 6px 16px rgba(0,0,0,.35);
+  }
+  .bigbtn:active{transform:translateY(1px)}
+
+  /* ---- control panel ---- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:14px}
+  .stat b{display:block;font-family:"Zilla Slab",serif;font-size:24px;line-height:1.1}
+  .stat span{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .hearts{letter-spacing:2px;color:var(--accent)}
+  .panel h2{font-family:"Zilla Slab",serif;font-size:18px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.45;margin:0 0 12px}
+  .buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .fbtn{
+    height:52px;border-radius:50%;border:3px solid var(--brass2);
+    background:radial-gradient(circle at 35% 30%,#f7e3a1,#d9ae4a 70%);
+    color:#3a2a08;font-family:"Zilla Slab",serif;font-weight:700;font-size:20px;
+    box-shadow:0 4px 0 var(--brass2),0 7px 12px rgba(0,0,0,.22);position:relative;
+  }
+  .fbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brass2)}
+  .fbtn.queued{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f0b429 70%);box-shadow:0 4px 0 var(--brass2),0 0 0 4px rgba(240,180,41,.45)}
+  .fbtn .call{
+    position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:99px;
+    background:var(--accent);color:#fff;font-family:"Public Sans",sans-serif;font-size:12px;font-weight:800;line-height:20px;
+  }
+  .fbtn:disabled{opacity:.45;cursor:default}
+  .queue{margin-top:14px;font-size:14px;color:var(--muted);min-height:22px}
+  .queue b{color:var(--ink)}
+  .aboardlist{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .aboardlist h3{margin:0 0 6px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .aboardlist ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14.5px}
+  .aboardlist .empty{color:var(--muted)}
+  .rowbtns{display:flex;gap:9px;margin-top:16px}
+  .rowbtns button{
+    flex:1;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+    font-weight:700;padding:10px 6px;
+  }
+  .status{margin-top:12px;font-size:14px;line-height:1.45;color:var(--muted);min-height:40px}
+  footer{margin-top:22px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer b{color:var(--accent);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="num">BUGAPP-011</div>
+      <h1>The Eleventh-Floor Lift</h1>
+    </div>
+  </header>
+  <p class="lede">Eleven floors, one creaky brass lift, and a hollow tree full of bugs in a hurry.
+  You are the lift operator: <b>press a floor button</b> to send the lift there, collect whoever is
+  waiting (three at a time), and drop them at the floor in their speech bubble before their patience
+  runs out. Three walk-outs and the management sacks you.</p>
+
+  <div class="layout">
+    <section class="tree" aria-label="The hollow tree, eleven floors">
+      <div class="canopy">✦ THE HOLLOW OAK · EST. ELEVEN ✦</div>
+      <div class="building" id="building">
+        <div class="lift" id="lift" aria-hidden="true"><span class="lamp" id="lamp">0</span></div>
+      </div>
+      <div class="overlay" id="overlay">
+        <h2 id="ovTitle">Mind the doors!</h2>
+        <p id="ovText">Passengers appear at random floors with a destination in their bubble.
+        Queue up floor buttons, plan your route, and keep everybody sweet.</p>
+        <button class="bigbtn" id="startBtn">Start the lift</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Lift controls">
+      <div class="stats">
+        <div class="stat"><b id="score">0</b><span>Points</span></div>
+        <div class="stat"><b id="delivered">0</b><span>Delivered</span></div>
+        <div class="stat"><b id="level">1</b><span>Shift</span></div>
+        <div class="stat"><b class="hearts" id="hearts">♥♥♥</b><span>Goodwill</span></div>
+      </div>
+      <h2>Lift buttons</h2>
+      <p class="hint">Tap floors to queue stops — tap again to cancel. A red badge means
+      somebody is waiting there. Keys <b>0–9</b> work too, and <b>↑ ↓</b> nudge one floor.</p>
+      <div class="buttons" id="buttons"></div>
+      <div class="queue" id="queue">Queue: <b>empty</b></div>
+      <div class="aboardlist">
+        <h3>In the lift (<span id="aboardCount">0</span>/3)</h3>
+        <ul id="aboardList"><li class="empty">Nobody aboard yet.</li></ul>
+      </div>
+      <div class="rowbtns">
+        <button id="pauseBtn" disabled>Pause</button>
+        <button id="soundBtn" aria-pressed="true">Sound: on</button>
+      </div>
+      <p class="status" id="status" aria-live="polite">The lift is polished, the cable is oiled, and the first passengers are on their way.</p>
+    </aside>
+  </div>
+
+  <footer>
+    <span><b>BUGS ARE FREE !!!</b></span>
+    <span>BUGAPP-011 of the thousand — the eleventh bug app, naturally with eleven floors.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var FLOORS = [
+    "Root Lobby","Acorn Stores","Moss Library","Dewdrop Baths","Pollen Exchange",
+    "Twig Gymnasium","Firefly Cinema","Cobweb Post Office","Honey Bar",
+    "Star Observatory","Canopy Penthouse"
+  ]; // index = floor 0..10
+  var BUGS = [
+    {name:"Mabel",  species:"ladybird",   body:"#c23b2a", wing:"#8f2718"},
+    {name:"Cedric", species:"stag beetle",body:"#5a3a22", wing:"#3c2614"},
+    {name:"Primrose",species:"shield bug",body:"#5d8a3c", wing:"#40632a"},
+    {name:"Otto",   species:"woodlouse",  body:"#7d7f8a", wing:"#565863"},
+    {name:"Beatrix",species:"honeybee",   body:"#e0a81e", wing:"#8a6410"},
+    {name:"Fergus", species:"grasshopper",body:"#7fae3f", wing:"#59802a"},
+    {name:"Lavinia",species:"moth",       body:"#b08cc0", wing:"#82639a"},
+    {name:"Barnaby",species:"dung beetle",body:"#3c3a4a", wing:"#24222e"},
+    {name:"Clover", species:"aphid",      body:"#9ccb5e", wing:"#6f9c3c"},
+    {name:"Reginald",species:"earwig",    body:"#8a5a30", wing:"#5f3d1e"},
+    {name:"Sylvia", species:"silverfish", body:"#b9c2c9", wing:"#87939c"}
+  ];
+
+  var building = document.getElementById("building");
+  var liftEl = document.getElementById("lift");
+  var lampEl = document.getElementById("lamp");
+  var buttonsEl = document.getElementById("buttons");
+  var statusEl = document.getElementById("status");
+  var overlay = document.getElementById("overlay");
+  var startBtn = document.getElementById("startBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var soundBtn = document.getElementById("soundBtn");
+
+  // Build floor rows, top (10) to ground (0)
+  var waitZones = {}, floorRows = {};
+  for (var f = 10; f >= 0; f--) {
+    var row = document.createElement("div");
+    row.className = "floor"; row.dataset.floor = f;
+    row.innerHTML =
+      '<div class="flabel">' + f + '</div>' +
+      '<div class="room waitzone"></div>' +
+      '<div class="shaftcell"></div>' +
+      '<div class="room"><span class="rname">' + FLOORS[f] + '</span></div>';
+    building.appendChild(row);
+    waitZones[f] = row.querySelector(".waitzone");
+    floorRows[f] = row;
+  }
+  building.appendChild(liftEl); // keep lift on top
+
+  // Floor buttons in lift-panel order: 10,9,8 / 7,6,5 / 4,3,2 / 1,0
+  var fbtns = {};
+  [10,9,8,7,6,5,4,3,2,1,0].forEach(function(f){
+    var b = document.createElement("button");
+    b.className = "fbtn"; b.textContent = f; b.disabled = true;
+    b.setAttribute("aria-label", "Send lift to floor " + f + ", " + FLOORS[f]);
+    b.addEventListener("click", function(){ pressFloor(f); });
+    buttonsEl.appendChild(b);
+    fbtns[f] = b;
+  });
+
+  function bugSVG(bug, cls){
+    return '<svg class="' + cls + '" viewBox="0 0 40 40" aria-hidden="true">' +
+      '<g stroke="#2c2416" stroke-width="2.4" stroke-linecap="round">' +
+      '<path d="M12 16 L4 11"/><path d="M11 22 L3 22"/><path d="M12 28 L5 34"/>' +
+      '<path d="M28 16 L36 11"/><path d="M29 22 L37 22"/><path d="M28 28 L35 34"/>' +
+      '<path d="M17 8 Q13 2 9 2"/><path d="M23 8 Q27 2 31 2"/></g>' +
+      '<ellipse cx="20" cy="22" rx="10" ry="12" fill="' + bug.body + '"/>' +
+      '<path d="M20 11 L20 33" stroke="' + bug.wing + '" stroke-width="2.4"/>' +
+      '<circle cx="15.5" cy="19" r="2.1" fill="' + bug.wing + '"/>' +
+      '<circle cx="24.5" cy="19" r="2.1" fill="' + bug.wing + '"/>' +
+      '<circle cx="16" cy="27" r="1.8" fill="' + bug.wing + '"/>' +
+      '<circle cx="24" cy="27" r="1.8" fill="' + bug.wing + '"/>' +
+      '<circle cx="20" cy="10" r="5" fill="#2c2416"/>' +
+      '<circle cx="18.2" cy="9" r="1.3" fill="#fff8dd"/>' +
+      '<circle cx="21.8" cy="9" r="1.3" fill="#fff8dd"/></svg>';
+  }
+
+  // ---- sound (tiny brass ding, made on the spot) ----
+  var audio = null, soundOn = true;
+  function tone(freq, t0, dur, vol){
+    if (!soundOn) return;
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      var t = audio.currentTime + t0;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }catch(e){}
+  }
+  function ding(){ tone(1318, 0, 0.5, 0.12); tone(1975, 0, 0.35, 0.05); }
+  function happy(){ tone(880,0,0.18,0.1); tone(1174,0.1,0.22,0.1); tone(1568,0.2,0.3,0.1); }
+  function grumble(){ tone(220,0,0.3,0.1); tone(174,0.16,0.4,0.1); }
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) ding();
+  });
+
+  // ---- game state ----
+  var S;
+  function freshState(){
+    return {
+      running:false, paused:false, over:false,
+      liftPos:0, queue:[], doorsUntil:0, moving:false,
+      passengers:[], nextId:1, spawnIn:0.6,
+      score:0, delivered:0, hearts:3, level:1, streak:0
+    };
+  }
+  S = freshState();
+
+  function rowH(){ return floorRows[0].offsetHeight; }
+  function placeLift(){
+    var h = rowH();
+    var y = (10 - S.liftPos) * h + (h - liftEl.offsetHeight) / 2;
+    liftEl.style.top = "0px";
+    liftEl.style.transform = "translateY(" + y + "px)";
+    var nearest = Math.round(S.liftPos);
+    lampEl.textContent = nearest;
+    for (var f = 0; f <= 10; f++) floorRows[f].classList.toggle("here", f === nearest);
+  }
+
+  function say(msg){ statusEl.textContent = msg; }
+
+  function spawn(){
+    var from = Math.floor(Math.random() * 11);
+    var to = Math.floor(Math.random() * 11);
+    if (to === from) to = (to + 1 + Math.floor(Math.random() * 10)) % 11;
+    var bug = BUGS[Math.floor(Math.random() * BUGS.length)];
+    var patience = Math.max(16, 34 - (S.level - 1) * 2.5) * (0.85 + Math.random() * 0.4);
+    var p = { id:S.nextId++, bug:bug, from:from, to:to, state:"waiting",
+              patience:patience, maxPatience:patience, el:null, bar:null };
+    var el = document.createElement("div");
+    el.className = "passenger";
+    el.title = bug.name + " the " + bug.species + " wants floor " + to;
+    el.innerHTML = '<span class="bubble">' + to + '</span>' + bugSVG(bug, "bug") +
+                   '<div class="patience"><i style="width:100%"></i></div>';
+    p.el = el; p.bar = el.querySelector(".patience i");
+    waitZones[from].appendChild(el);
+    S.passengers.push(p);
+    layoutWaiting(from);
+    say(bug.name + " the " + bug.species + " is waiting on floor " + from +
+        " and wants " + FLOORS[to] + " (floor " + to + ").");
+    refreshPanel();
+  }
+
+  function layoutWaiting(floor){
+    var waiting = S.passengers.filter(function(p){ return p.state === "waiting" && p.from === floor; });
+    waiting.forEach(function(p, i){
+      p.el.style.left = (6 + i * 46) + "px";
+    });
+  }
+
+  function pressFloor(f){
+    if (!S.running || S.paused || S.over) return;
+    var idx = S.queue.indexOf(f);
+    if (idx >= 0) { S.queue.splice(idx, 1); }
+    else if (f === Math.round(S.liftPos) && !S.moving) { arrive(f); }
+    else { S.queue.push(f); tone(1046, 0, 0.15, 0.06); }
+    refreshPanel();
+  }
+
+  function arrive(floor){
+    S.liftPos = floor; S.moving = false;
+    S.doorsUntil = performance.now() + 850;
+    liftEl.classList.add("open");
+    ding();
+    var changed = false;
+    // drop off
+    S.passengers.slice().forEach(function(p){
+      if (p.state === "aboard" && p.to === floor) {
+        removePassenger(p);
+        var pts = 10 + Math.round(20 * Math.max(0, p.patience / p.maxPatience)) + S.streak * 2;
+        S.score += pts; S.delivered++; S.streak++;
+        floatMsg("+" + pts + "  " + p.bug.name + " ✓", floor);
+        say(p.bug.name + " steps out at " + FLOORS[floor] + ", delighted. +" + pts + " points.");
+        happy(); changed = true;
+        var newLevel = 1 + Math.floor(S.delivered / 5);
+        if (newLevel > S.level) {
+          S.level = newLevel;
+          say("Shift " + S.level + "! Word has spread — the tree is busier and patience is thinner.");
+        }
+      }
+    });
+    // pick up (capacity 3)
+    var aboard = S.passengers.filter(function(p){ return p.state === "aboard"; }).length;
+    S.passengers.forEach(function(p){
+      if (p.state === "waiting" && p.from === floor && aboard < 3) {
+        p.state = "aboard"; aboard++;
+        if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+        say(p.bug.name + " hops in, bound for floor " + p.to + ".");
+        changed = true;
+      }
+    });
+    if (aboard >= 3) {
+      var left = S.passengers.some(function(p){ return p.state === "waiting" && p.from === floor; });
+      if (left) say("The lift is full — somebody on floor " + floor + " will have to wait for the next trip.");
+    }
+    layoutWaiting(floor);
+    refreshPanel();
+    return changed;
+  }
+
+  function removePassenger(p){
+    if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
+    S.passengers = S.passengers.filter(function(x){ return x !== p; });
+  }
+
+  function walkOut(p){
+    var where = p.state === "aboard" ? "in the lift" : "on floor " + p.from;
+    removePassenger(p);
+    if (p.state === "waiting") layoutWaiting(p.from);
+    S.hearts--; S.streak = 0;
+    floatMsg(p.bug.name + " walked out!", p.state === "aboard" ? Math.round(S.liftPos) : p.from);
+    grumble();
+    say(p.bug.name + " the " + p.bug.species + " gave up " + where + " and took the stairs. Goodwill: " +
+        S.hearts + " of 3.");
+    refreshPanel();
+    if (S.hearts <= 0) gameOver();
+  }
+
+  function floatMsg(text, floor){
+    var el = document.createElement("div");
+    el.className = "floatmsg"; el.textContent = text;
+    el.style.left = "50%";
+    el.style.top = ((10 - floor) * rowH() + 2) + "px";
+    el.style.transform = "translateX(-50%)";
+    building.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1600);
+  }
+
+  function gameOver(){
+    S.over = true; S.running = false;
+    document.getElementById("ovTitle").textContent = "The management has spoken";
+    document.getElementById("ovText").textContent =
+      "Three walk-outs is three too many. You delivered " + S.delivered +
+      " passenger" + (S.delivered === 1 ? "" : "s") + " and scored " + S.score +
+      " points before handing back the brass key.";
+    startBtn.textContent = "Take the lift again";
+    overlay.hidden = false;
+    pauseBtn.disabled = true;
+    setButtonsEnabled(false);
+  }
+
+  function setButtonsEnabled(on){
+    for (var f = 0; f <= 10; f++) fbtns[f].disabled = !on;
+  }
+
+  function refreshPanel(){
+    document.getElementById("score").textContent = S.score;
+    document.getElementById("delivered").textContent = S.delivered;
+    document.getElementById("level").textContent = S.level;
+    document.getElementById("hearts").textContent =
+      "♥".repeat(Math.max(0, S.hearts)) + "♡".repeat(Math.max(0, 3 - S.hearts));
+    for (var f = 0; f <= 10; f++) {
+      fbtns[f].classList.toggle("queued", S.queue.indexOf(f) >= 0);
+      var waiting = S.passengers.filter(function(p){ return p.state === "waiting" && p.from === f; }).length;
+      var badge = fbtns[f].querySelector(".call");
+      if (waiting > 0) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "call"; fbtns[f].appendChild(badge); }
+        badge.textContent = waiting;
+      } else if (badge) badge.remove();
+    }
+    document.getElementById("queue").innerHTML = S.queue.length
+      ? "Queue: <b>" + S.queue.join(" → ") + "</b>"
+      : "Queue: <b>empty</b>";
+    var aboard = S.passengers.filter(function(p){ return p.state === "aboard"; });
+    document.getElementById("aboardCount").textContent = aboard.length;
+    var list = document.getElementById("aboardList");
+    list.innerHTML = aboard.length
+      ? aboard.map(function(p){
+          return "<li>" + p.bug.name + " the " + p.bug.species + " → floor <b>" + p.to +
+                 "</b> (" + FLOORS[p.to] + ")</li>";
+        }).join("")
+      : '<li class="empty">Nobody aboard yet.</li>';
+    // little bugs visible inside the lift car
+    liftEl.querySelectorAll(".aboard-bug").forEach(function(n){ n.remove(); });
+    aboard.forEach(function(p){
+      var holder = document.createElement("span");
+      holder.innerHTML = bugSVG(p.bug, "aboard-bug");
+      liftEl.appendChild(holder.firstChild);
+    });
+  }
+
+  // ---- main loop ----
+  var last = performance.now();
+  function tick(now){
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (S.running && !S.paused && !S.over) {
+      // spawning
+      S.spawnIn -= dt;
+      var active = S.passengers.length;
+      if (S.spawnIn <= 0) {
+        if (active < 7) spawn();
+        S.spawnIn = Math.max(2.2, 5.2 - (S.level - 1) * 0.45) * (0.7 + Math.random() * 0.7);
+      }
+      // patience
+      S.passengers.slice().forEach(function(p){
+        p.patience -= dt;
+        if (p.state === "waiting" && p.bar) {
+          var frac = Math.max(0, p.patience / p.maxPatience);
+          p.bar.style.width = (frac * 100) + "%";
+          p.el.classList.toggle("urgent", frac < 0.3);
+        }
+        if (p.patience <= 0) walkOut(p);
+      });
+      // lift movement
+      if (now >= S.doorsUntil) {
+        liftEl.classList.remove("open");
+        if (S.queue.length) {
+          var target = S.queue[0];
+          var speed = 2.6; // floors per second
+          var diff = target - S.liftPos;
+          if (Math.abs(diff) <= speed * dt) {
+            S.queue.shift();
+            arrive(target);
+          } else {
+            S.moving = true;
+            S.liftPos += Math.sign(diff) * speed * dt;
+          }
+        } else {
+          S.moving = false;
+        }
+      }
+      placeLift();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function startGame(){
+    S.passengers.slice().forEach(removePassenger);
+    var keepSound = soundOn;
+    S = freshState();
+    soundOn = keepSound;
+    S.running = true;
+    overlay.hidden = true;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = "Pause";
+    setButtonsEnabled(true);
+    placeLift();
+    refreshPanel();
+    say("Ding! The lift is yours. Watch for passengers and press their floors.");
+    ding();
+  }
+  startBtn.addEventListener("click", startGame);
+
+  pauseBtn.addEventListener("click", function(){
+    if (!S.running) return;
+    S.paused = !S.paused;
+    pauseBtn.textContent = S.paused ? "Resume" : "Pause";
+    say(S.paused ? "Paused. The bugs hold their breath (and their patience)." : "And we're moving again.");
+    last = performance.now();
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (!S.running || S.paused) return;
+    if (/^[0-9]$/.test(e.key)) pressFloor(parseInt(e.key, 10));
+    else if (e.key === "ArrowUp") { e.preventDefault(); pressFloor(Math.min(10, Math.round(S.liftPos) + 1)); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); pressFloor(Math.max(0, Math.round(S.liftPos) - 1)); }
+  });
+
+  window.addEventListener("resize", placeLift);
+  placeLift();
+  refreshPanel();
+})();
+</script>
+</body>
+</html>
