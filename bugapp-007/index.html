@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-007 — Licence to Crawl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ink:#f3ead2; --muted:#b8ad8f; --gold:#c9a227; --gold2:#e8c85a;
+    --red:#c1272d; --green:#7fb069; --panel:#171a17; --panel2:#1f231e;
+    --line:rgba(201,162,39,.35); --paper:#e9dcb8; --paper-ink:#2a2415;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:Inter,system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(201,162,39,.18), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(193,39,45,.14), transparent 60%),
+      #0c0e0c;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible, a:focus-visible{outline:3px solid var(--gold2); outline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 18px 56px}
+
+  /* ---------- top strip ---------- */
+  .strip{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .strip .file{font-family:"Special Elite",monospace;font-size:.82rem;letter-spacing:.08em;color:var(--muted)}
+  .stamp{display:inline-block;border:2px solid var(--red);color:#ff7b7b;padding:3px 10px;border-radius:4px;
+    font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.22em;font-size:.72rem;transform:rotate(-3deg);text-transform:uppercase}
+  .stamp.gold{border-color:var(--gold);color:var(--gold2);transform:rotate(2deg)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:34px 0 8px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:22px}}
+  .kicker{font-family:Oswald,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold2);font-size:.78rem;margin:0 0 10px}
+  h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;line-height:.92;margin:0;font-size:clamp(3rem,9vw,5.6rem)}
+  h1 .num{color:var(--gold);display:block;font-size:clamp(4.2rem,14vw,8.5rem);letter-spacing:.02em;
+    text-shadow:0 0 34px rgba(201,162,39,.35)}
+  .tagline{font-family:"Special Elite",monospace;color:var(--muted);font-size:1.02rem;line-height:1.55;margin:16px 0 0;max-width:34rem}
+  .tagline b{color:var(--ink)}
+
+  .portrait{position:relative;background:linear-gradient(160deg,#20241f,#12140f);border:1px solid var(--line);border-radius:18px;padding:22px;overflow:hidden}
+  .portrait::before{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(115deg,transparent 0 46px,rgba(201,162,39,.05) 46px 47px);pointer-events:none}
+  .portrait svg{width:100%;height:auto;display:block}
+  .portrait figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-family:"Special Elite",monospace;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+  figure{margin:0}
+
+  /* ---------- meters ---------- */
+  .meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 6px}
+  @media(max-width:560px){.meters{grid-template-columns:1fr}}
+  .meter{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .meter .lab{display:flex;justify-content:space-between;font-family:Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:.74rem;color:var(--muted)}
+  .meter .lab output{color:var(--gold2);font-weight:700}
+  .bar{height:10px;background:#0a0b0a;border:1px solid rgba(255,255,255,.08);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--gold2));border-radius:99px;transition:width .6s ease}
+  .bar.alarm i{background:linear-gradient(90deg,var(--gold),var(--red))}
+  .kitline{font-family:"Special Elite",monospace;color:var(--muted);font-size:.86rem;margin:12px 2px 0}
+  .kitline b{color:var(--gold2);font-weight:400}
+
+  /* ---------- screens / cards ---------- */
+  .screen{display:none;margin-top:26px}
+  .screen.active{display:block;animation:in .45s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.screen.active{animation:none}.bar i{transition:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+  @media(max-width:560px){.card{padding:20px 16px}}
+  h2{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.5rem,4.5vw,2.2rem);margin:0 0 10px;line-height:1.05}
+  .lede{color:#ddd3b4;line-height:1.65;margin:0 0 16px;max-width:44rem}
+  .type{font-family:"Special Elite",monospace}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--gold);
+    background:var(--gold);color:#191407;font-weight:700;padding:13px 22px;border-radius:12px;font-family:Oswald,sans-serif;
+    letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;transition:transform .15s,background .15s}
+  .btn:hover{background:var(--gold2);transform:translateY(-1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.ghost{background:transparent;color:var(--gold2)}
+  .btn.ghost:hover{background:rgba(201,162,39,.12)}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .btnrow[hidden]{display:none}
+
+  /* lock screen */
+  .lockgrid{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+  @media(max-width:640px){.lockgrid{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .thumb{position:relative;width:168px;height:168px;border-radius:50%;border:1px solid var(--line);
+    background:radial-gradient(circle at 50% 38%,#262b24,#101210 70%);display:grid;place-items:center;padding:0}
+  .thumb svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+  .thumb .ring circle{fill:none;stroke-width:5}
+  .thumb .track{stroke:rgba(201,162,39,.18)}
+  .thumb .prog{stroke:var(--gold2);stroke-linecap:round;stroke-dasharray:490;stroke-dashoffset:490;transition:stroke-dashoffset .12s linear}
+  .thumb .print{width:74px;height:74px;color:var(--gold2)}
+  .thumb.scanning .print{animation:pulse .5s ease-in-out infinite alternate}
+  @keyframes pulse{from{opacity:.45}to{opacity:1}}
+  .scanmsg{font-family:"Special Elite",monospace;color:var(--muted);min-height:1.4em;margin-top:14px}
+
+  /* dossier */
+  .dossier{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:26px;position:relative;
+    box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(-.4deg)}
+  .dossier h2{color:#221c0e}
+  .dossier .lede{color:#453b22}
+  .dossier .stamp{position:absolute;top:18px;right:18px;color:#a11f24}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+  .fact{border:1px dashed rgba(42,36,21,.4);border-radius:8px;padding:12px 14px}
+  .fact small{display:block;font-family:Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;font-size:.66rem;color:#7a6a3d;margin-bottom:5px}
+  .fact span{font-family:"Special Elite",monospace;font-size:.95rem}
+  .codename{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .codename .name{font-family:"Special Elite",monospace;font-size:1.25rem;background:#221c0e;color:var(--gold2);padding:9px 16px;border-radius:8px}
+  .dossier .btn.ghost{color:#6d5710;border-color:#6d5710}
+  .dossier .btn.ghost:hover{background:rgba(109,87,16,.1)}
+
+  /* gadgets */
+  .gadgets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+  .gadget{text-align:left;background:var(--panel2);border:1px solid rgba(255,255,255,.09);border-radius:16px;
+    padding:18px;color:var(--ink);display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s;min-height:44px}
+  .gadget:hover{transform:translateY(-2px);border-color:var(--line)}
+  .gadget[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(160deg,rgba(201,162,39,.16),var(--panel2));box-shadow:inset 0 0 0 1px var(--gold)}
+  .gadget .ic{width:40px;height:40px;color:var(--gold2)}
+  .gadget h3{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0;font-size:1.02rem}
+  .gadget p{margin:0;color:var(--muted);line-height:1.5;font-size:.92rem}
+  .gadget .pick{margin-top:auto;font-family:Oswald,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .gadget[aria-pressed="true"] .pick{color:var(--gold2)}
+
+  /* choices */
+  .choices{display:grid;gap:12px;margin-top:18px}
+  .choice{text-align:left;background:var(--panel2);border:1px solid rgba(255,255,255,.1);border-radius:14px;
+    padding:17px 19px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%}
+  .choice:hover{border-color:var(--gold)}
+  .choice b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;display:block;font-size:1rem;margin-bottom:4px}
+  .choice span{color:var(--muted);line-height:1.5;font-size:.93rem}
+  .choice .tag{flex:none;font-family:"Special Elite",monospace;font-size:.74rem;color:var(--gold2);border:1px solid var(--line);
+    padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .choice .tag.risky{color:#ff9a9a;border-color:rgba(193,39,45,.55)}
+  .outcome{border-left:4px solid var(--gold);background:rgba(201,162,39,.08);border-radius:0 12px 12px 0;
+    padding:16px 18px;line-height:1.65;color:#e7dcbc;margin-top:18px}
+  .outcome.bad{border-color:var(--red);background:rgba(193,39,45,.1)}
+  .outcome .delta{font-family:"Special Elite",monospace;color:var(--gold2);display:block;margin-top:8px;font-size:.88rem}
+  .outcome.bad .delta{color:#ff9a9a}
+
+  /* laser */
+  .laserwrap{margin-top:20px;background:#0a0c0a;border:1px solid rgba(193,39,45,.45);border-radius:16px;padding:22px 18px;position:relative;overflow:hidden}
+  .laserwrap::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,60,60,.07) 58px 60px);pointer-events:none}
+  .track{position:relative;height:54px;background:#141613;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden}
+  .zone{position:absolute;top:0;bottom:0;background:rgba(127,176,105,.4);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+  .zone::after{content:"GAP";position:absolute;inset:0;display:grid;place-items:center;font-family:Oswald,sans-serif;
+    font-size:.66rem;letter-spacing:.3em;color:#cfe8c2}
+  .needle{position:absolute;top:0;bottom:0;width:4px;background:#ff3b3b;box-shadow:0 0 14px #ff3b3b;left:0}
+  .needle::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;border-radius:50%;
+    background:#1a1d1a;border:3px solid var(--gold2);transform:translate(-50%,-50%)}
+  .laserhud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+    font-family:"Special Elite",monospace;color:var(--muted);font-size:.9rem;position:relative}
+  .laserhud b{color:var(--gold2);font-weight:400}
+  .lasermsg{min-height:1.5em;font-family:"Special Elite",monospace;color:#e7dcbc;margin:14px 0 0;position:relative}
+
+  /* ending */
+  .rank{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:clamp(2rem,7vw,3.4rem);line-height:1;margin:8px 0 12px;color:var(--gold2)}
+  .report{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:0}
+  .report li{display:flex;gap:14px;padding:12px 2px;border-top:1px dashed rgba(201,162,39,.3);line-height:1.55;color:#ddd3b4}
+  .report li b{font-family:"Special Elite",monospace;color:var(--gold2);font-weight:400;flex:none}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-family:"Special Elite",monospace;color:var(--muted);font-size:.85rem}
+  footer .motto{color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="strip">
+    <span class="file">FILE NO. BUGAPP-007 · GARDEN INTELLIGENCE SERVICE · EYES ONLY</span>
+    <span class="stamp">Top Secret</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <p class="kicker">Bugapp presents</p>
+      <h1>Licence<span class="num">007</span>to crawl</h1>
+      <p class="tagline">The name's <b>Bug. Agent Bug.</b> Tonight you infiltrate the Slug Embassy ball,
+      steal back the Golden Leaf, and get out before the soup course. Shaken, not squished.</p>
+    </div>
+    <figure class="portrait" aria-label="Portrait of Agent 007, a beetle in a dinner jacket">
+      <svg viewBox="0 0 320 260" role="img" aria-labelledby="ptitle">
+        <title id="ptitle">Agent 007, a beetle in a black dinner jacket holding a tiny martini</title>
+        <!-- antennae -->
+        <path d="M138 62 Q112 22 84 18" fill="none" stroke="#c9a227" stroke-width="5" stroke-linecap="round"/>
+        <path d="M182 62 Q208 22 236 18" fill="none" stroke="#c9a227" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="82" cy="18" r="8" fill="#c1272d"/><circle cx="238" cy="18" r="8" fill="#c1272d"/>
+        <!-- legs -->
+        <path d="M96 190 L52 224 M100 214 L66 248 M224 190 L268 224 M220 214 L254 248" stroke="#2c2f2a" stroke-width="11" stroke-linecap="round"/>
+        <!-- body / shell -->
+        <ellipse cx="160" cy="158" rx="76" ry="86" fill="#23261f"/>
+        <ellipse cx="160" cy="158" rx="76" ry="86" fill="none" stroke="#c9a227" stroke-width="2" opacity=".5"/>
+        <!-- dinner jacket -->
+        <path d="M92 118 Q160 150 228 118 L216 232 Q160 252 104 232 Z" fill="#101210"/>
+        <path d="M132 128 L160 196 L188 128 L172 118 L160 140 L148 118 Z" fill="#f3ead2"/>
+        <path d="M132 128 L160 196 L140 124 Z M188 128 L160 196 L180 124 Z" fill="#1d201c"/>
+        <!-- bow tie -->
+        <path d="M160 132 L136 120 L136 144 Z M160 132 L184 120 L184 144 Z" fill="#c1272d"/>
+        <circle cx="160" cy="132" r="6" fill="#8f1d22"/>
+        <!-- buttons + pocket square -->
+        <circle cx="160" cy="206" r="4" fill="#c9a227"/><circle cx="160" cy="222" r="4" fill="#c9a227"/>
+        <path d="M196 168 l16 -8 -2 16 z" fill="#c9a227"/>
+        <!-- head -->
+        <circle cx="160" cy="82" r="42" fill="#2e332a"/>
+        <circle cx="144" cy="78" r="9" fill="#0c0e0c"/><circle cx="176" cy="78" r="9" fill="#0c0e0c"/>
+        <circle cx="147" cy="75" r="3" fill="#f3ead2"/><circle cx="179" cy="75" r="3" fill="#f3ead2"/>
+        <!-- monocle -->
+        <circle cx="176" cy="78" r="17" fill="none" stroke="#c9a227" stroke-width="3"/>
+        <path d="M188 92 Q200 116 192 140" fill="none" stroke="#c9a227" stroke-width="2"/>
+        <path d="M146 102 Q160 110 174 102" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/>
+        <!-- martini arm -->
+        <path d="M226 160 Q262 150 272 124" fill="none" stroke="#2c2f2a" stroke-width="11" stroke-linecap="round"/>
+        <path d="M252 92 L292 92 L272 118 Z" fill="rgba(232,200,90,.35)" stroke="#e8c85a" stroke-width="3"/>
+        <path d="M272 118 L272 138 M258 140 L286 140" stroke="#e8c85a" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="278" cy="98" r="6" fill="#7fb069"/>
+      </svg>
+      <figcaption><span>SUBJECT: AGENT 007</span><span>HEIGHT: 9MM · THREAT: IMMENSE</span></figcaption>
+    </figure>
+  </header>
+
+  <div class="meters" aria-live="polite">
+    <div class="meter">
+      <div class="lab"><span>Cover intact</span><output id="coverOut">100%</output></div>
+      <div class="bar" id="coverBar"><i style="width:100%"></i></div>
+    </div>
+    <div class="meter">
+      <div class="lab"><span>Slug alarm level</span><output id="alarmOut">0%</output></div>
+      <div class="bar alarm" id="alarmBar"><i style="width:0%"></i></div>
+    </div>
+  </div>
+  <p class="kitline" id="kitLine">Gadget kit: <b>not yet issued</b></p>
+
+  <!-- 1 LOCK -->
+  <section class="screen active" id="s-lock" aria-labelledby="lockH">
+    <div class="card">
+      <div class="lockgrid">
+        <button class="thumb" id="thumbBtn" aria-label="Press your thumbprint to unlock the mission file">
+          <svg class="ring" viewBox="0 0 168 168" aria-hidden="true">
+            <circle class="track" cx="84" cy="84" r="78"></circle>
+            <circle class="prog" id="ringProg" cx="84" cy="84" r="78"></circle>
+          </svg>
+          <svg class="print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1 6M9 14c0 3-.5 5-1.2 7M12 8a6 6 0 0 1 6 6c0 2-.2 4-.6 6M6 14c0 2.5-.3 4.6-.9 6.4M12 5a9 9 0 0 1 9 9M3 14a9 9 0 0 1 1.6-5.2M5.6 6.4A9 9 0 0 1 12 5"/>
+          </svg>
+        </button>
+        <div>
+          <h2 id="lockH">Identity check, Agent</h2>
+          <p class="lede">This file self-destructs in five seconds. It has said that since 1962 and never once meant it.
+          Press your thumbprint to the scanner to open tonight's mission.</p>
+          <p class="scanmsg" id="scanMsg">Scanner idle. Six legs, one thumb. Improvise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 BRIEFING -->
+  <section class="screen" id="s-brief" aria-labelledby="briefH">
+    <div class="dossier">
+      <span class="stamp">Most Secret</span>
+      <p class="kicker" style="color:#8a6d14">Mission briefing · For Agent 007 only</p>
+      <h2 id="briefH">Operation Golden Leaf</h2>
+      <p class="lede">At midnight, <b>Dr Slug</b> — yes, <i>that</i> old dashed slug — unveils the stolen
+      Golden Leaf at his Embassy ball and declares himself King of the Compost Heap. Slip in, lift the Leaf
+      from his laser vault, and be home before the hedgehog patrol changes shift.</p>
+      <div class="facts">
+        <div class="fact"><small>Target</small><span>Dr Slug, villain, gastropod</span></div>
+        <div class="fact"><small>Location</small><span>Slug Embassy, under the patio</span></div>
+        <div class="fact"><small>Dress code</small><span>Black tie. No salt.</span></div>
+        <div class="fact"><small>If captured</small><span>Jam jar. No parole.</span></div>
+      </div>
+      <p class="type" style="margin:0 0 8px">Your codename for tonight:</p>
+      <div class="codename">
+        <span class="name" id="codename">“Silent Antenna”</span>
+        <button class="btn ghost" id="rerollBtn" type="button">New codename</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="toGadgets" type="button">Visit Q Branch →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 GADGETS -->
+  <section class="screen" id="s-gadgets" aria-labelledby="gadH">
+    <div class="card">
+      <p class="kicker">Q Branch · Do try to return these</p>
+      <h2 id="gadH">Choose three gadgets</h2>
+      <p class="lede">Q has hidden an entire armoury in a matchbox, as usual. Pick <b>exactly three</b> —
+      the right kit opens quiet doors; the wrong kit opens loud ones. <span class="type" id="pickCount">0 of 3 chosen.</span></p>
+      <div class="gadgets" id="gadgetGrid"></div>
+      <div class="btnrow">
+        <button class="btn" id="toMission" type="button" disabled>Begin infiltration →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 SCENES -->
+  <section class="screen" id="s-scene" aria-labelledby="sceneH">
+    <div class="card">
+      <p class="kicker" id="sceneKicker">Scene one</p>
+      <h2 id="sceneH"></h2>
+      <p class="lede" id="sceneText"></p>
+      <div class="choices" id="choiceList"></div>
+      <div id="outcomeBox"></div>
+      <div class="btnrow" id="sceneNextRow" hidden>
+        <button class="btn" id="sceneNext" type="button">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 LASER -->
+  <section class="screen" id="s-laser" aria-labelledby="laserH">
+    <div class="card">
+      <p class="kicker">The vault · Laser corridor</p>
+      <h2 id="laserH">Thread the lasers</h2>
+      <p class="lede">Three sweeping beams guard the Golden Leaf. The red needle is you, mid-scurry.
+      Press <b>Slip through</b> when the needle crosses the green <b>GAP</b>. Each beam is faster,
+      and every scorch mark raises the alarm.</p>
+      <div class="laserwrap">
+        <div class="laserhud">
+          <span>Beam <b id="beamNo">1 of 3</b></span>
+          <span>Scorch marks <b id="scorchNo">0</b></span>
+          <span>Speed <b id="speedNo">Sneaky</b></span>
+        </div>
+        <div class="track" id="laserTrack">
+          <div class="zone" id="laserZone"></div>
+          <div class="needle" id="laserNeedle"></div>
+        </div>
+        <p class="lasermsg" id="laserMsg">Deep breath. Antennae down. Go when ready.</p>
+        <div class="btnrow">
+          <button class="btn danger" id="laserBtn" type="button">Slip through</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ENDING -->
+  <section class="screen" id="s-end" aria-labelledby="endH">
+    <div class="card">
+      <span class="stamp gold" id="endStamp">Mission complete</span>
+      <p class="kicker" style="margin-top:16px">Debrief · Garden Intelligence Service</p>
+      <h2 id="endH">Your final rank</h2>
+      <p class="rank" id="rankText"></p>
+      <p class="lede" id="endText"></p>
+      <ul class="report" id="reportList"></ul>
+      <div class="btnrow">
+        <button class="btn" id="againBtn" type="button">Run it again, 007</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>BUGAPP-007 · One of a thousand. Every one different.</span>
+    <span class="motto">Bugs are free !!!</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- state ---------- */
+  var state;
+  function freshState(){
+    return { cover:100, gadgets:[], log:[], scorch:0, codename:"“Silent Antenna”", sceneIdx:0, finaleDone:false };
+  }
+  state = freshState();
+
+  /* ---------- tiny synth blips ---------- */
+  var audioCtx = null;
+  function blip(freq, dur, type){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.12));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.12));
+    }catch(e){}
+  }
+  function fanfare(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ blip(f,0.22,"triangle"); }, i*130); }); }
+
+  /* ---------- screens & meters ---------- */
+  var screens = ["s-lock","s-brief","s-gadgets","s-scene","s-laser","s-end"];
+  function show(id){
+    screens.forEach(function(s){ $(s).classList.toggle("active", s === id); });
+    var el = $(id);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+  function renderMeters(){
+    state.cover = clamp(state.cover);
+    var alarm = 100 - state.cover;
+    $("coverOut").textContent = state.cover + "%";
+    $("alarmOut").textContent = alarm + "%";
+    $("coverBar").firstElementChild.style.width = state.cover + "%";
+    $("alarmBar").firstElementChild.style.width = alarm + "%";
+    if(state.gadgets.length){
+      $("kitLine").innerHTML = "Gadget kit: <b>" + state.gadgets.map(function(g){ return gadgetById(g).name; }).join(" · ") + "</b>";
+    } else {
+      $("kitLine").innerHTML = "Gadget kit: <b>not yet issued</b>";
+    }
+  }
+  function has(id){ return state.gadgets.indexOf(id) !== -1; }
+  function log(step, text){ state.log.push({step:step, text:text}); }
+
+  /* ---------- 1. thumbprint ---------- */
+  var scanning = false;
+  $("thumbBtn").addEventListener("click", function(){
+    if(scanning) return;
+    scanning = true;
+    var btn = $("thumbBtn"), ring = $("ringProg"), msg = $("scanMsg");
+    btn.classList.add("scanning");
+    var lines = ["Scanning… ridge pattern: beetle.", "Cross-checking six legs…", "Identity confirmed. Good evening, 007."];
+    var step = 0;
+    msg.textContent = lines[0]; blip(440, .1);
+    var iv = setInterval(function(){
+      step++;
+      ring.style.strokeDashoffset = String(490 - (490 * step / 12));
+      if(step === 4){ msg.textContent = lines[1]; blip(554, .1); }
+      if(step === 9){ msg.textContent = lines[2]; blip(659, .12); }
+      if(step >= 12){
+        clearInterval(iv);
+        btn.classList.remove("scanning");
+        fanfare();
+        setTimeout(function(){ show("s-brief"); }, 450);
+      }
+    }, 110);
+  });
+
+  /* ---------- 2. codename ---------- */
+  var codeA = ["Silent","Velvet","Midnight","Golden","Sneaky","Dapper","Crimson","Patient","Feathered","Polished"];
+  var codeB = ["Antenna","Acorn","Moth","Dewdrop","Burrow","Petal","Shadow","Crumb","Thistle","Moonbeam"];
+  $("rerollBtn").addEventListener("click", function(){
+    var name = "“" + codeA[Math.floor(Math.random()*codeA.length)] + " " +
+               codeB[Math.floor(Math.random()*codeB.length)] + "”";
+    state.codename = name;
+    $("codename").textContent = name;
+    blip(740, .08, "triangle");
+  });
+  $("toGadgets").addEventListener("click", function(){
+    log("Codename", state.codename + " accepted the mission.");
+    blip(587, .1); show("s-gadgets");
+  });
+
+  /* ---------- 3. gadgets ---------- */
+  var GADGETS = [
+    { id:"silk", name:"Grapple Silk", desc:"Spider-silk line, 40cm range. Walls become suggestions.",
+      icon:'<path d="M4 20 L20 4M20 4h-6M20 4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="19" r="2.4" fill="currentColor"/>' },
+    { id:"dew", name:"Invisibility Dew", desc:"One spritz and you're a rumour. Smells faintly of cucumber.",
+      icon:'<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 1 1-12 0c0-3 2.5-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+    { id:"antenna", name:"Listening Antenna", desc:"Hear a slug blink at fifty paces. Also picks up the cricket news.",
+      icon:'<path d="M12 21v-7M12 14a4 4 0 0 1 4-4M12 14a7 7 0 0 1 7-7M12 14a4 4 0 0 0-4-4M12 14a7 7 0 0 0-7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.8" fill="currentColor"/>' },
+    { id:"acorn", name:"Exploding Acorn", desc:"Q insists it's 'mostly' a distraction. The 'mostly' does heavy lifting.",
+      icon:'<path d="M7 10a5 6 0 0 0 10 0M6 10h12M12 4v2M9 4h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 21l1.5-3M5 19l3-1.5M19 19l-3-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+    { id:"umbrella", name:"Leaf Umbrella-Parachute", desc:"For rain, rooftops, and dramatic exits. Opens with a flourish.",
+      icon:'<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v6a3 3 0 0 0 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+    { id:"jetpack", name:"Firefly Jetpack", desc:"Two trained fireflies. Fast, glowing, and they unionised last spring.",
+      icon:'<path d="M9 4h6l1 9H8L9 4zM10 13l-2 7M14 13l2 7M12 13v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' }
+  ];
+  function gadgetById(id){
+    for(var i=0;i<GADGETS.length;i++) if(GADGETS[i].id===id) return GADGETS[i];
+    return {name:id};
+  }
+  var grid = $("gadgetGrid");
+  GADGETS.forEach(function(g){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "gadget"; b.setAttribute("aria-pressed","false");
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + g.icon + '</svg>' +
+      '<h3>' + g.name + '</h3><p>' + g.desc + '</p><span class="pick">Tap to requisition</span>';
+    b.addEventListener("click", function(){
+      var idx = state.gadgets.indexOf(g.id);
+      if(idx !== -1){
+        state.gadgets.splice(idx,1);
+        b.setAttribute("aria-pressed","false");
+        b.querySelector(".pick").textContent = "Tap to requisition";
+        blip(392,.08);
+      } else {
+        if(state.gadgets.length >= 3){
+          $("pickCount").textContent = "Kit full — return one to Q first. He is watching.";
+          blip(196,.15,"square"); return;
+        }
+        state.gadgets.push(g.id);
+        b.setAttribute("aria-pressed","true");
+        b.querySelector(".pick").textContent = "✓ In your kit";
+        blip(880,.08,"triangle");
+      }
+      $("pickCount").textContent = state.gadgets.length + " of 3 chosen.";
+      $("toMission").disabled = state.gadgets.length !== 3;
+      renderMeters();
+    });
+    grid.appendChild(b);
+  });
+  $("toMission").addEventListener("click", function(){
+    log("Q Branch", "Took the " + state.gadgets.map(function(g){ return gadgetById(g).name; }).join(", ") + ".");
+    blip(587,.1);
+    state.sceneIdx = 0;
+    renderScene();
+    show("s-scene");
+  });
+
+  /* ---------- 4. scenes ---------- */
+  var SCENES = [
+    {
+      kicker:"Scene one · The embassy gate",
+      title:"Two slug guards. One guest list.",
+      text:"Rain slicks the patio stones. A pair of slug bouncers — enormous, glistening, humourless — check invitations at the Embassy gate. Your name is not on the list. Your name is never on the list.",
+      choices:[
+        { title:"Bluff past in perfect slug", sub:"\"Evening. Lovely slime.\" Confidence is a passport.",
+          tag:"Risky", risky:true, delta:-18,
+          out:"Your accent is flawless; your trail of slime is nonexistent. The guards exchange a slow, suspicious look and radio the ballroom. You're in — but somebody is watching.",
+          log:"Bluffed past the gate; the guards noticed the missing slime trail." },
+        { title:"Grapple over the wall", sub:"Silk line, one swing, zero small talk.", gadget:"silk", tag:"Grapple Silk",
+          delta:0, out:"Up, over, and down behind the ornamental cabbage without a whisper. Q would pretend not to be impressed.",
+          failDelta:-14, failOut:"You climb the wall leg over leg, dislodging a pebble that lands like a dinner gong. A guard looks up. You freeze, impersonating a very formal stone, until he loses interest.",
+          log:"Came over the embassy wall." },
+        { title:"Vanish in a spritz of dew", sub:"Invisible guests get the best canapés.", gadget:"dew", tag:"Invisibility Dew",
+          delta:0, out:"You stroll through the gate unseen, pausing only to admire your own reflection — which isn't there. Superb tradecraft.",
+          failDelta:-12, failOut:"With no dew, you hide inside a hollow snail shell and roll through the gate. It works, but you now smell of previous tenant and a guard writes it down.",
+          log:"Slipped through the gate unseen-ish." }
+      ]
+    },
+    {
+      kicker:"Scene two · The ballroom",
+      title:"A waltz, a vault, a Countess",
+      text:"Inside, the Slug Embassy ball glitters with dewdrop chandeliers. Countess Moth circles the dance floor; across the room, a steel vault door hums behind a velvet rope. Somewhere, Dr Slug is rehearsing his coronation speech.",
+      choices:[
+        { title:"Eavesdrop on Dr Slug", sub:"Park near the punch bowl and listen like wallpaper.", gadget:"antenna", tag:"Listening Antenna",
+          delta:0, out:"Through the static you catch it: the vault lasers sweep in three beams, and Dr Slug's password is 'password'. You also learn he fears one thing — a loud bang near his good eyestalk.",
+          failDelta:-10, failOut:"You press an ear to the punch bowl and hear mostly punch. A waiter asks if you're 'the beetle from accounts'. You nod gravely and drift away, cover dented.",
+          log:"Listened in on Dr Slug's plans." },
+        { title:"Dance with Countess Moth", sub:"She knows every door in this place. And every dance.", tag:"Charming", risky:false,
+          delta:-6, out:"Three turns around the floor and the Countess, dazzled, whispers the vault corridor's blind spot and presses a spare keycard into your glove. The room notices you, though — beetles this graceful get remembered.",
+          log:"Waltzed the vault's secret out of Countess Moth." },
+        { title:"Jetpack over the crowd", sub:"Why walk to a vault when you can arrive by firefly?", gadget:"jetpack", tag:"Firefly Jetpack",
+          delta:-8, out:"You arc over the chandeliers in a trail of golden light. Half the ballroom applauds, assuming it's the entertainment. The other half reaches for radios. Spectacular, if not subtle.",
+          failDelta:-16, failOut:"You sprint across the dance floor, hurdle a cheese board, and skid into the velvet rope. The band stops. You bow, as if it were choreography, and keep walking.",
+          log:"Crossed the ballroom in style, subtlety optional." }
+      ]
+    }
+  ];
+
+  var FINALE = {
+    kicker:"Final scene · The rooftop",
+    title:"Dr Slug, at last",
+    text:"Golden Leaf in hand, you reach the rooftop — and there he glistens. Dr Slug blocks the drainpipe escape, coronation crown already on, eyestalks trembling with outrage. \"Agent Bug,\" he oozes. \"We meet at last.\" The hedgehog patrol is two minutes away.",
+    choices:[
+      { title:"Detonate the exploding acorn", sub:"A bang near the good eyestalk. You did your homework.", gadget:"acorn", tag:"Exploding Acorn",
+        delta:0, out:"BOOM — a polite, Q-certified boom. Dr Slug recoils, crown over eyestalks, and you stroll past him whistling the theme tune. Which you have just invented.",
+        failDelta:-20, failOut:"You throw an ordinary acorn. It bonks off his crown with a tiny 'tock'. The silence is excruciating. You both pretend it didn't happen, and you run for it while he's still processing the audacity.",
+        log:"Faced Dr Slug on the rooftop and made a bang." },
+      { title:"Leap, umbrella open", sub:"Off the roof, into the night, Leaf held high.", gadget:"umbrella", tag:"Leaf Umbrella",
+        delta:0, out:"You step off the edge like you own the sky. The leaf umbrella blooms, catches the moonlight, and floats you down to the lawn in perfect, smug silence.",
+        failDelta:-18, failOut:"No umbrella. You leap anyway, land in a wheelbarrow of compost, and emerge smelling of destiny and old cabbage. The Leaf, mercifully, is unharmed. Your dignity files a complaint.",
+        log:"Took the rooftop exit, one way or another." },
+      { title:"Talk him down", sub:"\"Kingship is a heavy crown, Doctor. And you're mostly water.\"", tag:"Diplomatic", risky:true,
+        delta:-10, out:"You speak of salt, of hedgehogs, of the quiet dignity of retirement under a log. Dr Slug weeps a single glistening tear and waves you past. Diplomacy: the oldest gadget of all.",
+        log:"Talked Dr Slug out of a coronation." }
+    ]
+  };
+
+  var sceneDone = false;
+  function renderScene(){
+    var scene = state.finaleDone ? FINALE : SCENES[state.sceneIdx];
+    sceneDone = false;
+    $("sceneKicker").textContent = scene.kicker;
+    $("sceneH").textContent = scene.title;
+    $("sceneText").textContent = scene.text;
+    $("outcomeBox").innerHTML = "";
+    $("sceneNextRow").hidden = true;
+    var list = $("choiceList");
+    list.innerHTML = "";
+    scene.choices.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "choice";
+      var tag = c.tag || "";
+      var tagClass = c.risky ? "tag risky" : "tag";
+      var hint = c.gadget ? (has(c.gadget) ? "✓ " + tag : "Needs " + tag) : tag;
+      b.innerHTML = '<span><b>' + c.title + '</b><span>' + c.sub + '</span></span>' +
+                    '<span class="' + tagClass + '">' + hint + '</span>';
+      b.addEventListener("click", function(){ choose(c, scene); });
+      list.appendChild(b);
+    });
+  }
+  function choose(c, scene){
+    if(sceneDone) return;
+    sceneDone = true;
+    var usedGadget = c.gadget && has(c.gadget);
+    var delta = (c.gadget && !usedGadget) ? (c.failDelta || -12) : c.delta;
+    var text  = (c.gadget && !usedGadget) ? c.failOut : c.out;
+    state.cover = clamp(state.cover + delta);
+    log(scene.kicker.split("·")[1] ? scene.kicker.split("·")[1].trim() : "Scene", c.log);
+    var box = $("outcomeBox");
+    box.innerHTML = '<div class="outcome' + (delta <= -12 ? " bad" : "") + '">' + text +
+      '<span class="delta">' + (delta === 0 ? "Cover untouched. Textbook 007."
+        : "Cover " + delta + "% — now " + state.cover + "%.") + '</span></div>';
+    Array.prototype.forEach.call($("choiceList").children, function(el){ el.disabled = true; el.style.opacity = ".45"; });
+    renderMeters();
+    if(delta === 0){ blip(784,.14,"triangle"); } else if(delta <= -12){ blip(220,.2,"square"); } else { blip(523,.12); }
+    $("sceneNext").textContent = state.finaleDone ? "File the debrief →"
+      : (state.sceneIdx < SCENES.length - 1 ? "Deeper into the embassy →" : "To the laser vault →");
+    $("sceneNextRow").hidden = false;
+    $("sceneNext").focus();
+  }
+  $("sceneNext").addEventListener("click", function(){
+    blip(587,.1);
+    if(state.finaleDone){ finish(); return; }
+    if(state.sceneIdx < SCENES.length - 1){
+      state.sceneIdx++; renderScene(); show("s-scene");
+    } else {
+      startLaser(); show("s-laser");
+    }
+  });
+
+  /* ---------- 5. laser corridor ---------- */
+  var laser = { beam:0, pos:0, dir:1, speed:0, zoneStart:0, zoneWidth:0, raf:null, running:false };
+  var SPEEDS = [0.45, 0.65, 0.9];        // fraction of track per second
+  var SPEED_NAMES = ["Sneaky","Brisk","Absurd"];
+  var ZONES = [0.26, 0.20, 0.16];
+  function setupBeam(){
+    laser.pos = 0; laser.dir = 1;
+    laser.speed = SPEEDS[laser.beam];
+    laser.zoneWidth = ZONES[laser.beam];
+    laser.zoneStart = 0.15 + Math.random() * (0.85 - laser.zoneWidth - 0.15);
+    var zone = $("laserZone");
+    zone.style.left = (laser.zoneStart * 100) + "%";
+    zone.style.width = (laser.zoneWidth * 100) + "%";
+    $("beamNo").textContent = (laser.beam + 1) + " of 3";
+    $("speedNo").textContent = SPEED_NAMES[laser.beam];
+    $("scorchNo").textContent = state.scorch;
+  }
+  function laserTick(ts){
+    if(!laser.running) return;
+    if(!laser.last) laser.last = ts;
+    var dt = Math.min(0.05, (ts - laser.last) / 1000);
+    laser.last = ts;
+    laser.pos += laser.dir * laser.speed * dt;
+    if(laser.pos >= 1){ laser.pos = 1; laser.dir = -1; }
+    if(laser.pos <= 0){ laser.pos = 0; laser.dir = 1; }
+    $("laserNeedle").style.left = "calc(" + (laser.pos * 100) + "% - 2px)";
+    laser.raf = requestAnimationFrame(laserTick);
+  }
+  function startLaser(){
+    laser.beam = 0; laser.running = true; laser.last = null;
+    setupBeam();
+    $("laserMsg").textContent = "Deep breath. Antennae down. Go when ready.";
+    $("laserBtn").disabled = false;
+    cancelAnimationFrame(laser.raf);
+    laser.raf = requestAnimationFrame(laserTick);
+  }
+  $("laserBtn").addEventListener("click", function(){
+    if(!laser.running) return;
+    var inGap = laser.pos >= laser.zoneStart && laser.pos <= laser.zoneStart + laser.zoneWidth;
+    if(inGap){
+      laser.beam++;
+      blip(988,.14,"triangle");
+      if(laser.beam >= 3){
+        laser.running = false;
+        cancelAnimationFrame(laser.raf);
+        $("laserMsg").textContent = "Through! The Golden Leaf is yours. Somewhere below, a slug feels a disturbance.";
+        $("laserBtn").disabled = true;
+        log("Laser vault", "Threaded all three beams with " + state.scorch + " scorch mark" + (state.scorch === 1 ? "" : "s") + " and took the Golden Leaf.");
+        fanfare();
+        setTimeout(function(){
+          state.finaleDone = true;
+          renderScene(); show("s-scene");
+        }, 1400);
+      } else {
+        $("laserMsg").textContent = "Clean through beam " + laser.beam + ". Next one is faster…";
+        setupBeam();
+      }
+    } else {
+      state.scorch++;
+      state.cover = clamp(state.cover - 8);
+      renderMeters();
+      blip(147,.25,"sawtooth");
+      $("scorchNo").textContent = state.scorch;
+      $("laserMsg").textContent = "Sssss! Scorched antenna, alarm rising (cover now " + state.cover + "%). The gap has moved — again, Agent.";
+      setupBeam();
+    }
+  });
+
+  /* ---------- 6. ending ---------- */
+  function finish(){
+    var cover = state.cover, rank, text, stamp;
+    if(cover >= 85){
+      rank = "Double-0 Legend"; stamp = "Mission complete";
+      text = "Flawless. The Golden Leaf is back on the garden throne, Dr Slug is telling everyone he meant to retire, and HQ is already engraving your name on a very small plaque. Licence renewed, 007.";
+    } else if(cover >= 60){
+      rank = "Licensed to Thrill"; stamp = "Mission complete";
+      text = "The Leaf is home and the Embassy is none the wiser — mostly. A few rumours of a dapper beetle will circulate at slug dinner parties for years. Excellent work, " + state.codename + ".";
+    } else if(cover >= 35){
+      rank = "Bug of Mystery"; stamp = "Mission complete";
+      text = "You got the Leaf, but the Embassy got your description: 'beetle, bow tie, alarming confidence'. Lay low under the rhubarb for a week. HQ sends a martini and a stern note.";
+    } else if(cover > 0){
+      rank = "Shaken, Stirred, Survived"; stamp = "Mission complete";
+      text = "Alarms, scorched antennae, compost in places compost should never be — but the Golden Leaf is yours and you are, technically, alive. Q is billing you for the gadgets.";
+    } else {
+      rank = "Captured in a Jam Jar"; stamp = "Agent compromised";
+      text = "The alarm hit maximum, the guards closed in, and the last thing you saw was a jam-jar lid with holes poked in it. But wait — is that Countess Moth, with a tiny file and a wink? To be continued…";
+    }
+    $("rankText").textContent = rank;
+    $("endText").textContent = text;
+    $("endStamp").textContent = stamp;
+    var ul = $("reportList");
+    ul.innerHTML = "";
+    state.log.forEach(function(entry){
+      var li = document.createElement("li");
+      li.innerHTML = "<b>" + entry.step + "</b><span>" + entry.text + "</span>";
+      ul.appendChild(li);
+    });
+    var li2 = document.createElement("li");
+    li2.innerHTML = "<b>Final cover</b><span>" + cover + "% intact · " + state.scorch +
+      " scorch mark" + (state.scorch === 1 ? "" : "s") + " · codename " + state.codename + "</span>";
+    ul.appendChild(li2);
+    show("s-end");
+    if(cover > 0) fanfare();
+  }
+  $("againBtn").addEventListener("click", function(){
+    var keepName = state.codename;
+    state = freshState();
+    state.codename = keepName;
+    $("codename").textContent = keepName;
+    /* reset gadget buttons */
+    Array.prototype.forEach.call(grid.children, function(b){
+      b.setAttribute("aria-pressed","false");
+      b.querySelector(".pick").textContent = "Tap to requisition";
+    });
+    $("pickCount").textContent = "0 of 3 chosen.";
+    $("toMission").disabled = true;
+    $("ringProg").style.strokeDashoffset = "490";
+    $("scanMsg").textContent = "Scanner idle. Six legs, one thumb. Improvise.";
+    scanning = false;
+    renderMeters();
+    blip(587,.1);
+    show("s-lock");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  renderMeters();
+})();
+</script>
+</body>
+</html>

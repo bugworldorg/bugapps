@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --paper:#e3efe4; --paper2:#cfe6d8; --ink:#14302b; --ink-soft:#3c5f57;
+    --teal:#0f766e; --teal-deep:#0a5750; --mint:#7fd1ae; --amber:#e9a13b;
+    --coral:#e4572e; --card:#f2f8ec; --line:#a9cbb4;
+    --garden1:#bfe0c8; --garden2:#8fc7a4;
+    --shadow:0 18px 40px rgba(20,48,43,.20);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#081a1e; --paper2:#0d2a2e; --ink:#e8f4e4; --ink-soft:#a9c9b8;
+      --teal:#4fd1b5; --teal-deep:#8fe6cf; --mint:#7fd1ae; --amber:#f2b95c;
+      --coral:#ff8560; --card:#0f2b2b; --line:#23504a;
+      --garden1:#123b38; --garden2:#081f24;
+      --shadow:0 18px 40px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 520px at 88% -12%, var(--paper2), transparent 62%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:18px; line-height:1.5;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 56px}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:10px 0 22px}
+  .kicker{font-family:"Space Mono",monospace;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);margin:0 0 8px}
+  h1{font-size:clamp(2.6rem,7.5vw,4.6rem);line-height:.98;margin:0;font-weight:800}
+  h1 .slugword{color:var(--teal)}
+  h1 .dash{color:var(--coral)}
+  .lede{font-size:clamp(1.05rem,2.6vw,1.3rem);color:var(--ink-soft);max-width:35em;margin:14px 0 0;font-weight:500}
+  .bignum{
+    font-family:"Space Mono",monospace;font-weight:700;
+    font-size:clamp(4.2rem,15vw,9.5rem);line-height:.9;color:transparent;
+    -webkit-text-stroke:3px var(--teal);opacity:.85;user-select:none;
+  }
+  @media (max-width:640px){ .hero{grid-template-columns:1fr} .bignum{order:-1;font-size:4.6rem} }
+
+  /* ---------- garden ---------- */
+  .garden-shell{
+    border:2px solid var(--line);border-radius:26px;overflow:hidden;
+    box-shadow:var(--shadow);
+    background:linear-gradient(165deg,var(--garden1),var(--garden2));
+    position:relative;
+  }
+  canvas#garden{display:block;width:100%;height:min(58vh,540px);min-height:360px;touch-action:none;cursor:pointer}
+  canvas#garden:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+  .garden-hint{
+    position:absolute;left:14px;bottom:12px;pointer-events:none;
+    font-family:"Space Mono",monospace;font-size:.8rem;color:var(--ink);
+    background:color-mix(in srgb, var(--card) 84%, transparent);
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    max-width:calc(100% - 28px);
+  }
+  .milestone{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    pointer-events:none;opacity:0;transition:opacity .35s ease;padding:20px;
+  }
+  .milestone.show{opacity:1}
+  .milestone .bubble{
+    background:color-mix(in srgb, var(--card) 94%, transparent);
+    border:2px dashed var(--amber);border-radius:22px;padding:22px 30px;max-width:30em;
+    box-shadow:var(--shadow);
+  }
+  .milestone h2{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.4rem)}
+  .milestone p{margin:0;color:var(--ink-soft);font-weight:500}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px}
+  button{
+    font:inherit;font-weight:700;border-radius:999px;border:2px solid var(--teal-deep);
+    padding:12px 22px;cursor:pointer;background:transparent;color:var(--ink);
+    transition:transform .12s ease, background .12s ease;
+  }
+  button:hover{transform:translateY(-2px)}
+  button:active{transform:translateY(0) scale(.98)}
+  button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+  button.primary{background:var(--coral);border-color:var(--coral);color:#fff;font-size:1.12rem;padding:14px 30px}
+  button.primary:hover{background:color-mix(in srgb, var(--coral) 86%, black)}
+  button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ button[aria-pressed="true"]{color:#081a1e} }
+
+  .latest{font-family:"Space Mono",monospace;font-size:.95rem;color:var(--ink-soft);margin:10px 2px 0;min-height:1.5em}
+  .latest strong{color:var(--ink)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 0}
+  @media (max-width:560px){ .stats{grid-template-columns:1fr 1fr} .stats .stat:last-child{grid-column:1/-1} }
+  .stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 20px}
+  .stat .n{font-family:"Space Mono",monospace;font-weight:700;font-size:2.1rem;line-height:1.05}
+  .stat .l{color:var(--ink-soft);font-weight:500;margin-top:2px}
+
+  /* ---------- the trail so far ---------- */
+  section.trail{margin-top:46px}
+  h2.section{font-size:clamp(1.7rem,4.5vw,2.3rem);margin:0 0 6px}
+  .section-sub{color:var(--ink-soft);max-width:42em;margin:0 0 20px;font-weight:500}
+  .series{
+    background:var(--card);border:2px solid var(--line);border-radius:20px;
+    padding:26px 22px 20px;
+  }
+  .series-track{
+    position:relative;display:flex;align-items:center;gap:0;
+    padding:0 6px;
+  }
+  .series-track::before{
+    content:"";position:absolute;left:26px;right:26px;top:50%;
+    border-top:4px dashed var(--mint);transform:translateY(-50%);
+  }
+  .stop{
+    position:relative;z-index:1;text-align:center;flex:0 0 auto;
+  }
+  .stop .egg{
+    width:52px;height:52px;border-radius:50%;margin:0 auto;
+    display:grid;place-items:center;
+    font-family:"Space Mono",monospace;font-weight:700;font-size:.82rem;
+    background:var(--paper);border:2px solid var(--line);color:var(--ink-soft);
+  }
+  .stop.hatched .egg{background:var(--teal);border-color:var(--teal);color:#fff}
+  .stop.here .egg{
+    background:var(--coral);border-color:var(--coral);color:#fff;
+    box-shadow:0 0 0 6px color-mix(in srgb, var(--coral) 28%, transparent);
+  }
+  .stop .cap{font-size:.88rem;font-weight:700;margin-top:8px;color:var(--ink-soft)}
+  .stop.here .cap{color:var(--ink)}
+  .series-gap{
+    flex:1 1 auto;text-align:center;position:relative;z-index:1;
+    font-family:"Space Mono",monospace;font-size:.8rem;color:var(--ink-soft);
+  }
+  .series-gap span{background:var(--card);padding:2px 10px;border-radius:999px}
+  @media (max-width:520px){
+    .stop .egg{width:44px;height:44px;font-size:.74rem}
+    .series-gap span{padding:2px 4px}
+  }
+
+  /* ---------- footer ---------- */
+  footer{margin-top:48px;border-top:2px dashed var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+  .motto{font-size:1.35rem;font-weight:800;margin:0}
+  .motto span{color:var(--coral)}
+  .fine{color:var(--ink-soft);font-size:.95rem;font-weight:500;width:100%;margin:2px 0 0}
+  @media (prefers-reduced-motion: reduce){
+    button{transition:none}
+    button:hover{transform:none}
+    .milestone{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <p class="kicker">DBUG presents · App No. 001 of 1,000</p>
+      <h1>The dashed <span class="slugword">slug</span><span class="dash">.</span></h1>
+      <p class="lede">Every bug app needs its slug — and this one has a dash in it:
+      BUGAPP-001. So here she is, out in the evening garden, laying a dashed silver
+      trail wherever she goes. Guide her to the dewdrops, and when she's feeling
+      brave, make her <em>dash</em>.</p>
+    </div>
+    <div class="bignum" aria-hidden="true">001</div>
+  </header>
+
+  <div class="garden-shell">
+    <canvas id="garden" tabindex="0"
+      aria-label="The slug garden. Tap or drag in the garden and the slug will glide there, leaving a dashed trail. Arrow keys work too. Guide her over the glowing dewdrops to collect them."></canvas>
+    <div class="garden-hint">tap or drag — she'll glide after you</div>
+    <div class="milestone" id="milestone" aria-hidden="true">
+      <div class="bubble">
+        <h2 id="milestone-title"></h2>
+        <p id="milestone-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="dash" type="button">Make her dash!</button>
+    <button id="wander" type="button" aria-pressed="false">Let her wander</button>
+    <button id="drop" type="button">Scatter dewdrops</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="clear" type="button">Wipe the trail</button>
+  </div>
+  <p class="latest" id="latest" aria-live="polite">She's awake, antennae up, waiting for somewhere to go.</p>
+
+  <div class="stats" aria-label="Slug tally">
+    <div class="stat"><div class="n" id="stat-drops">0</div><div class="l">dewdrops gathered</div></div>
+    <div class="stat"><div class="n" id="stat-dashes">0</div><div class="l">dashes laid in her trail</div></div>
+    <div class="stat"><div class="n" id="stat-gallops">0</div><div class="l">great slug dashes</div></div>
+  </div>
+
+  <section class="trail">
+    <h2 class="section">The trail so far</h2>
+    <p class="section-sub">A thousand BUGAPPs are on their way, one dashed slug at a time.
+    Number 000 hatched first and set the bugs free. Number 001 — this one — is out
+    in the garden now. The rest are still in their eggs, dreaming of dashes.</p>
+    <div class="series" aria-label="Series progress: BUGAPP-000 hatched, BUGAPP-001 is this app, 002 to 999 still to come">
+      <div class="series-track">
+        <div class="stop hatched">
+          <div class="egg">000</div>
+          <div class="cap">hatched</div>
+        </div>
+        <div class="series-gap"><span>- - -</span></div>
+        <div class="stop here">
+          <div class="egg">001</div>
+          <div class="cap">you are here</div>
+        </div>
+        <div class="series-gap"><span>998 eggs to go - - -</span></div>
+        <div class="stop">
+          <div class="egg">999</div>
+          <div class="cap">one day…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free <span>!!!</span></p>
+    <p class="fine">BUGAPP-001 · the second of a thousand · made by DBUG, free for everyone, forever. Slugs included.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('garden');
+  var ctx = canvas.getContext('2d');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  var MILESTONES = {
+    1:  ['First dewdrop!', 'She found one. A slug with a purpose is a happy slug.'],
+    10: ['Ten dewdrops!', 'The trail is shining. She is quietly very pleased with herself.'],
+    25: ['Twenty-five!', 'A proper evening\u2019s work. The garden glitters behind her.'],
+    50: ['Fifty dewdrops!', 'Halfway to a hundred. Nobody dashes like a dashed slug.'],
+    100:['ONE HUNDRED !!!', 'A hundred dewdrops gathered by one small slug. Bugs are free, and so is she.']
+  };
+  var DROP_LINES = [
+    'a dewdrop, gathered with great dignity',
+    'another dewdrop — she barely had to hurry',
+    'a dewdrop, taken at a stately glide',
+    'a dewdrop. The antennae approve',
+    'a dewdrop, collected in her own good time'
+  ];
+
+  var W = 0, H = 0, dpr = 1;
+  var slug = { x: 120, y: 200, angle: 0, speed: 0, phase: 0 };
+  var target = null;          /* where she is gliding to */
+  var trail = [];             /* {x,y,born,bold} dashed-trail points */
+  var lastTrailAt = 0, lastTrailPos = null;
+  var drops = [];             /* {x,y,r,phase} */
+  var sparkles = [];          /* {x,y,vx,vy,born} */
+  var plants = [], fireflies = [];
+  var gathered = 0, dashesLaid = 0, gallops = 0;
+  var dashUntil = 0, wandering = false, wanderAt = 0;
+  var soundOn = false, audio = null;
+  var started = false;
+
+  function rand(a, b){ return a + Math.random() * (b - a); }
+
+  function resize(){
+    var r = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!started){
+      slug.x = W * 0.3; slug.y = H * 0.58;
+      started = true;
+    }
+    slug.x = Math.max(40, Math.min(W - 40, slug.x));
+    slug.y = Math.max(40, Math.min(H - 40, slug.y));
+    plants = [];
+    var n = Math.round(W / 46);
+    for (var i = 0; i < n; i++){
+      plants.push({ x: Math.random() * W, y: rand(H * 0.25, H - 6),
+                    h: rand(26, 74), lean: rand(-14, 14), tone: Math.random() });
+    }
+    plants.sort(function(a, b){ return a.y - b.y; });
+    fireflies = [];
+    for (var j = 0; j < 22; j++){
+      fireflies.push({ x: Math.random() * W, y: Math.random() * H * 0.8,
+                       phase: Math.random() * Math.PI * 2, drift: rand(4, 14) });
+    }
+    if (drops.length === 0) scatterDrops(7);
+    if (reduced) draw(performance.now());
+  }
+
+  function scatterDrops(count){
+    for (var i = 0; i < count; i++){
+      drops.push({ x: rand(36, W - 36), y: rand(50, H - 36),
+                   r: rand(7, 11), phase: Math.random() * Math.PI * 2 });
+    }
+    if (drops.length > 40) drops.splice(0, drops.length - 40);
+  }
+
+  function setLatest(html){
+    document.getElementById('latest').innerHTML = html;
+  }
+  function updateStats(){
+    document.getElementById('stat-drops').textContent = gathered.toLocaleString('en-GB');
+    document.getElementById('stat-dashes').textContent = dashesLaid.toLocaleString('en-GB');
+    document.getElementById('stat-gallops').textContent = gallops.toLocaleString('en-GB');
+  }
+
+  var milestoneTimer = null;
+  function showMilestone(n){
+    var m = MILESTONES[n];
+    document.getElementById('milestone-title').textContent = m[0];
+    document.getElementById('milestone-text').textContent = m[1];
+    var el = document.getElementById('milestone');
+    el.classList.add('show');
+    clearTimeout(milestoneTimer);
+    milestoneTimer = setTimeout(function(){ el.classList.remove('show'); }, n === 100 ? 6000 : 3200);
+  }
+
+  function blip(base, glide){
+    if (!soundOn) return;
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var t = audio.currentTime;
+      var osc = audio.createOscillator(), gain = audio.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * glide, t + 0.14);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(t); osc.stop(t + 0.32);
+    }catch(e){ /* sound is a garnish, never a requirement */ }
+  }
+
+  function collectDrop(d, now){
+    gathered++;
+    for (var i = 0; i < 12; i++){
+      var a = Math.random() * Math.PI * 2, sp = rand(24, 80);
+      sparkles.push({ x: d.x, y: d.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 26, born: now });
+    }
+    setLatest('Dewdrop No. <strong>' + gathered + '</strong> — ' +
+              DROP_LINES[gathered % DROP_LINES.length] + '.');
+    blip(620 + (gathered % 10) * 55, 1.5);
+    if (MILESTONES[gathered]) showMilestone(gathered);
+    updateStats();
+    /* a fresh drop appears elsewhere, so the garden never runs dry */
+    setTimeout(function(){ scatterDrops(1); if (reduced) draw(performance.now()); }, reduced ? 0 : 900);
+  }
+
+  function layTrail(now, bold){
+    if (lastTrailPos){
+      var dx = slug.x - lastTrailPos.x, dy = slug.y - lastTrailPos.y;
+      if (dx * dx + dy * dy < 15 * 15) return;   /* one dash every 15px or so */
+    }
+    trail.push({ x: slug.x, y: slug.y, born: now, bold: !!bold });
+    if (trail.length > 420) trail.shift();
+    lastTrailPos = { x: slug.x, y: slug.y };
+    lastTrailAt = now;
+    dashesLaid++;
+    if (dashesLaid % 5 === 0) updateStats();
+  }
+
+  function step(now, dt){
+    if (wandering && now > wanderAt){
+      target = { x: rand(50, W - 50), y: rand(60, H - 50) };
+      wanderAt = now + rand(2600, 4600);
+    }
+    var dashing = now < dashUntil;
+    if (target){
+      var dx = target.x - slug.x, dy = target.y - slug.y;
+      var dist = Math.hypot(dx, dy);
+      var want = Math.atan2(dy, dx);
+      var turn = want - slug.angle;
+      while (turn > Math.PI) turn -= Math.PI * 2;
+      while (turn < -Math.PI) turn += Math.PI * 2;
+      slug.angle += turn * Math.min(1, dt * (dashing ? 7 : 4.2));
+      var cruise = dashing ? 330 : 105;
+      var arrive = Math.min(1, dist / 90);
+      slug.speed += (cruise * arrive - slug.speed) * Math.min(1, dt * 3.2);
+      if (dist < 8 && !dashing){ target = null; }
+    } else {
+      slug.speed += (0 - slug.speed) * Math.min(1, dt * 2.4);
+    }
+    if (slug.speed > 4){
+      slug.x += Math.cos(slug.angle) * slug.speed * dt;
+      slug.y += Math.sin(slug.angle) * slug.speed * dt;
+      slug.phase += dt * (dashing ? 16 : 7);
+      layTrail(now, dashing);
+    }
+    slug.x = Math.max(34, Math.min(W - 34, slug.x));
+    slug.y = Math.max(40, Math.min(H - 30, slug.y));
+
+    for (var i = drops.length - 1; i >= 0; i--){
+      var d = drops[i];
+      if (Math.hypot(d.x - slug.x, d.y - slug.y) < d.r + 26){
+        drops.splice(i, 1);
+        collectDrop(d, now);
+      }
+    }
+    sparkles = sparkles.filter(function(s){ return now - s.born < 750; });
+    trail = trail.filter(function(p){ return now - p.born < 26000; });
+  }
+
+  function drawSlug(now){
+    var dashing = now < dashUntil;
+    var stretch = 1 + Math.sin(slug.phase) * (reduced ? 0 : 0.05) + (dashing ? 0.16 : 0);
+    ctx.save();
+    ctx.translate(slug.x, slug.y);
+    ctx.rotate(slug.angle);
+    ctx.scale(stretch, 1);
+
+    /* shadow */
+    ctx.fillStyle = 'rgba(4,24,20,0.30)';
+    ctx.beginPath(); ctx.ellipse(0, 13, 40, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+    /* foot / skirt */
+    ctx.fillStyle = '#c96f4a';
+    ctx.beginPath(); ctx.ellipse(-2, 7, 42, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+    /* body */
+    var grad = ctx.createLinearGradient(0, -26, 0, 14);
+    grad.addColorStop(0, '#f2a65a');
+    grad.addColorStop(1, '#d97b43');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-44, 8);
+    ctx.quadraticCurveTo(-46, -12, -24, -17);
+    ctx.quadraticCurveTo(6, -25, 30, -16);
+    ctx.quadraticCurveTo(46, -9, 44, 4);
+    ctx.quadraticCurveTo(42, 12, 24, 12);
+    ctx.lineTo(-30, 12);
+    ctx.quadraticCurveTo(-44, 12, -44, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90,40,18,0.45)';
+    ctx.lineWidth = 1.6; ctx.stroke();
+
+    /* spots along her back */
+    ctx.fillStyle = 'rgba(255,238,200,0.75)';
+    var spots = [[-28,-9,4.5],[-12,-14,5.5],[5,-15,4.5],[20,-11,4]];
+    for (var i = 0; i < spots.length; i++){
+      ctx.beginPath();
+      ctx.ellipse(spots[i][0], spots[i][1], spots[i][2], spots[i][2] * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* eyestalks */
+    var sway = reduced ? 0 : Math.sin(now / 420) * 3 + Math.sin(slug.phase * 0.7) * 1.6;
+    ctx.strokeStyle = '#c96f4a';
+    ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(34, -13); ctx.quadraticCurveTo(42, -30, 46 + sway, -40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(26, -15); ctx.quadraticCurveTo(30, -33, 32 + sway, -44); ctx.stroke();
+    /* eyes */
+    var eyes = [[46 + sway, -42], [32 + sway, -46]];
+    for (var e = 0; e < eyes.length; e++){
+      ctx.fillStyle = '#fff8ea';
+      ctx.beginPath(); ctx.arc(eyes[e][0], eyes[e][1], 6.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,40,18,0.5)'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.fillStyle = '#26312a';
+      ctx.beginPath(); ctx.arc(eyes[e][0] + 2.2, eyes[e][1] - 0.6, 2.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(eyes[e][0] + 3.2, eyes[e][1] - 1.8, 1.1, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* cheek + smile */
+    ctx.fillStyle = 'rgba(244,130,110,0.55)';
+    ctx.beginPath(); ctx.ellipse(36, -2, 5.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6d3418'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(40, -4, 5.5, 0.25, Math.PI * 0.72); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function draw(now){
+    var dark = darkQuery.matches;
+    ctx.clearRect(0, 0, W, H);
+
+    /* moon */
+    var mx = W - 74, my = 66;
+    ctx.fillStyle = dark ? 'rgba(246,232,190,0.20)' : 'rgba(255,244,200,0.5)';
+    ctx.beginPath(); ctx.arc(mx, my, 44, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? '#f6e8be' : '#f9e7a8';
+    ctx.beginPath(); ctx.arc(mx, my, 27, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(210,190,140,0.7)' : 'rgba(230,205,130,0.8)';
+    ctx.beginPath(); ctx.arc(mx - 8, my - 5, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 9, my + 8, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 3, my - 13, 3, 0, Math.PI * 2); ctx.fill();
+
+    /* plants */
+    for (var i = 0; i < plants.length; i++){
+      var p = plants[i];
+      ctx.strokeStyle = dark
+        ? 'rgba(' + (50 + p.tone * 40 | 0) + ',' + (130 + p.tone * 60 | 0) + ',' + (105 + p.tone * 40 | 0) + ',0.55)'
+        : 'rgba(' + (40 + p.tone * 40 | 0) + ',' + (115 + p.tone * 55 | 0) + ',' + (70 + p.tone * 30 | 0) + ',0.5)';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (var b = -1; b <= 1; b++){
+        ctx.beginPath();
+        ctx.moveTo(p.x + b * 5, p.y);
+        ctx.quadraticCurveTo(p.x + b * 9 + p.lean * 0.4, p.y - p.h * 0.6,
+                             p.x + b * 13 + p.lean, p.y - p.h * (b === 0 ? 1 : 0.78));
+        ctx.stroke();
+      }
+    }
+
+    /* the dashed trail — silver dashes, fading with age */
+    for (var t = 0; t < trail.length; t++){
+      var pt = trail[t];
+      var age = (now - pt.born) / 26000;
+      var alpha = Math.max(0, 0.85 * (1 - age));
+      ctx.save();
+      ctx.translate(pt.x, pt.y + 10);
+      ctx.fillStyle = dark
+        ? 'rgba(220,242,230,' + alpha + ')'
+        : 'rgba(255,255,250,' + alpha + ')';
+      var w = pt.bold ? 15 : 10, h = pt.bold ? 5 : 3.6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+      else ctx.rect(-w / 2, -h / 2, w, h);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* dewdrops */
+    for (var d = 0; d < drops.length; d++){
+      var dr = drops[d];
+      var pulse = reduced ? 1 : 1 + Math.sin(now / 480 + dr.phase) * 0.14;
+      var r = dr.r * pulse;
+      ctx.fillStyle = dark ? 'rgba(140,220,255,0.22)' : 'rgba(90,170,220,0.25)';
+      ctx.beginPath(); ctx.arc(dr.x, dr.y, r * 1.9, 0, Math.PI * 2); ctx.fill();
+      var dg = ctx.createRadialGradient(dr.x - r * 0.35, dr.y - r * 0.4, r * 0.15, dr.x, dr.y, r);
+      dg.addColorStop(0, '#eaf9ff');
+      dg.addColorStop(0.55, '#8fd4f2');
+      dg.addColorStop(1, '#3f96c4');
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.moveTo(dr.x, dr.y - r * 1.35);
+      ctx.quadraticCurveTo(dr.x + r, dr.y - r * 0.1, dr.x + r * 0.82, dr.y + r * 0.55);
+      ctx.quadraticCurveTo(dr.x + r * 0.5, dr.y + r * 1.05, dr.x, dr.y + r * 1.05);
+      ctx.quadraticCurveTo(dr.x - r * 0.5, dr.y + r * 1.05, dr.x - r * 0.82, dr.y + r * 0.55);
+      ctx.quadraticCurveTo(dr.x - r, dr.y - r * 0.1, dr.x, dr.y - r * 1.35);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(dr.x - r * 0.32, dr.y + r * 0.12, r * 0.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    drawSlug(now);
+
+    /* sparkles */
+    for (var s = 0; s < sparkles.length; s++){
+      var sp = sparkles[s];
+      var life = (now - sp.born) / 750;
+      var sx = sp.x + sp.vx * life * 0.75;
+      var sy = sp.y + sp.vy * life * 0.75 + 42 * life * life;
+      ctx.fillStyle = 'rgba(255,214,120,' + (1 - life) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, 3.2 * (1 - life) + 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* fireflies */
+    for (var f = 0; f < fireflies.length; f++){
+      var ff = fireflies[f];
+      var fx = ff.x + (reduced ? 0 : Math.sin(now / 1600 + ff.phase) * ff.drift);
+      var fy = ff.y + (reduced ? 0 : Math.cos(now / 1900 + ff.phase * 1.7) * ff.drift * 0.6);
+      var glow = reduced ? 0.5 : 0.35 + 0.65 * Math.abs(Math.sin(now / 900 + ff.phase));
+      ctx.fillStyle = 'rgba(255,224,140,' + (0.75 * glow) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,224,140,' + (0.16 * glow) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  var last = performance.now();
+  function frame(now){
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    step(now, dt);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- guiding her ---------- */
+  function pointTo(e){
+    var r = canvas.getBoundingClientRect();
+    target = {
+      x: Math.max(36, Math.min(W - 36, e.clientX - r.left)),
+      y: Math.max(44, Math.min(H - 32, e.clientY - r.top))
+    };
+    if (wandering) setWander(false);
+    if (reduced){
+      /* no gliding about: she simply arrives, trail and all */
+      var steps = 26;
+      for (var i = 1; i <= steps; i++){
+        slug.x += (target.x - slug.x) / (steps - i + 1);
+        slug.y += (target.y - slug.y) / (steps - i + 1);
+        slug.angle = Math.atan2(target.y - slug.y, target.x - slug.x);
+        layTrail(performance.now(), false);
+      }
+      slug.x = target.x; slug.y = target.y; target = null;
+      step(performance.now(), 0.016);
+      updateStats();
+      draw(performance.now());
+    }
+  }
+  var guiding = false;
+  canvas.addEventListener('pointerdown', function(e){
+    guiding = true;
+    canvas.setPointerCapture(e.pointerId);
+    pointTo(e);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (guiding || e.pointerType === 'mouse') pointTo(e);
+  });
+  canvas.addEventListener('pointerup', function(){ guiding = false; });
+  canvas.addEventListener('pointercancel', function(){ guiding = false; });
+
+  canvas.addEventListener('keydown', function(e){
+    var stepPx = e.shiftKey ? 90 : 46;
+    var base = target || { x: slug.x, y: slug.y };
+    var handled = true;
+    if (e.key === 'ArrowLeft')  base = { x: base.x - stepPx, y: base.y };
+    else if (e.key === 'ArrowRight') base = { x: base.x + stepPx, y: base.y };
+    else if (e.key === 'ArrowUp')    base = { x: base.x, y: base.y - stepPx };
+    else if (e.key === 'ArrowDown')  base = { x: base.x, y: base.y + stepPx };
+    else handled = false;
+    if (handled){
+      e.preventDefault();
+      if (wandering) setWander(false);
+      target = { x: Math.max(36, Math.min(W - 36, base.x)),
+                 y: Math.max(44, Math.min(H - 32, base.y)) };
+      if (reduced){
+        slug.angle = Math.atan2(target.y - slug.y, target.x - slug.x);
+        slug.x = target.x; slug.y = target.y; target = null;
+        layTrail(performance.now(), false);
+        step(performance.now(), 0.016);
+        updateStats();
+        draw(performance.now());
+      }
+    }
+  });
+
+  /* ---------- controls ---------- */
+  var wanderBtn = document.getElementById('wander');
+  function setWander(on){
+    wandering = on;
+    wanderBtn.setAttribute('aria-pressed', String(on));
+    wanderBtn.textContent = on ? 'She\u2019s wandering' : 'Let her wander';
+    if (on){
+      wanderAt = 0;
+      setLatest('Off she goes on her own — <strong>no steering required</strong>. Tap the garden to take over again.');
+    }
+  }
+  wanderBtn.addEventListener('click', function(){ setWander(!wandering); });
+
+  document.getElementById('dash').addEventListener('click', function(){
+    var now = performance.now();
+    dashUntil = now + (reduced ? 0 : 2400);
+    gallops++;
+    if (!target && !wandering){
+      var a = slug.angle + rand(-0.7, 0.7);
+      target = { x: Math.max(50, Math.min(W - 50, slug.x + Math.cos(a) * W * 0.55)),
+                 y: Math.max(60, Math.min(H - 50, slug.y + Math.sin(a) * H * 0.55)) };
+    }
+    if (reduced){
+      /* a single dignified bound, dashes laid behind her */
+      var from = { x: slug.x, y: slug.y };
+      slug.x = target.x; slug.y = target.y;
+      slug.angle = Math.atan2(slug.y - from.y, slug.x - from.x);
+      for (var i = 0; i < 14; i++){
+        trail.push({ x: from.x + (slug.x - from.x) * i / 14,
+                     y: from.y + (slug.y - from.y) * i / 14,
+                     born: now, bold: true });
+        dashesLaid++;
+      }
+      target = null;
+      step(now, 0.016);
+      draw(now);
+    }
+    setLatest('She <strong>dashes</strong> — as fast as a slug has ever dashed. Dash No. ' + gallops + '!');
+    blip(440, 2.1);
+    updateStats();
+  });
+
+  document.getElementById('drop').addEventListener('click', function(){
+    scatterDrops(6);
+    setLatest('Fresh dewdrops scattered. <strong>She has noticed.</strong>');
+    if (reduced) draw(performance.now());
+  });
+
+  var soundBtn = document.getElementById('sound');
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.textContent = soundOn ? 'Sound: on' : 'Sound: off';
+    if (soundOn) blip(660, 1.4);
+  });
+
+  document.getElementById('clear').addEventListener('click', function(){
+    trail = [];
+    lastTrailPos = null;
+    setLatest('Trail wiped. A clean garden — <strong>ready for fresh dashes</strong>.');
+    if (reduced) draw(performance.now());
+  });
+
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', function(){
+    if (reduced) draw(performance.now());
+  });
+  window.addEventListener('resize', resize);
+  resize();
+  updateStats();
+  if (!reduced) requestAnimationFrame(frame); else draw(performance.now());
+})();
+</script>
+</body>
+</html>

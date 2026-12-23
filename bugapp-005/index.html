@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-005 — The Ministry of Silly Antennae</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Libre+Franklin:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --wall:#14532d; --wall-2:#0d3b21; --trim:#e9b44c; --ink:#221a12;
+    --paper:#fdf6e3; --paper-2:#f3e5c3; --desk:#5b3421; --desk-2:#3f2315;
+    --approve:#1e7a46; --deny:#b3342a; --moon:#5b4bc4;
+    --text-on-wall:#f7ecd2; --muted-on-wall:#cfe3cf;
+    --card-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --wall:#0a2e1a; --wall-2:#061f12; --paper:#f7ecd2; --paper-2:#e8d7ae; --desk:#3a2012; --desk-2:#26140a; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Libre Franklin",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 50% -120px, rgba(233,180,76,.28), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 90px),
+      linear-gradient(180deg,var(--wall),var(--wall-2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 0}
+  /* ---------- header ---------- */
+  header{text-align:center;color:var(--text-on-wall);padding:6px 0 4px}
+  .seal{
+    width:64px;height:64px;margin:0 auto 8px;border-radius:50%;
+    border:3px double var(--trim); display:grid;place-items:center;
+    font-size:30px; background:rgba(0,0,0,.18);
+  }
+  h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0}
+  h1 em{color:var(--trim)}
+  .motto{margin:8px 0 0;color:var(--muted-on-wall);font-size:15px}
+  .motto strong{color:var(--trim);letter-spacing:.02em}
+  /* ---------- meters ---------- */
+  .meters{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    margin:18px auto 14px;max-width:860px;
+  }
+  .meter{background:rgba(0,0,0,.22);border:1px solid rgba(233,180,76,.45);border-radius:14px;padding:10px 12px;color:var(--text-on-wall)}
+  .meter .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .meter .val{font-family:"Special Elite",monospace;font-size:16px;color:var(--trim)}
+  .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:7px;overflow:hidden}
+  .fill{height:100%;width:50%;border-radius:99px;transition:width .7s cubic-bezier(.2,.9,.25,1)}
+  .fill.pollen{background:linear-gradient(90deg,#d9930d,#f2c14e)}
+  .fill.moon{background:linear-gradient(90deg,#7b6cf0,#c9c2ff)}
+  .fill.nonsense{background:linear-gradient(90deg,#e05a4e,#ff9d7a)}
+  .delta{font-size:12px;min-height:16px;color:var(--muted-on-wall);margin-top:4px;font-family:"Special Elite",monospace}
+  /* ---------- progress ---------- */
+  .progress{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted-on-wall);font-size:13.5px;margin:2px 0 14px;flex-wrap:wrap}
+  .dots{display:flex;gap:5px}
+  .dot{width:11px;height:11px;border-radius:50%;border:2px solid rgba(233,180,76,.7)}
+  .dot.done{background:var(--trim)}
+  .dot.now{background:#fff;transform:scale(1.25)}
+  /* ---------- main stage ---------- */
+  .stage{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:stretch}
+  .window{
+    position:relative;border-radius:190px 190px 18px 18px;overflow:hidden;min-height:430px;
+    background:
+      radial-gradient(240px 240px at 78% 16%, #fff7d6 0 42px, rgba(255,247,214,.35) 43px 74px, transparent 75px),
+      linear-gradient(180deg,#1b2a5e 0%,#35508f 46%,#7fae7a 78%,#4d7c46 100%);
+    border:6px solid var(--desk-2); box-shadow:var(--card-shadow);
+  }
+  .window::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(50% - 3px),rgba(63,35,21,.85) calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px));pointer-events:none}
+  .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.85}
+  .hill{position:absolute;left:-10%;right:-10%;bottom:-46px;height:130px;background:#3c6b38;border-radius:50% 50% 0 0}
+  .hill.h2{bottom:-70px;background:#2f572d;left:28%}
+  .visitor{
+    position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:min(270px,72%);z-index:2;
+    filter:drop-shadow(0 14px 14px rgba(0,0,0,.35));
+  }
+  .visitor.enter{animation:enter .65s cubic-bezier(.2,1.4,.4,1)}
+  .visitor.bob{animation:bob 2.6s ease-in-out infinite}
+  .visitor.leave{animation:leave .55s ease-in forwards}
+  @keyframes enter{from{transform:translateX(-190%) rotate(-7deg)}to{transform:translateX(-50%) rotate(0)}}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1deg)}50%{transform:translateX(-50%) translateY(-9px) rotate(1.2deg)}}
+  @keyframes leave{to{transform:translateX(170%) rotate(8deg);opacity:.15}}
+  @media (prefers-reduced-motion: reduce){
+    .visitor.enter,.visitor.bob,.visitor.leave{animation:none}
+    .fill{transition:none}
+  }
+  .nameplate{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:92%;text-align:center;
+    background:linear-gradient(180deg,#f2c14e,#c98f1d);color:#3a2703;font-weight:800;font-size:14px;
+    padding:7px 16px;border-radius:8px;border:2px solid #8a5f0e;box-shadow:0 4px 10px rgba(0,0,0,.35);
+  }
+  .clock{
+    position:absolute;top:58px;left:38px;z-index:3;width:74px;height:74px;border-radius:50%;
+    background:var(--paper);border:5px solid var(--desk-2);box-shadow:0 6px 14px rgba(0,0,0,.3);
+  }
+  .clock .hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:var(--ink);border-radius:4px}
+  .clock .h{width:5px;height:19px;margin-left:-2.5px}
+  .clock .m{width:3.5px;height:27px;margin-left:-1.75px;background:var(--deny)}
+  .clock .pin{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--trim);border:2px solid var(--ink)}
+  .clock-note{position:absolute;top:138px;left:24px;z-index:3;color:#fff;font-size:11px;text-shadow:0 1px 4px rgba(0,0,0,.7);width:102px;text-align:center}
+  /* ---------- petition form ---------- */
+  .form{
+    position:relative;background:linear-gradient(180deg,var(--paper),var(--paper-2));
+    border-radius:6px;box-shadow:var(--card-shadow);padding:22px 22px 18px;
+    transform:rotate(.4deg);
+  }
+  .form::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(34,26,18,.35);border-radius:4px;pointer-events:none}
+  .form .file-no{font-family:"Special Elite",monospace;font-size:12.5px;letter-spacing:.08em;color:#7a5c2e;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .form h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(23px,4.4vw,31px);margin:10px 0 2px;line-height:1.15}
+  .species{font-style:italic;color:#6b5322;margin:0 0 12px;font-size:15px}
+  .petition{font-family:"Special Elite",monospace;font-size:16.5px;line-height:1.55;margin:0}
+  .motive{margin:14px 0 0;font-size:14px;color:#5d4a24;background:rgba(233,180,76,.22);border-radius:8px;padding:9px 12px}
+  .motive b{text-transform:uppercase;font-size:11.5px;letter-spacing:.07em}
+  .outcome{min-height:52px;margin-top:14px;font-size:15px;line-height:1.45}
+  .outcome:empty{display:none}
+  .outcome .verdict{font-family:"DM Serif Display",serif;font-size:19px}
+  .stampmark{
+    position:absolute;right:16px;top:64px;z-index:4;pointer-events:none;
+    font-family:"Special Elite",monospace;font-weight:700;font-size:clamp(19px,4vw,27px);
+    letter-spacing:.06em;padding:7px 14px;border:4px solid currentColor;border-radius:8px;
+    transform:rotate(-13deg) scale(2.4);opacity:0;
+  }
+  .stampmark.slam{animation:slam .32s cubic-bezier(.2,2.2,.4,1) forwards}
+  @keyframes slam{to{transform:rotate(-13deg) scale(1);opacity:.92}}
+  @media (prefers-reduced-motion: reduce){.stampmark.slam{animation:none;transform:rotate(-13deg) scale(1);opacity:.92}}
+  .stampmark.approve{color:var(--approve)} .stampmark.deny{color:var(--deny)} .stampmark.moon{color:var(--moon)}
+  /* ---------- desk & stamps ---------- */
+  .desk{
+    margin-top:18px;border-radius:16px 16px 0 0;padding:18px 16px 26px;
+    background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 130px),
+      linear-gradient(180deg,var(--desk),var(--desk-2));
+    box-shadow:0 -6px 24px rgba(0,0,0,.3);
+  }
+  .stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:920px;margin:0 auto}
+  .stamp-btn{
+    appearance:none;border:none;cursor:pointer;border-radius:14px;padding:16px 10px 13px;color:#fff;
+    font-family:"Libre Franklin",sans-serif;font-weight:800;font-size:clamp(14px,2.6vw,18px);letter-spacing:.03em;
+    box-shadow:0 6px 0 rgba(0,0,0,.45),0 12px 20px rgba(0,0,0,.3);
+    transition:transform .08s, box-shadow .08s, filter .15s;min-height:64px;
+  }
+  .stamp-btn small{display:block;font-weight:600;font-size:12px;opacity:.88;margin-top:3px;letter-spacing:0}
+  .stamp-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .stamp-btn:disabled{filter:grayscale(.75) brightness(.75);cursor:default}
+  .stamp-btn.approve{background:linear-gradient(180deg,#27965a,var(--approve))}
+  .stamp-btn.deny{background:linear-gradient(180deg,#cf463a,var(--deny))}
+  .stamp-btn.moon{background:linear-gradient(180deg,#7463e8,var(--moon))}
+  .desk-row{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .bell,.tea,.next-btn{
+    appearance:none;cursor:pointer;border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;
+    padding:11px 18px;min-height:48px;
+  }
+  .bell{background:linear-gradient(180deg,#f6cd63,#d9a52c);border:2px solid #8a5f0e;color:#3a2703}
+  .tea{background:rgba(255,255,255,.1);border:2px solid rgba(233,180,76,.65);color:var(--text-on-wall)}
+  .next-btn{background:var(--paper);border:2px solid var(--trim);color:var(--ink);display:none}
+  .next-btn.show{display:inline-block}
+  .keys{color:rgba(247,236,210,.75);font-size:12.5px;text-align:center;margin-top:12px}
+  kbd{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.35);border-bottom-width:3px;border-radius:5px;padding:1px 6px;font-family:inherit}
+  /* ---------- ledger ---------- */
+  .ledger{max-width:920px;margin:22px auto 34px;color:var(--text-on-wall)}
+  .ledger h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:23px;margin:0 0 4px}
+  .ledger p.sub{color:var(--muted-on-wall);margin:0 0 12px;font-size:14px}
+  .ledger ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ledger li{
+    display:flex;gap:10px;align-items:baseline;background:rgba(0,0,0,.22);
+    border:1px solid rgba(233,180,76,.35);border-radius:10px;padding:10px 13px;font-size:14.5px;line-height:1.4;
+  }
+  .ledger .tag{flex:none;font-family:"Special Elite",monospace;font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:6px;color:#fff}
+  .tag.approve{background:var(--approve)} .tag.deny{background:var(--deny)} .tag.moon{background:var(--moon)}
+  .ledger .empty{color:var(--muted-on-wall);font-style:italic}
+  /* ---------- final report ---------- */
+  .report{
+    display:none;max-width:760px;margin:20px auto 8px;text-align:center;position:relative;
+    background:linear-gradient(180deg,var(--paper),var(--paper-2));border-radius:8px;
+    box-shadow:var(--card-shadow);padding:34px 26px 28px;transform:rotate(-.5deg);
+  }
+  .report.show{display:block}
+  .report::before{content:"";position:absolute;inset:10px;border:2px solid rgba(34,26,18,.4);border-radius:5px;pointer-events:none}
+  .report .wax{
+    width:84px;height:84px;margin:0 auto 12px;border-radius:46% 54% 52% 48%/54% 46% 54% 46%;
+    background:radial-gradient(circle at 35% 30%,#d4574a,#8e241b 70%);color:#ffe9d9;
+    display:grid;place-items:center;font-size:38px;box-shadow:0 8px 18px rgba(0,0,0,.35);
+  }
+  .report h2{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(26px,5.4vw,38px);margin:0 0 6px;line-height:1.15}
+  .report .title-award{font-family:"Special Elite",monospace;font-size:clamp(17px,3.6vw,22px);color:#7a4d08;margin:8px 0}
+  .report p{font-size:15.5px;line-height:1.55;max-width:56ch;margin:10px auto}
+  .report .counts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+  .report .count{border:2px solid rgba(34,26,18,.3);border-radius:10px;padding:9px 16px;font-weight:800}
+  .report .count span{display:block;font-family:"DM Serif Display",serif;font-size:26px;font-weight:400}
+  .again{
+    appearance:none;cursor:pointer;margin-top:18px;border:none;border-radius:12px;padding:14px 26px;min-height:52px;
+    background:linear-gradient(180deg,#27965a,var(--approve));color:#fff;font-family:inherit;font-weight:800;font-size:16px;
+    box-shadow:0 5px 0 rgba(0,0,0,.4);
+  }
+  .again:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+  /* toast + pollen */
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,90px);z-index:50;max-width:min(92vw,480px);
+    background:#221a12;color:#f7ecd2;border:2px solid var(--trim);border-radius:12px;
+    padding:12px 18px;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 14px 30px rgba(0,0,0,.45);
+    transition:transform .35s cubic-bezier(.2,1.3,.4,1);pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .pollen-bit{position:fixed;z-index:40;pointer-events:none;border-radius:50%}
+  footer{color:rgba(247,236,210,.65);text-align:center;font-size:12.5px;padding:0 16px 30px}
+  @media (max-width:760px){
+    .stage{grid-template-columns:1fr}
+    .window{min-height:340px;border-radius:150px 150px 16px 16px}
+    .visitor{width:min(220px,64%);bottom:46px}
+    .meters{gap:7px}
+    .meter{padding:8px 9px}
+    .meter .lab{font-size:10.5px}
+    .stamps{gap:8px}
+    .stamp-btn{padding:13px 6px 11px}
+    .keys{display:none}
+    .clock{width:58px;height:58px;top:52px;left:30px}
+    .clock-note{top:116px;left:16px;width:86px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal" aria-hidden="true">🪲</div>
+    <h1>The Ministry of <em>Silly Antennae</em></h1>
+    <p class="motto">BUGAPP-005 · Office of Petitions, Moonlight &amp; Minor Miracles<br>
+    <strong>Bugs are free !!!</strong> — but somebody still has to do the paperwork.</p>
+  </header>
+
+  <section class="meters" aria-label="The state of the garden">
+    <div class="meter">
+      <div class="lab"><span>🌼 Pollen Treasury</span><span class="val" id="val-pollen">50</span></div>
+      <div class="bar"><div class="fill pollen" id="fill-pollen"></div></div>
+      <div class="delta" id="delta-pollen"></div>
+    </div>
+    <div class="meter">
+      <div class="lab"><span>🌙 Moonlight</span><span class="val" id="val-moon">50</span></div>
+      <div class="bar"><div class="fill moon" id="fill-moon"></div></div>
+      <div class="delta" id="delta-moon"></div>
+    </div>
+    <div class="meter">
+      <div class="lab"><span>🎪 Public Nonsense</span><span class="val" id="val-nonsense">50</span></div>
+      <div class="bar"><div class="fill nonsense" id="fill-nonsense"></div></div>
+      <div class="delta" id="delta-nonsense"></div>
+    </div>
+  </section>
+
+  <div class="progress">
+    <span id="progress-label">Petition 1 of 12</span>
+    <span class="dots" id="dots" aria-hidden="true"></span>
+    <span>· Your term as Minister ends at petition twelve.</span>
+  </div>
+
+  <main id="office">
+    <div class="stage">
+      <div class="window" id="window" aria-hidden="true">
+        <div class="clock"><div class="hand h" id="hand-h"></div><div class="hand m" id="hand-m"></div><div class="pin"></div></div>
+        <div class="clock-note">office time runs backwards, on purpose</div>
+        <div class="hill h2"></div><div class="hill"></div>
+        <div class="visitor" id="visitor"></div>
+        <div class="nameplate" id="nameplate">…</div>
+      </div>
+
+      <article class="form" id="form">
+        <div class="stampmark" id="stampmark"></div>
+        <div class="file-no"><span id="file-no">FILE Nº 005-001</span><span>FORM ANT-7 (REVISED TWICE)</span></div>
+        <h2 id="petitioner">…</h2>
+        <p class="species" id="species"></p>
+        <p class="petition" id="petition"></p>
+        <p class="motive"><b>Whispered in the queue:</b> <span id="motive"></span></p>
+        <div class="outcome" id="outcome" aria-live="polite"></div>
+      </article>
+    </div>
+
+    <div class="desk">
+      <div class="stamps">
+        <button class="stamp-btn approve" id="btn-approve">✓ APPROVED<small>the garden says yes</small></button>
+        <button class="stamp-btn deny" id="btn-deny">✗ DENIED<small>not today, little one</small></button>
+        <button class="stamp-btn moon" id="btn-moon">☾ MOONLIT<small>released into the moonlight</small></button>
+      </div>
+      <div class="desk-row">
+        <button class="bell" id="btn-bell">🔔 Ring for attention</button>
+        <button class="tea" id="btn-tea">🍵 Ministerial tea</button>
+        <button class="next-btn" id="btn-next">Next petitioner →</button>
+      </div>
+      <p class="keys">Keyboard stamps: <kbd>A</kbd> approve · <kbd>D</kbd> deny · <kbd>M</kbd> moonlight · <kbd>Enter</kbd> next</p>
+    </div>
+  </main>
+
+  <section class="report" id="report" aria-live="polite"></section>
+
+  <section class="ledger">
+    <h3>The Official Ledger</h3>
+    <p class="sub">Every stamp, recorded in triplicate. The third copy is eaten by a woodlouse, as is tradition.</p>
+    <ul id="ledger"><li class="empty">No petitions stamped yet. The queue is shuffling its feet. All six of them.</li></ul>
+  </section>
+</div>
+<footer>BUGAPP-005 · The Ministry of Silly Antennae · No bugs were filed, folded, or stapled in the making of this office.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TERM = 12;
+
+  /* ---------------- petition pool ----------------
+     fx: [pollen, moonlight, nonsense] for approve / deny / moonlit */
+  var POOL = [
+    {name:"Dame Prudence Spotsworth", species:"a ladybird of impeccable posture",
+     text:"“I petition to have all seven of my spots repainted as tiny moons, so that I may be fashionable at night as well as by day.”",
+     motive:"She has already bought the paint. It is mostly glitter.",
+     fx:{a:[6,10,8],d:[-4,-6,-2],m:[0,16,12]},
+     out:{a:"The painter beetle weeps with joy. Dame Prudence now glows faintly at dusk and is insufferable about it.",
+          d:"She leaves with her chin very high, which for a ladybird is nearly vertical.",
+          m:"By moonrise her spots have become moons all by themselves. Nobody mentions the glitter."}},
+    {name:"Professor Mothra Minor", species:"a moth, and a romantic",
+     text:"“I petition that the Moon be moved slightly closer on Tuesdays. I have been flying towards it for weeks and I am nearly there.”",
+     motive:"He has packed a small suitcase. It contains one sock.",
+     fx:{a:[-6,18,14],d:[2,-10,-4],m:[0,12,6]},
+     out:{a:"The Moon, flattered, leans in a fraction. Every moth in the county gasps in unison.",
+          d:"The Professor nods bravely and resumes his flight. He is, technically, still nearly there.",
+          m:"A beam of moonlight picks him up like a lift. He waves until he is a speck."}},
+    {name:"The Ant Union, Local 6", species:"four hundred ants in a trench coat of solidarity",
+     text:"“We petition that the crumb by the gate be officially declared a mountain, with all the rights and songs that mountains enjoy.”",
+     motive:"They have already written the mountain song. It has forty verses.",
+     fx:{a:[10,0,10],d:[-8,0,-6],m:[4,6,16]},
+     out:{a:"Mount Crumb is declared. A flag the size of a freckle is planted. The song is, admittedly, catchy.",
+          d:"The union strikes. Nothing in the garden gets carried anywhere for a full afternoon.",
+          m:"In the moonlight the crumb casts a shadow like a cathedral. The ants fall silent, then sing."}},
+    {name:"Sir Reginald Webbe", species:"a spider, an artist, a visionary",
+     text:"“I petition that my web between the roses be declared a work of modern art, and that critics be kept at a respectful distance.”",
+     motive:"He has signed the web in the corner. In dew.",
+     fx:{a:[4,6,12],d:[-2,0,-8],m:[0,14,8]},
+     out:{a:"A plaque is installed. Flies now visit the web purely to look at it, which ruins Sir Reginald's whole business model.",
+          d:"He pretends not to care and immediately starts a bigger, more controversial web.",
+          m:"Moonlight turns every strand silver. Even the critics admit it. Especially the critics."}},
+    {name:"Young Colin Caterpillar", species:"a caterpillar with big plans",
+     text:"“I petition for an advance payment of two wings, to be repaid in full when I am a butterfly. I am good for it. Ask anyone.”",
+     motive:"Nobody has seen Colin's references. Colin ate them.",
+     fx:{a:[-4,8,10],d:[0,-4,-4],m:[2,12,14]},
+     out:{a:"Two paper wings are issued. Colin parades around the cabbage like minor royalty.",
+          d:"Colin sighs the sigh of a caterpillar who must simply become magnificent the slow way.",
+          m:"He falls asleep in the moonbeam and dreams in colour for the first time."}},
+    {name:"Earwig, soon to be Ear-Prince", species:"an earwig with a branding problem",
+     text:"“I petition to change my name. Nobody invites an earwig to anything. An Ear-Prince, however — an Ear-Prince gets a chair.”",
+     motive:"He has practised his royal wave. It is mostly pincers.",
+     fx:{a:[2,2,16],d:[-4,0,-6],m:[0,8,10]},
+     out:{a:"By decree, he is Ear-Prince. A chair is found. It is a bottle top, but it is his.",
+          d:"He bows anyway, out of pure optimism, and leaves backwards like a tiny courtier.",
+          m:"The moonlight crowns him briefly in silver. He will dine out on this for years."}},
+    {name:"Wanda Woodlouse", species:"a woodlouse, downhill enthusiast",
+     text:"“I petition that rolling into a ball and hurtling downhill be recognised as a legitimate form of public transport.”",
+     motive:"She has a timetable. It just says ‘wheee’ at various hours.",
+     fx:{a:[8,0,12],d:[-2,0,-8],m:[2,6,14]},
+     out:{a:"The 9:15 to the Compost Heap now departs daily. Passengers must provide their own ball.",
+          d:"Wanda rolls away anyway, which rather proves her point.",
+          m:"She rolls through a moonbeam and emerges on the other side slightly luminous and very smug."}},
+    {name:"Felix Firefly", species:"a firefly, dimmed by circumstance",
+     text:"“I petition that the darkness be turned down a little, so that my light may be appreciated at its true wattage.”",
+     motive:"He has been practising his glow in a jam jar. For morale.",
+     fx:{a:[-2,14,6],d:[0,-8,-2],m:[0,18,4]},
+     out:{a:"The night obligingly dims by one notch. Felix shines like a small, proud lighthouse.",
+          d:"He glows defiantly at the Moon, who pretends not to notice.",
+          m:"Moonlight and firefly-light shake hands. The whole hedge twinkles."}},
+    {name:"Gus Grasshopper", species:"a grasshopper, soloist",
+     text:"“I petition that silence be banned during my evening solo. A genius cannot perform over the sound of everybody listening.”",
+     motive:"His solo is forty minutes long. There is no interval.",
+     fx:{a:[4,4,14],d:[-6,-2,-6],m:[0,10,10]},
+     out:{a:"The garden hums along in the wrong key. Gus is moved to tears and adds an encore.",
+          d:"He performs anyway, to one beetle, who has fallen asleep standing up.",
+          m:"His song rises into the moonlight and the stars keep time. Even Gus is quiet afterwards."}},
+    {name:"Old Mother Worm", species:"an earthworm, librarian emerita",
+     text:"“I petition for a library card for the underground library. I have read the same leaf eleven times. It ends the same way.”",
+     motive:"The leaf, for the record, is about a leaf.",
+     fx:{a:[10,2,4],d:[-10,0,-2],m:[6,10,8]},
+     out:{a:"Card issued, stamped, and laminated in dew. Mother Worm checks out a root with a plot twist.",
+          d:"She returns to her leaf. Chapter one. Again. She knows how it ends. She reads it anyway.",
+          m:"Moonlight seeps down through the soil like a reading lamp. Somewhere below, a page turns."}},
+    {name:"Princess Papillon", species:"a butterfly, recently emerged, already famous",
+     text:"“I petition for mirrors to be installed in the flowers, so that I may check my wings without flying all the way to the pond.”",
+     motive:"The pond has started charging. In compliments.",
+     fx:{a:[8,4,10],d:[-4,0,-4],m:[2,12,8]},
+     out:{a:"Dewdrop mirrors are fitted to twelve roses. The Princess approves of herself in all of them.",
+          d:"She flounces to the pond. The pond, to its credit, says nothing.",
+          m:"Every flower holds a little moon, and in each one, a butterfly. She is everywhere at once."}},
+    {name:"Baron von Beetle", species:"a stag beetle of the old school",
+     text:"“I petition that my shell be polished by the Moon personally. The sun does a fine job, but one likes a change.”",
+     motive:"He has brought his own polishing cloth. It is a petal. It is monogrammed.",
+     fx:{a:[0,12,8],d:[-2,-6,-2],m:[0,16,6]},
+     out:{a:"The Moon agrees, out of politeness, and the Baron gleams like a dropped spoon at a banquet.",
+          d:"He polishes himself with the petal, pointedly, in the doorway, for some time.",
+          m:"A moonbeam buffs him to a mirror finish. He can see his own antlers. He is delighted."}},
+    {name:"The Mosquito Quartet", species:"four mosquitoes, close harmony",
+     text:"“We petition for a humming licence. We have rehearsed. We have harmonies. We have a small manager.”",
+     motive:"Their manager is a gnat in a bow tie. He takes twenty percent of nothing.",
+     fx:{a:[2,6,14],d:[4,-2,-8],m:[0,10,12]},
+     out:{a:"Licence granted, with a curfew. Their first concert empties the picnic blanket in record time.",
+          d:"They hum outside the window anyway, in four-part harmony, out of spite and artistry.",
+          m:"Their hum rises and thins into the moonlight until it sounds almost like a choir. Almost."}},
+    {name:"Captain Dragonfly", species:"a dragonfly, retired from the pond patrol",
+     text:"“I petition for a helicopter landing pad on the lily pad. I am not a helicopter. But I land like one, and I would like it recognised.”",
+     motive:"She has painted a circle on the lily pad already. Twice.",
+     fx:{a:[6,2,10],d:[-4,0,-4],m:[2,10,8]},
+     out:{a:"The pad is official. Captain Dragonfly lands vertically, salutes, and takes off again immediately, just because she can.",
+          d:"She hovers outside, perfectly still, making her point without saying a word.",
+          m:"Moonlight on the pond, a silver circle, a perfect landing. The frogs applaud with their eyes."}},
+    {name:"Sister Mantis", species:"a praying mantis, very serene",
+     text:"“I petition for a meditation hall where nobody is allowed to be in a hurry. I have been still for three days. I am winning.”",
+     motive:"She is not competing. She wants that noted. She is, however, winning.",
+     fx:{a:[6,8,-6],d:[-4,-4,4],m:[2,14,-2]},
+     out:{a:"The hall opens under the fern. Even the ants slow down, briefly, which is a miracle of the first order.",
+          d:"Sister Mantis bows, unbothered, and achieves stillness in the corridor instead.",
+          m:"She meditates in a moonbeam and the whole garden breathes out at once."}},
+    {name:"Crickets' Night Committee", species:"seventeen crickets, one agenda",
+     text:"“We petition that the night be extended by exactly one song. We have written it. It is about the night. It is our best work.”",
+     motive:"The song has a key change. The committee is very proud of the key change.",
+     fx:{a:[0,14,8],d:[2,-10,-4],m:[0,16,10]},
+     out:{a:"The night stretches, just a little, like a cat. The song is beautiful. The key change lands.",
+          d:"They play it anyway at dawn, quietly, to the dew.",
+          m:"The moon holds still to listen. Somewhere, a star keeps the beat."}},
+    {name:"Lord Aphid of Rose Castle", species:"an aphid, self-declared nobility",
+     text:"“I petition that this rose be declared my castle, with a moat. The moat may be a saucer of water. I am not unreasonable.”",
+     motive:"He has a banner. It is a petal on a thorn. It flaps with tremendous dignity.",
+     fx:{a:[4,0,12],d:[-2,0,-6],m:[0,8,14]},
+     out:{a:"Rose Castle stands. The saucer moat is filled. Lord Aphid waves from the highest petal at nobody in particular.",
+          d:"He declares independence instead, which is easier and requires no saucer.",
+          m:"In the moonlight the rose glows like a lantern and the castle looks, briefly, entirely real."}},
+    {name:"Terry Termite", species:"a termite, eyeing your desk",
+     text:"“I petition for permission to eat one (1) corner of the Minister's desk. Just the corner. You won't miss it. It's mostly varnish.”",
+     motive:"He has measured the corner. He has brought a bib.",
+     fx:{a:[-10,0,12],d:[6,0,-4],m:[-2,8,16]},
+     out:{a:"One corner, granted. Terry eats it with the reverence of a food critic. The desk now has character.",
+          d:"Terry salutes and eats a fence post instead, out of professional pride.",
+          m:"Moonlight falls on the desk corner and Terry, overcome, writes a poem about it instead. It is mostly chewing noises."}},
+    {name:"The Centipede Shoe Fund", species:"one centipede, one hundred feet, zero shoes",
+     text:"“I petition for a shoe allowance. One hundred feet, Minister. I have done the maths. The maths is upsetting.”",
+     motive:"He has brought a list of sizes. It is a scroll. It unrolls across your desk and onto the floor.",
+     fx:{a:[-8,0,10],d:[-6,0,-4],m:[0,10,14]},
+     out:{a:"One hundred tiny shoes are commissioned. The cobbler beetle retires a wealthy beetle. The tap-dancing is phenomenal.",
+          d:"He leaves barefoot, all one hundred feet slapping the path in a rhythm section of disappointment.",
+          m:"Moonlight gilds every foot like a slipper. He dances home under the stars, shoeless and splendid."}},
+    {name:"Stanley Stick-Insect", species:"a stick insect, possibly a stick",
+     text:"“I petition to be officially recognised as a tree. I have stood here for a week. Birds have opinions about me now.”",
+     motive:"A bird is, at this moment, sitting on him. He is trying not to look pleased.",
+     fx:{a:[8,2,12],d:[-2,0,-6],m:[4,10,10]},
+     out:{a:"Stanley is entered in the register of trees. A plaque is nailed to a nearby actual tree, out of respect.",
+          d:"He remains standing. The bird remains sitting. Neither of them minds as much as they pretend.",
+          m:"His shadow in the moonlight is long and branchy and magnificent. The bird dreams of forests."}},
+    {name:"Queen Beatrix the Bee", species:"a queen bee, on a rare day off",
+     text:"“I petition that honey henceforth be taxed in compliments. My workers are tired, Minister, and compliments are light to carry.”",
+     motive:"She has brought a jar of honey as a gift, which is either diplomacy or a bribe. It is delicious either way.",
+     fx:{a:[14,2,8],d:[-12,0,-4],m:[8,10,10]},
+     out:{a:"The compliment tax passes. The hive hums with praise. Honey production doubles. Nobody can explain it. Nobody tries.",
+          d:"The Queen accepts the ruling with grace and leaves the honey anyway. That is how queens do it.",
+          m:"Moonlight turns the honey jar to amber glass. The Queen, watching, says it looks like bottled evening."}},
+    {name:"Hector the Hoverfly", species:"a hoverfly, mistaken for a wasp daily",
+     text:"“I petition for a certificate stating that I am NOT a wasp. I have never stung anyone. I couldn't if I tried. I have tried.”",
+     motive:"He has brought character witnesses. They are also hoverflies. This is not helping.",
+     fx:{a:[4,2,8],d:[-6,0,-2],m:[0,10,10]},
+     out:{a:"Certificate issued, framed, and worn on a string. Hector hovers with new confidence and only mild showing off.",
+          d:"Someone screams and runs away from him in the corridor. Hector sighs the sigh of his people.",
+          m:"In the moonlight nobody can tell what anybody is, and Hector is, for one night, simply himself."}},
+    {name:"Madame Snail, Retired Racer", species:"a snail with a trophy shelf",
+     text:"“I petition for a racing licence renewal and a very small helmet. I may be slow, Minister, but I have never once been overtaken by a glacier.”",
+     motive:"Her helmet is a thimble. Her racing scarf is a ribbon. She is ready.",
+     fx:{a:[2,2,14],d:[-4,0,-6],m:[0,12,12]},
+     out:{a:"Licence renewed. Madame Snail sets off at dawn and is expected at the finish line by Thursday. The crowd goes mild.",
+          d:"She does a slow, dignified lap of the office to show what the sport is losing.",
+          m:"Her silver trail catches the moonlight and for one shining moment she is the fastest thing in the garden."}},
+    {name:"The Glow-Worm Night Watch", species:"a glow-worm, on duty since dusk",
+     text:"“I petition for a lantern allowance. I AM the lantern, Minister. The allowance would be for me. For snacks.”",
+     motive:"She has guarded the path all night and only fallen asleep twice, heroically.",
+     fx:{a:[-4,10,6],d:[2,-6,-2],m:[0,14,8]},
+     out:{a:"Snack allowance approved. The Night Watch glows a little brighter, possibly from gratitude, possibly from cake.",
+          d:"She returns to her post, glowing bravely on an empty stomach.",
+          m:"Moonlight relieves her of duty for one hour. She naps inside a curled leaf like it's a five-star hotel."}}
+  ];
+
+  var SLUG = {
+    name:"That Old Dashed Slug", species:"a slug, dashed, old, and entirely unbothered",
+    text:"“I petition that my title be entered in the official register exactly as it is spoken: That Old Dashed Slug. With the dashes. The dashes are load-bearing.”",
+    motive:"He has travelled a very long way for this. About four feet. It took all morning.",
+    fx:{a:[6,8,18],d:[-8,-4,-10],m:[2,14,20]},
+    out:{a:"Entered in the register, dashes and all, in the finest handwriting the Ministry can manage. That Old Dashed Slug inclines his head, which is most of him.",
+         d:"A silence falls. Somewhere, a dashed slug is disappointed, and the whole garden feels it.",
+         m:"Moonlight silver-plates his trail until it reads like a signature across the path. That Old Dashed Slug, indeed."}
+  };
+
+  var TEA_WISDOM = [
+    "Ministerial wisdom: a stamp is just a hug with paperwork.",
+    "Ministerial wisdom: never deny a moth. It only makes him more romantic.",
+    "Ministerial wisdom: the queue is long, but so is the night, and the night is winning.",
+    "Ministerial wisdom: every bug in this garden is free. The forms are merely decorative.",
+    "Ministerial wisdom: if in doubt, release it into the moonlight.",
+    "Ministerial wisdom: the tea is weak, but the Minister is strong.",
+    "Ministerial wisdom: a denied petition today is a legend by Thursday."
+  ];
+
+  /* ---------------- bug portrait generator ---------------- */
+  var PALETTES = [
+    ["#e4572e","#f2a65a"],["#2e86ab","#a8dadc"],["#7b2d8b","#d8a7e8"],["#1e7a46","#9be15d"],
+    ["#d1495b","#f4acb7"],["#30638e","#8ecae6"],["#e9b44c","#7a4d08"],["#3a7d44","#d9ed92"],
+    ["#bc4749","#f2cc8f"],["#5b4bc4","#c9c2ff"],["#0f766e","#99f6e4"],["#b3541e","#ffd6a5"]
+  ];
+  function rng(seed){ var s = seed % 2147483647; if(s<=0) s+=2147483646;
+    return function(){ s = s*16807 % 2147483647; return (s-1)/2147483646; }; }
+
+  function bugSVG(seed, isSlug){
+    var r = rng(seed*7919+13);
+    var pal = PALETTES[Math.floor(r()*PALETTES.length)];
+    var body = pal[0], accent = pal[1];
+    var wing = Math.floor(r()*3);            /* 0 none 1 round 2 tall */
+    var antenna = Math.floor(r()*4);         /* 0 balls 1 curls 2 antlers 3 single */
+    var accessory = Math.floor(r()*5);       /* 0 none 1 hat 2 bowtie 3 monocle 4 crown */
+    var eyes = r() < 0.22 ? 3 : 2;
+    var spots = 3 + Math.floor(r()*6);
+    var legs = 3 + Math.floor(r()*2);
+    var s = '<svg viewBox="0 0 300 300" role="img" aria-label="Portrait of the petitioner" style="width:100%;height:auto;display:block">';
+    if(isSlug){
+      s += '<ellipse cx="150" cy="258" rx="105" ry="14" fill="rgba(0,0,0,.25)"/>';
+      s += '<path d="M40 252 Q40 196 118 188 Q150 150 196 158 Q252 168 256 216 Q258 252 224 252 Z" fill="#8a9a5b"/>';
+      s += '<path d="M40 252 Q120 236 256 244 L256 252 Z" fill="#75854c"/>';
+      s += '<ellipse cx="150" cy="196" rx="52" ry="34" fill="#7d8f52"/>';
+      /* dashed markings — load-bearing */
+      for(var d=0; d<5; d++){
+        s += '<rect x="'+(66+d*38)+'" y="222" width="22" height="7" rx="3.5" fill="#f7ecd2" transform="rotate(-4 '+(77+d*38)+' 225)"/>';
+      }
+      /* eye stalks */
+      s += '<path d="M216 162 Q222 118 208 96" stroke="#8a9a5b" stroke-width="9" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M240 166 Q252 124 242 100" stroke="#8a9a5b" stroke-width="9" fill="none" stroke-linecap="round"/>';
+      s += '<circle cx="207" cy="92" r="13" fill="#fff"/><circle cx="242" cy="96" r="13" fill="#fff"/>';
+      s += '<circle cx="210" cy="94" r="6" fill="#221a12"/><circle cx="245" cy="98" r="6" fill="#221a12"/>';
+      s += '<circle cx="212" cy="91" r="2.2" fill="#fff"/><circle cx="247" cy="95" r="2.2" fill="#fff"/>';
+      s += '<path d="M222 196 Q236 206 250 196" stroke="#4c5a2e" stroke-width="5" fill="none" stroke-linecap="round"/>';
+      s += '<circle cx="206" cy="200" r="9" fill="#e8a0a0" opacity=".65"/><circle cx="258" cy="198" r="8" fill="#e8a0a0" opacity=".65"/>';
+      /* tiny top hat, dashed band */
+      s += '<g transform="rotate(9 228 140)"><rect x="204" y="102" width="48" height="42" rx="4" fill="#2b2b3a"/><rect x="192" y="140" width="72" height="9" rx="4.5" fill="#2b2b3a"/><rect x="204" y="128" width="48" height="9" fill="#e9b44c"/></g>';
+      s += '</svg>';
+      return s;
+    }
+    /* wings behind body */
+    if(wing===1){
+      s += '<ellipse cx="82" cy="150" rx="58" ry="86" fill="'+accent+'" opacity=".55" transform="rotate(-24 82 150)"/>';
+      s += '<ellipse cx="218" cy="150" rx="58" ry="86" fill="'+accent+'" opacity=".55" transform="rotate(24 218 150)"/>';
+    } else if(wing===2){
+      s += '<ellipse cx="92" cy="104" rx="34" ry="88" fill="'+accent+'" opacity=".5" transform="rotate(-18 92 104)"/>';
+      s += '<ellipse cx="208" cy="104" rx="34" ry="88" fill="'+accent+'" opacity=".5" transform="rotate(18 208 104)"/>';
+    }
+    /* legs */
+    for(var i=0;i<legs;i++){
+      var ly = 196 + i*24;
+      s += '<path d="M96 '+ly+' Q58 '+(ly+8)+' 44 '+(ly+34)+'" stroke="#2b2118" stroke-width="8" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M204 '+ly+' Q242 '+(ly+8)+' 256 '+(ly+34)+'" stroke="#2b2118" stroke-width="8" fill="none" stroke-linecap="round"/>';
+    }
+    /* body */
+    s += '<ellipse cx="150" cy="196" rx="66" ry="72" fill="'+body+'"/>';
+    s += '<path d="M150 128 L150 264" stroke="rgba(0,0,0,.28)" stroke-width="5"/>';
+    for(var p=0;p<spots;p++){
+      var sx = 104 + r()*92, sy = 150 + r()*96, sr = 6 + r()*9;
+      if(Math.abs(sx-150) < 14) sx += 26;
+      s += '<circle cx="'+sx.toFixed(0)+'" cy="'+sy.toFixed(0)+'" r="'+sr.toFixed(0)+'" fill="'+accent+'" opacity=".85"/>';
+    }
+    s += '<ellipse cx="150" cy="264" rx="72" ry="11" fill="rgba(0,0,0,.22)"/>';
+    /* antennae */
+    if(antenna===0){
+      s += '<path d="M132 66 Q112 30 92 26" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M168 66 Q188 30 208 26" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<circle cx="90" cy="25" r="11" fill="'+accent+'"/><circle cx="210" cy="25" r="11" fill="'+accent+'"/>';
+    } else if(antenna===1){
+      s += '<path d="M132 66 Q104 40 112 18 Q118 4 132 12 Q142 18 134 30" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M168 66 Q196 40 188 18 Q182 4 168 12 Q158 18 166 30" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    } else if(antenna===2){
+      s += '<path d="M134 66 L116 22 M124 44 L104 34 M120 32 L108 14" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M166 66 L184 22 M176 44 L196 34 M180 32 L192 14" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    } else {
+      s += '<path d="M150 62 Q150 26 172 16" stroke="#2b2118" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M172 16 l4 14 l-14 -4 Z" fill="'+accent+'"/>';
+    }
+    /* head */
+    s += '<circle cx="150" cy="102" r="46" fill="'+body+'"/>';
+    s += '<circle cx="150" cy="102" r="46" fill="rgba(255,255,255,.10)"/>';
+    /* eyes */
+    var eyeXs = eyes===3 ? [128,150,172] : [132,168];
+    eyeXs.forEach(function(ex, idx){
+      var ey = (eyes===3 && idx===1) ? 84 : 98;
+      s += '<circle cx="'+ex+'" cy="'+ey+'" r="13" fill="#fff"/>';
+      s += '<circle cx="'+(ex+2)+'" cy="'+(ey+2)+'" r="6.5" fill="#221a12"/>';
+      s += '<circle cx="'+(ex+4)+'" cy="'+(ey-1)+'" r="2.4" fill="#fff"/>';
+    });
+    s += '<path d="M136 126 Q150 138 164 126" stroke="#221a12" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="116" cy="120" r="9" fill="#f2a0a0" opacity=".6"/><circle cx="184" cy="120" r="9" fill="#f2a0a0" opacity=".6"/>';
+    /* accessories */
+    if(accessory===1){
+      s += '<g transform="rotate(-8 150 58)"><rect x="126" y="18" width="48" height="40" rx="4" fill="#2b2b3a"/><rect x="112" y="54" width="76" height="9" rx="4.5" fill="#2b2b3a"/><rect x="126" y="44" width="48" height="9" fill="'+accent+'"/></g>';
+    } else if(accessory===2){
+      s += '<path d="M150 152 L118 136 L118 168 Z" fill="#b3342a"/><path d="M150 152 L182 136 L182 168 Z" fill="#b3342a"/><circle cx="150" cy="152" r="8" fill="#8e241b"/>';
+    } else if(accessory===3){
+      s += '<circle cx="168" cy="98" r="19" fill="rgba(200,230,255,.35)" stroke="#c98f1d" stroke-width="4"/>';
+      s += '<path d="M180 114 Q188 140 182 160" stroke="#c98f1d" stroke-width="3" fill="none"/>';
+    } else if(accessory===4){
+      s += '<path d="M124 62 L128 34 L142 52 L150 28 L158 52 L172 34 L176 62 Z" fill="#f2c14e" stroke="#c98f1d" stroke-width="3" stroke-linejoin="round"/>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------------- state ---------------- */
+  var meters, queue, idx, counts, decided, teaCount, seedBase;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  function newTerm(){
+    meters = {pollen:50, moon:50, nonsense:50};
+    counts = {a:0, d:0, m:0};
+    idx = 0; decided = false; teaCount = 0;
+    seedBase = Math.floor(Math.random()*100000);
+    queue = shuffle(POOL.slice()).slice(0, TERM-1);
+    queue.splice(4, 0, SLUG);            /* the dashed one always gets an audience */
+    $("ledger").innerHTML = '<li class="empty">No petitions stamped yet. The queue is shuffling its feet. All six of them.</li>';
+    $("report").className = "report";
+    $("office").style.display = "";
+    renderMeters(null);
+    showPetitioner();
+  }
+
+  function renderMeters(deltas){
+    ["pollen","moon","nonsense"].forEach(function(k, i){
+      $("val-"+k).textContent = meters[k];
+      $("fill-"+k).style.width = meters[k] + "%";
+      var dEl = $("delta-"+k);
+      if(deltas){
+        var d = deltas[i];
+        dEl.textContent = d===0 ? "· unchanged" : (d>0 ? "▲ +" : "▼ ") + d;
+        dEl.style.color = d>0 ? "#b7e4c7" : (d<0 ? "#ffb3a7" : "");
+      } else { dEl.textContent = ""; }
+    });
+  }
+
+  function renderDots(){
+    var html = "";
+    for(var i=0;i<TERM;i++){
+      var cls = i<idx ? "dot done" : (i===idx ? "dot now" : "dot");
+      html += '<span class="'+cls+'"></span>';
+    }
+    $("dots").innerHTML = html;
+    $("progress-label").textContent = "Petition " + Math.min(idx+1,TERM) + " of " + TERM;
+  }
+
+  function showPetitioner(){
+    decided = false;
+    var p = queue[idx];
+    var isSlug = (p === SLUG);
+    var visitor = $("visitor");
+    visitor.className = "visitor";
+    visitor.innerHTML = bugSVG(seedBase + idx*37, isSlug);
+    void visitor.offsetWidth;
+    visitor.className = "visitor enter";
+    setTimeout(function(){ if(!decided) visitor.className = "visitor bob"; }, 700);
+    $("nameplate").textContent = p.name;
+    $("petitioner").textContent = p.name;
+    $("species").textContent = p.species;
+    $("petition").textContent = p.text;
+    $("motive").textContent = p.motive;
+    $("file-no").textContent = "FILE Nº 005-" + ("00"+(idx+1)).slice(-3);
+    $("outcome").innerHTML = "";
+    var sm = $("stampmark"); sm.className = "stampmark"; sm.textContent = "";
+    ["btn-approve","btn-deny","btn-moon"].forEach(function(id){ $(id).disabled = false; });
+    $("btn-next").className = "next-btn";
+    $("btn-next").textContent = idx === TERM-1 ? "Receive the end-of-term report →" : "Next petitioner →";
+    renderDots();
+  }
+
+  var VERDICTS = {
+    a:{label:"APPROVED", cls:"approve", tag:"APPROVED"},
+    d:{label:"DENIED", cls:"deny", tag:"DENIED"},
+    m:{label:"MOONLIT", cls:"moon", tag:"MOONLIT"}
+  };
+
+  function decide(kind){
+    if(decided || idx >= TERM) return;
+    decided = true;
+    var p = queue[idx];
+    var fx = p.fx[kind];
+    var keys = ["pollen","moon","nonsense"];
+    var applied = fx.map(function(d,i){
+      var before = meters[keys[i]];
+      meters[keys[i]] = Math.max(0, Math.min(100, before + d));
+      return meters[keys[i]] - before;
+    });
+    counts[kind]++;
+    renderMeters(applied);
+    var v = VERDICTS[kind];
+    var sm = $("stampmark");
+    sm.textContent = kind==="m" ? "☾ MOONLIT" : v.label;
+    sm.className = "stampmark " + v.cls;
+    void sm.offsetWidth;
+    sm.className = "stampmark " + v.cls + " slam";
+    $("outcome").innerHTML = '<span class="verdict">' +
+      (kind==="a" ? "Approved." : kind==="d" ? "Denied." : "Released into the moonlight.") +
+      '</span> ' + p.out[kind];
+    ["btn-approve","btn-deny","btn-moon"].forEach(function(id){ $(id).disabled = true; });
+    $("btn-next").className = "next-btn show";
+    $("btn-next").focus({preventScroll:true});
+    /* ledger */
+    var ledger = $("ledger");
+    if(counts.a+counts.d+counts.m === 1) ledger.innerHTML = "";
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="tag '+v.cls+'">'+v.tag+'</span><span><strong></strong> — <span class="what"></span></span>';
+    li.querySelector("strong").textContent = p.name;
+    li.querySelector(".what").textContent = p.out[kind];
+    ledger.insertBefore(li, ledger.firstChild);
+    /* sounds + pollen */
+    if(kind==="a"){ thud(120); pollenBurst("#f2c14e"); }
+    if(kind==="d"){ thud(70); }
+    if(kind==="m"){ chime(); pollenBurst("#c9c2ff"); }
+    var visitor = $("visitor");
+    visitor.className = "visitor bob";
+  }
+
+  function next(){
+    if(!decided) return;
+    var visitor = $("visitor");
+    visitor.className = "visitor leave";
+    idx++;
+    setTimeout(function(){
+      if(idx >= TERM){ endOfTerm(); }
+      else { showPetitioner(); }
+    }, 480);
+  }
+
+  function endOfTerm(){
+    $("office").style.display = "none";
+    renderDots();
+    $("progress-label").textContent = "Term complete — twelve petitions heard";
+    var title, decree;
+    var top = Math.max(meters.pollen, meters.moon, meters.nonsense);
+    if(counts.m >= 6){
+      title = "Grand Keeper of the Moonlit Queue";
+      decree = "You solved nearly every problem by releasing it into the moonlight, and the astonishing thing is that it worked. The garden glows. The paperwork is silver. The Moon has requested you by name.";
+    } else if(top === meters.nonsense && meters.nonsense >= 70){
+      title = "Supreme Minister of Magnificent Nonsense";
+      decree = "Under your administration the garden became gloriously, officially ridiculous. Mountains were declared, chairs were found for ear-princes, and not one bug was bored. History will need a bigger book.";
+    } else if(top === meters.pollen && meters.pollen >= 70){
+      title = "Chancellor of the Pollen Treasury";
+      decree = "The treasury overflows, the bees send compliments unprompted, and every flower in the county is in credit. A golden term, Minister. Literally. There is pollen on everything.";
+    } else if(top === meters.moon && meters.moon >= 70){
+      title = "First Secretary of Moonlight";
+      decree = "You governed by moonbeam and it suited the garden beautifully. Moths write songs about you now. One of them has a key change.";
+    } else if(counts.d >= 7){
+      title = "The Stern Stamp of the Hedgerow";
+      decree = "Firm. Fair. Feared by termites. The queue respects you, the desk survives intact, and somewhere a dashed slug tells the story of the Minister who said no — with admiration, mostly.";
+    } else if(counts.a >= 7){
+      title = "Beloved of Every Bug in the Garden";
+      decree = "You said yes to nearly everyone and the garden bloomed for it. There is a parade planned. It will take all afternoon, because half of it is snails.";
+    } else {
+      title = "Minister of Perfectly Balanced Antennae";
+      decree = "Approvals, denials and moonlight in fine proportion. The pollen is steady, the moon is content, the nonsense is exactly the right amount. The garden could not have asked for steadier hands.";
+    }
+    var rep = $("report");
+    rep.innerHTML =
+      '<div class="wax" aria-hidden="true">🪲</div>' +
+      '<h2>End-of-Term Report</h2>' +
+      '<p>By order of the Ministry of Silly Antennae, having heard twelve petitions ' +
+      'and stamped each with due ceremony, you are hereby awarded the title of</p>' +
+      '<p class="title-award">✦ ' + title + ' ✦</p>' +
+      '<p>' + decree + '</p>' +
+      '<div class="counts">' +
+        '<div class="count"><span>' + counts.a + '</span>approved</div>' +
+        '<div class="count"><span>' + counts.d + '</span>denied</div>' +
+        '<div class="count"><span>' + counts.m + '</span>moonlit</div>' +
+      '</div>' +
+      '<p>Final state of the garden — Pollen Treasury <strong>' + meters.pollen + '</strong> · ' +
+      'Moonlight <strong>' + meters.moon + '</strong> · Public Nonsense <strong>' + meters.nonsense + '</strong>.</p>' +
+      '<p><em>Bugs are free !!!</em> The Ministry thanks you for your service.</p>' +
+      '<button class="again" id="btn-again">Serve another term</button>';
+    rep.className = "report show";
+    $("btn-again").addEventListener("click", function(){ newTerm(); window.scrollTo({top:0,behavior:"smooth"}); });
+    rep.scrollIntoView({behavior:"smooth", block:"center"});
+    fanfare();
+    pollenBurst("#f2c14e"); setTimeout(function(){ pollenBurst("#c9c2ff"); }, 350);
+  }
+
+  /* ---------------- sound (WebAudio, user-gesture only) ---------------- */
+  var actx = null;
+  function audio(){
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(actx && actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur, type, gain, when){
+    var ctx = audio(); if(!ctx) return;
+    var t = ctx.currentTime + (when||0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gain||0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }
+  function thud(base){
+    var ctx = audio(); if(!ctx) return;
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(base, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,base*0.45), t+0.18);
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+0.25);
+  }
+  function chime(){ [880,1174,1568].forEach(function(f,i){ tone(f,0.5,"sine",0.10,i*0.09); }); }
+  function fanfare(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.55,"triangle",0.14,i*0.13); }); }
+
+  /* ---------------- pollen burst ---------------- */
+  function pollenBurst(color){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var form = $("form").getBoundingClientRect();
+    var cx = form.left + form.width*0.72, cy = form.top + 90;
+    for(var i=0;i<26;i++){
+      var bit = document.createElement("div");
+      bit.className = "pollen-bit";
+      var size = 5 + Math.random()*7;
+      bit.style.width = size+"px"; bit.style.height = size+"px";
+      bit.style.background = color;
+      bit.style.left = cx+"px"; bit.style.top = cy+"px";
+      document.body.appendChild(bit);
+      var ang = Math.random()*Math.PI*2, dist = 60 + Math.random()*150;
+      var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 70;
+      bit.animate([
+        {transform:"translate(0,0) scale(1)", opacity:1},
+        {transform:"translate("+dx+"px,"+(dy+120)+"px) scale(.4)", opacity:0}
+      ], {duration: 850+Math.random()*550, easing:"cubic-bezier(.2,.8,.4,1)"})
+      .onfinish = (function(el){ return function(){ el.remove(); }; })(bit);
+    }
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.className = "toast show";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 3600);
+  }
+
+  /* ---------------- wiring ---------------- */
+  $("btn-approve").addEventListener("click", function(){ decide("a"); });
+  $("btn-deny").addEventListener("click", function(){ decide("d"); });
+  $("btn-moon").addEventListener("click", function(){ decide("m"); });
+  $("btn-next").addEventListener("click", next);
+  $("btn-bell").addEventListener("click", function(){
+    tone(1568, 0.7, "sine", 0.16); tone(2093, 0.5, "sine", 0.07, 0.02);
+    var p = queue[Math.min(idx, TERM-1)];
+    toast(decided ? "Ding! The next petitioner shuffles forward, antennae first."
+                  : "Ding! " + (p ? p.name : "The queue") + " stands up straighter. The whole queue stands up straighter.");
+    var visitor = $("visitor");
+    if(!decided){ visitor.className = "visitor enter"; setTimeout(function(){ visitor.className="visitor bob"; }, 650); }
+  });
+  $("btn-tea").addEventListener("click", function(){
+    teaCount++;
+    tone(660, 0.18, "triangle", 0.08);
+    toast("🍵 Sip " + teaCount + ". " + TEA_WISDOM[(teaCount-1) % TEA_WISDOM.length]);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if(k==="a") decide("a");
+    else if(k==="d") decide("d");
+    else if(k==="m") decide("m");
+    else if(k==="enter" && decided && document.activeElement.tagName !== "BUTTON") next();
+  });
+
+  /* stars + backwards clock */
+  var win = $("window");
+  for(var i=0;i<42;i++){
+    var st = document.createElement("div");
+    st.className = "star";
+    st.style.left = (Math.random()*96)+"%";
+    st.style.top = (Math.random()*46)+"%";
+    st.style.opacity = (0.35 + Math.random()*0.65).toFixed(2);
+    win.appendChild(st);
+  }
+  var clockStart = Date.now();
+  setInterval(function(){
+    var elapsed = (Date.now() - clockStart)/1000;
+    var mins = -elapsed * 2;                 /* backwards, twice as fast, on purpose */
+    $("hand-m").style.transform = "rotate(" + (mins*6 % 360) + "deg)";
+    $("hand-h").style.transform = "rotate(" + (mins*0.5 % 360) + "deg)";
+  }, 250);
+
+  newTerm();
+})();
+</script>
+</body>
+</html>

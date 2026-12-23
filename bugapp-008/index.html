@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BUGAPP-008 — The Infinity Grand Prix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#dcefe4;
+    --bg2:#c4e4d8;
+    --ink:#12291f;
+    --muted:#43655a;
+    --panel:#f4fbf5;
+    --panel-line:#b7d8c6;
+    --accent:#e4572e;
+    --accent-ink:#ffffff;
+    --gold:#f2b705;
+    --chip:#ffffff;
+    --shadow:0 18px 40px rgba(18,60,45,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1226;
+      --bg2:#101b38;
+      --ink:#eef4ff;
+      --muted:#a7b6d8;
+      --panel:#16213f;
+      --panel-line:#2a3a63;
+      --accent:#ff7a45;
+      --accent-ink:#1c0f08;
+      --gold:#ffc93c;
+      --chip:#1d2a4d;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 85% -10%, var(--bg2), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, var(--bg2), transparent 55%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 44px}
+  header.intro{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;margin:6px 0 18px}
+  h1{font-size:clamp(2rem,5.4vw,3.6rem);line-height:.98;margin:0;font-weight:800;letter-spacing:-.01em}
+  h1 .eight{color:var(--accent)}
+  .tagline{font-size:clamp(1rem,2.4vw,1.25rem);font-weight:700;margin:0}
+  .sub{color:var(--muted);margin:4px 0 0;font-size:1rem;max-width:56ch}
+  .motto{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.85rem;color:var(--muted);margin-left:auto;padding-bottom:6px;white-space:nowrap}
+
+  h2{font-size:1.05rem;margin:0 0 10px;font-weight:800}
+  h2 .hint{color:var(--muted);font-weight:500;font-size:.92rem}
+
+  /* ---------- champion picker ---------- */
+  .picker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .bug-card{
+    appearance:none;border:2px solid var(--panel-line);background:var(--panel);color:var(--ink);
+    border-radius:16px;padding:12px 12px 10px;text-align:left;cursor:pointer;font:inherit;
+    display:flex;gap:10px;align-items:flex-start;min-height:64px;
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+  }
+  .bug-card:hover{transform:translateY(-2px)}
+  .bug-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .bug-card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,var(--shadow)}
+  .num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;color:#fff;font-size:1rem;
+    border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  .bug-card .name{font-weight:800;line-height:1.1;font-size:1rem}
+  .bug-card .trait{color:var(--muted);font-size:.85rem;line-height:1.25;margin-top:2px}
+  .bug-card .wins{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted);margin-top:4px}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .stage{
+    background:#0d1730;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+    border:1px solid var(--panel-line);position:relative;
+  }
+  canvas#track{display:block;width:100%;aspect-ratio:16/10;touch-action:manipulation}
+  .statusbar{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+    padding:10px 16px;background:rgba(255,255,255,.06);color:#eef4ff;
+    font-family:"IBM Plex Mono",monospace;font-size:.88rem;
+  }
+  .statusbar .live{color:#ffc93c;font-weight:600}
+  .statusbar .spacer{flex:1}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:stretch}
+  .btn{
+    appearance:none;border:0;border-radius:14px;cursor:pointer;font:inherit;font-weight:800;
+    padding:12px 20px;min-height:52px;font-size:1.05rem;
+    transition:transform .1s ease,filter .1s ease,opacity .1s ease;
+  }
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .btn:active{transform:scale(.97)}
+  .btn-start{background:var(--accent);color:var(--accent-ink);flex:1 1 180px}
+  .btn-start:hover{filter:brightness(1.07)}
+  .btn-cheer{background:var(--gold);color:#3a2a00;flex:1 1 180px;position:relative;overflow:hidden}
+  .btn-cheer:disabled{opacity:.45;cursor:not-allowed}
+  .btn-cheer .cool{position:absolute;inset:auto 0 0 0;height:5px;background:rgba(0,0,0,.28);transform-origin:left}
+  .btn-ghost{background:var(--chip);color:var(--ink);border:2px solid var(--panel-line);font-size:.95rem;padding:12px 16px}
+  .chaos{display:flex;border:2px solid var(--panel-line);border-radius:14px;overflow:hidden;background:var(--chip)}
+  .chaos button{
+    appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;
+    padding:10px 14px;min-height:52px;cursor:pointer;font-size:.92rem;
+  }
+  .chaos button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .chaos button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+  .controls-label{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted);align-self:center}
+
+  /* ---------- sidebar ---------- */
+  .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .panel + .panel{margin-top:16px}
+  ol.board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ol.board li{
+    display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:11px;
+    background:var(--chip);font-weight:700;font-size:.95rem;
+  }
+  ol.board li.mine{outline:2px solid var(--gold)}
+  ol.board .pos{font-family:"IBM Plex Mono",monospace;color:var(--muted);width:1.4em;text-align:right}
+  ol.board .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  ol.board .gap{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);font-weight:500;white-space:nowrap}
+  ul.feed{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  ul.feed li{font-size:.95rem;line-height:1.35;color:var(--ink)}
+  ul.feed li .t{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted);display:block}
+  ul.feed li:first-child{font-weight:700}
+
+  /* ---------- podium ---------- */
+  .podium{display:none;margin-top:16px}
+  .podium.show{display:block}
+  .podium .verdict{font-size:1.3rem;font-weight:800;margin:0 0 8px}
+  .podium ol{margin:0;padding-left:1.4em;display:grid;gap:4px;font-weight:700}
+  .podium .note{color:var(--muted);margin:10px 0 0}
+
+  footer{margin-top:26px;color:var(--muted);font-size:.92rem;line-height:1.5}
+  footer strong{color:var(--ink)}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .picker{grid-template-columns:repeat(2,1fr)}
+    .motto{margin-left:0}
+    canvas#track{aspect-ratio:4/3}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bug-card,.btn{transition:none}
+    .bug-card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="intro">
+    <div>
+      <h1>The Infinity <span class="eight">8</span> Grand Prix</h1>
+      <p class="tagline">Eight bugs. One figure-eight. Zero dignity.</p>
+      <p class="sub">Pick a champion, crank the chaos, and cheer them round two full loops of infinity. Jetpacks, banana skins and unscheduled naps are all legal here.</p>
+    </div>
+    <p class="motto">BUGAPP-008 · Bugs are free !!!</p>
+  </header>
+
+  <h2>1 · Pick your champion <span class="hint">— the gold ring follows them round the track</span></h2>
+  <div class="picker" id="picker" role="group" aria-label="Choose your champion bug"></div>
+
+  <div class="layout">
+    <section aria-label="Race track">
+      <div class="stage">
+        <canvas id="track" width="960" height="600" aria-label="Animated figure-eight race track with eight racing bugs"></canvas>
+        <div class="statusbar">
+          <span class="live" id="raceState">● On the grid</span>
+          <span id="raceClock">0:00.0</span>
+          <span id="lapInfo">Lap – / 2</span>
+          <span class="spacer"></span>
+          <span id="leaderInfo">No leader yet — they're all warming up their legs</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-start" id="startBtn" type="button">Start the race</button>
+        <button class="btn btn-cheer" id="cheerBtn" type="button" disabled>
+          <span id="cheerLabel">Cheer!</span><span class="cool" id="cheerCool"></span>
+        </button>
+      </div>
+      <div class="controls">
+        <span class="controls-label">CHAOS</span>
+        <div class="chaos" role="group" aria-label="Chaos level">
+          <button type="button" data-chaos="0" aria-pressed="false">Gentle</button>
+          <button type="button" data-chaos="1" aria-pressed="true">Wacky</button>
+          <button type="button" data-chaos="2" aria-pressed="false">Utter madness</button>
+        </div>
+        <button class="btn btn-ghost" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      </div>
+
+      <section class="panel podium" id="podium" aria-live="polite">
+        <p class="verdict" id="verdict"></p>
+        <ol id="podiumList"></ol>
+        <p class="note" id="podiumNote"></p>
+      </section>
+    </section>
+
+    <aside>
+      <section class="panel" aria-label="Live leaderboard">
+        <h2>Live leaderboard</h2>
+        <ol class="board" id="board"></ol>
+      </section>
+      <section class="panel" aria-label="Race commentary">
+        <h2>Commentary box</h2>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <p><strong>How it works:</strong> every bug has its own temperament — some are steady, some are chaos gremlins, one is a snail with a dream. Cheering gives your champion a burst of speed, but the crowd needs a breather between roars. Five cheers in a row and the whole grandstand does a wave. Wins are tallied for as long as this page stays open.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- data ---------------- */
+  var RACERS = [
+    {name:"Sir Loopsalot",   species:"spider",      trait:"Eight legs, all of them confident",      color:"#8b5cf6", dark:"#5b21b6", base:1.00, variance:0.16},
+    {name:"Baron von Beetle",species:"beetle",      trait:"Armoured, pompous, surprisingly quick",  color:"#0ea5a4", dark:"#0f766e", base:1.02, variance:0.12},
+    {name:"Lady Dotty",      species:"ladybird",    trait:"Steady as she goes, spots and all",      color:"#e23b3b", dark:"#991b1b", base:1.01, variance:0.07},
+    {name:"Major Wiggle",    species:"caterpillar", trait:"Every step is a whole-body event",       color:"#65a30d", dark:"#3f6212", base:0.97, variance:0.24},
+    {name:"Antoinette",      species:"ant",         trait:"Tiny legs, enormous work ethic",         color:"#b45309", dark:"#78350f", base:1.03, variance:0.10},
+    {name:"Professor Buzz",  species:"bee",         trait:"Brilliant, distracted by every flower",  color:"#f2b705", dark:"#92400e", base:1.04, variance:0.28},
+    {name:"Turbo Trevor",    species:"snail",       trait:"A snail. With a dream. And a spoiler",   color:"#ec4899", dark:"#9d174d", base:0.94, variance:0.06},
+    {name:"Mabel the Moth",  species:"moth",        trait:"Drawn to the floodlights, literally",    color:"#c7d2fe", dark:"#6366f1", base:1.00, variance:0.20}
+  ];
+  var TOTAL = Math.PI * 4;            /* two full loops of infinity */
+  var BASE_SPEED = 0.52;              /* radians per second, roughly */
+  var CHAOS = [
+    {eventRate:0.018, varianceScale:0.6, rubber:0.03},
+    {eventRate:0.045, varianceScale:1.0, rubber:0.06},
+    {eventRate:0.095, varianceScale:1.6, rubber:0.09}
+  ];
+  var EVENTS = [
+    {key:"zoom",  mult:1.9,  dur:1.2, bubble:"ZOOM!",        line:function(n){return n+" has found a jetpack. Nobody knows where from.";}},
+    {key:"slip",  mult:0.35, dur:1.0, bubble:"whoa!",        line:function(n){return "Banana skin! "+n+" is doing the splits.";}},
+    {key:"nap",   mult:0.08, dur:1.6, bubble:"zzz…",         line:function(n){return n+" has stopped for a tiny nap. Bold strategy.";}},
+    {key:"wind",  mult:1.45, dur:2.0, bubble:"tailwind!",    line:function(n){return "A tailwind picks up "+n+" like a leaf of destiny.";}},
+    {key:"dizzy", mult:0.7,  dur:1.4, bubble:"so dizzy…",    line:function(n){return "The figure-eight has made "+n+" thoroughly dizzy.";}},
+    {key:"snack", mult:0.5,  dur:1.1, bubble:"ooh, crumbs",  line:function(n){return n+" spotted crumbs. Priorities are priorities.";}}
+  ];
+  var LEADER_LINES = [
+    function(n){return n+" takes the lead and immediately looks smug about it.";},
+    function(n){return "New leader: "+n+". The crowd goes mildly bananas.";},
+    function(n){return n+" surges in front! Somewhere, a tiny flag waves.";},
+    function(n){return "It's "+n+" in front now — the infinity loop shows no mercy.";}
+  ];
+
+  /* ---------------- state ---------------- */
+  var bugs = RACERS.map(function(r,i){
+    return {
+      id:i, name:r.name, species:r.species, trait:r.trait, color:r.color, dark:r.dark,
+      base:r.base, variance:r.variance, wins:0,
+      progress:0, speed:0, lane:(i-3.5)*4.2, phase:Math.random()*Math.PI*2,
+      wobbleFreq:0.5+Math.random()*0.9, event:null, eventUntil:0, bubble:"", bubbleUntil:0,
+      boostUntil:0, finished:false, place:0, finishTime:0
+    };
+  });
+  var selected = 0;
+  var chaosLevel = 1;
+  var phase = "idle";               /* idle | countdown | racing | finished */
+  var countdownStart = 0, raceStart = 0, raceTime = 0, winnerAt = 0;
+  var lastLeader = -1, lastCommentAt = -10, finalLapAnnounced = false;
+  var cheerReadyAt = 0, cheerStreak = 0, lastCheerAt = -10;
+  var confetti = [];
+  var soundOn = true, audioCtx = null;
+
+  /* ---------------- dom ---------------- */
+  var canvas = document.getElementById("track");
+  var ctx = canvas.getContext("2d");
+  var picker = document.getElementById("picker");
+  var board = document.getElementById("board");
+  var feed = document.getElementById("feed");
+  var startBtn = document.getElementById("startBtn");
+  var cheerBtn = document.getElementById("cheerBtn");
+  var cheerLabel = document.getElementById("cheerLabel");
+  var cheerCool = document.getElementById("cheerCool");
+  var soundBtn = document.getElementById("soundBtn");
+  var raceState = document.getElementById("raceState");
+  var raceClock = document.getElementById("raceClock");
+  var lapInfo = document.getElementById("lapInfo");
+  var leaderInfo = document.getElementById("leaderInfo");
+  var podium = document.getElementById("podium");
+
+  /* ---------------- picker ---------------- */
+  var cardEls = bugs.map(function(b){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bug-card";
+    btn.setAttribute("aria-pressed", b.id === selected ? "true" : "false");
+    btn.setAttribute("aria-label", "Back " + b.name + ", " + b.species);
+    btn.innerHTML =
+      '<span class="num" style="background:'+b.color+'">'+(b.id+1)+'</span>' +
+      '<span><span class="name">'+b.name+'</span>' +
+      '<span class="trait" style="display:block">'+b.trait+'</span>' +
+      '<span class="wins" data-wins></span></span>';
+    btn.addEventListener("click", function(){
+      selected = b.id;
+      cardEls.forEach(function(c,i){ c.setAttribute("aria-pressed", i===selected ? "true" : "false"); });
+      updateCheerLabel();
+      renderBoard();
+      blip(520 + b.id*40, 0.07, "triangle", 0.05);
+    });
+    picker.appendChild(btn);
+    return btn;
+  });
+  function refreshWins(){
+    bugs.forEach(function(b,i){
+      var el = cardEls[i].querySelector("[data-wins]");
+      el.textContent = b.wins ? ("★ " + b.wins + (b.wins===1 ? " win" : " wins") + " this session") : "";
+    });
+  }
+
+  /* ---------------- sound ---------------- */
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function blip(freq, dur, type, vol, slideTo){
+    if(!soundOn) return;
+    ensureAudio();
+    if(!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(vol || 0.06, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if(soundOn) blip(660, 0.09, "triangle", 0.06);
+  });
+
+  /* ---------------- commentary ---------------- */
+  function fmtTime(s){
+    var m = Math.floor(s/60), sec = s - m*60;
+    return m + ":" + (sec < 10 ? "0" : "") + sec.toFixed(1);
+  }
+  function comment(text, force){
+    if(!force && raceTime - lastCommentAt < 2.4) return;
+    lastCommentAt = raceTime;
+    var li = document.createElement("li");
+    var t = document.createElement("span");
+    t.className = "t";
+    t.textContent = phase === "racing" || phase === "finished" ? fmtTime(raceTime) : "pre-race";
+    li.appendChild(t);
+    li.appendChild(document.createTextNode(text));
+    feed.insertBefore(li, feed.firstChild);
+    while(feed.children.length > 7) feed.removeChild(feed.lastChild);
+  }
+  comment("Welcome to the Infinity Grand Prix, where the track is a number and the athletes have too many legs.", true);
+  comment("Eight bugs on the grid. Turbo Trevor has brought his own spoiler. It is a leaf.", true);
+
+  /* ---------------- leaderboard ---------------- */
+  function standings(){
+    return bugs.slice().sort(function(a,b){
+      if(a.finished && b.finished) return a.place - b.place;
+      if(a.finished) return -1;
+      if(b.finished) return 1;
+      return b.progress - a.progress;
+    });
+  }
+  function renderBoard(){
+    var order = standings();
+    var leaderProgress = order[0].progress;
+    board.innerHTML = "";
+    order.forEach(function(b,i){
+      var li = document.createElement("li");
+      if(b.id === selected) li.className = "mine";
+      var gap;
+      if(b.finished) gap = "finished " + fmtTime(b.finishTime);
+      else if(phase !== "racing") gap = "on grid";
+      else if(i === 0) gap = "leading";
+      else gap = "−" + Math.max(0,(leaderProgress - b.progress)/BASE_SPEED).toFixed(1) + "s";
+      li.innerHTML = '<span class="pos">'+(i+1)+'</span>' +
+        '<span class="dot" style="background:'+b.color+'"></span>' +
+        '<span>'+b.name+(b.wins ? ' <span aria-label="wins">★'+b.wins+'</span>' : '')+'</span>' +
+        '<span class="gap">'+gap+'</span>';
+      board.appendChild(li);
+    });
+    if(phase === "racing" || phase === "finished"){
+      leaderInfo.textContent = "Leader: " + order[0].name;
+      var lap = Math.min(2, Math.floor(order[0].progress / (Math.PI*2)) + 1);
+      lapInfo.textContent = "Lap " + lap + " / 2";
+    }
+  }
+
+  /* ---------------- race control ---------------- */
+  function resetRace(){
+    /* shuffled two-wide starting grid, so nobody owns pole position */
+    var grid = bugs.map(function(b){ return b.id; });
+    for(var s = grid.length - 1; s > 0; s--){
+      var r = Math.floor(Math.random() * (s + 1));
+      var tmp = grid[s]; grid[s] = grid[r]; grid[r] = tmp;
+    }
+    bugs.forEach(function(b){
+      var slot = grid.indexOf(b.id);
+      b.progress = -Math.floor(slot / 2) * 0.085;
+      b.speed = 0;
+      b.lane = (slot % 2 === 0) ? -10.5 : 10.5;
+      b.phase = Math.random()*Math.PI*2;
+      b.event = null; b.bubble = ""; b.boostUntil = 0;
+      b.finished = false; b.place = 0; b.finishTime = 0;
+    });
+    raceTime = 0; winnerAt = 0; lastLeader = -1;
+    finalLapAnnounced = false; cheerStreak = 0; confetti = [];
+    podium.classList.remove("show");
+  }
+  function startRace(){
+    ensureAudio();
+    resetRace();
+    phase = "countdown";
+    countdownStart = performance.now();
+    startBtn.disabled = true;
+    startBtn.textContent = "On your marks…";
+    cheerBtn.disabled = true;
+    raceState.textContent = "● Countdown";
+    comment("The bugs are on the grid. Antennae twitching. Trevor's leaf spoiler gleams.", true);
+    renderBoard();
+  }
+  startBtn.addEventListener("click", startRace);
+
+  function updateCheerLabel(){
+    cheerLabel.textContent = "Cheer for " + bugs[selected].name + "!";
+  }
+  updateCheerLabel();
+
+  cheerBtn.addEventListener("click", function(){
+    if(phase !== "racing") return;
+    var now = raceTime;
+    if(now < cheerReadyAt) return;
+    cheerReadyAt = now + 1.4;
+    cheerStreak = (now - lastCheerAt < 3.2) ? cheerStreak + 1 : 1;
+    lastCheerAt = now;
+    var mine = bugs[selected];
+    if(!mine.finished){
+      mine.boostUntil = now + 0.95;
+      mine.bubble = "for me?!";
+      mine.bubbleUntil = now + 0.9;
+    }
+    blip(440 + cheerStreak*70, 0.14, "triangle", 0.08, 700 + cheerStreak*90);
+    if(cheerStreak >= 5){
+      cheerStreak = 0;
+      bugs.forEach(function(b){ if(!b.finished) b.boostUntil = Math.max(b.boostUntil, now + 0.7); });
+      comment("The whole grandstand does a wave! Every bug gets a lift — democracy in action.", true);
+      blip(880, 0.3, "triangle", 0.08, 1320);
+    }
+  });
+
+  document.querySelectorAll("[data-chaos]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      chaosLevel = parseInt(btn.getAttribute("data-chaos"), 10);
+      document.querySelectorAll("[data-chaos]").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      blip(380 + chaosLevel*160, 0.08, "square", 0.04);
+      if(chaosLevel === 2) comment("Utter madness engaged. The stewards have left the building.", true);
+    });
+  });
+
+  function finishRace(){
+    phase = "finished";
+    var order = standings();
+    var winner = order[0];
+    winner.wins++;
+    refreshWins();
+    raceState.textContent = "● Race finished";
+    startBtn.disabled = false;
+    startBtn.textContent = "Race again";
+    cheerBtn.disabled = true;
+    var mine = bugs[selected];
+    var myPlace = order.indexOf(mine) + 1;
+    document.getElementById("verdict").textContent =
+      myPlace === 1 ? "Your champion " + mine.name + " wins the Infinity Grand Prix!"
+      : winner.name + " takes the trophy. " + mine.name + " came " + ordinal(myPlace) + ".";
+    var list = document.getElementById("podiumList");
+    list.innerHTML = "";
+    order.slice(0,3).forEach(function(b){
+      var li = document.createElement("li");
+      li.textContent = b.name + " — " + (b.finished ? fmtTime(b.finishTime) : "still looping, bless them");
+      list.appendChild(li);
+    });
+    document.getElementById("podiumNote").textContent =
+      myPlace === 1 ? "Infinity conquered. The trophy is a bottle cap, but it shines like destiny."
+      : "So close to glory. Crank the chaos, cheer louder, or back a different set of legs.";
+    podium.classList.add("show");
+    comment(winner.name + " crosses the line and does a victory wiggle for the cameras.", true);
+    [523,659,784,1046].forEach(function(f,i){
+      setTimeout(function(){ blip(f, 0.22, "triangle", 0.08); }, i*130);
+    });
+    spawnConfetti();
+    renderBoard();
+  }
+  function ordinal(n){
+    return n + (n===1?"st":n===2?"nd":n===3?"rd":"th");
+  }
+
+  /* ---------------- simulation ---------------- */
+  function stepRace(dt){
+    raceTime += dt;
+    var chaos = CHAOS[chaosLevel];
+    var order = standings();
+    var leaderProgress = order[0].progress;
+    var lastProgress = order[order.length-1].progress;
+    var spread = Math.max(0.001, leaderProgress - lastProgress);
+    var placesTaken = bugs.filter(function(b){ return b.finished; }).length;
+
+    bugs.forEach(function(b){
+      if(b.finished){
+        b.speed *= Math.pow(0.4, dt);
+        b.progress += b.speed * dt;
+        return;
+      }
+      /* random events */
+      if(!b.event && Math.random() < chaos.eventRate * dt * 2){
+        var ev = EVENTS[Math.floor(Math.random()*EVENTS.length)];
+        b.event = ev;
+        b.eventUntil = raceTime + ev.dur;
+        b.bubble = ev.bubble;
+        b.bubbleUntil = raceTime + Math.min(ev.dur, 1.3);
+        comment(ev.line(b.name));
+        if(ev.key === "zoom") blip(500, 0.25, "sawtooth", 0.03, 1200);
+        if(ev.key === "slip") blip(700, 0.25, "sine", 0.04, 200);
+      }
+      if(b.event && raceTime > b.eventUntil) b.event = null;
+
+      var wobble = 1 + Math.sin(raceTime*b.wobbleFreq + b.phase) * b.variance * chaos.varianceScale;
+      var jitter = 1 + (Math.random()-0.5) * 0.05 * chaos.varianceScale;
+      var rubber = 1 + ((leaderProgress - b.progress)/spread - 0.5) * chaos.rubber * 2;
+      var mult = wobble * jitter * rubber;
+      if(b.event) mult *= b.event.mult;
+      if(raceTime < b.boostUntil) mult *= 1.55;
+      var target = BASE_SPEED * b.base * mult;
+      b.speed += (target - b.speed) * Math.min(1, dt*2.2);
+      b.progress += b.speed * dt;
+
+      if(b.progress >= TOTAL){
+        b.finished = true;
+        b.place = ++placesTaken;
+        b.finishTime = raceTime;
+        b.bubble = b.place === 1 ? "I WIN!" : "done!";
+        b.bubbleUntil = raceTime + 2;
+        if(b.place === 1){
+          winnerAt = raceTime;
+          comment(b.name + " crosses the line first! The others are still arguing with infinity.", true);
+        }
+      }
+    });
+
+    /* leader changes + final lap */
+    var nowOrder = standings();
+    var leader = nowOrder[0];
+    if(leader.id !== lastLeader && raceTime > 2 && !leader.finished){
+      if(lastLeader !== -1){
+        comment(LEADER_LINES[Math.floor(Math.random()*LEADER_LINES.length)](leader.name));
+      }
+      lastLeader = leader.id;
+    }
+    if(!finalLapAnnounced && leader.progress > Math.PI*2){
+      finalLapAnnounced = true;
+      comment("Final loop of infinity! " + leader.name + " leads, but infinity is a long way round.", true);
+      blip(784, 0.15, "triangle", 0.06);
+    }
+
+    var allDone = bugs.every(function(b){ return b.finished; });
+    if(allDone || (winnerAt && raceTime - winnerAt > 8)){
+      finishRace();
+    }
+  }
+
+  /* ---------------- drawing ---------------- */
+  var W = 960, H = 600, DPR = 1;
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(320, rect.width);
+    H = Math.max(240, rect.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+  }
+  window.addEventListener("resize", resize);
+
+  function trackPoint(t){
+    var pad = Math.min(W,H) * 0.13;
+    var a = Math.min(W/2 - pad, (H/2 - pad) * 2);
+    var s = Math.sin(t), c = Math.cos(t);
+    var d = 1 + s*s;
+    return { x: W/2 + a*c/d, y: H/2 + a*s*c/d, a: a };
+  }
+  function bugPosition(b){
+    var t = b.progress;
+    var p = trackPoint(t);
+    var p2 = trackPoint(t + 0.01);
+    var dx = p2.x - p.x, dy = p2.y - p.y;
+    var len = Math.hypot(dx,dy) || 1;
+    var nx = -dy/len, ny = dx/len;
+    var laneWobble = (b.event && b.event.key === "dizzy")
+      ? Math.sin(raceTime*10 + b.phase) * 10 : 0;
+    return {
+      x: p.x + nx*(b.lane + laneWobble),
+      y: p.y + ny*(b.lane + laneWobble),
+      angle: Math.atan2(dy,dx), nx: nx, ny: ny
+    };
+  }
+
+  var fireflies = [];
+  for(var i=0;i<46;i++){
+    fireflies.push({x:Math.random(), y:Math.random(), r:1+Math.random()*1.8, p:Math.random()*Math.PI*2});
+  }
+  var flowers = [];
+  for(var j=0;j<70;j++){
+    flowers.push({x:Math.random(), y:Math.random(), c:["#f9a8d4","#fde68a","#c4b5fd","#fca5a5"][j%4], r:2+Math.random()*2.4});
+  }
+
+  function drawScene(now){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    var g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#101c3f"); g.addColorStop(0.55,"#0d2b33"); g.addColorStop(1,"#123524");
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    /* fireflies + flowers */
+    fireflies.forEach(function(f){
+      var tw = 0.35 + 0.65*Math.abs(Math.sin(now*0.001 + f.p));
+      ctx.globalAlpha = tw*0.8;
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(f.x*W, f.y*H, f.r, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    flowers.forEach(function(f){
+      ctx.fillStyle = f.c;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.arc(f.x*W, H*0.55 + f.y*H*0.45, f.r, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* infield ponds in each loop */
+    var a = trackPoint(0).a;
+    [-0.5, 0.5].forEach(function(f){
+      ctx.fillStyle = "rgba(56,150,190,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(W/2 + a*f, H/2, a*0.20, a*0.13, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(165,220,245,0.5)";
+      ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    /* the figure-eight track */
+    var steps = 220, pts = [];
+    for(var s=0;s<=steps;s++) pts.push(trackPoint(s/steps*Math.PI*2));
+    function strokePath(width, style, dash){
+      ctx.beginPath();
+      pts.forEach(function(p,i){ i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y); });
+      ctx.closePath();
+      ctx.lineWidth = width; ctx.strokeStyle = style;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.setLineDash(dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    var trackW = Math.max(30, Math.min(48, W*0.052));
+    strokePath(trackW+10, "#e8e3d3");
+    strokePath(trackW, "#2c3050");
+    strokePath(3, "rgba(255,220,130,0.85)", [12,14]);
+
+    /* start / finish chequers at the right-hand tip */
+    var sf = trackPoint(0), sf2 = trackPoint(0.01);
+    var ang = Math.atan2(sf2.y-sf.y, sf2.x-sf.x);
+    ctx.save();
+    ctx.translate(sf.x, sf.y); ctx.rotate(ang);
+    var sq = trackW/6;
+    for(var r=0;r<6;r++) for(var c=0;c<2;c++){
+      ctx.fillStyle = (r+c)%2 ? "#111" : "#fff";
+      ctx.fillRect(-sq + c*sq, -trackW/2 + r*sq, sq, sq);
+    }
+    ctx.restore();
+
+    /* centre crossing sign */
+    ctx.fillStyle = "#ffc93c";
+    ctx.font = "800 " + Math.round(Math.min(34, W*0.04)) + "px 'Bricolage Grotesque', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("8", W/2, H/2);
+
+    /* bugs, slowest first so the leader draws on top */
+    var order = standings().slice().reverse();
+    var leaderId = standings()[0].id;
+    order.forEach(function(b){ drawBug(b, now, b.id === leaderId); });
+
+    /* confetti leaves */
+    confetti = confetti.filter(function(p){ return p.y < H + 20; });
+    confetti.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.globalAlpha = 0.9;
+      ctx.fillRect(-4,-2.5,8,5);
+      ctx.restore(); ctx.globalAlpha = 1;
+    });
+
+    /* countdown overlay */
+    if(phase === "countdown"){
+      var elapsed = (now - countdownStart)/1000;
+      var label = elapsed < 0.75 ? "3" : elapsed < 1.5 ? "2" : elapsed < 2.25 ? "1" : "GO!";
+      ctx.fillStyle = "rgba(5,10,25,0.45)";
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = label === "GO!" ? "#7CFC9A" : "#ffc93c";
+      ctx.font = "800 " + Math.round(Math.min(120, W*0.16)) + "px 'Bricolage Grotesque', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, W/2, H/2);
+    }
+  }
+
+  function drawBug(b, now, isLeader){
+    var pos = bugPosition(b);
+    var size = Math.max(13, Math.min(19, W*0.02));
+    var running = phase === "racing" && !b.finished;
+    var legSwing = running ? Math.sin(now*0.03 + b.phase*7) : Math.sin(now*0.004 + b.phase)*0.4;
+
+    /* shadow */
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + size*0.55, size*0.95, size*0.32, 0, 0, Math.PI*2); ctx.fill();
+
+    /* selected ring */
+    if(b.id === selected){
+      ctx.strokeStyle = "#ffc93c";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6,5]);
+      ctx.lineDashOffset = -now*0.02;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, size*1.55, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(pos.angle);
+
+    /* legs */
+    ctx.strokeStyle = b.dark; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    var legCount = b.species === "spider" ? 4 : b.species === "snail" ? 0 : 3;
+    for(var side=-1; side<=1; side+=2){
+      for(var l=0;l<legCount;l++){
+        var lx = (l-(legCount-1)/2) * size*0.42;
+        var swing = Math.sin(legSwing*2 + l*1.7 + (side>0?Math.PI:0)) * size*0.28;
+        ctx.beginPath();
+        ctx.moveTo(lx, side*size*0.4);
+        ctx.lineTo(lx + swing, side*size*1.05);
+        ctx.stroke();
+      }
+    }
+
+    /* wings for bee + moth */
+    if(b.species === "bee" || b.species === "moth"){
+      var flap = Math.sin(now*0.06 + b.phase) * 0.5;
+      ctx.fillStyle = b.species === "bee" ? "rgba(220,240,255,0.75)" : "rgba(199,210,254,0.85)";
+      [-1,1].forEach(function(side){
+        ctx.save(); ctx.rotate(side*(0.7+flap*0.4));
+        ctx.beginPath(); ctx.ellipse(-size*0.2, side*size*0.75, size*0.85, size*0.38, side*0.5, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    /* body */
+    ctx.fillStyle = b.color;
+    ctx.strokeStyle = b.dark; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if(b.species === "caterpillar"){
+      for(var seg=3; seg>=0; seg--){
+        var sx = -seg*size*0.52, sy = Math.sin(now*0.012 + seg*1.4 + b.phase)*size*0.14;
+        ctx.moveTo(sx+size*0.5, sy);
+        ctx.arc(sx, sy, size*0.5, 0, Math.PI*2);
+      }
+      ctx.fill(); ctx.stroke();
+    } else if(b.species === "snail"){
+      ctx.ellipse(size*0.25, 0, size*1.05, size*0.5, 0, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      /* shell spiral */
+      ctx.fillStyle = b.dark;
+      ctx.beginPath(); ctx.arc(-size*0.35, -size*0.25, size*0.72, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-size*0.35, -size*0.25, size*0.42, 0.4, Math.PI*1.7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-size*0.35, -size*0.25, size*0.2, 0.4, Math.PI*1.9); ctx.stroke();
+      /* leaf spoiler */
+      ctx.fillStyle = "#4ade80";
+      ctx.beginPath(); ctx.ellipse(-size*1.05, -size*0.55, size*0.5, size*0.18, -0.5, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.ellipse(0, 0, size*1.0, size*0.72, 0, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      if(b.species === "ladybird"){
+        ctx.fillStyle = "#1f2937";
+        [[-0.4,-0.3],[0.05,0.28],[-0.15,0.05],[0.35,-0.25]].forEach(function(d){
+          ctx.beginPath(); ctx.arc(d[0]*size, d[1]*size, size*0.16, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-size,0); ctx.lineTo(size*0.7,0); ctx.stroke();
+      }
+      if(b.species === "bee"){
+        ctx.fillStyle = "#1f2937";
+        [-0.45,-0.05,0.35].forEach(function(x){
+          ctx.fillRect(x*size-2, -size*0.62, 4.5, size*1.24);
+        });
+      }
+      if(b.species === "beetle"){
+        ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-size*0.85,0); ctx.lineTo(size*0.75,0); ctx.stroke();
+      }
+    }
+
+    /* head + antennae */
+    var headX = b.species === "caterpillar" ? size*0.55 : size*0.95;
+    ctx.fillStyle = b.dark;
+    ctx.beginPath(); ctx.arc(headX, 0, size*0.42, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = b.dark; ctx.lineWidth = 2;
+    [-1,1].forEach(function(side){
+      var wig = Math.sin(now*0.008 + b.phase + side)*size*0.12;
+      ctx.beginPath();
+      ctx.moveTo(headX + size*0.25, side*size*0.2);
+      ctx.quadraticCurveTo(headX + size*0.7, side*size*0.55, headX + size*0.95, side*size*0.5 + wig);
+      ctx.stroke();
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(headX + size*0.95, side*size*0.5 + wig, 2.6, 0, Math.PI*2); ctx.fill();
+    });
+    /* eye */
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(headX + size*0.16, -size*0.14, size*0.15, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#111";
+    ctx.beginPath(); ctx.arc(headX + size*0.22, -size*0.14, size*0.08, 0, Math.PI*2); ctx.fill();
+
+    ctx.restore();
+
+    /* number badge */
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = b.dark; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pos.x, pos.y - size*1.25, size*0.52, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#16213f";
+    ctx.font = "600 " + Math.round(size*0.72) + "px 'IBM Plex Mono', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(b.id+1), pos.x, pos.y - size*1.22);
+
+    /* leader crown */
+    if(isLeader && phase === "racing" && raceTime > 1.5){
+      var cx = pos.x + size*0.75, cy = pos.y - size*1.7;
+      ctx.fillStyle = "#ffc93c"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx-8, cy+5); ctx.lineTo(cx-8, cy-4); ctx.lineTo(cx-3, cy+1);
+      ctx.lineTo(cx, cy-7); ctx.lineTo(cx+3, cy+1); ctx.lineTo(cx+8, cy-4); ctx.lineTo(cx+8, cy+5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    /* speech bubble */
+    if(b.bubble && raceTime < b.bubbleUntil && phase !== "idle"){
+      ctx.font = "700 13px 'Bricolage Grotesque', sans-serif";
+      var tw = ctx.measureText(b.bubble).width + 16;
+      var bx = Math.max(4, Math.min(W - tw - 4, pos.x - tw/2));
+      var by = Math.max(4, pos.y - size*2.9);
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(bx, by, tw, 22, 9); else ctx.rect(bx, by, tw, 22);
+      ctx.fill();
+      ctx.fillStyle = "#16213f";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(b.bubble, bx + tw/2, by + 11.5);
+    }
+  }
+
+  function spawnConfetti(){
+    var colors = ["#f2b705","#e4572e","#65a30d","#8b5cf6","#ec4899","#0ea5a4"];
+    for(var i=0;i<130;i++){
+      confetti.push({
+        x: Math.random()*W, y: -20 - Math.random()*H*0.4,
+        vx: (Math.random()-0.5)*1.6, vy: 1+Math.random()*2.2,
+        rot: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.25,
+        c: colors[i%colors.length]
+      });
+    }
+  }
+
+  /* ---------------- main loop ---------------- */
+  var lastTs = performance.now(), boardTimer = 0, lastCountLabel = "";
+  function frame(now){
+    var dt = Math.min(0.05, (now - lastTs)/1000);
+    lastTs = now;
+
+    if(phase === "countdown"){
+      var elapsed = (now - countdownStart)/1000;
+      var label = elapsed < 0.75 ? "3" : elapsed < 1.5 ? "2" : elapsed < 2.25 ? "1" : "GO!";
+      if(label !== lastCountLabel){
+        lastCountLabel = label;
+        blip(label === "GO!" ? 990 : 440, label === "GO!" ? 0.35 : 0.14, "square", 0.05);
+        if(label === "GO!"){
+          phase = "racing";
+          raceStart = now;
+          raceState.textContent = "● Racing";
+          startBtn.textContent = "Race in progress…";
+          cheerBtn.disabled = false;
+          comment("And they're off! Eight bugs, one infinity, no brakes whatsoever.", true);
+        }
+      }
+    }
+    if(phase === "racing"){
+      stepRace(dt);
+      raceClock.textContent = fmtTime(raceTime);
+      var remain = Math.max(0, cheerReadyAt - raceTime);
+      cheerCool.style.transform = "scaleX(" + (remain/1.4) + ")";
+      cheerBtn.disabled = phase !== "racing" || remain > 0;
+      boardTimer += dt;
+      if(boardTimer > 0.18){ boardTimer = 0; renderBoard(); }
+    }
+    if(phase === "finished"){
+      raceClock.textContent = fmtTime(raceTime);
+    }
+
+    drawScene(now);
+    requestAnimationFrame(frame);
+  }
+
+  resetRace();
+  resize();
+  renderBoard();
+  refreshWins();
+  requestAnimationFrame(frame);
+  /* canvas may resize once fonts/layout settle */
+  setTimeout(resize, 60);
+})();
+</script>
+</body>
+</html>

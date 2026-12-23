@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-004 — The Bug Orchestra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#bfe3f2; --panel:#fffdf4; --ink:#17301f; --muted:#4c6a55;
+    --stage1:#8fd0e8; --stage2:#d9f2c9; --leaf:#3e9b4f; --leaf2:#2c7a3c;
+    --accent:#e4572e; --accent-ink:#fff; --line:#17301f22; --cell:#17301f14;
+    --shadow:0 18px 40px #17301f26;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1226; --panel:#171e3a; --ink:#f2f0dc; --muted:#a9b4d8;
+      --stage1:#1b2450; --stage2:#0d2b33; --leaf:#1f6b46; --leaf2:#155233;
+      --accent:#ffb703; --accent-ink:#241a00; --line:#ffffff22; --cell:#ffffff14;
+      --shadow:0 18px 40px #00000066;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Bricolage Grotesque", system-ui, sans-serif;
+    padding:20px 16px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:980px;margin:0 auto}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  header{text-align:center;margin:6px 0 18px}
+  .presents{font-family:"Gochi Hand",cursive;font-size:1.15rem;color:var(--muted);transform:rotate(-2deg)}
+  h1{margin:2px 0 6px;font-size:clamp(2.4rem,7vw,4.4rem);line-height:.95;font-weight:800;letter-spacing:-.02em}
+  h1 .amp{color:var(--accent)}
+  .sub{margin:0 auto;max-width:34rem;color:var(--muted);font-size:1.02rem;line-height:1.45}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;overflow:hidden;border-radius:28px;box-shadow:var(--shadow);
+    background:
+      radial-gradient(ellipse 60% 55% at 50% -10%, #fff8d655, transparent 70%),
+      linear-gradient(180deg,var(--stage1),var(--stage2));
+    padding:26px 14px 0;
+  }
+  .spot{position:absolute;top:-10px;width:150px;height:230px;pointer-events:none;opacity:.5;
+    background:linear-gradient(180deg,#fff3b0aa,transparent 85%);
+    clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+  .spot.l{left:6%;transform:rotate(14deg);transform-origin:top center}
+  .spot.r{right:6%;transform:rotate(-14deg);transform-origin:top center}
+  .bugs{position:relative;display:flex;align-items:flex-end;justify-content:space-around;gap:4px;z-index:2}
+  .bug{flex:1 1 0;max-width:140px;text-align:center;transition:transform .16s ease;transform-origin:50% 100%}
+  .bug svg{width:100%;height:auto;display:block;overflow:visible}
+  .bug .name{font-family:"Gochi Hand",cursive;font-size:clamp(.82rem,2.6vw,1.05rem);margin-top:2px}
+  .bug.hit{transform:translateY(-16px) rotate(-3deg) scale(1.07)}
+  .bug.hit:nth-child(even){transform:translateY(-16px) rotate(3deg) scale(1.07)}
+  .leaf{position:relative;z-index:1;height:54px;margin:6px -20px 0;
+    background:radial-gradient(ellipse 90% 130% at 50% 0%,var(--leaf),var(--leaf2));
+    border-radius:50% 50% 0 0/100% 100% 0 0}
+  .firefly{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe66d;
+    box-shadow:0 0 12px 4px #ffe66d99;pointer-events:none;z-index:3;
+    animation:fly 2.6s ease-out forwards}
+  @keyframes fly{
+    0%{transform:translate(0,0) scale(.4);opacity:0}
+    15%{opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bug{transition:none}.bug.hit{transform:none}.firefly{animation:none;opacity:0}
+  }
+
+  /* ---------- transport ---------- */
+  .transport{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0 14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  #play{
+    border:0;border-radius:999px;padding:12px 30px;font-size:1.2rem;font-weight:800;
+    background:var(--accent);color:var(--accent-ink);min-height:56px;min-width:150px;
+  }
+  #play:active{transform:scale(.97)}
+  .tempo{display:flex;align-items:center;gap:10px;flex:1 1 220px}
+  .tempo label{font-weight:700;white-space:nowrap}
+  .tempo output{font-variant-numeric:tabular-nums;font-weight:800;min-width:4.6em}
+  input[type=range]{flex:1;accent-color:var(--accent);height:44px;min-width:110px}
+  .readout{font-family:"Gochi Hand",cursive;font-size:1.1rem;color:var(--muted);min-width:7.5em;text-align:right}
+
+  /* ---------- sequencer ---------- */
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+  .board-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .board-top h2{margin:0;font-size:1.25rem}
+  .bar-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{
+    border:2px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:8px 16px;font-weight:700;
+  }
+  .chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .row{display:grid;grid-template-columns:150px repeat(8,1fr);gap:7px;margin-bottom:7px;align-items:stretch}
+  .row-label{
+    border:0;border-radius:14px;text-align:left;padding:8px 12px;font-weight:800;color:#fff;
+    display:flex;flex-direction:column;justify-content:center;line-height:1.15;
+  }
+  .row-label small{font-weight:500;opacity:.85;font-size:.78rem}
+  .row-label:active{transform:scale(.97)}
+  .cell{
+    border:2px solid var(--line);background:var(--cell);border-radius:14px;min-height:52px;
+    font-size:1.15rem;color:transparent;padding:0;position:relative;
+  }
+  .cell.on{color:#fff;border-color:transparent}
+  .cell.now{outline:3px solid var(--accent);outline-offset:1px}
+  .cell.beat{border-style:solid}
+  .hint{color:var(--muted);margin:12px 2px 0;line-height:1.45}
+
+  /* ---------- presets ---------- */
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+  .presets .chip{font-size:1rem;padding:10px 18px}
+  .presets .wild{border-color:var(--accent);color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .presets .wild{color:var(--accent)} }
+
+  footer{text-align:center;margin:26px 0 8px}
+  .motto{font-family:"Gochi Hand",cursive;font-size:1.5rem;transform:rotate(-1.5deg);display:inline-block}
+  footer p{color:var(--muted);margin:6px 0 0;font-size:.92rem}
+
+  @media (max-width:640px){
+    body{padding:14px 10px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+    .row{grid-template-columns:repeat(8,1fr)}
+    .row-label{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px;min-height:40px;padding:6px 12px}
+    .cell{min-height:46px;border-radius:11px}
+    .board{padding:12px}
+    .readout{text-align:left}
+    #play{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="presents">BUGAPP-004 proudly presents</div>
+    <h1>The Bug <span class="amp">Orchestra</span></h1>
+    <p class="sub">Six insects. Two bars of music. Absolutely no conductor.
+      Tap a bug to hear its instrument, tap the squares to compose, then press play
+      and watch them dance.</p>
+  </header>
+
+  <section class="stage" id="stage" aria-label="The orchestra on its leaf">
+    <div class="spot l"></div><div class="spot r"></div>
+    <div class="bugs" id="bugs"></div>
+    <div class="leaf"></div>
+  </section>
+
+  <section class="transport" aria-label="Playback controls">
+    <button id="play" type="button">▶ Play the bugs</button>
+    <div class="tempo">
+      <label for="tempo">Tempo</label>
+      <input id="tempo" type="range" min="60" max="190" step="1" value="116">
+      <output id="tempoOut" for="tempo">116 bpm</output>
+    </div>
+    <div class="readout" id="readout" aria-live="polite">the bugs are tuning up…</div>
+  </section>
+
+  <section class="board" aria-label="Music sequencer">
+    <div class="board-top">
+      <h2>Compose here</h2>
+      <div class="bar-switch" role="group" aria-label="Which bar to edit">
+        <button class="chip" id="barA" type="button" aria-pressed="true">Bar A</button>
+        <button class="chip" id="barB" type="button" aria-pressed="false">Bar B</button>
+        <button class="chip" id="copyBar" type="button">Copy A → B</button>
+      </div>
+    </div>
+    <div id="grid"></div>
+    <p class="hint">Playback runs Bar A, then Bar B, then round again forever —
+      or until the moth falls asleep. Notes climb higher as they move right,
+      so a diagonal line makes a little tune.</p>
+  </section>
+
+  <nav class="presets" aria-label="Ready-made bug music">
+    <button class="chip" type="button" data-preset="dawn">🌅 Dawn Chorus</button>
+    <button class="chip" type="button" data-preset="disco">🪩 Jam-Jar Disco</button>
+    <button class="chip" type="button" data-preset="storm">⛈ Thunderstorm in a Teapot</button>
+    <button class="chip" type="button" data-preset="moths">🌙 Midnight Moths</button>
+    <button class="chip wild" type="button" id="randomise">🎲 Random wackiness</button>
+    <button class="chip" type="button" id="clear">🧹 Sweep the leaf</button>
+    <button class="chip wild" type="button" id="encore">✨ Encore!</button>
+  </nav>
+
+  <footer>
+    <span class="motto">Bugs are free !!!</span>
+    <p>No insects were rehearsed in the making of this orchestra.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var BUGS = [
+    { name:"Cyril Cricket",   role:"chirps",  color:"#3e9b4f", base:1568 },
+    { name:"Beatrix Bee",     role:"buzzes",  color:"#e8a812", base:110  },
+    { name:"Bruno Beetle",    role:"clicks",  color:"#6c4ab6", base:900  },
+    { name:"Gertie Hopper",   role:"plucks",  color:"#7fb069", base:587  },
+    { name:"Mabel Moth",      role:"thumps",  color:"#b08968", base:130  },
+    { name:"Lottie Ladybird", role:"bells",   color:"#d64541", base:1046 }
+  ];
+  var ROWS = BUGS.length, COLS = 8;
+  var SCALE = [0,2,4,7,9,12,14,16]; // pentatonic climb, left to right
+
+  /* ---------- bug portraits (hand-drawn SVG) ---------- */
+  function legs(c){ return '<path d="M28 74 L14 92 M40 80 L30 98 M72 80 L82 98 M84 74 L98 92" stroke="'+c+'" stroke-width="5" stroke-linecap="round" fill="none"/>'; }
+  function antennae(c){ return '<path d="M48 26 Q38 6 24 4 M64 26 Q74 6 88 4" stroke="'+c+'" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="24" cy="5" r="5" fill="'+c+'"/><circle cx="88" cy="5" r="5" fill="'+c+'"/>'; }
+  function eyes(){ return '<circle cx="47" cy="38" r="4.5" fill="#1c1c1c"/><circle cx="65" cy="38" r="4.5" fill="#1c1c1c"/><path d="M48 50 Q56 56 64 50" stroke="#1c1c1c" stroke-width="3" fill="none" stroke-linecap="round"/>'; }
+  var PORTRAITS = [
+    // cricket
+    function(c){ return legs(c)+antennae(c)+'<ellipse cx="56" cy="66" rx="26" ry="34" fill="'+c+'"/><path d="M56 36 L56 98" stroke="#2c7a3c" stroke-width="4"/><circle cx="56" cy="40" r="19" fill="#57b368"/>'+eyes()+'<path d="M34 84 Q14 66 20 44 M78 84 Q98 66 92 44" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round"/>'; },
+    // bee
+    function(c){ return legs("#8a6408")+antennae("#8a6408")+'<ellipse cx="34" cy="42" rx="22" ry="12" fill="#ffffffbb" transform="rotate(-28 34 42)"/><ellipse cx="78" cy="42" rx="22" ry="12" fill="#ffffffbb" transform="rotate(28 78 42)"/><ellipse cx="56" cy="68" rx="28" ry="32" fill="'+c+'"/><path d="M30 60 Q56 72 82 60 L82 74 Q56 86 30 74 Z" fill="#3a2c07"/><path d="M36 88 Q56 98 76 88 L72 98 Q56 104 40 98 Z" fill="#3a2c07"/><circle cx="56" cy="40" r="19" fill="#f4c542"/>'+eyes(); },
+    // beetle
+    function(c){ return legs("#3d2a6e")+antennae("#3d2a6e")+'<ellipse cx="56" cy="68" rx="30" ry="34" fill="'+c+'"/><ellipse cx="44" cy="54" rx="9" ry="16" fill="#ffffff55" transform="rotate(-18 44 54)"/><path d="M56 38 L56 100" stroke="#3d2a6e" stroke-width="4"/><circle cx="56" cy="38" r="17" fill="#54388f"/>'+eyes()+'<path d="M40 26 Q56 14 72 26" stroke="#ffd166" stroke-width="5" fill="none" stroke-linecap="round"/>'; },
+    // grasshopper
+    function(c){ return legs("#4d7c3a")+antennae("#4d7c3a")+'<ellipse cx="56" cy="70" rx="24" ry="30" fill="'+c+'"/><path d="M38 52 Q56 62 74 52 M38 68 Q56 78 74 68 M40 84 Q56 92 72 84" stroke="#4d7c3a" stroke-width="4" fill="none"/><circle cx="56" cy="38" r="18" fill="#9ccc7a"/>'+eyes()+'<path d="M32 78 Q8 58 16 30 M80 78 Q104 58 96 30" stroke="#4d7c3a" stroke-width="7" fill="none" stroke-linecap="round"/>'; },
+    // moth
+    function(c){ return legs("#7a5c3e")+antennae("#7a5c3e")+'<ellipse cx="26" cy="62" rx="24" ry="36" fill="#e6ccb2" transform="rotate(24 26 62)"/><ellipse cx="86" cy="62" rx="24" ry="36" fill="#e6ccb2" transform="rotate(-24 86 62)"/><circle cx="28" cy="58" r="7" fill="#b08968"/><circle cx="84" cy="58" r="7" fill="#b08968"/><ellipse cx="56" cy="70" rx="17" ry="30" fill="'+c+'"/><circle cx="56" cy="40" r="17" fill="#cda27e"/>'+eyes(); },
+    // ladybird
+    function(c){ return legs("#7c1d1a")+antennae("#7c1d1a")+'<circle cx="56" cy="70" r="33" fill="'+c+'"/><path d="M56 38 L56 102" stroke="#7c1d1a" stroke-width="4"/><circle cx="40" cy="60" r="6" fill="#2b2b2b"/><circle cx="72" cy="60" r="6" fill="#2b2b2b"/><circle cx="38" cy="84" r="5" fill="#2b2b2b"/><circle cx="74" cy="84" r="5" fill="#2b2b2b"/><circle cx="56" cy="78" r="5" fill="#2b2b2b"/><circle cx="56" cy="40" r="18" fill="#2b2b2b"/><circle cx="48" cy="38" r="4" fill="#fff"/><circle cx="64" cy="38" r="4" fill="#fff"/><path d="M48 50 Q56 56 64 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'; }
+  ];
+
+  var bugsEl = document.getElementById("bugs");
+  var bugEls = BUGS.map(function(bug, i){
+    var d = document.createElement("div");
+    d.className = "bug";
+    d.innerHTML = '<svg viewBox="0 0 112 108" role="img" aria-label="'+bug.name+'">'
+      + PORTRAITS[i](bug.color) + '</svg><div class="name">'+bug.name.split(" ")[0]+'</div>';
+    bugsEl.appendChild(d);
+    return d;
+  });
+
+  /* ---------- pattern state ---------- */
+  function emptyBar(){ var b=[]; for(var r=0;r<ROWS;r++){ b.push([0,0,0,0,0,0,0,0]); } return b; }
+  var pattern = [emptyBar(), emptyBar()];
+  var editBar = 0;
+
+  var PRESETS = {
+    dawn:  { tempo:104, bars:[
+      ["10101010","10001000","00000000","00100010","10000000","00010001"],
+      ["10101110","10001000","00000100","00100010","10000010","01000100"]]},
+    disco: { tempo:128, bars:[
+      ["00100010","10101010","01010101","00000000","10101010","00001000"],
+      ["00100010","10101011","01010101","10000001","10101010","00100010"]]},
+    storm: { tempo:84, bars:[
+      ["10000001","00010000","10100100","00001000","10000100","00000010"],
+      ["01000010","00100000","01001010","10000000","00100001","10000000"]]},
+    moths: { tempo:72, bars:[
+      ["00000000","10000000","00000000","00100000","10000010","00010000"],
+      ["00000100","00001000","00000000","00000010","10000010","01000001"]]}
+  };
+  function loadPreset(name){
+    var p = PRESETS[name]; if(!p) return;
+    pattern = p.bars.map(function(bar){
+      return bar.map(function(row){ return row.split("").map(Number); });
+    });
+    setTempo(p.tempo);
+    renderGrid();
+  }
+
+  /* ---------- grid ---------- */
+  var gridEl = document.getElementById("grid");
+  var cellEls = [];
+  function buildGrid(){
+    gridEl.innerHTML = ""; cellEls = [];
+    BUGS.forEach(function(bug, r){
+      var row = document.createElement("div"); row.className = "row";
+      var label = document.createElement("button");
+      label.type = "button"; label.className = "row-label";
+      label.style.background = bug.color;
+      label.innerHTML = bug.name + "<small>tap to hear it " + bug.role + "</small>";
+      label.setAttribute("aria-label", "Hear " + bug.name + " " + bug.role);
+      label.addEventListener("click", function(){ audition(r); });
+      row.appendChild(label);
+      cellEls.push([]);
+      for(var c=0;c<COLS;c++){
+        (function(r,c){
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell" + (c % 2 === 0 ? " beat" : "");
+          cell.textContent = "♪";
+          cell.addEventListener("click", function(){
+            pattern[editBar][r][c] = pattern[editBar][r][c] ? 0 : 1;
+            paintCell(r,c);
+            if(pattern[editBar][r][c]) audition(r, c);
+          });
+          row.appendChild(cell);
+          cellEls[r].push(cell);
+        })(r,c);
+      }
+      gridEl.appendChild(row);
+    });
+    renderGrid();
+  }
+  function paintCell(r,c){
+    var on = !!pattern[editBar][r][c];
+    var cell = cellEls[r][c];
+    cell.classList.toggle("on", on);
+    cell.style.background = on ? BUGS[r].color : "";
+    cell.setAttribute("aria-pressed", on ? "true" : "false");
+    cell.setAttribute("aria-label",
+      BUGS[r].name + ", step " + (c+1) + " of Bar " + (editBar ? "B" : "A") + (on ? ", on" : ", off"));
+  }
+  function renderGrid(){
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) paintCell(r,c);
+    document.getElementById("barA").setAttribute("aria-pressed", editBar===0 ? "true":"false");
+    document.getElementById("barB").setAttribute("aria-pressed", editBar===1 ? "true":"false");
+  }
+  document.getElementById("barA").addEventListener("click", function(){ editBar=0; renderGrid(); });
+  document.getElementById("barB").addEventListener("click", function(){ editBar=1; renderGrid(); });
+  document.getElementById("copyBar").addEventListener("click", function(){
+    pattern[1] = pattern[0].map(function(row){ return row.slice(); });
+    editBar = 1; renderGrid();
+    setReadout("Bar A copied to Bar B — now make it stranger");
+  });
+
+  /* ---------- audio ---------- */
+  var ctx = null, master = null;
+  function ensureAudio(){
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      master = ctx.createGain(); master.gain.value = 0.85;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if(ctx.state === "suspended") ctx.resume();
+    return true;
+  }
+  function freq(row, col){
+    return BUGS[row].base * Math.pow(2, SCALE[col] / 12);
+  }
+  function env(gain, t, peak, dur){
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function tone(type, f, t, dur, peak, slideTo, lowpassAt){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    env(g, t, peak, dur);
+    if(lowpassAt){
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = lowpassAt;
+      o.connect(lp); lp.connect(g);
+    } else {
+      o.connect(g);
+    }
+    g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+    return o;
+  }
+  function playBug(row, col, t, stepDur){
+    var f = freq(row, col);
+    if(row === 0){            // cricket: three quick chirps
+      for(var i=0;i<3;i++) tone("sine", f, t + i*0.055, 0.045, 0.16);
+    } else if(row === 1){     // bee: wobbly buzz
+      var o = tone("sawtooth", f, t, Math.max(stepDur*0.95, 0.18), 0.14, null, 700);
+      var lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 26; lg.gain.value = f * 0.06;
+      lfo.connect(lg); lg.connect(o.frequency);
+      lfo.start(t); lfo.stop(t + Math.max(stepDur, 0.2));
+    } else if(row === 2){     // beetle: wooden click
+      tone("square", f * 1.6, t, 0.06, 0.12, f * 0.7);
+    } else if(row === 3){     // grasshopper: pluck
+      tone("triangle", f, t, 0.28, 0.26);
+      tone("sine", f * 2, t, 0.12, 0.07);
+    } else if(row === 4){     // moth: soft thump
+      tone("sine", 150, t, 0.24, 0.5, 46);
+    } else {                  // ladybird: bell
+      tone("sine", f, t, 0.5, 0.2);
+      tone("sine", f * 2.76, t, 0.28, 0.06);
+    }
+  }
+  function hop(row){
+    var el = bugEls[row];
+    el.classList.remove("hit");
+    void el.offsetWidth;
+    el.classList.add("hit");
+    setTimeout(function(){ el.classList.remove("hit"); }, 190);
+  }
+  function audition(row, col){
+    if(!ensureAudio()){ setReadout("this browser has no bug sounds, sadly"); return; }
+    playBug(row, col == null ? 3 : col, ctx.currentTime + 0.01, 0.3);
+    hop(row);
+  }
+
+  /* ---------- transport / scheduler ---------- */
+  var playing = false, step = 0, nextTime = 0, timer = null, queue = [];
+  var tempoEl = document.getElementById("tempo");
+  var tempoOut = document.getElementById("tempoOut");
+  var readout = document.getElementById("readout");
+  var playBtn = document.getElementById("play");
+
+  function setReadout(s){ readout.textContent = s; }
+  function setTempo(v){
+    tempoEl.value = v;
+    tempoOut.textContent = v + " bpm";
+  }
+  tempoEl.addEventListener("input", function(){ setTempo(tempoEl.value); });
+  function stepDur(){ return 60 / Number(tempoEl.value) / 2; }
+
+  function scheduler(){
+    while(nextTime < ctx.currentTime + 0.14){
+      var bar = step < COLS ? 0 : 1, col = step % COLS, sd = stepDur();
+      for(var r=0;r<ROWS;r++){
+        if(pattern[bar][r][col]) playBug(r, col, nextTime, sd);
+      }
+      queue.push({ step: step, time: nextTime });
+      nextTime += sd;
+      step = (step + 1) % (COLS * 2);
+    }
+  }
+  function draw(){
+    if(!playing) return;
+    while(queue.length && queue[0].time <= ctx.currentTime){
+      var item = queue.shift();
+      var bar = item.step < COLS ? 0 : 1, col = item.step % COLS;
+      for(var r=0;r<ROWS;r++){
+        for(var c=0;c<COLS;c++){
+          cellEls[r][c].classList.toggle("now", bar === editBar && c === col);
+        }
+        if(pattern[bar][r][col]) hop(r);
+      }
+      setReadout("Bar " + (bar ? "B" : "A") + " · step " + (col + 1) + " of 8");
+    }
+    requestAnimationFrame(draw);
+  }
+  function start(){
+    if(!ensureAudio()){ setReadout("this browser has no bug sounds, sadly"); return; }
+    playing = true; step = 0; queue = [];
+    nextTime = ctx.currentTime + 0.06;
+    timer = setInterval(scheduler, 25);
+    scheduler();
+    requestAnimationFrame(draw);
+    playBtn.textContent = "⏸ Rest the bugs";
+    releaseFireflies(10);
+  }
+  function stop(){
+    playing = false;
+    clearInterval(timer); queue = [];
+    cellEls.forEach(function(row){ row.forEach(function(c){ c.classList.remove("now"); }); });
+    playBtn.textContent = "▶ Play the bugs";
+    setReadout("the bugs take a bow");
+  }
+  playBtn.addEventListener("click", function(){ playing ? stop() : start(); });
+
+  /* ---------- presets & mischief ---------- */
+  var PRESET_NAMES = {
+    dawn:"Dawn Chorus", disco:"Jam-Jar Disco",
+    storm:"Thunderstorm in a Teapot", moths:"Midnight Moths"
+  };
+  document.querySelectorAll("[data-preset]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      loadPreset(btn.getAttribute("data-preset"));
+      setReadout("now playing: " + PRESET_NAMES[btn.getAttribute("data-preset")]);
+      if(!playing) start();
+    });
+  });
+  document.getElementById("randomise").addEventListener("click", function(){
+    var density = [0.4, 0.3, 0.35, 0.3, 0.4, 0.25];
+    pattern = [0,1].map(function(){
+      return BUGS.map(function(_, r){
+        var row = [];
+        for(var c=0;c<COLS;c++) row.push(Math.random() < density[r] ? 1 : 0);
+        return row;
+      });
+    });
+    setTempo(78 + Math.floor(Math.random() * 82));
+    renderGrid();
+    setReadout("pure wackiness, freshly generated");
+    releaseFireflies(14);
+    if(!playing) start();
+  });
+  document.getElementById("clear").addEventListener("click", function(){
+    pattern = [emptyBar(), emptyBar()];
+    renderGrid();
+    setReadout("a clean leaf. Silence. Possibly too much silence.");
+  });
+  document.getElementById("encore").addEventListener("click", function(){
+    if(!ensureAudio()) return;
+    var t = ctx.currentTime + 0.02;
+    [0,2,4,5,7].forEach(function(col, i){
+      playBug(5, col, t + i * 0.11, 0.3);
+      playBug(0, col, t + i * 0.11, 0.3);
+      setTimeout(function(){ hop(5); hop(0); }, i * 110);
+    });
+    BUGS.forEach(function(_, r){ setTimeout(function(){ hop(r); }, 560 + r * 60); });
+    releaseFireflies(34);
+    setReadout("encore! The leaf goes wild");
+  });
+
+  function releaseFireflies(n){
+    var stage = document.getElementById("stage");
+    for(var i=0;i<n;i++){
+      var f = document.createElement("span");
+      f.className = "firefly";
+      f.style.left = (8 + Math.random() * 84) + "%";
+      f.style.top = (55 + Math.random() * 30) + "%";
+      f.style.setProperty("--dx", (Math.random() * 220 - 110) + "px");
+      f.style.setProperty("--dy", (-60 - Math.random() * 150) + "px");
+      f.style.animationDelay = (Math.random() * 0.5) + "s";
+      stage.appendChild(f);
+      (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(f);
+    }
+  }
+
+  buildGrid();
+  loadPreset("dawn");
+  setReadout("Dawn Chorus is loaded — press play");
+})();
+</script>
+</body>
+</html>

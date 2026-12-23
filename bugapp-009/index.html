@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-009 — The Ninth Leg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gochi+Hand&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9edf6; --ink:#2a1836; --muted:#6d5f7d; --card:#ffffff;
+    --plum:#4b2160; --coral:#e4572e; --gold:#e9a820; --teal:#177e70;
+    --line:#d8cfe4; --pad:#ffffff; --pad-ink:#2a1836;
+    --stage-wall:#5b2a72; --stage-wall2:#3d1a52; --floor:#8a5a33; --floor2:#744a28;
+    --curtain:#a61c3c; --curtain2:#7d122c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#150e1e; --ink:#f3ead9; --muted:#b8a8c9; --card:#221631;
+      --line:#3d2a55; --pad:#2b1c40; --pad-ink:#f3ead9;
+      --stage-wall:#47205e; --stage-wall2:#2c123f; --floor:#6e4525; --floor2:#5a381d;
+      --curtain:#8e1834; --curtain2:#640f24;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+
+  header{text-align:center;margin:6px 0 16px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.18em;color:var(--muted);margin:0}
+  h1{font-size:clamp(2.4rem,7vw,4.2rem);line-height:.95;margin:.12em 0 .15em;font-weight:800;letter-spacing:-.02em}
+  h1 .nine{color:var(--coral)}
+  .sub{margin:0 auto;max-width:34rem;color:var(--muted);font-size:1.05rem;line-height:1.45}
+  .sub strong{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;border-radius:22px;overflow:hidden;
+    border:3px solid var(--ink);
+    box-shadow:0 14px 0 rgba(42,24,54,.16);
+    background:var(--stage-wall2);
+  }
+  .stage svg.scene{display:block;width:100%;height:auto}
+  .wall{fill:var(--stage-wall)} .wall2{fill:var(--stage-wall2)}
+  .floor{fill:var(--floor)} .floorline{stroke:var(--floor2)}
+  .curtain{fill:var(--curtain)} .curtain2{fill:var(--curtain2)}
+  .stage[data-scene="garden"]{--stage-wall:#7fb069;--stage-wall2:#4c7a45;--floor:#5d8a4a;--floor2:#4a7039;--curtain:#2e6b34;--curtain2:#1f4d25}
+  .stage[data-scene="moon"]{--stage-wall:#26355e;--stage-wall2:#141d38;--floor:#3a4666;--floor2:#2b3550;--curtain:#1b2748;--curtain2:#101830}
+  .prop{opacity:0;transition:opacity .6s}
+  .stage[data-scene="garden"] .prop-garden,
+  .stage[data-scene="moon"] .prop-moon,
+  .stage[data-scene="theatre"] .prop-theatre{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .prop{transition:none} }
+
+  #beetle{transform-origin:400px 300px}
+  .leg{transform-box:fill-box}
+  #antennaL{transform-origin:368px 148px;animation:sway 3.2s ease-in-out infinite}
+  #antennaR{transform-origin:432px 148px;animation:sway 3.2s ease-in-out infinite reverse}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+  #bodyBob{animation:bob 2.4s ease-in-out infinite;transform-origin:400px 300px}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @media (prefers-reduced-motion: reduce){
+    #antennaL,#antennaR,#bodyBob{animation:none}
+  }
+  .aud{transform-box:fill-box;transform-origin:50% 100%}
+  .spark{position:absolute;pointer-events:none;font-size:20px;color:var(--gold);font-weight:800;transform:translate(-50%,-50%)}
+  .confetti{position:absolute;width:9px;height:14px;pointer-events:none;border-radius:2px}
+
+  .bubble{
+    position:absolute;top:14px;left:50%;transform:translateX(-50%) rotate(-1.5deg);
+    background:#fff8e6;color:#2a1836;border:2.5px solid #2a1836;border-radius:16px;
+    padding:8px 16px;font-family:"Gochi Hand",cursive;font-size:clamp(1rem,3.4vw,1.35rem);
+    max-width:min(88%,30rem);text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.25);
+    z-index:3;
+  }
+  .scene-btn{
+    position:absolute;right:12px;bottom:12px;z-index:3;
+    background:rgba(20,10,30,.72);color:#fff8e6;border:2px solid #fff8e6;
+    border-radius:999px;padding:8px 16px;font-weight:700;font-size:.92rem;
+  }
+  .scene-btn:hover{background:rgba(20,10,30,.92)}
+
+  /* ---------- applause ---------- */
+  .meter-row{display:flex;align-items:center;gap:14px;margin:18px 2px 4px;flex-wrap:wrap}
+  .meter-label{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.12em;color:var(--muted)}
+  .meter{flex:1 1 180px;height:20px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+  .meter-fill{height:100%;width:0%;background:repeating-linear-gradient(-45deg,var(--gold) 0 14px,var(--coral) 14px 28px);transition:width .35s ease}
+  .steps{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1rem;white-space:nowrap}
+  .steps small{color:var(--muted);font-weight:500}
+
+  /* ---------- leg pads ---------- */
+  .pads{
+    display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin:16px 0 6px;
+  }
+  .pad{
+    border:2.5px solid var(--ink);border-radius:16px;background:var(--pad);color:var(--pad-ink);
+    padding:12px 2px 10px;text-align:center;box-shadow:0 5px 0 rgba(42,24,54,.28);
+    transition:transform .07s ease,background .15s ease;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .pad .num{display:block;font-size:1.5rem;font-weight:800;line-height:1}
+  .pad .note{display:block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--muted);margin-top:4px}
+  .pad .side{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;margin-top:3px;color:var(--muted)}
+  .pad.gold{background:var(--gold);color:#2a1836}
+  .pad.gold .note,.pad.gold .side{color:#6b4a05}
+  .pad.hit{transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,0);background:var(--teal);color:#fff}
+  .pad.hit .note,.pad.hit .side{color:#cdeee8}
+  .pad.gold.hit{background:var(--coral);color:#fff}
+  .pad.gold.hit .note,.pad.gold.hit .side{color:#ffe3d6}
+  .hint{text-align:center;color:var(--muted);font-size:.92rem;margin:8px 0 0}
+  kbd{font-family:"IBM Plex Mono",monospace;background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-size:.85em}
+
+  /* ---------- routines / record ---------- */
+  .panel{
+    margin-top:26px;background:var(--card);border:2.5px solid var(--line);
+    border-radius:20px;padding:18px;
+  }
+  .panel h2{margin:0 0 4px;font-size:1.35rem}
+  .panel p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{
+    border:2.5px solid var(--ink);border-radius:999px;padding:9px 18px;font-weight:700;
+    background:var(--pad);color:var(--pad-ink);box-shadow:0 4px 0 rgba(42,24,54,.28);
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,24,54,.28)}
+  .btn.primary{background:var(--plum);color:#fff8e6}
+  .btn.rec{background:var(--coral);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+  .tempo{display:flex;align-items:center;gap:10px;font-weight:700}
+  .tempo input[type=range]{width:140px;accent-color:var(--coral);min-height:44px}
+  .tempo output{font-family:"IBM Plex Mono",monospace;min-width:4.2em}
+  .rec-status{font-family:"IBM Plex Mono",monospace;font-size:.88rem;color:var(--muted)}
+  .rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:6px;animation:blink 1s steps(2) infinite;vertical-align:baseline}
+  @keyframes blink{50%{opacity:.15}}
+  @media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
+
+  footer{text-align:center;margin-top:34px;color:var(--muted)}
+  footer .motto{font-family:"Gochi Hand",cursive;font-size:1.5rem;color:var(--coral);margin:0}
+  footer p{margin:4px 0 0;font-size:.9rem}
+
+  @media (max-width:640px){
+    .pads{grid-template-columns:repeat(3,1fr)}
+    .pad{padding:14px 2px 12px}
+    .pad .num{font-size:1.7rem}
+    .stage svg.scene{height:340px}
+    .bubble{top:8px;max-width:82%;padding:5px 12px;font-size:1.02rem}
+    .scene-btn{font-size:.8rem;padding:6px 12px;right:8px;bottom:8px;min-height:38px}
+    .tempo input[type=range]{width:110px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">BUGAPP-009 · EST. TONIGHT · ONE VERY PROUD BEETLE</p>
+    <h1>The <span class="nine">Ninth</span> Leg</h1>
+    <p class="sub">Every beetle has six legs. Gerald has <strong>nine</strong> — including one solid-gold tap-dancing leg right in the middle. He has waited his whole life for a stage. <strong>Tap his legs and teach him to dance.</strong></p>
+  </header>
+
+  <div class="stage" id="stage" data-scene="theatre">
+    <div class="bubble" id="bubble" aria-live="polite">Nine legs. Zero regrets.</div>
+
+    <svg class="scene" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gerald the beetle on stage, wearing a top hat and bow tie, with nine legs — the middle one is gold and wears a tap shoe">
+      <defs>
+        <radialGradient id="spot" cx="50%" cy="0%" r="90%">
+          <stop offset="0%" stop-color="#ffe9a8" stop-opacity=".55"/>
+          <stop offset="60%" stop-color="#ffe9a8" stop-opacity=".14"/>
+          <stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <rect class="wall2" x="0" y="0" width="800" height="520"/>
+      <rect class="wall" x="60" y="0" width="680" height="400"/>
+
+      <!-- theatre props -->
+      <g class="prop prop-theatre" fill="#ffd166">
+        <circle cx="150" cy="60" r="7"/><circle cx="250" cy="42" r="7"/><circle cx="350" cy="34" r="7"/>
+        <circle cx="450" cy="34" r="7"/><circle cx="550" cy="42" r="7"/><circle cx="650" cy="60" r="7"/>
+      </g>
+      <!-- garden props -->
+      <g class="prop prop-garden">
+        <circle cx="660" cy="80" r="38" fill="#ffd166"/>
+        <g fill="#fff8e6"><circle cx="140" cy="360" r="10"/><circle cx="180" cy="378" r="8"/><circle cx="630" cy="368" r="10"/><circle cx="672" cy="384" r="8"/></g>
+        <g fill="#e4572e"><circle cx="140" cy="360" r="4"/><circle cx="630" cy="368" r="4"/></g>
+        <path d="M100 400 q6-40 0-70 M700 400 q-6-40 0-70" stroke="#2e6b34" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- moon props -->
+      <g class="prop prop-moon">
+        <path d="M680 44 a40 40 0 1 0 26 66 a32 32 0 1 1-26-66z" fill="#ffe9a8"/>
+        <g fill="#fff8e6">
+          <circle cx="130" cy="70" r="3.5"/><circle cx="220" cy="120" r="3"/><circle cx="320" cy="56" r="3.5"/>
+          <circle cx="520" cy="90" r="3"/><circle cx="600" cy="150" r="3.5"/><circle cx="170" cy="190" r="3"/>
+          <circle cx="640" cy="220" r="3"/><circle cx="450" cy="140" r="2.6"/>
+        </g>
+      </g>
+
+      <polygon points="400,-10 190,420 610,420" fill="url(#spot)"/>
+
+      <!-- floor -->
+      <rect class="floor" x="0" y="400" width="800" height="120"/>
+      <g class="floorline" stroke-width="3">
+        <line x1="0" y1="430" x2="800" y2="430"/><line x1="0" y1="462" x2="800" y2="462"/><line x1="0" y1="494" x2="800" y2="494"/>
+      </g>
+      <ellipse cx="400" cy="428" rx="190" ry="24" fill="#000" opacity=".22"/>
+
+      <!-- curtains -->
+      <path class="curtain" d="M0 0 H120 C90 130 96 280 60 420 L0 420 Z"/>
+      <path class="curtain2" d="M0 0 H52 C38 140 42 290 22 420 L0 420 Z"/>
+      <path class="curtain" d="M800 0 H680 C710 130 704 280 740 420 L800 420 Z"/>
+      <path class="curtain2" d="M800 0 H748 C762 140 758 290 778 420 L800 420 Z"/>
+      <rect class="curtain" x="0" y="0" width="800" height="34"/>
+      <path class="curtain2" d="M0 34 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 L800 0 L0 0 Z"/>
+
+      <!-- ============ GERALD ============ -->
+      <g id="beetle">
+        <g id="bodyBob">
+          <!-- legs: 1-4 left, 5 gold centre, 6-9 right -->
+          <g id="legs" stroke-linecap="round" fill="none">
+            <g class="leg" id="leg1"><path d="M322 238 L252 196 L214 238" stroke="#33203f" stroke-width="17"/><ellipse cx="208" cy="246" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg2"><path d="M312 282 L228 262 L182 310" stroke="#33203f" stroke-width="17"/><ellipse cx="176" cy="318" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg3"><path d="M316 330 L240 338 L202 388" stroke="#33203f" stroke-width="17"/><ellipse cx="196" cy="396" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg4"><path d="M338 368 L282 398 L262 428" stroke="#33203f" stroke-width="17"/><ellipse cx="258" cy="434" rx="17" ry="10" fill="#1d1128"/></g>
+
+            <g class="leg" id="leg6"><path d="M478 238 L548 196 L586 238" stroke="#33203f" stroke-width="17"/><ellipse cx="592" cy="246" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg7"><path d="M488 282 L572 262 L618 310" stroke="#33203f" stroke-width="17"/><ellipse cx="624" cy="318" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg8"><path d="M484 330 L560 338 L598 388" stroke="#33203f" stroke-width="17"/><ellipse cx="604" cy="396" rx="17" ry="10" fill="#1d1128"/></g>
+            <g class="leg" id="leg9"><path d="M462 368 L518 398 L538 428" stroke="#33203f" stroke-width="17"/><ellipse cx="542" cy="434" rx="17" ry="10" fill="#1d1128"/></g>
+
+            <!-- the ninth leg: gold, centre, tap shoe -->
+            <g class="leg" id="leg5">
+              <path d="M400 378 L400 424" stroke="#e9a820" stroke-width="19"/>
+              <path d="M400 424 L400 438" stroke="#c07f0a" stroke-width="19"/>
+              <ellipse cx="400" cy="448" rx="26" ry="12" fill="#2a1836"/>
+              <rect x="378" y="454" width="44" height="7" rx="3" fill="#cfd6e4"/>
+              <circle cx="400" cy="402" r="7" fill="#fff3cf"/>
+            </g>
+          </g>
+
+          <!-- body -->
+          <ellipse cx="400" cy="298" rx="104" ry="96" fill="#177e70"/>
+          <ellipse cx="400" cy="298" rx="104" ry="96" fill="none" stroke="#0f5a50" stroke-width="5"/>
+          <path d="M400 206 L400 388" stroke="#0f5a50" stroke-width="5"/>
+          <ellipse cx="352" cy="262" rx="34" ry="52" fill="#1e9c8a" opacity=".8"/>
+          <ellipse cx="448" cy="262" rx="34" ry="52" fill="#1e9c8a" opacity=".55"/>
+          <g fill="#0f5a50" opacity=".65">
+            <circle cx="348" cy="330" r="10"/><circle cx="452" cy="330" r="10"/>
+            <circle cx="368" cy="362" r="7"/><circle cx="432" cy="362" r="7"/>
+          </g>
+          <!-- waistcoat buttons -->
+          <g fill="#ffd166"><circle cx="400" cy="262" r="6"/><circle cx="400" cy="292" r="6"/><circle cx="400" cy="322" r="6"/></g>
+
+          <!-- head -->
+          <circle cx="400" cy="178" r="58" fill="#33203f"/>
+          <g id="antennaL"><path d="M372 134 Q340 92 306 88" stroke="#33203f" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="302" cy="88" r="12" fill="#e4572e"/></g>
+          <g id="antennaR"><path d="M428 134 Q460 92 494 88" stroke="#33203f" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="498" cy="88" r="12" fill="#e4572e"/></g>
+
+          <!-- top hat, worn at a jaunty angle -->
+          <g transform="rotate(-11 400 128)">
+            <rect x="358" y="52" width="84" height="72" rx="8" fill="#241430"/>
+            <rect x="358" y="104" width="84" height="18" fill="#e9a820"/>
+            <ellipse cx="400" cy="128" rx="66" ry="13" fill="#241430"/>
+          </g>
+
+          <!-- eyes -->
+          <circle cx="376" cy="182" r="17" fill="#fff"/>
+          <circle cx="424" cy="182" r="17" fill="#fff"/>
+          <circle class="pupil" cx="376" cy="184" r="8" fill="#1d1128"/>
+          <circle class="pupil" cx="424" cy="184" r="8" fill="#1d1128"/>
+          <circle cx="379" cy="180" r="2.6" fill="#fff"/>
+          <circle cx="427" cy="180" r="2.6" fill="#fff"/>
+          <!-- cheeks + grin -->
+          <ellipse cx="352" cy="206" rx="12" ry="8" fill="#e4572e" opacity=".75"/>
+          <ellipse cx="448" cy="206" rx="12" ry="8" fill="#e4572e" opacity=".75"/>
+          <path d="M378 208 Q400 228 422 208" stroke="#fff8e6" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+          <!-- bow tie -->
+          <g>
+            <path d="M400 240 L362 222 L362 258 Z" fill="#e4572e"/>
+            <path d="M400 240 L438 222 L438 258 Z" fill="#e4572e"/>
+            <circle cx="400" cy="240" r="10" fill="#a61c3c"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- audience silhouettes (filled by script) -->
+      <g id="audience"></g>
+    </svg>
+
+    <button class="scene-btn" id="sceneBtn" type="button">Change the scenery</button>
+  </div>
+
+  <div class="meter-row">
+    <span class="meter-label">APPLAUSE</span>
+    <div class="meter" role="progressbar" aria-label="Applause level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBar">
+      <div class="meter-fill" id="meterFill"></div>
+    </div>
+    <span class="steps"><span id="stepCount">0</span> <small>steps danced</small></span>
+  </div>
+
+  <div class="pads" id="pads" role="group" aria-label="Gerald's nine legs — tap to dance"></div>
+  <p class="hint">Tap a leg, or press keys <kbd>1</kbd>–<kbd>9</kbd>. Leg <strong>5</strong> is the golden one. Every note fits — Gerald cannot play a wrong one.</p>
+
+  <section class="panel">
+    <h2>Gerald's repertoire</h2>
+    <p>Three dances he has been practising in the garden shed. Pick one and watch all nine legs earn their keep.</p>
+    <div class="btn-row">
+      <button class="btn primary" type="button" data-routine="waltz">The Shed Waltz</button>
+      <button class="btn primary" type="button" data-routine="march">Nine-Leg March</button>
+      <button class="btn primary" type="button" data-routine="solo">Chaos Solo</button>
+      <span class="tempo">
+        <label for="tempo">Tempo</label>
+        <input type="range" id="tempo" min="60" max="200" value="116" step="2">
+        <output id="tempoOut" for="tempo">116 bpm</output>
+      </span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Teach him your own dance</h2>
+    <p>Press record, tap out a dance on his legs, then play it back and watch Gerald perform <em>your</em> choreography. He remembers it for exactly as long as this page is open — beetles live in the moment.</p>
+    <div class="btn-row">
+      <button class="btn rec" type="button" id="recBtn">● Record my dance</button>
+      <button class="btn" type="button" id="playBtn" disabled>▶ Play it back</button>
+      <button class="btn" type="button" id="clearBtn" disabled>Forget it</button>
+      <span class="rec-status" id="recStatus">No dance recorded yet.</span>
+    </div>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free !!!</p>
+    <p>BUGAPP-009 · Gerald takes a bow at 9, 27 and 99 steps.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NOTES = [261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25,783.99];
+  var NAMES = ["C","D","E","G","A","C'","D'","E'","G'"];
+  var SIDES = ["LEFT","LEFT","LEFT","LEFT","GOLD","RIGHT","RIGHT","RIGHT","RIGHT"];
+  var LINES = [
+    "Nine legs. Zero regrets.",
+    "The gold one does the showing off.",
+    "Six legs is a suggestion, not a rule.",
+    "I practised this in a flowerpot.",
+    "Count them. Go on. I'll wait.",
+    "My tailor wept. Then he charged extra.",
+    "Fred Astaire had two. Imagine.",
+    "Every leg earns its keep tonight.",
+    "The other beetles said it couldn't be done.",
+    "Tap shoes: nine. Dignity: intact."
+  ];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var stage = document.getElementById("stage");
+  var bubble = document.getElementById("bubble");
+  var padsEl = document.getElementById("pads");
+  var stepEl = document.getElementById("stepCount");
+  var fill = document.getElementById("meterFill");
+  var meterBar = document.getElementById("meterBar");
+  var beetle = document.getElementById("beetle");
+
+  /* ----- build leg pads ----- */
+  var pads = [];
+  for (var i = 1; i <= 9; i++) {
+    (function(n){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pad" + (n === 5 ? " gold" : "");
+      b.setAttribute("aria-label", "Leg " + n + (n === 5 ? ", the golden leg" : "") + ", note " + NAMES[n-1]);
+      b.innerHTML = '<span class="num">' + n + '</span>' +
+                    '<span class="note">' + NAMES[n-1] + '</span>' +
+                    '<span class="side">' + SIDES[n-1] + '</span>';
+      b.addEventListener("pointerdown", function(e){ e.preventDefault(); step(n, true); });
+      padsEl.appendChild(b);
+      pads[n] = b;
+    })(i);
+  }
+
+  /* ----- audience ----- */
+  var aud = document.getElementById("audience");
+  var audBugs = [];
+  var audNS = "http://www.w3.org/2000/svg";
+  for (var a = 0; a < 11; a++) {
+    var g = document.createElementNS(audNS, "g");
+    g.setAttribute("class", "aud");
+    var x = 70 + a * 66, y = 508;
+    g.innerHTML =
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="24" ry="20" fill="#160b20"/>' +
+      '<path d="M' + (x-8) + ' ' + (y-16) + ' q-8-16-20-20 M' + (x+8) + ' ' + (y-16) + ' q8-16 20-20" stroke="#160b20" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="' + (x-28) + '" cy="' + (y-38) + '" r="5" fill="#160b20"/>' +
+      '<circle cx="' + (x+28) + '" cy="' + (y-38) + '" r="5" fill="#160b20"/>';
+    aud.appendChild(g);
+    audBugs.push(g);
+  }
+
+  /* ----- audio: marimba-ish pluck ----- */
+  var ctx = null;
+  function audio(){
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function pluck(freq, gold){
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime;
+    var gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    gain.connect(ac.destination);
+    var o1 = ac.createOscillator(); o1.type = "sine"; o1.frequency.value = freq;
+    var o2 = ac.createOscillator(); o2.type = "triangle"; o2.frequency.value = freq * 4;
+    var g2 = ac.createGain(); g2.gain.value = 0.12;
+    o1.connect(gain); o2.connect(g2); g2.connect(gain);
+    o1.start(t); o2.start(t); o1.stop(t + 1); o2.stop(t + 1);
+    if (gold) { /* the golden leg gets a sparkle on top */
+      [2, 3].forEach(function(m, idx){
+        var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = freq * m;
+        var g = ac.createGain(); var tt = t + 0.05 * (idx + 1);
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(0.16, tt + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.7);
+        o.connect(g); g.connect(ac.destination);
+        o.start(tt); o.stop(tt + 0.8);
+      });
+    }
+  }
+  function applauseBurst(){
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime;
+    for (var k = 0; k < 26; k++) {
+      var len = 0.05, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var s = 0; s < d.length; s++) d[s] = (Math.random() * 2 - 1) * (1 - s / d.length);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400 + Math.random() * 900;
+      var g = ac.createGain(); g.gain.value = 0.10;
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t + Math.random() * 0.9);
+    }
+  }
+
+  /* ----- dancing ----- */
+  var steps = 0, applause = 0, lineIdx = 0;
+  var recording = false, recorded = [], recStart = 0, playing = false;
+  var recBtn = document.getElementById("recBtn");
+  var playBtn = document.getElementById("playBtn");
+  var clearBtn = document.getElementById("clearBtn");
+  var recStatus = document.getElementById("recStatus");
+
+  function say(text){ bubble.textContent = text; }
+
+  function sparkle(n){
+    if (reduced) return;
+    var r = stage.getBoundingClientRect();
+    var el = document.createElement("span");
+    el.className = "spark";
+    el.textContent = n === 5 ? "✦" : "♪";
+    el.style.left = (18 + (n - 1) * 8) + "%";
+    el.style.top = "62%";
+    stage.appendChild(el);
+    var dx = (Math.random() - 0.5) * 60;
+    el.animate([
+      { transform: "translate(-50%,-50%) scale(.7)", opacity: 1 },
+      { transform: "translate(calc(-50% + " + dx + "px),-190%) scale(1.35) rotate(" + (Math.random()*40-20) + "deg)", opacity: 0 }
+    ], { duration: 850, easing: "ease-out" }).onfinish = function(){ el.remove(); };
+    void r;
+  }
+
+  function confetti(){
+    if (reduced) return;
+    var colours = ["#e4572e","#e9a820","#177e70","#ffd166","#a61c3c"];
+    for (var k = 0; k < 42; k++) {
+      (function(){
+        var c = document.createElement("span");
+        c.className = "confetti";
+        c.style.background = colours[Math.floor(Math.random() * colours.length)];
+        c.style.left = (30 + Math.random() * 40) + "%";
+        c.style.top = "18%";
+        stage.appendChild(c);
+        c.animate([
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+          { transform: "translate(" + ((Math.random()-0.5)*340) + "px," + (190 + Math.random()*170) + "px) rotate(" + (Math.random()*640-320) + "deg)", opacity: 0 }
+        ], { duration: 1400 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.4,1)" })
+        .onfinish = function(){ c.remove(); };
+      })();
+    }
+  }
+
+  function bow(){
+    say(steps >= 99 ? "Ninety-nine steps! Gerald is officially a legend."
+        : steps >= 27 ? "Twenty-seven steps — the crowd goes mildly bananas!"
+        : "Nine steps! One for every leg. Gerald bows.");
+    applauseBurst();
+    confetti();
+    if (!reduced) {
+      beetle.animate([
+        { transform: "rotate(0deg) translateY(0)" },
+        { transform: "rotate(0deg) translateY(16px) scale(1,.94)" },
+        { transform: "rotate(-4deg) translateY(-10px)" },
+        { transform: "rotate(4deg) translateY(-10px)" },
+        { transform: "rotate(0deg) translateY(0)" }
+      ], { duration: 1100, easing: "ease-in-out" });
+    }
+    audBugs.forEach(function(g, idx){
+      if (reduced) return;
+      g.animate([
+        { transform: "translateY(0)" },
+        { transform: "translateY(-14px)" },
+        { transform: "translateY(0)" },
+        { transform: "translateY(-9px)" },
+        { transform: "translateY(0)" }
+      ], { duration: 900, delay: idx * 45, easing: "ease-in-out" });
+    });
+  }
+
+  function step(n, fromUser){
+    pluck(NOTES[n - 1], n === 5);
+    var pad = pads[n];
+    pad.classList.add("hit");
+    setTimeout(function(){ pad.classList.remove("hit"); }, 170);
+
+    var leg = document.getElementById("leg" + n);
+    if (leg && !reduced) {
+      var dir = n < 5 ? -1 : (n > 5 ? 1 : 0);
+      leg.style.transformOrigin = n === 5 ? "400px 378px" : (n < 5 ? "330px 300px" : "470px 300px");
+      leg.animate([
+        { transform: "rotate(0deg) translateY(0)" },
+        { transform: "rotate(" + (dir * 13) + "deg) translateY(-13px)" },
+        { transform: "rotate(0deg) translateY(0)" }
+      ], { duration: 300, easing: "ease-out" });
+      beetle.animate([
+        { transform: "rotate(0deg) translateY(0)" },
+        { transform: "rotate(" + (dir * -2.2) + "deg) translateY(-7px)" },
+        { transform: "rotate(0deg) translateY(0)" }
+      ], { duration: 300, easing: "ease-out" });
+    }
+    sparkle(n);
+
+    steps++;
+    stepEl.textContent = steps;
+    applause = Math.min(100, applause + (n === 5 ? 9 : 5));
+    renderMeter();
+
+    if (steps === 9 || steps === 27 || steps === 99) bow();
+    else if (steps % 12 === 0) { lineIdx = (lineIdx + 1) % LINES.length; say(LINES[lineIdx]); }
+
+    if (recording && fromUser) {
+      recorded.push({ leg: n, t: performance.now() - recStart });
+      recStatus.innerHTML = '<span class="rec-dot"></span>Recording… ' + recorded.length + (recorded.length === 1 ? " step" : " steps") + " so far.";
+    }
+  }
+
+  function renderMeter(){
+    fill.style.width = applause + "%";
+    meterBar.setAttribute("aria-valuenow", Math.round(applause));
+  }
+  setInterval(function(){
+    if (applause > 0) { applause = Math.max(0, applause - 1.6); renderMeter(); }
+  }, 400);
+
+  document.addEventListener("keydown", function(e){
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 9) step(n, true);
+  });
+
+  /* eyes follow the pointer, because of course they do */
+  var pupils = document.querySelectorAll(".pupil");
+  stage.addEventListener("pointermove", function(e){
+    var r = stage.getBoundingClientRect();
+    var dx = ((e.clientX - r.left) / r.width - 0.5) * 9;
+    var dy = ((e.clientY - r.top) / r.height - 0.45) * 7;
+    pupils.forEach(function(p){
+      var base = p.getAttribute("cx") === "376" ? 376 : 424;
+      p.setAttribute("cx", base + dx);
+      p.setAttribute("cy", 184 + dy);
+    });
+  });
+
+  /* ----- scenery ----- */
+  var scenes = [
+    { id: "theatre", label: "The Grand Theatre", line: "Ah, the Grand Theatre. Smells of velvet and destiny." },
+    { id: "garden",  label: "a Garden Party",    line: "A garden party! The ants brought tiny sandwiches." },
+    { id: "moon",    label: "the Moon",          line: "One small tap for Gerald. Nine giant taps for beetlekind." }
+  ];
+  var sceneIdx = 0;
+  document.getElementById("sceneBtn").addEventListener("click", function(){
+    sceneIdx = (sceneIdx + 1) % scenes.length;
+    stage.setAttribute("data-scene", scenes[sceneIdx].id);
+    say(scenes[sceneIdx].line);
+    pluck(NOTES[4], true);
+  });
+
+  /* ----- routines ----- */
+  var ROUTINES = {
+    waltz: { name: "The Shed Waltz", beats: [1,5,9, 2,5,8, 3,5,7, 4,5,6, 9,5,1, 8,5,2, 7,5,3, 6,5,4, 5,5,5] },
+    march: { name: "Nine-Leg March", beats: [1,9,2,8,3,7,4,6,5,5, 1,9,2,8,3,7,4,6,5,5, 9,8,7,6,5,4,3,2,1,5] },
+    solo:  { name: "Chaos Solo", beats: null }
+  };
+  var tempo = document.getElementById("tempo");
+  var tempoOut = document.getElementById("tempoOut");
+  tempo.addEventListener("input", function(){ tempoOut.textContent = tempo.value + " bpm"; });
+
+  var routineTimer = null;
+  document.querySelectorAll("[data-routine]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (routineTimer) { clearTimeout(routineTimer); routineTimer = null; }
+      var r = ROUTINES[btn.getAttribute("data-routine")];
+      var beats = r.beats;
+      if (!beats) {
+        beats = [];
+        for (var k = 0; k < 36; k++) beats.push(1 + Math.floor(Math.random() * 9));
+        beats.push(5, 5, 5);
+      }
+      say("Now performing: " + r.name + "!");
+      var i = 0;
+      (function next(){
+        if (i >= beats.length) { routineTimer = null; return; }
+        step(beats[i], false);
+        i++;
+        routineTimer = setTimeout(next, 60000 / parseInt(tempo.value, 10));
+      })();
+    });
+  });
+
+  /* ----- record / playback ----- */
+  recBtn.addEventListener("click", function(){
+    if (!recording) {
+      recording = true; recorded = []; recStart = performance.now();
+      recBtn.textContent = "■ Stop recording";
+      recStatus.innerHTML = '<span class="rec-dot"></span>Recording… tap his legs!';
+      playBtn.disabled = true; clearBtn.disabled = true;
+      say("Your choreography, maestro. I'm all legs.");
+    } else {
+      recording = false;
+      recBtn.textContent = "● Record my dance";
+      if (recorded.length) {
+        recStatus.textContent = "Recorded " + recorded.length + (recorded.length === 1 ? " step" : " steps") + ". Gerald has memorised every one.";
+        playBtn.disabled = false; clearBtn.disabled = false;
+        say("Got it. Press play and watch me shine.");
+      } else {
+        recStatus.textContent = "Nothing recorded — Gerald stood very still, beautifully.";
+      }
+    }
+  });
+
+  playBtn.addEventListener("click", function(){
+    if (playing || !recorded.length) return;
+    playing = true;
+    playBtn.disabled = true; recBtn.disabled = true;
+    say("Performing your dance, exactly as taught!");
+    var start = performance.now();
+    recorded.forEach(function(s){
+      setTimeout(function(){ step(s.leg, false); }, s.t);
+    });
+    var total = recorded[recorded.length - 1].t + 500;
+    setTimeout(function(){
+      playing = false;
+      playBtn.disabled = false; recBtn.disabled = false;
+      say("Ta-da! Choreography by you, legs by Gerald.");
+      applauseBurst();
+    }, total);
+    void start;
+  });
+
+  clearBtn.addEventListener("click", function(){
+    recorded = [];
+    playBtn.disabled = true; clearBtn.disabled = true;
+    recStatus.textContent = "Forgotten. Gerald's mind is a blank, happy meadow.";
+    say("What dance? I remember nothing. Bliss.");
+  });
+})();
+</script>
+</body>
+</html>

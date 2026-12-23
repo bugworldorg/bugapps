@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>BUGAPP-000</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  button, a.btn { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --paper:#edf2d5; --paper2:#e2ebc2; --ink:#17301f; --ink-soft:#3d5a43;
+    --leaf:#2e7d46; --leaf-deep:#175c31; --beetle:#d94f30; --amber:#e9a13b;
+    --card:#f7fae9; --line:#c3d29b; --garden1:#cfe3a8; --garden2:#a9cc7d;
+    --shadow:0 18px 40px rgba(23,48,31,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#0c1d13; --paper2:#102619; --ink:#eef5da; --ink-soft:#b7cba4;
+      --leaf:#7cc98f; --leaf-deep:#a5e0b2; --beetle:#ff7a52; --amber:#f2b95c;
+      --card:#13291b; --line:#2a4a33; --garden1:#1d3d27; --garden2:#122a1a;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 85% -10%, var(--paper2), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:18px; line-height:1.5;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 56px}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:10px 0 22px}
+  .kicker{font-family:"Space Mono",monospace;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--leaf-deep);margin:0 0 8px}
+  h1{font-size:clamp(2.6rem,7.5vw,4.6rem);line-height:.98;margin:0;font-weight:800;letter-spacing:-.01em}
+  h1 .free{color:var(--beetle)}
+  .lede{font-size:clamp(1.05rem,2.6vw,1.3rem);color:var(--ink-soft);max-width:34em;margin:14px 0 0}
+  .bignum{
+    font-family:"Space Mono",monospace;font-weight:700;
+    font-size:clamp(4.2rem,15vw,9.5rem);line-height:.9;color:transparent;
+    -webkit-text-stroke:3px var(--leaf); opacity:.85; user-select:none;
+  }
+  @media (max-width:640px){ .hero{grid-template-columns:1fr} .bignum{order:-1;font-size:4.6rem} }
+
+  /* ---------- garden ---------- */
+  .garden-shell{
+    border:2px solid var(--line); border-radius:26px; overflow:hidden;
+    box-shadow:var(--shadow); background:linear-gradient(160deg,var(--garden1),var(--garden2));
+    position:relative;
+  }
+  canvas#garden{display:block;width:100%;height:min(56vh,520px);min-height:340px;touch-action:manipulation;cursor:pointer}
+  .garden-hint{
+    position:absolute;left:14px;bottom:12px;pointer-events:none;
+    font-family:"Space Mono",monospace;font-size:.8rem;color:var(--ink);
+    background:color-mix(in srgb, var(--card) 82%, transparent);
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  }
+  .milestone{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    pointer-events:none;opacity:0;transition:opacity .35s ease;padding:20px;
+  }
+  .milestone.show{opacity:1}
+  .milestone .bubble{
+    background:color-mix(in srgb, var(--card) 92%, transparent);
+    border:2px solid var(--amber);border-radius:22px;padding:22px 30px;max-width:30em;
+    box-shadow:var(--shadow);
+  }
+  .milestone h2{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.4rem)}
+  .milestone p{margin:0;color:var(--ink-soft)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px}
+  button{
+    font:inherit;font-weight:700;border-radius:999px;border:2px solid var(--leaf-deep);
+    padding:12px 22px;cursor:pointer;background:transparent;color:var(--ink);
+    transition:transform .12s ease, background .12s ease;
+  }
+  button:hover{transform:translateY(-2px)}
+  button:active{transform:translateY(0) scale(.98)}
+  button:focus-visible, a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+  button.primary{background:var(--beetle);border-color:var(--beetle);color:#fff;font-size:1.12rem;padding:14px 30px}
+  button.primary:hover{background:color-mix(in srgb, var(--beetle) 86%, black)}
+  button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+  @media (prefers-color-scheme: dark){ button[aria-pressed="true"]{color:#0c1d13} }
+
+  .latest{font-family:"Space Mono",monospace;font-size:.95rem;color:var(--ink-soft);margin:10px 2px 0;min-height:1.5em}
+  .latest strong{color:var(--ink)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 0}
+  @media (max-width:560px){ .stats{grid-template-columns:1fr 1fr} .stats .stat:last-child{grid-column:1/-1} }
+  .stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 20px}
+  .stat .n{font-family:"Space Mono",monospace;font-weight:700;font-size:2.1rem;line-height:1.05}
+  .stat .l{color:var(--ink-soft);font-size:.95rem;margin-top:2px}
+  .progress{height:16px;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;margin-top:14px}
+  .progress > div{height:100%;width:0%;background:repeating-linear-gradient(-45deg,var(--leaf) 0 14px,var(--leaf-deep) 14px 28px);border-radius:999px;transition:width .5s ease}
+
+  /* ---------- the thousand ---------- */
+  section.thousand{margin-top:44px}
+  h2.section{font-size:clamp(1.7rem,4.5vw,2.3rem);margin:0 0 6px}
+  .section-sub{color:var(--ink-soft);max-width:40em;margin:0 0 18px}
+  .dots{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(13px,1fr));gap:5px;
+    background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;
+  }
+  .dot{
+    aspect-ratio:1;border-radius:50%;border:none;padding:0;min-height:0;width:100%;
+    background:color-mix(in srgb, var(--leaf) 22%, transparent);cursor:pointer;
+  }
+  .dot:hover{background:var(--amber);transform:scale(1.35)}
+  .dot.hatched{background:var(--beetle);box-shadow:0 0 0 3px color-mix(in srgb, var(--beetle) 35%, transparent)}
+  .dot.released{background:var(--leaf)}
+  .dot-readout{font-family:"Space Mono",monospace;margin:14px 2px 0;font-size:1rem;min-height:1.5em}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:48px;border-top:2px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+  .motto{font-size:1.35rem;font-weight:800;margin:0}
+  .motto span{color:var(--beetle)}
+  a.btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;
+    color:var(--ink);border:2px solid var(--leaf-deep);border-radius:999px;padding:10px 20px;
+  }
+  a.btn:hover{background:var(--card)}
+  .fine{color:var(--ink-soft);font-size:.92rem;width:100%;margin:2px 0 0}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    button,.progress>div{transition:none}
+    button:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <p class="kicker">DBUG presents · App No. 000 of 1,000</p>
+      <h1>The first bug<br>is <span class="free">free.</span></h1>
+      <p class="lede">An idea that's been knocking around for a long time: a thousand BUGAPPs.
+      This is where it starts — BUGAPP-000. Tap the garden, or press the big button,
+      and set a bug loose. See if you can release all one thousand.</p>
+    </div>
+    <div class="bignum" aria-hidden="true">000</div>
+  </header>
+
+  <div class="garden-shell">
+    <canvas id="garden" aria-label="The bug garden. Activate the Release a bug button to set bugs loose here."></canvas>
+    <div class="garden-hint">tap the grass to release a bug there</div>
+    <div class="milestone" id="milestone" aria-hidden="true">
+      <div class="bubble">
+        <h2 id="milestone-title"></h2>
+        <p id="milestone-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="release-one" type="button">Release a bug</button>
+    <button id="release-ten" type="button">Release ten</button>
+    <button id="dance" type="button" aria-pressed="false">Make them dance</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="reset" type="button">Round them up</button>
+  </div>
+  <p class="latest" id="latest" aria-live="polite">No bugs released yet. The garden is quiet… for now.</p>
+
+  <div class="stats" aria-label="Release tally">
+    <div class="stat"><div class="n" id="stat-released">0</div><div class="l">bugs set free</div></div>
+    <div class="stat"><div class="n" id="stat-garden">0</div><div class="l">in the garden now</div></div>
+    <div class="stat"><div class="n" id="stat-togo">1,000</div><div class="l">still to go</div></div>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Progress toward one thousand bugs" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" id="progress">
+    <div id="progress-fill"></div>
+  </div>
+
+  <section class="thousand">
+    <h2 class="section">The thousand</h2>
+    <p class="section-sub">Every dot is a BUGAPP waiting to hatch, from 000 to 999.
+    Number 000 — this one — is already out in the world. Tap any dot to see which app it is,
+    and watch the dots turn green as your released bugs claim their numbers.</p>
+    <div class="dots" id="dots" role="group" aria-label="One thousand BUGAPPs, numbered 000 to 999"></div>
+    <p class="dot-readout" id="dot-readout" aria-live="polite">BUGAPP-000 — hatched, live, and free. The other 999 are still in their eggs.</p>
+  </section>
+
+  <footer>
+    <p class="motto">Bugs are free <span>!!!</span></p>
+    <a class="btn" href="https://www.facebook.com/bugapp000/" target="_blank" rel="noopener">BUGAPP-000 on Facebook ↗</a>
+    <p class="fine">BUGAPP-000 · the first of a thousand · made by DBUG, free for everyone, forever.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('garden');
+  var ctx = canvas.getContext('2d');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var SHELLS = ['#d94f30','#e9a13b','#2e7d46','#3a7ca5','#8e5ea2','#c94f7c','#4a4e69','#7a9e43'];
+  var FIRST = ['Sir','Lady','Captain','Professor','Doctor','Baron','Madam','Sergeant','Princess','Old'];
+  var SECOND = ['Wiggles','Scuttle','Doodlebug','Fern','Pebble','Biscuit','Thistle','Marmalade','Clover','Buttons','Pickle','Sorrel','Tumble','Nettle','Bramble','Pippin'];
+  var MILESTONES = {
+    1:   ['The first bug is free!', 'Bug number one is out in the garden. Nine hundred and ninety-nine to go.'],
+    10:  ['Ten bugs loose!', 'A proper little crowd. They seem to be getting along.'],
+    50:  ['Fifty!', 'Halfway to a hundred. The garden is humming.'],
+    100: ['One hundred bugs!', 'A tenth of the thousand. Imagine a hundred BUGAPPs…'],
+    250: ['Two hundred and fifty!', 'A quarter of the way there. Keep going, bug keeper.'],
+    500: ['Halfway — 500!', 'Five hundred bugs free. Five hundred still dreaming in their eggs.'],
+    750: ['Seven hundred and fifty!', 'The garden can barely contain them. Nearly there.'],
+    999: ['Nine hundred and ninety-nine!', 'One more. Just one more bug…'],
+    1000:['ONE THOUSAND BUGS !!!', 'Every single one set free. A thousand BUGAPPs — and it all started with 000.']
+  };
+
+  var bugs = [], released = 0, dancing = false, soundOn = false, audio = null;
+  var W = 0, H = 0, dpr = 1, blades = [];
+
+  function pad(n){ return String(n).padStart(3,'0'); }
+  function bugName(n){
+    var a = FIRST[(n * 7 + 3) % FIRST.length];
+    var b = SECOND[(n * 11 + 5) % SECOND.length];
+    return a + ' ' + b;
+  }
+
+  function resize(){
+    var r = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    blades = [];
+    var count = Math.round(W / 7);
+    for (var i = 0; i < count; i++){
+      blades.push({ x: Math.random()*W, y: H - Math.random()*H*0.92,
+                    h: 14 + Math.random()*30, lean: (Math.random()-0.5)*10,
+                    tone: Math.random() });
+    }
+    blades.sort(function(a,b){ return a.y - b.y; });
+    if (reduced) draw(0);
+  }
+
+  function makeBug(x, y){
+    released++;
+    var n = released;
+    var bug = {
+      n: n, name: bugName(n),
+      x: (x != null ? x : 40 + Math.random()*(W-80)),
+      y: (y != null ? y : 40 + Math.random()*(H-80)),
+      angle: Math.random()*Math.PI*2,
+      speed: 22 + Math.random()*34,
+      size: 11 + Math.random()*9,
+      shell: SHELLS[n % SHELLS.length],
+      phase: Math.random()*Math.PI*2,
+      turn: (Math.random()-0.5)*1.6,
+      born: performance.now()
+    };
+    bugs.push(bug);
+    if (bugs.length > 140) bugs.shift(); /* oldest wanders off beyond the hedge */
+    markDot(n);
+    updateStats(bug);
+    if (MILESTONES[n]) showMilestone(n);
+    chirp(n);
+    if (reduced) draw(performance.now());
+    return bug;
+  }
+
+  function updateStats(latest){
+    document.getElementById('stat-released').textContent = released.toLocaleString('en-GB');
+    document.getElementById('stat-garden').textContent = bugs.length.toLocaleString('en-GB');
+    document.getElementById('stat-togo').textContent = Math.max(0, 1000 - released).toLocaleString('en-GB');
+    var pct = Math.min(100, released / 10);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress').setAttribute('aria-valuenow', Math.min(1000, released));
+    if (latest){
+      document.getElementById('latest').innerHTML =
+        'Latest release: <strong>Bug No. ' + pad(latest.n) + '</strong> — ' + latest.name + ', now at large in the garden.';
+    }
+  }
+
+  var milestoneTimer = null;
+  function showMilestone(n){
+    var m = MILESTONES[n];
+    document.getElementById('milestone-title').textContent = m[0];
+    document.getElementById('milestone-text').textContent = m[1];
+    var el = document.getElementById('milestone');
+    el.classList.add('show');
+    clearTimeout(milestoneTimer);
+    milestoneTimer = setTimeout(function(){ el.classList.remove('show'); }, n === 1000 ? 6000 : 3200);
+  }
+
+  function chirp(n){
+    if (!soundOn) return;
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var t = audio.currentTime;
+      var osc = audio.createOscillator(), gain = audio.createGain();
+      osc.type = 'sine';
+      var base = 520 + (n % 12) * 45;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.6, t + 0.09);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(t); osc.stop(t + 0.25);
+    }catch(e){ /* sound is a garnish, never a requirement */ }
+  }
+
+  function drawBug(b, t){
+    var s = b.size;
+    var wiggle = reduced ? 0 : Math.sin(t/90 + b.phase) * 0.16;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle + Math.PI/2 + wiggle * 0.4);
+    var pop = reduced ? 1 : Math.min(1, (t - b.born) / 260);
+    var ease = 1 + (1 - pop) * 0.6;
+    ctx.scale(ease, ease);
+
+    /* shadow */
+    ctx.fillStyle = 'rgba(10,30,15,0.22)';
+    ctx.beginPath(); ctx.ellipse(2, 4, s*0.85, s*1.05, 0, 0, Math.PI*2); ctx.fill();
+
+    /* legs */
+    ctx.strokeStyle = 'rgba(20,35,22,0.9)';
+    ctx.lineWidth = Math.max(1.6, s*0.14);
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++){
+      var ly = -s*0.45 + i * s*0.5;
+      var swing = reduced ? 0 : Math.sin(t/70 + b.phase + i*2.1) * s*0.22 * (dancing ? 2.2 : 1);
+      ctx.beginPath(); ctx.moveTo(-s*0.55, ly); ctx.lineTo(-s*1.25, ly + s*0.3 + swing); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo( s*0.55, ly); ctx.lineTo( s*1.25, ly + s*0.3 - swing); ctx.stroke();
+    }
+
+    /* body */
+    ctx.fillStyle = b.shell;
+    ctx.beginPath(); ctx.ellipse(0, 0, s*0.78, s*1.02, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,35,22,0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    /* wing split + spots */
+    ctx.strokeStyle = 'rgba(20,35,22,0.6)';
+    ctx.beginPath(); ctx.moveTo(0, -s*0.55); ctx.lineTo(0, s*0.98); ctx.stroke();
+    ctx.fillStyle = 'rgba(20,35,22,0.55)';
+    var spots = [[-0.36,-0.1],[0.36,-0.1],[-0.3,0.45],[0.3,0.45],[0,0.72]];
+    for (var j = 0; j < spots.length; j++){
+      ctx.beginPath();
+      ctx.ellipse(spots[j][0]*s, spots[j][1]*s, s*0.13, s*0.13, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    /* head + antennae */
+    ctx.fillStyle = '#22301f';
+    ctx.beginPath(); ctx.ellipse(0, -s*0.92, s*0.42, s*0.38, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#22301f'; ctx.lineWidth = Math.max(1.4, s*0.11);
+    var sway = reduced ? 0 : Math.sin(t/160 + b.phase) * s*0.14;
+    ctx.beginPath(); ctx.moveTo(-s*0.18, -s*1.2); ctx.quadraticCurveTo(-s*0.55, -s*1.6, -s*0.7 + sway, -s*1.85); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo( s*0.18, -s*1.2); ctx.quadraticCurveTo( s*0.55, -s*1.6,  s*0.7 - sway, -s*1.85); ctx.stroke();
+    ctx.fillStyle = '#f5f2e4';
+    ctx.beginPath(); ctx.arc(-s*0.17, -s*1.02, s*0.09, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc( s*0.17, -s*1.02, s*0.09, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    for (var i = 0; i < blades.length; i++){
+      var bl = blades[i];
+      ctx.strokeStyle = dark
+        ? 'rgba(' + (90+bl.tone*70|0) + ',' + (160+bl.tone*60|0) + ',90,0.5)'
+        : 'rgba(' + (60+bl.tone*50|0) + ',' + (130+bl.tone*60|0) + ',60,0.45)';
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bl.x, bl.y);
+      ctx.quadraticCurveTo(bl.x + bl.lean*0.4, bl.y - bl.h*0.6, bl.x + bl.lean, bl.y - bl.h);
+      ctx.stroke();
+    }
+    for (var k = 0; k < bugs.length; k++) drawBug(bugs[k], t);
+  }
+
+  var last = performance.now();
+  function frame(t){
+    var dt = Math.min(0.05, (t - last) / 1000); last = t;
+    for (var i = 0; i < bugs.length; i++){
+      var b = bugs[i];
+      if (dancing){
+        b.angle += Math.sin(t/300 + b.phase) * 2.6 * dt;
+      } else {
+        b.turn += (Math.random() - 0.5) * 2.4 * dt;
+        b.turn = Math.max(-1.4, Math.min(1.4, b.turn));
+        b.angle += b.turn * dt;
+      }
+      var sp = b.speed * (dancing ? 1.7 : 1);
+      b.x += Math.cos(b.angle) * sp * dt;
+      b.y += Math.sin(b.angle) * sp * dt;
+      var m = b.size * 1.6;
+      if (b.x < m){ b.x = m; b.angle = Math.PI - b.angle; }
+      if (b.x > W - m){ b.x = W - m; b.angle = Math.PI - b.angle; }
+      if (b.y < m){ b.y = m; b.angle = -b.angle; }
+      if (b.y > H - m){ b.y = H - m; b.angle = -b.angle; }
+    }
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- the thousand dots ---------- */
+  var dotsEl = document.getElementById('dots');
+  var dotEls = [];
+  var readout = document.getElementById('dot-readout');
+  for (var d = 0; d < 1000; d++){
+    (function(n){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dot' + (n === 0 ? ' hatched' : '');
+      btn.setAttribute('aria-label', 'BUGAPP-' + pad(n));
+      btn.addEventListener('click', function(){
+        if (n === 0){
+          readout.textContent = 'BUGAPP-000 — hatched, live, and free. You are looking at it.';
+        } else if (n <= released){
+          readout.textContent = 'BUGAPP-' + pad(n) + ' — claimed by Bug No. ' + pad(n) + ', ' + bugName(n) + ', released into the garden.';
+        } else {
+          readout.textContent = 'BUGAPP-' + pad(n) + ' — still in its egg, dreaming. Release ' + (n - released) + ' more bug' + (n - released === 1 ? '' : 's') + ' to claim its number.';
+        }
+      });
+      dotsEl.appendChild(btn);
+      dotEls.push(btn);
+    })(d);
+  }
+  function markDot(n){
+    if (n >= 1 && n <= 999) dotEls[n].classList.add('released');
+    if (n === 1000) dotEls[0].classList.add('released');
+  }
+
+  /* ---------- controls ---------- */
+  document.getElementById('release-one').addEventListener('click', function(){ makeBug(); });
+  document.getElementById('release-ten').addEventListener('click', function(){
+    for (var i = 0; i < 10; i++){
+      (function(delay){ setTimeout(function(){ makeBug(); }, reduced ? 0 : delay); })(i * 90);
+    }
+  });
+  var danceBtn = document.getElementById('dance');
+  danceBtn.addEventListener('click', function(){
+    dancing = !dancing;
+    danceBtn.setAttribute('aria-pressed', String(dancing));
+    danceBtn.textContent = dancing ? 'Stop the dance' : 'Make them dance';
+  });
+  var soundBtn = document.getElementById('sound');
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.textContent = soundOn ? 'Sound: on' : 'Sound: off';
+    if (soundOn) chirp(released + 1);
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    bugs = []; released = 0; dancing = false;
+    danceBtn.setAttribute('aria-pressed', 'false');
+    danceBtn.textContent = 'Make them dance';
+    for (var i = 1; i < 1000; i++) dotEls[i].classList.remove('released');
+    document.getElementById('latest').textContent = 'All rounded up and back in their eggs. The garden is quiet… for now.';
+    updateStats(null);
+    if (reduced) draw(performance.now());
+  });
+  canvas.addEventListener('pointerdown', function(e){
+    var r = canvas.getBoundingClientRect();
+    makeBug(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  updateStats(null);
+  if (!reduced) requestAnimationFrame(frame); else draw(0);
+})();
+</script>
+</body>
+</html>
